@@ -2393,7 +2393,7 @@
     document.querySelectorAll('#checkoutModal select.split-method option,#coTipMethod option').forEach(o=>{o.disabled=!methodEnabled(o.value);});
     document.querySelectorAll('#checkoutModal select.split-method,#coTipMethod').forEach(sel=>{if(!methodEnabled(sel.value))sel.value=paymentMethods.find(methodEnabled)||'';});
     if(!methodEnabled(selectedCheckoutMethod))selectedCheckoutMethod=paymentMethods.find(methodEnabled)||'';
-    el('squareModeHint').textContent=squareEnabled()?'Square Terminal 自动收款 / Automatic card payment':'独立刷卡机：确认实际收款后记账 / Manual card payment';
+    el('squareModeHint').textContent=squareEnabled()?'Square Terminal 自动收款 / Automatic card payment':'Square 已关闭：点击确认后直接记账 / Square off: click to record payment';
     el('squareSetupCheckout').hidden=!squareEnabled();
     const giftActive=selectedCheckoutMethod==='礼品卡';
     el('giftCheckoutPanel').hidden=!giftActive;
@@ -2672,7 +2672,7 @@
     pendingCheckout = {payments, fee, total, signature: checkoutSignature()};
     document.getElementById('coConfirmDetails').innerHTML = payments.map(p=>`<div><span>${escapeHTML(p.method+(p.giftId?' · '+(state.serviceFees.find(g=>g.id===p.giftId)?.giftCode||''):''))}</span><strong>$${(p.amount).toFixed(2)}</strong></div>`).join('')+`<div><span>项目合计</span><span>$${total.toFixed(2)}</span></div><div><span>小费</span><span>$${tipTotal().toFixed(2)} (${escapeHTML(el("coTipMethod").value)})</span></div><div><span>服务费 / Service Fee</span><span>$${fee.toFixed(2)}</span></div><div class="co-total"><span>确认实收</span><span>$${(total+fee+tipTotal()).toFixed(2)}</span></div>`;
     const cardSelected=payments.some(p=>p.method==='银行卡')||(tipTotal()>0&&el('coTipMethod').value==='银行卡');
-    el('coCommitPayment').textContent=cardSelected?(squareEnabled()?'发送至 Square Terminal / Send to Terminal':'确认外部刷卡已收款 / Confirm external payment'):'确认收款并入账 / Confirm payment';
+    el('coCommitPayment').textContent=(cardSelected&&squareEnabled())?'发送至 Square Terminal / Send to Terminal':'直接收款并记账 / Collect & Record';
     const panel=document.getElementById('coConfirm');panel.hidden=false;panel.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   function checkoutSignature(){return JSON.stringify([checkoutCart,purchaseGifts,tipEntries(),el("coTipMethod").value,state.cardFeeConfig,state.paymentConfig,el('checkoutMemberSelect').value,state.members.find(m=>m.id===el('checkoutMemberSelect').value),checkoutCart.map(it=>{const t=state.timers.find(t=>t.id===it.timerId);if(!t)return null;const {status,bellPlayed,checked,...stable}=t;return stable;}),el('entryDate').value,el('giftLookup').value,el('giftDebitInput').value,el('giftRemainder').value,[...document.querySelectorAll('.split-row')].map(r=>[r.querySelector('.split-method').value,r.querySelector('.split-amount').value,r.querySelector('.split-gift-code').value]),state.serviceFees.filter(g=>g.giftCode)]);}
@@ -2684,7 +2684,8 @@
     if(p.payments.some(x=>!methodEnabled(x.method))||(tipTotal()>0&&!methodEnabled(el('coTipMethod').value)))return alert('支付方式已停用');
     const hasCard=p.payments.some(x=>x.method==='银行卡')||(tipTotal()>0&&el('coTipMethod').value==='银行卡');
     if(hasCard&&squareEnabled())return squareCheckout(p);
-    if(hasCard&&!confirm('请确认独立刷卡机已成功收款，系统不会实际扣款。 / Confirm external card payment received.'))return;
+    // Square is disabled: record the selected tender directly without showing
+    // a Square Terminal action or an extra external-terminal confirmation.
     clearCheckoutConfirmation();await finalizeOrderCheckout(p.payments,p.fee);
   }
 
