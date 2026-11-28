@@ -376,22 +376,31 @@
 .ap-modal{max-width:none!important;width:98vw;height:95vh;display:flex;flex-direction:column;background:#f8fafc}.ap-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.ap-toolbar strong{font-size:20px;flex:1}.ap-month{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));gap:1px;background:#dbe3ee;border:1px solid #dbe3ee}.ap-month>div{background:white;padding:8px;min-height:115px;cursor:pointer}.ap-month .ap-week{min-height:0;text-align:center;font-weight:bold;background:#eef2f7}.ap-month .ap-out{background:#f1f5f9;color:#94a3b8}.ap-month .ap-today{box-shadow:inset 0 0 0 2px #2563eb}.ap-chip{display:block;margin:4px 0;padding:4px 6px;border-radius:5px;background:#dbeafe;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ap-scroll{overflow:auto;max-height:70vh;border:1px solid #cbd5e1;background:white}.ap-grid{display:grid;min-width:max-content;position:relative}.ap-head{position:sticky;top:0;z-index:5;background:#eaf0f8;padding:12px;text-align:center;font-weight:800;border-right:1px solid #cbd5e1}.ap-rail{position:relative;background:#f8fafc;border-right:1px solid #cbd5e1;position:sticky;left:0;z-index:3}.ap-lane{position:relative;border-right:1px solid #cbd5e1;background:repeating-linear-gradient(to bottom,#fff 0px,#fff 27px,#e2e8f0 27px,#e2e8f0 28px)}.ap-time{height:28px;font-size:12px;padding:4px;text-align:center}.ap-block{position:absolute;overflow:hidden;border:1px solid #0002;border-left:4px solid #0004;border-radius:7px;padding:4px 6px;cursor:grab;color:#172554;font-size:12px;line-height:1.25;z-index:2;box-shadow:0 1px 3px #0002}.ap-block b{font-size:14px}.ap-block:focus{outline:2px solid #2563eb}.ap-editor{position:fixed;inset:0;background:#0f172a66;z-index:1100;display:grid;place-items:center;padding:12px}.ap-form{background:white;border-radius:16px;padding:20px;width:min(600px,100%);max-height:90vh;overflow:auto}.ap-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ap-fields label{display:grid;gap:4px}.ap-fields input,.ap-fields select{width:100%}.ap-settings{padding:12px;background:white;border:1px solid #cbd5e1;margin-bottom:10px}.ap-closed{padding:12px;color:#92400e}#apCalendar{overflow:auto;flex:1;min-height:0}
  .res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.res-tile{padding:14px;border:1px solid #bbf7d0;border-radius:12px;background:#f0fdf4;color:#166534}.res-tile.busy{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}.res-tile.locked{background:#f5f3ff;color:#6b21a8}.res-tile strong{font-size:18px}.res-tile div{font-size:16px;margin:6px 0} </style>
 <style>.ps-panel{display:grid;gap:14px;color:var(--text)}.ps-panel h3{margin:4px 0 0;font-size:16px}.ps-panel small{display:block;color:var(--muted);font-size:12px;font-weight:400}.ps-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.ps-head strong{font-size:17px}.ps-switch{position:relative;display:inline-block;width:48px;height:28px;flex:none}.ps-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.ps-switch span{display:block;background:#94a3b8;border-radius:20px;height:28px;pointer-events:none}.ps-switch span:after{content:'';display:block;background:white;width:22px;height:22px;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .15s}.ps-switch input:checked+span{background:#16a34a}.ps-switch input:checked+span:after{transform:translateX(20px)}.ps-switch input:focus-visible+span{outline:2px solid #2563eb}.ps-device,.ps-fees{border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:12px}.ps-terminal{background:#f1f5f9;border-radius:12px;padding:5px 12px}.ps-info{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--border);padding-top:12px;line-height:1.8}.ps-pair{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border-radius:12px;padding:14px;text-align:center;font-size:16px;font-weight:600}.ps-pair:empty{display:none}.ps-actions,.ps-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ps-actions button,.ps-wide{min-height:42px;width:100%;white-space:normal}.ps-field{display:grid;gap:6px;font-weight:600}.ps-field input,.ps-field select{width:100%;min-height:40px}.ps-methods label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;border:1px solid var(--border);padding:10px;border-radius:10px}.ps-example{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px}.ps-example strong{font-size:20px;color:#166534}@media(max-width:420px){.ps-actions,.ps-methods{grid-template-columns:1fr}}</style>
-<style>.login-screen{background:radial-gradient(ellipse at top,#e0eaff,#f5f7fb 65%);align-items:safe center}.login-card{max-width:470px;padding:30px;box-shadow:0 20px 65px #233d7020}.login-languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:18px}.login-languages button{border:0;background:#f1f5f9}.login-languages .active{background:#dbeafe;color:#1d4ed8}.login-tabs{grid-template-columns:repeat(3,1fr)}.login-card h2{font-size:20px;margin:18px 0 8px}.login-help,.login-field small{color:#64748b}.login-phone{display:flex;gap:8px}.login-phone input{min-width:0;flex:1}.login-phone button,.login-phone select{flex:none}.login-remember{display:flex;gap:8px;align-items:center;margin:18px 0}.login-submit{min-height:48px}.login-logo{background:#e8efff;color:#2563eb;font-size:36px}.login-error{white-space:pre-wrap}.login-card input:focus{outline:2px solid #93c5fd}@media(max-width:480px){.login-screen{padding:12px}.login-card{padding:20px}.login-phone button{padding:6px}}</style><style>.login-card{max-width:460px;padding:32px}.login-or{display:flex;align-items:center;gap:12px;color:#64748b;margin:18px 0}.login-or:before,.login-or:after{content:"";height:1px;background:#e2e8f0;flex:1}.login-google{width:100%;min-height:46px;border:1px solid #cbd5e1;background:white}.login-card h2{font-size:24px}.account-panel{padding:16px;border:1px solid #dbe3ee;border-radius:14px;margin:12px 0;background:#f8fafc}.account-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e2e8f0}</style></head>
+<style>.login-screen{background:radial-gradient(ellipse at top,#e0eaff,#f5f7fb 65%);align-items:safe center}.login-card{max-width:470px;padding:30px;box-shadow:0 20px 65px #233d7020}.login-languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:18px}.login-languages button{border:0;background:#f1f5f9}.login-languages .active{background:#dbeafe;color:#1d4ed8}.login-tabs{grid-template-columns:repeat(3,1fr)}.login-card h2{font-size:20px;margin:18px 0 8px}.login-help,.login-field small{color:#64748b}.login-phone{display:flex;gap:8px}.login-phone input{min-width:0;flex:1}.login-phone button,.login-phone select{flex:none}.login-remember{display:flex;gap:8px;align-items:center;margin:18px 0}.login-submit{min-height:48px}.login-logo{background:#e8efff;color:#2563eb;font-size:36px}.login-error{white-space:pre-wrap}.login-card input:focus{outline:2px solid #93c5fd}@media(max-width:480px){.login-screen{padding:12px}.login-card{padding:20px}.login-phone button{padding:6px}}</style><style>.login-card{max-width:460px;padding:32px}.login-or{display:flex;align-items:center;gap:12px;color:#64748b;margin:18px 0}.login-or:before,.login-or:after{content:"";height:1px;background:#e2e8f0;flex:1}.login-google{width:100%;min-height:46px;border:1px solid #cbd5e1;background:white}.login-card h2{font-size:24px}.account-panel{padding:16px;border:1px solid #dbe3ee;border-radius:14px;margin:12px 0;background:#f8fafc}.account-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e2e8f0}</style>
+<style>
+.startup-loading{position:fixed;inset:0;z-index:9998;background:rgba(244,246,249,.88);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px}
+.startup-loading-card{width:min(360px,100%);background:#fff;border:1px solid #dbe3ee;border-radius:18px;padding:28px;text-align:center;display:grid;justify-items:center;gap:10px;box-shadow:0 18px 55px #0f172a18}
+.startup-loading-card span{font-size:13px;color:#64748b}
+.startup-spinner{width:34px;height:34px;border:3px solid #dbeafe;border-top-color:#2563eb;border-radius:50%;animation:startup-spin .8s linear infinite}
+@keyframes startup-spin{to{transform:rotate(360deg)}}
+</style>
+</head>
 <body>
 
   <div id="loginScreen" class="login-screen"><div class="login-card">
     <div class="login-languages"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button></div>
     <div class="login-logo">✦</div><h1 class="login-title">Spa POS System</h1>
-    <div class="login-subtitle" data-l="专业门店经营与员工管理平台|Business & Workforce Management"></div>
-    <div class="login-tabs"><button class="login-tab active" id="tabAdminLogin" onclick="switchLoginTab('admin')" data-l="商家登录|Business"></button><button class="login-tab" id="tabStaffLogin" onclick="switchLoginTab('staff')" data-l="员工登录|Staff"></button><button class="login-tab" id="tabRegisterLogin" onclick="switchLoginTab('register')" data-l="注册商家|Register"></button></div>
-    <form id="loginForm"><h2 data-l="商家管理中心|Business dashboard"></h2>
-      <div class="login-field"><label for="loginEmail" data-l="电子邮箱|Email address"></label><input type="email" id="loginEmail" autocomplete="username" required placeholder="owner@example.com"></div>
-      <div class="login-field"><label for="loginPassword" data-l="密码|Password"></label><input type="password" id="loginPassword" autocomplete="current-password" required data-p="请输入密码|Enter password"></div>
-      <button id="loginSubmitBtn" class="login-submit" disabled data-l="安全登录|Secure sign in"></button><button type="button" id="resetPasswordBtn" class="login-reset" disabled data-l="忘记密码？|Forgot password?"></button></form>
-    <form id="staffLoginForm" hidden onsubmit="staffAuth(event,'login')"><h2 data-l="欢迎回来|Welcome back"></h2><p class="login-help" data-l="登录您的员工个人工作台|Sign in to your employee workspace"></p>
-      <div class="login-field"><label for="staffStore" data-l="门店代码|Store code"></label><input id="staffStore" required pattern="[A-Za-z0-9_-]{3,32}" placeholder="Store code"><small data-l="请向店长获取门店代码|Ask your manager for your store code"></small></div>
-      <div class="login-field"><label for="staffEmail" data-l="电子邮箱|Email address"></label><input id="staffEmail" type="email" autocomplete="username" required placeholder="name@example.com"></div>
-      <div class="login-field"><label for="staffPassword" data-l="密码|Password"></label><div class="login-phone"><input id="staffPassword" type="password" autocomplete="current-password" required data-p="请输入密码|Enter password"><button type="button" onclick="const p=document.getElementById('staffPassword');p.type=p.type==='password'?'text':'password'" data-l="显示/隐藏|Show/hide"></button></div></div>
+    <div class="login-subtitle" data-l="专业门店经营与员工管理平台|Business & Workforce Management">专业门店经营与员工管理平台</div>
+    <div class="login-tabs"><button class="login-tab active" id="tabAdminLogin" onclick="switchLoginTab('admin')" data-l="商家登录|Business">商家登录</button><button class="login-tab" id="tabStaffLogin" onclick="switchLoginTab('staff')" data-l="员工登录|Staff">员工登录</button><button class="login-tab" id="tabRegisterLogin" onclick="switchLoginTab('register')" data-l="注册商家|Register">注册商家</button></div>
+    <form id="loginForm"><h2 data-l="商家管理中心|Business dashboard">商家管理中心</h2>
+      <div class="login-field"><label for="loginEmail" data-l="电子邮箱|Email address">电子邮箱</label><input type="email" id="loginEmail" autocomplete="username" required placeholder="owner@example.com"></div>
+      <div class="login-field"><label for="loginPassword" data-l="密码|Password">密码</label><input type="password" id="loginPassword" autocomplete="current-password" required data-p="请输入密码|Enter password"></div>
+      <div class="login-remember"><label><input type="checkbox" id="ownerRemember"> <span data-l="记住此设备（仅限私人电脑）|Remember this device (private computers only)">记住此设备（仅限私人电脑）</span></label></div>
+      <button id="loginSubmitBtn" class="login-submit" disabled data-l="安全登录|Secure sign in">安全登录</button><button type="button" id="resetPasswordBtn" class="login-reset" disabled data-l="忘记密码？|Forgot password?">忘记密码？</button></form>
+    <form id="staffLoginForm" hidden onsubmit="staffAuth(event,'login')"><h2 data-l="欢迎回来|Welcome back">欢迎回来</h2><p class="login-help" data-l="登录您的员工个人工作台|Sign in to your employee workspace">登录您的员工个人工作台</p>
+      <div class="login-field"><label for="staffStore" data-l="门店代码|Store code">门店代码</label><input id="staffStore" required pattern="[A-Za-z0-9_-]{3,32}" placeholder="Store code"><small data-l="请向店长获取门店代码|Ask your manager for your store code">请向店长获取门店代码</small></div>
+      <div class="login-field"><label for="staffEmail" data-l="电子邮箱|Email address">电子邮箱</label><input id="staffEmail" type="email" autocomplete="username" required placeholder="name@example.com"></div>
+      <div class="login-field"><label for="staffPassword" data-l="密码|Password">密码</label><div class="login-phone"><input id="staffPassword" type="password" autocomplete="current-password" required data-p="请输入密码|Enter password"><button type="button" onclick="const p=document.getElementById('staffPassword');p.type=p.type==='password'?'text':'password'" data-l="显示/隐藏|Show/hide">显示/隐藏</button></div></div>
       <div class="login-remember" style="justify-content:space-between"><label><input type="checkbox" id="staffRemember" checked> <span data-l="记住此设备|Remember me"></span></label><button type="button" class="login-reset" style="margin:0" onclick="staffReset()" data-l="忘记密码？|Forgot password?"></button></div>
       <button class="login-submit" id="staffSubmit" disabled data-l="安全登录|Sign in"></button><div class="login-or" data-l="或者|or"></div><button type="button" class="login-google" onclick="staffAuth(event,'google')"><b style="color:#4285f4;font-size:20px">G</b> <span data-l="使用 Google 账号登录|Continue with Google"></span></button><button type="button" class="login-reset" onclick="staffAuth(event,'activate')" data-l="首次登录？激活员工账号|First time? Activate employee account"></button></form>
     <section id="registerPanel" hidden><h2 data-l="创建商家账号|Create your business account"></h2><form id="businessRegisterForm"><div class="login-field"><label data-l="电子邮箱|Email address"></label><input id="registerEmail" type="email" required autocomplete="email"></div><div class="login-field"><label data-l="密码（至少12位）|Password (at least 12 characters)"></label><input id="registerPassword" type="password" minlength="12" required autocomplete="new-password"></div><button class="login-submit" data-l="注册测试商家|Register pilot business"></button></form><p data-l="测试版本：验证邮箱后使用商家登录。新商家暂不支持 Square 自动收款。|Pilot version: verify your email, then sign in as a business. Square is unavailable for new businesses."></p></section>
@@ -414,6 +423,9 @@
 
   <!-- Main Admin POS Dashboard -->
   <div class="container" id="appContainer" hidden>
+    <div id="startupLoadingOverlay" class="startup-loading" role="status" aria-live="polite" hidden>
+      <div class="startup-loading-card"><div class="startup-spinner"></div><strong id="startupLoadingTitle">正在安全加载门店数据…</strong><span id="startupLoadingDetail">Connecting securely to your store</span></div>
+    </div>
     <div class="topbar">
       <h1>
         <span id="appTitle">💆 门店收银与技师提成系统</span>
@@ -1023,7 +1035,7 @@
   let FIRESTORE_DOC_PATH = ['pos_systems', 'default_store'];
   let activeStoreCode = 'COMFIGLOW';
   const legacyOwner = () => currentUser?.uid === LEGACY_ADMIN_UID;
-  const ownerMode = () => sessionStorage.getItem('posLoginMode') === 'owner';
+  const ownerMode = () => sessionStorage.getItem('posLoginMode') === 'owner' || localStorage.getItem('posLoginMode') === 'owner';
   const zone = () => staffView?.storeZone || state.storeZone || 'America/Los_Angeles';
   function dayAt(ms=Date.now(), tz=zone()) { const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(ms).map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`; }
   const todayStr = () => dayAt();
@@ -1162,28 +1174,44 @@
     for(const [key,list] of Object.entries(rows)){root[key]=operationalMaps.has(key)?{}:[];root[schemaFor(key)+'Ids'][key]=list.map(x=>x.id);}
     return root;
   }
-  async function hydrateLedger(target){
-    return runTransaction(db,async tx=>{
-      const snap=await tx.get(target);if(!snap.exists())throw Error('Ledger missing');
-      const data=snap.data();
-      if(data.employeeSchema===1){
-        const ids=data.employeeIds;if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw Error('Invalid employee manifest');
-        data.employees=await Promise.all(ids.map(async id=>{
-          const parts=await Promise.all(employeeGroups.map(g=>tx.get(employeeRef(g,id))));
-          if(parts.some(p=>!p.exists()||p.data().id!==id))throw Error('Missing employee record: '+id);
-          return Object.assign({},...parts.map(p=>p.data()));
-        }));
+  async function hydrateLedger(target,onRootReady){
+    // Read the root once, then fetch all manifested documents concurrently.
+    // A second root read verifies that no ledger revision changed during hydration.
+    const rootSnap=await getDocFromServer(target);
+    if(!rootSnap.exists())return null;
+    const data=rootSnap.data();
+    if(typeof onRootReady==='function')onRootReady(data);
+    const tasks=[];
+    if(data.employeeSchema===1){
+      const ids=data.employeeIds;
+      if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw Error('Invalid employee manifest');
+      for(const id of ids){
+        for(const group of employeeGroups)tasks.push({kind:'employee',id,group,ref:employeeRef(group,id)});
       }
-      {
-        for(const key of Object.keys(liveGroups)){
-          const schema=schemaFor(key);if(data[schema+'Schema']!==1)continue;
-          const ids=data[schema+'Ids']?.[key];if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw Error('Invalid operational manifest: '+key);
-          const rows=await Promise.all(ids.map(async id=>{const snap=await tx.get(opRef(key,id));const row=snap.data();if(!snap.exists()||row.id!==id||'r_'+encodeURIComponent(row.key)!==id)throw Error('Missing operational record: '+key+'/'+id);return row;}));
-          data[key]=operationalMaps.has(key)?Object.fromEntries(rows.map(x=>[x.key,x.record])):rows.map(x=>x.record);
-        }
-      }
-      return data;
-    });
+    }
+    for(const key of Object.keys(liveGroups)){
+      const schema=schemaFor(key);if(data[schema+'Schema']!==1)continue;
+      const ids=data[schema+'Ids']?.[key];
+      if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw Error('Invalid operational manifest: '+key);
+      for(const id of ids)tasks.push({kind:'live',key,id,ref:opRef(key,id)});
+    }
+    const results=new Array(tasks.length);let cursor=0;
+    const worker=async()=>{while(true){const index=cursor++;if(index>=tasks.length)return;const task=tasks[index];const snap=await getDocFromServer(task.ref);if(!snap.exists())throw Error('Missing '+(task.kind==='employee'?'employee':'operational')+' record: '+(task.key||task.group)+'/'+task.id);const row=snap.data();if(task.kind==='employee'){if(row.id!==task.id)throw Error('Invalid employee record: '+task.id);}else if(row.id!==task.id||'r_'+encodeURIComponent(row.key)!==task.id)throw Error('Invalid operational record: '+task.key+'/'+task.id);results[index]=row;}};
+    await Promise.all(Array.from({length:Math.min(30,Math.max(1,tasks.length))},worker));
+    const employeesById=new Map(),liveRowsByKey=new Map();
+    for(let i=0;i<tasks.length;i++){const t=tasks[i],row=results[i];if(t.kind==='employee'){const current=employeesById.get(t.id)||{};Object.assign(current,row);employeesById.set(t.id,current);}else{if(!liveRowsByKey.has(t.key))liveRowsByKey.set(t.key,new Map());liveRowsByKey.get(t.key).set(t.id,row);}}
+    if(data.employeeSchema===1)data.employees=(data.employeeIds||[]).map(id=>{const e=employeesById.get(id);if(!e||!e.name)throw Error('Incomplete employee record: '+id);return e;});
+    for(const key of Object.keys(liveGroups)){
+      const schema=schemaFor(key);if(data[schema+'Schema']!==1)continue;
+      const ids=data[schema+'Ids']?.[key]||[],byId=liveRowsByKey.get(key)||new Map();
+      const rows=ids.map(id=>byId.get(id));
+      data[key]=operationalMaps.has(key)?Object.fromEntries(rows.map(x=>[x.key,x.record])):rows.map(x=>x.record);
+    }
+    const verify=await getDocFromServer(target);
+    if(!verify.exists())throw Error('Ledger disappeared during loading');
+    const latest=verify.data();
+    if(Number(latest.ledgerRevision||0)!==Number(data.ledgerRevision||0))throw Error('门店数据在加载期间发生变化，请刷新后重试 / Store data changed while loading. Please retry.');
+    return data;
   }
   function getCloudPayload() {
     for(const k of Object.keys(financialGroups)){for(const row of state[k]||[]){if(k==='receipts'){row.storageId??=crypto.randomUUID();}else{row.id??=crypto.randomUUID();}}} return { ...sanitizeStateData(state), updatedAt: serverTimestamp() };
@@ -1239,6 +1267,15 @@
     return saveQueue;
   }
 
+  function setStartupLoading(title,detail){
+    const overlay=document.getElementById('startupLoadingOverlay');
+    if(!overlay)return;
+    document.getElementById('startupLoadingTitle').textContent=title;
+    document.getElementById('startupLoadingDetail').textContent=detail;
+    overlay.hidden=false;
+  }
+  function hideStartupLoading(){const overlay=document.getElementById('startupLoadingOverlay');if(overlay)overlay.hidden=true;}
+
   async function startCloudSync(user) {
     if (!user || user.uid !== ADMIN_UID) throw new Error('Unauthorized account');
     const activeSession = sessionVersion;
@@ -1246,58 +1283,44 @@
     const targetDoc = cloudDocRef;
     cloudEnabled = false;
     initialCloudLoaded = false;
-    showLogin('正在连接云端 / Connecting to cloud...');
-
+    showLogin('正在验证门店并连接云端 / Verifying business and connecting...');
+    setCloudBadge('☁️ 正在连接 / Connecting...', 'tag-blue');
     try {
-      const snapshot = await getDocFromServer(targetDoc);
-      if (activeSession !== sessionVersion) return;
-
-      if (snapshot.exists()) {
-        const loaded=await hydrateLedger(targetDoc); if(activeSession!==sessionVersion)return; mergeStateData(loaded); ledgerRevision=Number(loaded.ledgerRevision||0);
+      let loaded=await hydrateLedger(targetDoc,()=>{if(activeSession!==sessionVersion)return;showDashboard();setStartupLoading('正在安全加载门店数据…','Loading employees, services, appointments and financial records');setCloudBadge('☁️ 正在加载门店数据 / Loading store data...','tag-blue');});
+      if(activeSession!==sessionVersion)return;
+      if(loaded){
+        mergeStateData(loaded);ledgerRevision=Number(loaded.ledgerRevision||0);
         if((loaded.employeeSchema!==1||loaded.operationalSchema!==1||loaded.financialSchema!==1)&&!loaded.paymentPending){
           if(!confirm("Migrate employee, operational and financial records to live collections? Verify backup and close other POS tabs first. / 迁移资料？请先备份并关闭其他页面。")){await signOut(auth);return;}
           await publishLedger(targetDoc,getCloudPayload());
         }
-        state.role = 'boss';
-      } else {
-        const confirmed = confirm('No cloud ledger was found. Create a new empty store ledger?');
-        if (!confirmed) { await signOut(auth); return; }
-        state = structuredClone(EMPTY_STATE);
-        if (!legacyOwner()) { state.paymentConfig.squareEnabled=false; state.resources=[]; }
-        state.role = 'boss';
-        ledgerRevision=0; await publishLedger(targetDoc,getCloudPayload());
+        state.role='boss';
+      }else{
+        const confirmed=confirm('No cloud ledger was found. Create a new empty store ledger?');
+        if(!confirmed){await signOut(auth);return;}
+        state=structuredClone(EMPTY_STATE);
+        if(!legacyOwner()){state.paymentConfig.squareEnabled=false;state.resources=[];}
+        state.role='boss';ledgerRevision=0;await publishLedger(targetDoc,getCloudPayload());
       }
-
-      if (activeSession !== sessionVersion) return;
-      cloudEnabled = true;
-      initialCloudLoaded = true;
+      if(activeSession!==sessionVersion)return;
+      cloudEnabled=true;initialCloudLoaded=true;
       showDashboard();
+      setStartupLoading('正在整理门店工作台…','Preparing your business dashboard');
       initializeDashboard();
-      setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
-
-      unsubscribeCloud = onSnapshot(targetDoc, { includeMetadataChanges: true }, async snap => {
-        if (activeSession !== sessionVersion || !currentUser) return;
-        if (snap.metadata.hasPendingWrites) { setCloudBadge('☁️ 等待同步 / Sync pending', 'tag-blue'); return; }
-        if (snap.metadata.fromCache) {
-          if (!navigator.onLine) { setCloudBadge('⚠️ 离线 / Offline', 'tag-amber'); setDashboardLocked(true); }
-          else { setCloudBadge('☁️ 同步中 / Syncing...', 'tag-blue'); }
-          return;
-        }
-        if (!snap.exists()) { cloudEnabled = false; setDashboardLocked(true); setCloudBadge('⚠️ 云端账本不存在', 'tag-amber'); return; }
-        if (!saveFailed) { const remote=snap.data(); if(Number(remote.ledgerRevision||0)>ledgerRevision && remote.managerRevision===remote.ledgerRevision){saveFailed=true;setDashboardLocked(true);setCloudBadge('Manager updated store — reload / 店长操作已更新，请刷新','tag-amber');return;} if(remote.paymentConfig&&!snap.metadata.hasPendingWrites){state.paymentConfig=remote.paymentConfig;if(remote.cardFeeConfig)state.cardFeeConfig=remote.cardFeeConfig;if(el("checkoutModal").classList.contains("open")){clearCheckoutConfirmation();renderCheckoutSummary();}} if(remote.paymentPending){state.paymentPending=remote.paymentPending;} else if(state.paymentPending && !squareBusy){try{const hydrated=await hydrateLedger(targetDoc);if(activeSession!==sessionVersion)return;mergeStateData(hydrated);ledgerRevision=Number(hydrated.ledgerRevision||0);}catch(e){saveFailed=true;setDashboardLocked(true);alert(e.message);return;}} setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green'); setDashboardLocked(false); renderAll(); }
-      }, error => {
-        console.error('Firestore listener error:', error.code);
-        cloudEnabled = false;
-        setCloudBadge('⚠️ 连接异常 / Connection error', 'tag-amber');
-        setDashboardLocked(true);
-      });
-    } catch (error) {
-      console.error('Cloud initialization failed:', error);
-      cloudEnabled = false;
-      initialCloudLoaded = false;
-      if (auth.currentUser) await signOut(auth).catch(console.error);
-      clearSessionData();
-      showLogin('Cloud connection failed: ' + (error.code || error.message));
+      setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
+      hideStartupLoading();
+      unsubscribeCloud=onSnapshot(targetDoc,{includeMetadataChanges:true},async snap=>{
+        if(activeSession!==sessionVersion||!currentUser)return;
+        if(snap.metadata.hasPendingWrites){setCloudBadge('☁️ 等待同步 / Sync pending','tag-blue');return;}
+        if(snap.metadata.fromCache){if(!navigator.onLine){setCloudBadge('⚠️ 离线 / Offline','tag-amber');setDashboardLocked(true);}else setCloudBadge('☁️ 同步中 / Syncing...','tag-blue');return;}
+        if(!snap.exists()){cloudEnabled=false;setDashboardLocked(true);setCloudBadge('⚠️ 云端账本不存在','tag-amber');return;}
+        if(!saveFailed){const remote=snap.data();if(Number(remote.ledgerRevision||0)>ledgerRevision&&remote.managerRevision===remote.ledgerRevision){saveFailed=true;setDashboardLocked(true);setCloudBadge('Manager updated store — reload / 店长操作已更新，请刷新','tag-amber');return;}if(remote.paymentConfig&&!snap.metadata.hasPendingWrites){state.paymentConfig=remote.paymentConfig;if(remote.cardFeeConfig)state.cardFeeConfig=remote.cardFeeConfig;if(el('checkoutModal').classList.contains('open')){clearCheckoutConfirmation();renderCheckoutSummary();}}if(remote.paymentPending){state.paymentPending=remote.paymentPending;}else if(state.paymentPending&&!squareBusy){try{const hydrated=await hydrateLedger(targetDoc);if(activeSession!==sessionVersion||!hydrated)return;mergeStateData(hydrated);ledgerRevision=Number(hydrated.ledgerRevision||0);}catch(e){saveFailed=true;setDashboardLocked(true);alert(e.message);return;}}setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');setDashboardLocked(false);renderAll();}
+      },error=>{console.error('Firestore listener error:',error.code);cloudEnabled=false;setCloudBadge('⚠️ 连接异常 / Connection error','tag-amber');setDashboardLocked(true);});
+    }catch(error){
+      console.error('Cloud initialization failed:',error);
+      cloudEnabled=false;initialCloudLoaded=false;hideStartupLoading();
+      if(auth.currentUser)await signOut(auth).catch(console.error);
+      clearSessionData();showLogin('Cloud connection failed: '+(error.code||error.message));
     }
   }
 
@@ -1306,8 +1329,8 @@
       if (!isFirebaseConfigured()) throw new Error('Firebase configuration is missing.');
       const app = initializeApp(FIREBASE_CONFIG);
       auth = getAuth(app); auth.languageCode=L('zh-CN','en');
-      db = initializeFirestore(app, { experimentalForceLongPolling: true });
-      await setPersistence(auth, browserSessionPersistence);
+      db = initializeFirestore(app, {});
+      await setPersistence(auth, browserSessionPersistence); // Default is session-only; merchant may opt into persistent login.
 
       document.getElementById('loginForm').addEventListener('submit', login);
       document.getElementById('businessRegisterForm').addEventListener('submit', registerBusiness);
@@ -1336,6 +1359,7 @@
   }
 
   function showLogin(message = '') {
+    hideStartupLoading();
     document.getElementById('appContainer').hidden = true;
     document.getElementById('staffPortalContainer').hidden = true;
     document.getElementById('loginScreen').hidden = false;
@@ -1374,7 +1398,23 @@
   let loginLang=localStorage.getItem('posLoginLang')==='en'?'en':'zh', loginNotice=null, staffBusy=false;
   const loginEl=id=>document.getElementById(id);
   function notice(zh,en){loginNotice=[zh,en];loginEl('loginError').textContent=L(zh,en);}
-  function paintLogin(){document.documentElement.lang=L('zh-CN','en');document.querySelectorAll('#loginScreen [data-l]').forEach(e=>e.textContent=e.dataset.l.split('|')[loginLang==='zh'?0:1]);document.querySelectorAll('#loginScreen [data-p]').forEach(e=>e.placeholder=e.dataset.p.split('|')[loginLang==='zh'?0:1]);document.querySelectorAll('[data-lang]').forEach(e=>e.classList.toggle('active',e.dataset.lang===loginLang));if(loginNotice)notice(...loginNotice);if(auth)auth.languageCode=L('zh-CN','en');}
+  function paintLogin(){
+    const langIndex = loginLang === 'zh' ? 0 : 1;
+    document.documentElement.lang = L('zh-CN','en');
+    document.querySelectorAll('#loginScreen [data-l]').forEach(node => {
+      const choices = (node.getAttribute('data-l') || '').split('|');
+      const label = choices[langIndex] || choices[0] || '';
+      // Update only the label element's text; do not replace nested controls/icons.
+      node.textContent = label;
+    });
+    document.querySelectorAll('#loginScreen [data-p]').forEach(node => {
+      const choices = (node.getAttribute('data-p') || '').split('|');
+      node.placeholder = choices[langIndex] || choices[0] || '';
+    });
+    document.querySelectorAll('[data-lang]').forEach(node => node.classList.toggle('active', node.dataset.lang === loginLang));
+    if (loginNotice) notice(...loginNotice);
+    if (auth) auth.languageCode = L('zh-CN','en');
+  }
   function switchLoginTab(tab){for(const [id,t] of [['tabAdminLogin','admin'],['tabStaffLogin','staff'],['tabRegisterLogin','register']])loginEl(id).classList.toggle('active',tab===t);loginEl('loginForm').hidden=tab!=='admin';loginEl('staffLoginForm').hidden=tab!=='staff';loginEl('registerPanel').hidden=tab!=='register';notice('','');}
   function authNotice(e){const map={'auth/invalid-phone-number':['手机号格式不正确','Invalid phone number'],'auth/invalid-verification-code':['验证码错误','Incorrect verification code'],'auth/code-expired':['验证码已过期，请重新发送','Code expired. Resend it.'],'auth/too-many-requests':['请求过多，请稍后再试','Too many requests. Try again later.'],'auth/quota-exceeded':['短信额度不足，请检查 Firebase 计费','SMS quota exceeded. Check Firebase billing.'],'auth/operation-not-allowed':['请启用邮箱或 Google 登录','Enable Email or Google sign-in.'],'auth/unauthorized-domain':['请在 Firebase 添加网站授权域名','Add this website to Firebase authorized domains.'],'auth/captcha-check-failed':['人机验证失败，请刷新页面','CAPTCHA failed. Refresh the page.'],'auth/billing-not-enabled':['请启用 Firebase 计费','Enable Firebase billing.'],'auth/invalid-credential':['邮箱或密码错误','Incorrect email or password.'],'auth/network-request-failed':['网络连接失败','Network connection failed.']};const m=map[e.code]||['认证失败','Authentication failed'];notice(m[0]+' ('+(e.code||e.message)+')',m[1]+' ('+(e.code||e.message)+')');}
   /* 第11项：员工手机号自助登录查看自己的排班、状态与业绩 */
@@ -1677,7 +1717,10 @@
     button.textContent = L('登录中…','Signing in…');
     errorBox.textContent = '';
     try {
+      const remember=!!document.getElementById('ownerRemember')?.checked;
+      await setPersistence(auth,remember?browserLocalPersistence:browserSessionPersistence);
       sessionStorage.setItem('posLoginMode','owner');
+      if(remember)localStorage.setItem('posLoginMode','owner');else localStorage.removeItem('posLoginMode');
       await signInWithEmailAndPassword(auth, email, password);
       document.getElementById('loginPassword').value = '';
     } catch (error) {
@@ -1694,6 +1737,7 @@
       setDashboardLocked(true);
       await Promise.race([saveQueue.then(() => true), new Promise(r => setTimeout(() => r(false), 5000))]);
       await signOut(auth);
+      sessionStorage.removeItem('posLoginMode');localStorage.removeItem('posLoginMode');
       clearSessionData();
       showLogin('已退出登录 / Signed out');
       location.reload();
