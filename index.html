@@ -1175,6 +1175,17 @@
     return root;
   }
   async function hydrateLedger(target,onRootReady){
+    const session=sessionVersion;
+    for(let attempt=0;attempt<5;attempt++){
+      if(session!==sessionVersion)throw Error('Session changed during loading');
+      try{return await hydrateLedgerOnce(target,onRootReady);}
+      catch(error){
+        if(error.code!=='ledger-revision-changed'||attempt===4)throw error;
+        await new Promise(resolve=>setTimeout(resolve,300*Math.pow(2,attempt)));
+      }
+    }
+  }
+  async function hydrateLedgerOnce(target,onRootReady){
     // Read the root once, then fetch all manifested documents concurrently.
     // A second root read verifies that no ledger revision changed during hydration.
     const rootSnap=await getDocFromServer(target);
@@ -1210,7 +1221,7 @@
     const verify=await getDocFromServer(target);
     if(!verify.exists())throw Error('Ledger disappeared during loading');
     const latest=verify.data();
-    if(Number(latest.ledgerRevision||0)!==Number(data.ledgerRevision||0))throw Error('门店数据在加载期间发生变化，请刷新后重试 / Store data changed while loading. Please retry.');
+    if(Number(latest.ledgerRevision||0)!==Number(data.ledgerRevision||0)){const error=Error('门店数据持续变化，请关闭其他收银页面后重试 / Store data keeps changing. Close other POS tabs and retry.');error.code='ledger-revision-changed';throw error;}
     return data;
   }
   function getCloudPayload() {
@@ -1320,7 +1331,7 @@
       console.error('Cloud initialization failed:',error);
       cloudEnabled=false;initialCloudLoaded=false;hideStartupLoading();
       if(auth.currentUser)await signOut(auth).catch(console.error);
-      clearSessionData();showLogin('Cloud connection failed: '+(error.code||error.message));
+      clearSessionData();showLogin('Cloud connection failed: '+(error.message||error.code));
     }
   }
 
