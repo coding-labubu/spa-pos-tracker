@@ -2584,31 +2584,98 @@
     psPreview();
     sqDeviceAction('refresh');
   }
-  function psPreview(){const mode=el('psFeeMode').value,v=Math.max(0,Number(el('psFeeValue').value)||0);el('psFeeField').hidden=mode==='off';el('psFeePreview').textContent='$'+(100+(mode==='off'?0:v)).toFixed(2);el('psModeHint').textContent=el('psSquare').checked?'自动收款 / Square Terminal':'手动收款 / External terminal';}
+  function psPreview(){const mode=el('psFeeMode').value,v=Math.max(0,Number(el('psFeeValue').value)||0);el('psFeeField').hidden=mode==='off';el('psFeePreview').textContent='$'+(100+(mode==='off'?0:v)).toFixed(2);el('psModeHint').textContent=el('psSquare').checked?'自动收款 / Square Terminal':'Square 已关闭：结账直接记账 / Square off: checkout records directly';}
   window.psPreview=psPreview;
   async function saveSquareToggle(input){
-    const previous=squareEnabled(), enabled=input.checked, session=sessionVersion;
-    const status=el('psSaveStatus');
-    const report=(msg)=>{if(status?.isConnected)status.textContent=msg;};
-    if(squareSettingsSaving||!legacyOwner()||state.paymentPending||squareBusy||saveFailed||!initialCloudLoaded||!cloudEnabled){input.checked=previous;psPreview();return alert('当前无法修改 Square 设置 / Settings unavailable');}
-    if(enabled&&!methodEnabled('银行卡')){input.checked=previous;psPreview();return alert('请先启用银行卡并保存支付方式 / Enable and save card payments first');}
-    if(!enabled&&!confirm('关闭自动收款后，银行卡须通过独立刷卡机收款。继续？ / Disable automatic Terminal payments?')){input.checked=previous;psPreview();return;}
-    squareSettingsSaving=true;input.disabled=true;report('正在保存 / Saving…');
-    let changed=false;
-    try{
-      if(enabled)await squareCall('/locations');
-      await saveQueue;
-      if(session!==sessionVersion||!legacyOwner()||state.paymentPending||squareBusy||saveFailed)throw Error('会话或支付状态已变化 / Session or payment changed');
-      state.paymentConfig={...state.paymentConfig,squareEnabled:enabled};changed=true;
-      clearCheckoutConfirmation();addAudit('Square 自动收款',enabled?'Enabled':'Disabled');
-      if(!await saveState())throw Error('云端未确认保存 / Cloud save not confirmed');
-      if(session!==sessionVersion)return;
+    const previous = !input.checked;
+    const enabled = !!input.checked;
+    const session = sessionVersion;
+    const status = el('psSaveStatus');
+    const report = (msg) => { if (status?.isConnected) status.textContent = msg; };
+    const withTimeout = (promise, ms, message) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error(message)), ms))
+    ]);
+
+    if (squareSettingsSaving || !legacyOwner() || state.paymentPending || squareBusy ||
+        saveFailed || !initialCloudLoaded || !cloudEnabled) {
+      input.checked = previous;
+      psPreview();
+      return alert('当前无法修改 Square 设置 / Settings unavailable');
+    }
+    if (enabled && !methodEnabled('银行卡')) {
+      input.checked = previous;
+      psPreview();
+      return alert('请先启用银行卡并保存支付方式 / Enable and save card payments first');
+    }
+    if (!enabled && !confirm('关闭 Square 后，银行卡结账将只做手动收款记录，不再发送到 Square Terminal。继续？ / Turn off Square Terminal and record card payments manually?')) {
+      input.checked = previous;
+      psPreview();
+      return;
+    }
+
+    squareSettingsSaving = true;
+    input.disabled = true;
+    report('正在保存 Square 设置… / Saving Square settings…');
+    let changed = false;
+    let timedOut = false;
+
+    try {
+      // Only enabling Square needs a live Square API check. Turning it off must
+      // never call Square; saveState already serializes behind any prior cloud write.
+      if (enabled) {
+        await withTimeout(
+          squareCall('/locations'),
+          20000,
+          '连接 Square 超时，请检查网络后重试 / Square connection timed out'
+        );
+      }
+
+      if (session !== sessionVersion || !legacyOwner() || state.paymentPending ||
+          squareBusy || saveFailed) {
+        throw new Error('会话或支付状态已变化 / Session or payment changed');
+      }
+
+      state.paymentConfig = { ...state.paymentConfig, squareEnabled: enabled };
+      changed = true;
+      clearCheckoutConfirmation();
+      addAudit('Square 自动收款', enabled ? 'Enabled' : 'Disabled');
+
+      const savePromise = saveState();
+      const saved = await withTimeout(
+        savePromise,
+        30000,
+        '云端保存超过30秒仍未返回。保存结果尚未确认，请刷新页面核对后再操作。 / Cloud save timed out after 30 seconds. The result is unknown; refresh and verify before retrying.'
+      );
+
+      if (!saved) throw new Error('云端未确认保存 / Cloud save not confirmed');
+      if (session !== sessionVersion) return;
+
       report('已保存至云端 / Saved to cloud');
-    }catch(e){
-      if(session===sessionVersion){if(changed)state.paymentConfig={...state.paymentConfig,squareEnabled:previous};report('保存失败，请刷新核对 / Save failed; refresh to verify');alert(e.message);}
-    }finally{
-      squareSettingsSaving=false;
-      if(session===sessionVersion){if(input.isConnected){input.checked=squareEnabled();input.disabled=false;psPreview();}if(el('checkoutModal').classList.contains('open'))renderCheckoutSummary();}
+    } catch (e) {
+      timedOut = /timed out|超过30秒|超时/i.test(String(e?.message || e));
+      if (session === sessionVersion) {
+        // A timeout means the Firestore request may still finish in the background.
+        // Keep the selected value in memory and explicitly tell the owner to verify.
+        if (!timedOut && changed) {
+          state.paymentConfig = { ...state.paymentConfig, squareEnabled: previous };
+          input.checked = previous;
+        }
+        report(timedOut
+          ? '保存超时，云端结果待确认 / Save timed out; cloud result unknown'
+          : '保存失败，请刷新核对 / Save failed; refresh to verify');
+        alert(e?.message || '保存失败 / Save failed');
+      }
+    } finally {
+      squareSettingsSaving = false;
+      if (session === sessionVersion && input.isConnected) {
+        input.disabled = false;
+        if (!timedOut) input.checked = squareEnabled();
+        psPreview();
+      }
+      if (session === sessionVersion && el('checkoutModal')?.classList.contains('open')) {
+        renderCheckoutSummary();
+      }
     }
   }
   window.saveSquareToggle=saveSquareToggle;
