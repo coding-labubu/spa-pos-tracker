@@ -3391,8 +3391,9 @@
     let bellNeeded = false;
     for(const t of state.timers)if(!state.dispatchRecords?.[t.id])trackTimer(t);
 
+    const pendingTimerIds = new Set((state.paymentPending?.cart || []).map(it => String(it.timerId)));
     const html = state.timers.map(t => {
-      if(state.paymentPending?.cart.some(it=>it.timerId===t.id))return `<div class="timer-box"><strong>${escapeHTML(t.staffName)} · ${escapeHTML(t.serviceName)}</strong><span>支付处理中 / Payment pending</span><button onclick="squareRecover()">查询支付</button></div>`;
+      if(pendingTimerIds.has(String(t.id)))return `<div class="timer-box" data-timer-id="${escapeHTML(t.id)}" data-payment-pending="true"><strong>${escapeHTML(t.staffName)} · ${escapeHTML(t.serviceName)}</strong><span>支付处理中 / Payment pending</span><button onclick="squareRecover()">查询支付</button></div>`;
       const remMs = t.endTime - now;
       const isDone = remMs <= 0;
       if (isDone && !t.bellPlayed) { t.bellPlayed = true; t.status = 'done'; bellNeeded = true; }
@@ -3435,7 +3436,7 @@
     }).join('');
 
     const grid = document.getElementById('timerGrid');
-    const key = JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.endTime,t.checked,t.earlyEndedAt]));
+    const key = JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,pendingTimerIds.has(String(t.id))]));
     if (timerMarkupKey !== key || !grid.children.length) {
       const drafts = new Map([...grid.querySelectorAll('input[id]')].map(el => [el.id, el.value]));
       const focused = grid.contains(document.activeElement) ? document.activeElement.id : '';
@@ -3445,17 +3446,25 @@
       if (focused) document.getElementById(focused)?.focus();
     }
     // 每秒只更新倒计时与状态，不重建输入框。
-    [...grid.querySelectorAll('.timer-box')].forEach((box, i) => {
-      const t = state.timers[i];
+    const timersById = new Map(state.timers.map(t => [String(t.id), t]));
+    [...grid.querySelectorAll('.timer-box')].forEach(box => {
+      if (box.dataset.paymentPending === 'true') return;
+      const t = timersById.get(box.dataset.timerId);
+      if (!t) return;
+      const clock = box.querySelector('.timer-clock');
+      if (!clock) return;
       const remaining = Math.max(0, Math.floor((t.endTime - now) / 1000));
       const done = t.endTime <= now;
-      box.querySelector('.timer-clock').textContent = `${String(Math.floor(remaining / 60)).padStart(2,'0')}:${String(remaining % 60).padStart(2,'0')}`;
+      clock.textContent = `${String(Math.floor(remaining / 60)).padStart(2,'0')}:${String(remaining % 60).padStart(2,'0')}`;
       box.classList.toggle('done', done);
       box.classList.toggle('warning', !done && remaining <= 300);
       const badge = box.querySelector('label + .tag');
-      badge.className = `tag ${done ? 'tag-green' : 'tag-blue'}`;
-      badge.textContent = t.earlyEndedAt ? `提前结束 · ${t.durationMins}分钟` : done ? '已到点' : '计时中';
-      box.querySelector('.early-end-btn').disabled = done;
+      if (badge) {
+        badge.className = `tag ${done ? 'tag-green' : 'tag-blue'}`;
+        badge.textContent = t.earlyEndedAt ? `提前结束 · ${t.durationMins}分钟` : done ? '已到点' : '计时中';
+      }
+      const earlyEnd = box.querySelector('.early-end-btn');
+      if (earlyEnd) earlyEnd.disabled = done;
     });
     document.getElementById('activeTimerCount').textContent = `${state.timers.length} 进行中`;
 
