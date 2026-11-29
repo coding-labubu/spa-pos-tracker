@@ -2507,9 +2507,26 @@
       commission: calcCommission(srv, totalPrice),
       duration: t.durationMins || 0,
       timerId: t.id,
+      groupId: t.resourceGroup || t.groupId || '',
       earlyEnded: !!t.earlyEndedAt
     };
   }
+
+  // One-click checkout for services created by the same group-start operation.
+  // Only completed/early-ended services are included; running services remain unpaid.
+  function openGroupCheckout(groupId) {
+    if (!groupId) return alert('该服务没有合并开工组编号');
+    const groupTimers = state.timers.filter(t =>
+      String(t.resourceGroup || t.groupId || '') === String(groupId)
+    );
+    const completed = groupTimers.filter(t =>
+      t.earlyEndedAt || Number(t.endTime) <= Date.now() || t.status === 'done'
+    );
+    if (!completed.length) return alert('同组服务尚无已完成项目，请服务结束后再结账');
+    checkoutCart = completed.map(buildCartItemFromTimer);
+    showCheckoutModal();
+  }
+  window.openGroupCheckout = openGroupCheckout;
 
   function openDirectServiceCheckout(serviceId) {
     if (!state.selectedStaffId) return alert('请先选择「当前技师」');
@@ -3182,6 +3199,7 @@
           serviceEnd: item.timerId ? Math.min(state.timers.find(t=>t.id===item.timerId)?.endTime ?? baseTs, baseTs) : null,
           checkoutAt: baseTs, memberId: member?.id ?? null, memberName: member?.name ?? null,
           historyServiceName: item.serviceName, historyVersion: 1,
+          groupId: item.groupId || '',
           staffId: item.staffId,
           staffName: item.staffName,
           serviceId: item.serviceId,
@@ -3210,6 +3228,7 @@
           serviceEnd: item.timerId ? Math.min(state.timers.find(t=>t.id===item.timerId)?.endTime ?? baseTs, baseTs) : null,
           checkoutAt: baseTs, memberId: member?.id ?? null, memberName: member?.name ?? null,
           historyServiceName: item.serviceName, historyVersion: 1,
+            groupId: item.groupId || '',
             staffId: item.staffId,
             staffName: item.staffName,
             serviceId: item.serviceId,
@@ -3893,7 +3912,8 @@
           <div class="inline-inputs">
             <input type="number" id="extMins_${t.id}" min="1" step="1" placeholder="加钟(分)" style="width:88px; padding:4px 7px;" />
             <button class="btn-outline btn-sm" onclick="extendTimerCustom('${t.id}')" ${t.earlyEndedAt ? 'disabled' : ''}>⏱️ 加钟</button>
-            <button class="btn-success btn-sm" style="margin-left:auto;" onclick="openTimerCheckout('${t.id}')">结账</button>
+            <button class="btn-success btn-sm" style="margin-left:auto;" onclick="openTimerCheckout('${t.id}')">单独结账</button>
+            ${t.resourceGroup ? `<button class="btn-purple btn-sm" onclick="openGroupCheckout('${escapeHTML(t.resourceGroup)}')">同组结账</button>` : ''}
           </div>
           <div class="inline-inputs">
             <input type="number" id="extraAmt_${t.id}" min="0.01" step="0.01" placeholder="加钱($)" style="width:88px; padding:4px 7px;" />
@@ -3907,7 +3927,7 @@
     }).join('');
 
     const grid = document.getElementById('timerGrid');
-    const key = JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,pendingTimerIds.has(String(t.id))]));
+    const key = JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',pendingTimerIds.has(String(t.id))]));
     if (timerMarkupKey !== key || !grid.children.length) {
       const drafts = new Map([...grid.querySelectorAll('input[id]')].map(el => [el.id, el.value]));
       const focused = grid.contains(document.activeElement) ? document.activeElement.id : '';
@@ -4397,7 +4417,7 @@
     switchLoginTab, staffAuth, staffReset, inviteStaff, refreshStaffPortal, logoutStaffPortal, setStaffTab, setStaffPeriod, syncStaffAccounts, toggleStaffAccess,
     logout, toggleLang, closeModal, toggleSound, playBell, toggleTouch, changeScale, toggleTheme,
     openPayslipModal, exportCSV, exportJSON, importJSON, openAuditModal, openResetModal,
-    toggleSelectAllTimers, openMergedCheckout, setTipType, addTip, addQuickTip,
+    toggleSelectAllTimers, openMergedCheckout, openGroupCheckout, setTipType, addTip, addQuickTip,
     setSfPay, addServiceFee, setPeriod, clearStaffFilter, saveEmployee, editEmployee, deleteEmployee,
     updateCommLabel, saveService, editService, deleteService, completeCheckout, completeSplitCheckout,
     selectCheckoutMethod, beginSelectedCheckout, clearCheckoutConfirmation, commitCheckoutConfirmation, toggleCustomCheckout, setInlineCheckoutAmount, addSplitRow, updateSplitHint, resetData, configureCardFee, customCheckoutAmount,
