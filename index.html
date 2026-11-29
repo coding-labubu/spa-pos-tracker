@@ -1288,9 +1288,14 @@
       if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw Error('Invalid operational manifest: '+key);
       for(const id of ids)tasks.push({kind:'live',key,id,ref:opRef(key,id)});
     }
-    const results=new Array(tasks.length);let cursor=0;
-    const worker=async()=>{while(true){const index=cursor++;if(index>=tasks.length)return;const task=tasks[index];const snap=await getDocFromServer(task.ref);if(!snap.exists())throw Error('Missing '+(task.kind==='employee'?'employee':'operational')+' record: '+(task.key||task.group)+'/'+task.id);const row=snap.data();if(task.kind==='employee'){if(row.id!==task.id)throw Error('Invalid employee record: '+task.id);}else if(row.id!==task.id||'r_'+encodeURIComponent(row.key)!==task.id)throw Error('Invalid operational record: '+task.key+'/'+task.id);results[index]=row;}};
-    await Promise.all(Array.from({length:Math.min(30,Math.max(1,tasks.length))},worker));
+    const buckets=new Map();
+    for(const t of tasks){const group=t.kind==='employee'?t.group:liveGroups[t.key];if(!buckets.has(group))buckets.set(group,[]);buckets.get(group).push(t);}
+    const rowsByGroup=new Map(await Promise.all([...buckets.keys()].map(async group=>{
+      const snap=await getDocsFromServer(collection(db,'businesses',activeStoreCode,group));
+      return [group,new Map(snap.docs.map(d=>[d.id,d.data()]))];
+    })));
+    const results=tasks.map(t=>{const row=rowsByGroup.get(t.kind==='employee'?t.group:liveGroups[t.key])?.get(t.id);
+      if(!row||row.id!==t.id||(t.kind==='live'&&'r_'+encodeURIComponent(row.key)!==t.id)){const e=Error('Manifest changed during collection read');e.code='ledger-revision-changed';throw e;}return row;});
     const employeesById=new Map(),liveRowsByKey=new Map();
     for(let i=0;i<tasks.length;i++){const t=tasks[i],row=results[i];if(t.kind==='employee'){const current=employeesById.get(t.id)||{};Object.assign(current,row);employeesById.set(t.id,current);}else{if(!liveRowsByKey.has(t.key))liveRowsByKey.set(t.key,new Map());liveRowsByKey.get(t.key).set(t.id,row);}}
     if(data.employeeSchema===1)data.employees=(data.employeeIds||[]).map(id=>{const e=employeesById.get(id);if(!e||!e.name)throw Error('Incomplete employee record: '+id);return e;});
@@ -1313,7 +1318,7 @@
   window.addEventListener('beforeunload', e=>{if(cloudDirty||savePendingCount){e.preventDefault();e.returnValue='';}});
   document.getElementById('cloudStatusBadge').addEventListener('click',()=>{
     const d=document.createElement('dialog');const title=document.createElement('h3');title.textContent='云端同步诊断 / Sync diagnostics';d.append(title);
-    const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify({online:navigator.onLine,connected:cloudEnabled,pending:savePendingCount,dirty:cloudDirty,revision:ledgerRevision,error:lastCloudSaveError?.code||lastCloudSaveError?.message||null,paymentPending:!!state.paymentPending,remoteRefreshRunning,confirmedStartBusy,refreshMs:syncMetrics.refreshMs,recentOperations:syncMetrics.operations},null,2);d.append(pre);
+    const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify({online:navigator.onLine,connected:cloudEnabled,pending:savePendingCount,dirty:cloudDirty,revision:ledgerRevision,error:lastCloudSaveError?.code||lastCloudSaveError?.message||null,paymentPending:!!state.paymentPending,remoteRefreshRunning,confirmedStartBusy,refreshMs:syncMetrics.refreshMs,recentOperations:syncMetrics.operations,collectionListeners:hotSync?.metrics||{}},null,2);d.append(pre);
     const retry=document.createElement('button');retry.textContent='重新同步 / Retry';retry.disabled=!!(savePendingCount||state.paymentPending||squareBusy);retry.onclick=async()=>{retry.disabled=true;if(cloudDirty)await saveState();else await refreshCloudFromServer();d.close();};d.append(retry);
     const close=document.createElement('button');close.textContent='关闭 / Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
   });
@@ -1405,6 +1410,7 @@
       if (activeSession !== sessionVersion) return;
       savePendingCount = Math.max(0, savePendingCount - 1);
       if (savePendingCount === 0) queuedSaveSnapshot = null;
+      flushHotSync();
       if (savePendingCount === 0 && remoteRefreshRequested && activeSession === sessionVersion && !cloudDirty) {
         remoteRefreshRequested = false;
         queueMicrotask(() => refreshCloudFromServer(activeSession));
@@ -1413,13 +1419,32 @@
     return saveQueue;
   }
 
+  let hotSync=null;
+  function flushHotSync(){
+    const h=hotSync;if(!h||h.session!==sessionVersion||confirmedStartBusy||cloudDirty||savePendingCount||squareBusy)return;
+    if(h.applied===h.generation)return;
+    h.applied=h.generation;
+    let changed=false;
+    for(const key of ['timers','dispatchRecords']){
+      const rows=h.rows.get(key);if(!rows||!h.pending?.has(key))continue;
+      const valid=[...rows.values()].filter(r=>key!=='timers'||!h.cancelled.has(r.id));
+      const value=key==='timers'?valid.map(r=>r.record):Object.fromEntries(valid.map(r=>[r.key,r.record]));
+      if(!syncEqual(state[key],value)){if(key==='timers'){const ids=new Set(value.map(t=>t.id));for(const t of state.timers)if(!ids.has(t.id))invalidateTimerCheckout(t.id);}state[key]=syncClone(value);changed=true;}
+      if(lastSyncedState)lastSyncedState[key]=syncClone(value);
+    }
+    if(h.cancelled.size){const removed=state.timers.filter(t=>h.cancelled.has('r_'+encodeURIComponent(t.id)));if(removed.length){for(const t of removed)invalidateTimerCheckout(t.id);state.timers=state.timers.filter(t=>!removed.includes(t));if(lastSyncedState)lastSyncedState.timers=lastSyncedState.timers.filter(t=>!h.cancelled.has('r_'+encodeURIComponent(t.id)));changed=true;}}
+    h.pending?.clear();
+    if(changed){renderTimers();renderDispatch();renderResources();}
+  }
   async function refreshCloudFromServer(expectedSession=sessionVersion) {
     if (confirmedStartBusy || remoteRefreshRunning || expectedSession !== sessionVersion || !cloudEnabled || !initialCloudLoaded || cloudDirty) {
-      if (savePendingCount > 0) remoteRefreshRequested = true;
+      remoteRefreshRequested = true;
       return;
     }
     if (savePendingCount > 0) { remoteRefreshRequested = true; return; }
     remoteRefreshRunning = true;
+    remoteRefreshRequested=false;
+    const hotGeneration=hotSync?.generation;
     const refreshStarted=performance.now(), refreshRevision=ledgerRevision;
     try {
       const latest = await hydrateLedger(cloudDocRef);
@@ -1428,14 +1453,14 @@
         return;
       }
       const revision = Number(latest.ledgerRevision || 0);
-      if (revision >= lastHydratedRevision && revision >= ledgerRevision && refreshRevision <= revision) {
+      if (revision >= lastHydratedRevision && revision >= ledgerRevision && refreshRevision <= revision && hotGeneration===hotSync?.generation) {
         isApplyingRemote = true;
         try { mergeStateData(latest); }
         finally { isApplyingRemote = false; }
         setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
         setDashboardLocked(false);
         renderAll();
-      }
+      } else remoteRefreshRequested=true;
     } catch (error) {
       console.error('Remote refresh failed:', error.code, error.message);
       if (expectedSession === sessionVersion) {
@@ -1446,6 +1471,7 @@
     } finally {
       remoteRefreshRunning = false;
       syncMetrics.refreshMs=Math.round(performance.now()-refreshStarted);
+      if(expectedSession===sessionVersion){flushHotSync();if(remoteRefreshRequested&&!cloudDirty&&!savePendingCount&&!confirmedStartBusy&&navigator.onLine)setTimeout(()=>refreshCloudFromServer(expectedSession),250); }
     }
   }
 
@@ -1513,15 +1539,21 @@
       setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
       hideStartupLoading();
 
-      const stopTimers=onSnapshot(collection(db,'businesses',activeStoreCode,'activeSessions'),{includeMetadataChanges:true},snap=>{
-        if(activeSession!==sessionVersion||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
-        if(confirmedStartBusy||cloudDirty||savePendingCount){remoteRefreshRequested=true;return;}
-        const timers=snap.docs.map(d=>d.data().record);
-        if(timers.some(t=>!t||!t.id))return;
-        state.timers=syncClone(timers);
-        if(lastSyncedState)lastSyncedState.timers=syncClone(timers);
-        renderAll();
-      },error=>{lastCloudSaveError=error;});
+      const h=hotSync={session:activeSession,rows:new Map(),cancelled:new Set(),generation:0,metrics:{}};
+      const stops=[];
+      for(const [key,group] of [['timers','activeSessions'],['dispatchRecords','dispatchRecords'],['cancelled','cancelledSessions']]){
+        let initialized=false;
+        stops.push(onSnapshot(collection(db,'businesses',activeStoreCode,group),{includeMetadataChanges:true},snap=>{
+          if(activeSession!==sessionVersion||hotSync!==h||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+          const started=performance.now();
+          const changes=initialized?snap.docChanges():snap.docs.map(doc=>({type:'added',doc}));
+          initialized=true;if(!changes.length)return;
+          if(key==='cancelled'){for(const c of changes)if(c.type!=='removed')h.cancelled.add(c.doc.id);}
+          else {const rows=h.rows.get(key)||new Map();for(const c of changes){if(c.type==='removed')rows.delete(c.doc.id);else {const r=c.doc.data();if(r.id===c.doc.id&&r.record)rows.set(c.doc.id,r);}}h.rows.set(key,rows);}
+          h.pending??=new Set();h.pending.add(key);if(key==='cancelled')h.pending.add('timers');h.generation++;h.metrics[key]={at:new Date().toISOString(),changes:changes.length,applyMs:Math.round(performance.now()-started)};
+          flushHotSync();
+        },error=>{lastCloudSaveError=error;h.metrics[key]={error:error.code||error.message};}));
+      }
       const stopRoot = onSnapshot(targetDoc, {includeMetadataChanges:true}, async snap => {
         if (activeSession !== sessionVersion || !currentUser) return;
         if (snap.metadata.hasPendingWrites) {
@@ -1564,7 +1596,7 @@
         setCloudBadge('☁️ 连接暂时中断，正在重连 / Reconnecting...', 'tag-amber');
         scheduleCloudRetry();
       });
-      unsubscribeCloud=()=>{stopRoot();stopTimers();};
+      unsubscribeCloud=()=>{stopRoot();stops.forEach(stop=>stop());if(hotSync===h)hotSync=null;};
     } catch (error) {
       console.error('Cloud initialization failed:', error);
       cloudEnabled = false;
@@ -1898,6 +1930,12 @@
         const index=reads.findIndex(x=>x.type==='op'&&x.key==='timers'&&x.id===id);
         if(index<0 || !snaps[index].exists() || blocked.has(id)){
           const e=Error('Session already removed or changed');e.code='session-not-active';throw e;
+        }
+      }
+      for(let i=0;i<reads.length;i++){
+        const item=reads[i];if(item.type!=='op'||item.key!=='timers'||item.desired)continue;
+        if(!snaps[i].exists()||blocked.has(item.id)||!syncEqual(snaps[i].data().record,item.base?.record)){
+          const e=Error('Service changed or already removed; reload before checkout or cancellation');e.code='session-conflict';throw e;
         }
       }
       const writes = [], resolvedRecords = new Map();
@@ -2416,9 +2454,9 @@
       if(session!==sessionVersion)return false;
       hideStartupLoading();
       logCritical(kind,result.ok?'confirmed':'failed',started,result.error);
-      if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});}
+      if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});hotSync?.pending?.clear();}
       else {lastCloudSaveError=result.error;setCloudBadge('⚠️ 开钟未确认 / Start not confirmed','tag-amber');}
-      renderAll();
+      flushHotSync();renderAll();
       if(navigator.onLine){remoteRefreshRequested=true;refreshCloudFromServer(session);}
       return !!result.ok;
     };
@@ -3433,6 +3471,11 @@
     if(!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded || !cloudEnabled || p.signature!==checkoutSignature()){clearCheckoutConfirmation();return alert('结账信息或云端状态已变化，请重新核对');}
     if (squareBusy || state.paymentPending || localStorage.getItem(squarePendingKey)) return alert('存在未核对 Square 支付，请先查状态 / Reconcile pending payment');
     if(p.payments.some(x=>!methodEnabled(x.method))||(tipTotal()>0&&!methodEnabled(el('coTipMethod').value)))return alert('支付方式已停用');
+    try{
+      const ids=[...new Set(checkoutCart.map(x=>x.timerId).filter(Boolean))];
+      await Promise.all(ids.map(async id=>{const rid='r_'+encodeURIComponent(id);const [live,marker]=await Promise.all([getDocFromServer(opRef('timers',rid)),getDocFromServer(doc(db,'businesses',activeStoreCode,'cancelledSessions',rid))]);if(!live.exists()||marker.exists())throw Error('服务已取消或结账 / Service already removed');}));
+    }catch(e){clearCheckoutConfirmation();return alert('无法确认服务状态 / Cannot verify service: '+e.message);}
+    if(pendingCheckout!==p||p.signature!==checkoutSignature())return alert('结账信息已变化 / Checkout changed');
     const hasCard=p.payments.some(x=>x.method==='银行卡')||(tipTotal()>0&&el('coTipMethod').value==='银行卡');
     if(hasCard&&squareEnabled())return squareCheckout(p);
     // Square is disabled: record the selected tender directly without showing
