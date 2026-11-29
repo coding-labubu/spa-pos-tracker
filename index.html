@@ -1111,7 +1111,10 @@
   let initialCloudLoaded = false;
   let isApplyingRemote = false;
   let saveQueue = Promise.resolve();
-  let saveFailed = false;
+  let cloudDirty = false;
+  let cloudRetryTimer = null;
+  let cloudRetryAttempt = 0;
+  let lastCloudSaveError = null;
   let sessionVersion = 0;
 
   function isFirebaseConfigured() {
@@ -1143,6 +1146,41 @@
     if (a === undefined || b === undefined) return a === b;
     try { return JSON.stringify(a) === JSON.stringify(b); }
     catch { return false; }
+  }
+
+  // Three-way merge: preserve independent edits from both devices.
+  // When both devices changed the same scalar field, the value already committed
+  // in Firestore wins. This avoids overwriting another device's latest value.
+  function mergeConcurrentValue(base, local, remote) {
+    if (syncEqual(local, base)) return remote;
+    if (syncEqual(remote, base)) return local;
+    if (syncEqual(local, remote)) return local;
+    const plain = v => v && typeof v === 'object' && !Array.isArray(v) &&
+      (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+    if (plain(base) || plain(local) || plain(remote)) {
+      const b = plain(base) ? base : {}, l = plain(local) ? local : {}, r = plain(remote) ? remote : {};
+      const out = {};
+      for (const key of new Set([...Object.keys(b), ...Object.keys(l), ...Object.keys(r)])) {
+        const value = mergeConcurrentValue(b[key], l[key], r[key]);
+        if (value !== undefined) out[key] = value;
+      }
+      return out;
+    }
+    if (Array.isArray(base) || Array.isArray(local) || Array.isArray(remote)) {
+      const b = Array.isArray(base) ? base : [], l = Array.isArray(local) ? local : [], r = Array.isArray(remote) ? remote : [];
+      const keyOf = v => v && typeof v === 'object'
+        ? String(v.id ?? v.storageId ?? v.code ?? v.giftCode ?? v.sessionId ?? JSON.stringify(v))
+        : JSON.stringify(v);
+      const bm = new Map(b.map(v => [keyOf(v), v])), lm = new Map(l.map(v => [keyOf(v), v])), rm = new Map(r.map(v => [keyOf(v), v]));
+      const out = [];
+      for (const key of new Set([...bm.keys(), ...lm.keys(), ...rm.keys()])) {
+        const value = mergeConcurrentValue(bm.get(key), lm.get(key), rm.get(key));
+        if (value !== undefined) out.push(value);
+      }
+      return out;
+    }
+    // Same scalar changed on both devices: retain Firestore's committed value.
+    return remote;
   }
   function recordMapFor(payload, key) {
     const value = key === 'resources' ? (payload.resources ?? resDefaults()) : payload[key];
@@ -1287,43 +1325,73 @@
     document.getElementById(id).classList.remove('open');
   }
 
+  function isRetryableCloudError(error) {
+    const code = String(error?.code || '');
+    if (['permission-denied','unauthenticated','invalid-argument','failed-precondition',
+         'ledger-schema-not-ready','payment-lock-conflict'].includes(code)) return false;
+    return !code || ['unavailable','deadline-exceeded','aborted','resource-exhausted',
+      'internal','unknown','cancelled','record-conflict','root-field-conflict'].includes(code) ||
+      /network|offline|timeout|temporar|changed remotely/i.test(String(error?.message||''));
+  }
+
+  function scheduleCloudRetry() {
+    if (cloudRetryTimer || !cloudDirty || !navigator.onLine || !cloudEnabled || !initialCloudLoaded) return;
+    const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(cloudRetryAttempt, 5)));
+    cloudRetryAttempt++;
+    cloudRetryTimer = setTimeout(() => {
+      cloudRetryTimer = null;
+      if (!cloudDirty || !navigator.onLine || !cloudEnabled || !initialCloudLoaded) return;
+      saveState();
+    }, delay);
+  }
+
   function saveState() {
-    if(state.paymentPending && !finalizingKey)return Promise.resolve(false);
-    if (!currentUser || currentUser.uid !== ADMIN_UID || !cloudEnabled || !cloudDocRef || !initialCloudLoaded || isApplyingRemote || saveFailed) {
-      return Promise.resolve(false);
-    }
+    if (!currentUser || currentUser.uid !== ADMIN_UID || !cloudEnabled || !cloudDocRef ||
+        !initialCloudLoaded || isApplyingRemote) return Promise.resolve(false);
+
     const payload = getCloudPayload();
-    const baseSnapshot = queuedSaveSnapshot ? syncClone(queuedSaveSnapshot) : (lastSyncedState ? syncClone(lastSyncedState) : null);
+    const baseSnapshot = queuedSaveSnapshot ? syncClone(queuedSaveSnapshot) :
+      (lastSyncedState ? syncClone(lastSyncedState) : null);
     queuedSaveSnapshot = syncClone(payload);
     const targetDoc = cloudDocRef;
     const activeSession = sessionVersion;
     savePendingCount++;
-    setCloudBadge('☁️ 同步中 / Saving...', 'tag-blue');
+    cloudDirty = true;
+    setCloudBadge('☁️ 正在同步 / Syncing...', 'tag-blue');
 
-    const task = saveQueue
-      .catch(err => console.error('Previous save failed:', err))
-      .then(async () => {
-        if (activeSession !== sessionVersion || !currentUser || saveFailed) return false;
+    const task = saveQueue.catch(err => console.error('Previous save task:', err)).then(async () => {
+      if (activeSession !== sessionVersion || !currentUser) return false;
+      let lastError = null;
+      for (let attempt = 0; attempt < 5; attempt++) {
         try {
           await publishLedger(targetDoc, payload, baseSnapshot);
-          if (activeSession === sessionVersion) setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
+          if (activeSession !== sessionVersion) return false;
+          cloudDirty = false;
+          cloudRetryAttempt = 0;
+          lastCloudSaveError = null;
+          if (cloudRetryTimer) { clearTimeout(cloudRetryTimer); cloudRetryTimer = null; }
+          setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
           return true;
         } catch (error) {
-          console.error('Firestore write failed:', error.code, error.message);
-          if (activeSession === sessionVersion) {
-            saveFailed = true;
-            setCloudBadge('⚠️ 保存失败 / Save failed', 'tag-amber');
-            setDashboardLocked(true);
-            const conflict = error.code === 'record-conflict' || error.code === 'root-field-conflict';
-            alert((conflict ? '同一笔资料已被另一台设备修改，请先刷新并核对 / This record was changed on another device. Reload and review.' : '保存失败 / Cloud save failed. 请导出 JSON 备份。') + '\n' + (error.code||'local-validation') + '\n' + error.message);
-          }
-          return false;
+          lastError = error;
+          console.warn('Cloud save attempt failed:', error.code || 'unknown', error.message);
+          if (!isRetryableCloudError(error) || attempt === 4) break;
+          await new Promise(resolve => setTimeout(resolve, Math.min(4000, 400 * Math.pow(2, attempt))));
         }
-      });
+      }
+      if (activeSession === sessionVersion) {
+        cloudDirty = true;
+        lastCloudSaveError = lastError;
+        setCloudBadge('☁️ 同步待恢复 / Sync queued', 'tag-amber');
+        scheduleCloudRetry();
+      }
+      return false;
+    });
+
     saveQueue = task.finally(() => {
       savePendingCount = Math.max(0, savePendingCount - 1);
       if (savePendingCount === 0) queuedSaveSnapshot = null;
-      if (savePendingCount === 0 && remoteRefreshRequested && activeSession === sessionVersion) {
+      if (savePendingCount === 0 && remoteRefreshRequested && activeSession === sessionVersion && !cloudDirty) {
         remoteRefreshRequested = false;
         queueMicrotask(() => refreshCloudFromServer(activeSession));
       }
@@ -1332,7 +1400,7 @@
   }
 
   async function refreshCloudFromServer(expectedSession=sessionVersion) {
-    if (remoteRefreshRunning || expectedSession !== sessionVersion || !cloudEnabled || !initialCloudLoaded || saveFailed) {
+    if (remoteRefreshRunning || expectedSession !== sessionVersion || !cloudEnabled || !initialCloudLoaded || cloudDirty) {
       if (savePendingCount > 0) remoteRefreshRequested = true;
       return;
     }
@@ -1356,7 +1424,9 @@
     } catch (error) {
       console.error('Remote refresh failed:', error.code, error.message);
       if (expectedSession === sessionVersion) {
-        setCloudBadge('⚠️ 同步延迟 / Sync delayed', 'tag-amber');
+        setCloudBadge('☁️ 同步延迟，正在自动重试 / Sync delayed; retrying', 'tag-amber');
+        cloudDirty = cloudDirty || savePendingCount > 0;
+        if (cloudDirty) scheduleCloudRetry();
       }
     } finally {
       remoteRefreshRunning = false;
@@ -1382,56 +1452,113 @@
     showLogin('正在验证门店并连接云端 / Verifying business and connecting...');
     setCloudBadge('☁️ 正在连接 / Connecting...', 'tag-blue');
     try {
-      let loaded=await hydrateLedger(targetDoc,()=>{if(activeSession!==sessionVersion)return;showDashboard();setStartupLoading('正在安全加载门店数据…','Loading employees, services, appointments and financial records');setCloudBadge('☁️ 正在加载门店数据 / Loading store data...','tag-blue');});
-      if(activeSession!==sessionVersion)return;
-      if(loaded){
-        mergeStateData(loaded);ledgerRevision=Number(loaded.ledgerRevision||0);
-        if((loaded.employeeSchema!==1||loaded.operationalSchema!==1||loaded.financialSchema!==1)&&!loaded.paymentPending){
-          if(!confirm("Migrate employee, operational and financial records to live collections? Verify backup and close other POS tabs first. / 迁移资料？请先备份并关闭其他页面。")){await signOut(auth);return;}
-          await publishLedger(targetDoc,getCloudPayload());
-        }
-        state.role='boss';
-      }else{
-        const confirmed=confirm('No cloud ledger was found. Create a new empty store ledger?');
-        if(!confirmed){await signOut(auth);return;}
-        state=structuredClone(EMPTY_STATE);
-        if(!legacyOwner()){state.paymentConfig.squareEnabled=false;state.resources=[];}
-        state.role='boss';ledgerRevision=0;await publishLedger(targetDoc,getCloudPayload());
+      let loaded = await hydrateLedger(targetDoc, () => {
+        if (activeSession !== sessionVersion) return;
+        showDashboard();
+        setStartupLoading('正在安全加载门店数据…','Loading employees, services, appointments and financial records');
+        setCloudBadge('☁️ 正在加载门店数据 / Loading store data...','tag-blue');
+      });
+      if (activeSession !== sessionVersion) return;
+
+      if (!loaded) {
+        const confirmed = confirm('No cloud ledger was found. Create a new empty store ledger?');
+        if (!confirmed) { await signOut(auth); return; }
+        state = structuredClone(EMPTY_STATE);
+        if (!legacyOwner()) { state.paymentConfig.squareEnabled = false; state.resources = []; }
+        state.role = 'boss';
+        ledgerRevision = 0;
+      } else {
+        mergeStateData(loaded);
+        ledgerRevision = Number(loaded.ledgerRevision || 0);
       }
-      if(activeSession!==sessionVersion)return;
-      cloudEnabled=true;initialCloudLoaded=true;
+      // Migrate old data once. Concurrent devices can safely observe that another
+      // device already migrated and continue with the verified live schema.
+      loaded = await ensureLiveLedgerSchema(targetDoc);
+
+      if (activeSession !== sessionVersion) return;
+      if (!loaded || loaded.employeeSchema !== 1 ||
+          loaded.operationalSchema !== 1 || loaded.financialSchema !== 1) {
+        throw Error('Cloud data migration could not be verified');
+      }
+      mergeStateData(loaded);
+      ledgerRevision = Number(loaded.ledgerRevision || 0);
+      lastHydratedRevision = ledgerRevision;
+      lastSyncedState = syncClone(state);
+      queuedSaveSnapshot = null;
+      cloudDirty = false;
+      cloudRetryAttempt = 0;
+      state.role = 'boss';
+
+      cloudEnabled = true;
+      initialCloudLoaded = true;
       showDashboard();
       setStartupLoading('正在整理门店工作台…','Preparing your business dashboard');
       initializeDashboard();
       setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
       hideStartupLoading();
-      unsubscribeCloud=onSnapshot(targetDoc,{includeMetadataChanges:true},async snap=>{
-        if(activeSession!==sessionVersion||!currentUser)return;
-        if(snap.metadata.hasPendingWrites){setCloudBadge('☁️ 等待同步 / Sync pending','tag-blue');return;}
-        if(snap.metadata.fromCache){if(!navigator.onLine){setCloudBadge('⚠️ 离线 / Offline','tag-amber');setDashboardLocked(true);}else setCloudBadge('☁️ 同步中 / Syncing...','tag-blue');return;}
-        if(!snap.exists()){cloudEnabled=false;setDashboardLocked(true);setCloudBadge('⚠️ 云端账本不存在','tag-amber');return;}
-        if(!saveFailed){
-          const remote=snap.data();
-          if(remote.paymentPending){state.paymentPending=remote.paymentPending;}
-          else if(state.paymentPending&&!squareBusy){remoteRefreshRequested=true;}
-          const remoteRevision=Number(remote.ledgerRevision||0);
-          if(remoteRevision>lastHydratedRevision){
-            if(savePendingCount>0){remoteRefreshRequested=true;setCloudBadge('☁️ 其他设备有新更新，等待本机保存完成 / Remote update queued','tag-blue');}
-            else await refreshCloudFromServer(activeSession);
-          }else{
-            if(remote.paymentConfig&&!snap.metadata.hasPendingWrites){state.paymentConfig=remote.paymentConfig;if(remote.cardFeeConfig)state.cardFeeConfig=remote.cardFeeConfig;if(el('checkoutModal').classList.contains('open')){clearCheckoutConfirmation();renderCheckoutSummary();}}
-            setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
-            setDashboardLocked(false);
-          }
+
+      unsubscribeCloud = onSnapshot(targetDoc, {includeMetadataChanges:true}, async snap => {
+        if (activeSession !== sessionVersion || !currentUser) return;
+        if (snap.metadata.hasPendingWrites) {
+          setCloudBadge('☁️ 正在提交 / Syncing...', 'tag-blue');
+          return;
         }
-      },error=>{console.error('Firestore listener error:',error.code);cloudEnabled=false;setCloudBadge('⚠️ 连接异常 / Connection error','tag-amber');setDashboardLocked(true);});
-    }catch(error){
-      console.error('Cloud initialization failed:',error);
-      cloudEnabled=false;initialCloudLoaded=false;hideStartupLoading();
-      if(auth.currentUser)await signOut(auth).catch(console.error);
-      clearSessionData();showLogin('Cloud connection failed: '+(error.message||error.code));
+        if (snap.metadata.fromCache) {
+          setCloudBadge(navigator.onLine ? '☁️ 正在连接云端 / Reconnecting...' : '☁️ 离线，等待自动同步 / Offline queue', 'tag-amber');
+          return;
+        }
+        if (!snap.exists()) {
+          setCloudBadge('⚠️ 云端账本不可用 / Cloud ledger unavailable', 'tag-amber');
+          return;
+        }
+        const remote = snap.data();
+        if (remote.paymentPending) state.paymentPending = remote.paymentPending;
+        else if (state.paymentPending && !squareBusy) remoteRefreshRequested = true;
+        const remoteRevision = Number(remote.ledgerRevision || 0);
+        if (remoteRevision > lastHydratedRevision) {
+          if (savePendingCount > 0 || cloudDirty) {
+            remoteRefreshRequested = true;
+            setCloudBadge('☁️ 正在合并其他设备更新 / Merging updates...', 'tag-blue');
+          } else {
+            await refreshCloudFromServer(activeSession);
+          }
+        } else {
+          if (remote.paymentConfig) {
+            state.paymentConfig = remote.paymentConfig;
+            if (remote.cardFeeConfig) state.cardFeeConfig = remote.cardFeeConfig;
+            if (el('checkoutModal').classList.contains('open')) {
+              clearCheckoutConfirmation();
+              renderCheckoutSummary();
+            }
+          }
+          if (!cloudDirty) setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
+          setDashboardLocked(false);
+        }
+      }, error => {
+        console.error('Firestore listener error:', error.code, error.message);
+        setCloudBadge('☁️ 连接暂时中断，正在重连 / Reconnecting...', 'tag-amber');
+        scheduleCloudRetry();
+      });
+    } catch (error) {
+      console.error('Cloud initialization failed:', error);
+      cloudEnabled = false;
+      initialCloudLoaded = false;
+      hideStartupLoading();
+      if (auth.currentUser) await signOut(auth).catch(console.error);
+      clearSessionData();
+      showLogin('Cloud connection failed: ' + (error.message || error.code));
     }
   }
+
+  window.addEventListener('online', () => {
+    if (!currentUser || !cloudEnabled || !initialCloudLoaded) return;
+    setCloudBadge('☁️ 网络已恢复，正在同步 / Reconnected; syncing...', 'tag-blue');
+    if (cloudDirty) scheduleCloudRetry();
+    else refreshCloudFromServer(sessionVersion);
+  });
+  window.addEventListener('offline', () => {
+    if (currentUser && cloudEnabled) setCloudBadge('☁️ 离线，等待自动同步 / Offline queue', 'tag-amber');
+  });
 
   async function initFirebaseSync() {
     try {
@@ -1494,7 +1621,8 @@
     cloudEnabled = false;
     initialCloudLoaded = false;
     isApplyingRemote = false;
-    saveFailed = false;
+    cloudDirty = false; cloudRetryAttempt = 0; lastCloudSaveError = null;
+    if (cloudRetryTimer) { clearTimeout(cloudRetryTimer); cloudRetryTimer = null; }
     currentUser = null; ADMIN_UID=null; activeStoreCode='COMFIGLOW';
     cloudDocRef = null;
     checkoutCart = [];
@@ -1576,7 +1704,7 @@
     if(projectionWrites.length+removals.length+employees.length*3>450)throw Error("Too many staff projections for atomic save");
     await runTransaction(db, async tx=>{
       const snap=await tx.get(target); const old=snap.data()||{};
-      if(Number(old.ledgerRevision||0)!==ledgerRevision)throw Error('Ledger changed; reload before saving');
+      if(Number(old.ledgerRevision||0)!==ledgerRevision){const err=Error('Ledger changed; reload before saving');err.code='ledger-revision-changed';throw err;}
       if(old.paymentPending && old.paymentPending.key!==payload.paymentPending?.key && old.paymentPending.key!==finalizingKey)throw Error('Payment locked');
       if(old.paymentPending && !finalizingKey)throw Error('Payment pending; reconcile first');
       // All reads precede writes. Compare records so unchanged operations are not rewritten.
@@ -1621,13 +1749,50 @@
 
   }
 
+  async function ensureLiveLedgerSchema(target) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const latest = await hydrateLedger(target);
+      if (latest && latest.employeeSchema === 1 &&
+          latest.operationalSchema === 1 && latest.financialSchema === 1) return latest;
+      if (latest) {
+        mergeStateData(latest);
+        ledgerRevision = Number(latest.ledgerRevision || 0);
+        if (latest.paymentPending) {
+          const err = Error('A checkout is still being reconciled; migration will resume after it completes.');
+          err.code = 'payment-lock-conflict';
+          throw err;
+        }
+      }
+      try {
+        await publishLedgerLegacy(target, getCloudPayload());
+        const migrated = await hydrateLedger(target);
+        if (migrated && migrated.employeeSchema === 1 &&
+            migrated.operationalSchema === 1 && migrated.financialSchema === 1) return migrated;
+      } catch (error) {
+        if (/Ledger changed; reload before saving/i.test(error.message || '') ||
+            error.code === 'ledger-revision-changed') {
+          await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+          continue;
+        }
+        throw error;
+      }
+    }
+    const err = Error('Unable to verify the live ledger schema after migration retries.');
+    err.code = 'ledger-schema-not-ready';
+    throw err;
+  }
+
   // Concurrent publisher: merge only records changed since this device's last
   // hydrated snapshot. Firestore transaction retries serialize manifest updates,
   // while unrelated records from other devices are retained.
   async function publishLedger(target, payload, baseSnapshot) {
     const schemasReady = !!baseSnapshot && baseSnapshot.employeeSchema === 1 &&
       baseSnapshot.operationalSchema === 1 && baseSnapshot.financialSchema === 1;
-    if (!schemasReady) return publishLedgerLegacy(target, payload);
+    if (!schemasReady) {
+      const err = Error('Cloud ledger migration has not completed');
+      err.code = 'ledger-schema-not-ready';
+      throw err;
+    }
 
     const base = rootSyncFields(baseSnapshot);
     const desired = rootSyncFields(payload);
@@ -1658,9 +1823,18 @@
       const rootSnap = await tx.get(target);
       if (!rootSnap.exists()) throw Error('Cloud ledger missing');
       const latest = rootSnap.data() || {};
-      if (latest.paymentPending && latest.paymentPending.key !== payload.paymentPending?.key && latest.paymentPending.key !== finalizingKey)
-        throw Error('Payment locked by another device');
-      if (latest.paymentPending && !finalizingKey) throw Error('Payment pending; reconcile first');
+      if (payload.paymentPending && latest.paymentPending &&
+          latest.paymentPending.key !== payload.paymentPending.key &&
+          latest.paymentPending.key !== finalizingKey) {
+        const err = Error('Another checkout is currently being finalized');
+        err.code = 'payment-lock-conflict';
+        throw err;
+      }
+      if (finalizingKey && latest.paymentPending?.key !== finalizingKey) {
+        const err = Error('Square checkout lock no longer matches this transaction');
+        err.code = 'payment-lock-conflict';
+        throw err;
+      }
 
       const reads = [];
       for (const [key, group] of Object.entries(changedOps)) {
@@ -1677,24 +1851,22 @@
         const expected=item.base?.record ?? item.base;
         const wanted=item.desired?.record ?? item.desired;
         if (syncEqual(actual,wanted)) continue; // another retry/device already applied the same result
+        let resolvedWanted = wanted;
         if (!syncEqual(actual,expected)) {
-          const err=Error(item.type==='op'
-            ? `记录 ${item.key}/${item.id} 已在另一台设备修改，未覆盖远端数据 / Record changed remotely`
-            : `员工 ${item.id} 的资料已在另一台设备修改 / Employee changed remotely`);
-          err.code='record-conflict'; throw err;
+          resolvedWanted = mergeConcurrentValue(expected, wanted, actual);
+          if (syncEqual(actual, resolvedWanted)) continue;
         }
-        writes.push({item,ref:item.ref,wanted});
+        writes.push({item,ref:item.ref,wanted:resolvedWanted});
       }
 
       const rootPatch = {};
       for (const key of changedRoot) {
         const remoteValue=latest[key], baseValue=base[key], wanted=desired[key];
         if (syncEqual(remoteValue,wanted)) continue;
-        if (!syncEqual(remoteValue,baseValue)) {
-          const err=Error(`设置项 ${key} 已在另一台设备修改，请刷新后重试 / Setting changed remotely: ${key}`);
-          err.code='root-field-conflict'; throw err;
-        }
-        rootPatch[key] = wanted === undefined ? null : wanted;
+        const resolved = syncEqual(remoteValue,baseValue)
+          ? wanted
+          : mergeConcurrentValue(baseValue, wanted, remoteValue);
+        if (!syncEqual(remoteValue, resolved)) rootPatch[key] = resolved === undefined ? null : resolved;
       }
       if (!syncEqual(baseSnapshot.auditLogs || [], payload.auditLogs || [])) {
         rootPatch.auditLogs = auditDelta(baseSnapshot.auditLogs, payload.auditLogs, latest.auditLogs);
@@ -1771,7 +1943,7 @@
   // V2.2 migration preview: immutable, owner-only generations; legacy ledger remains authoritative.
   let migrationBusy=false;
   async function previewDatabaseMigration(){
-    if(migrationBusy || !currentUser || currentUser.uid!==ADMIN_UID || !cloudEnabled || !initialCloudLoaded || saveFailed)return;
+    if(migrationBusy || !currentUser || currentUser.uid!==ADMIN_UID || !cloudEnabled || !initialCloudLoaded)return;
     if(!confirm('Create an owner-only migration snapshot? The live ledger will remain unchanged. / 创建迁移快照？现有账本不变。'))return;
     migrationBusy=true;
     const version=sessionVersion, target=cloudDocRef, uid=currentUser.uid;
@@ -1827,7 +1999,7 @@
       for(const [title,items] of permissionCatalog){const section=document.createElement('div');section.className='account-panel';const heading=document.createElement('h3');heading.textContent=title;section.append(heading);for(const [key,label] of items){const row=document.createElement('label');row.className='account-row';const name=document.createElement('span');name.textContent=label;row.append(name);const select=document.createElement('select');select.dataset.permission=key;select.setAttribute('aria-label',label);if(individual)select.add(new Option('Inherit / 继承','inherit'));select.add(new Option('Allow / 允许','allow'));select.add(new Option('Deny / 禁止','deny'));select.value=individual?(typeof e?.permissionOverrides?.[key]==='boolean'?(e.permissionOverrides[key]?'allow':'deny'):'inherit'):(rolePermissions(state,role.value).includes(key)?'allow':'deny');row.append(select);section.append(row);}fields.append(section);}}
     scope.onchange=role.onchange=employee.onchange=draw;draw();
     document.getElementById('permReset').onclick=()=>{for(const x of fields.querySelectorAll('select'))x.value=scope.value==='employee'?'inherit':permissionDefaults[role.value].includes(x.dataset.permission)?'allow':'deny';};
-    document.getElementById('permSave').onclick=async()=>{if(permissionBusy||currentUser?.uid!==ADMIN_UID||state.paymentPending||saveFailed)return alert('Cannot save now / 暂无法保存');const individual=scope.value==='employee', e=state.employees.find(x=>x.id===employee.value), r=role.value;if(individual&&!e)return;const previous=structuredClone(individual?e.permissionOverrides??{}:state.rolePermissions??{}), values=[...fields.querySelectorAll('select')];if(!confirm('Apply shared access changes? / 确认修改共享权限？'))return;permissionBusy=true;document.getElementById('permSave').disabled=true;scope.disabled=role.disabled=employee.disabled=true;for(const x of values)x.disabled=true;
+    document.getElementById('permSave').onclick=async()=>{if(permissionBusy||currentUser?.uid!==ADMIN_UID||state.paymentPending)return alert('Cannot save now / 暂无法保存');const individual=scope.value==='employee', e=state.employees.find(x=>x.id===employee.value), r=role.value;if(individual&&!e)return;const previous=structuredClone(individual?e.permissionOverrides??{}:state.rolePermissions??{}), values=[...fields.querySelectorAll('select')];if(!confirm('Apply shared access changes? / 确认修改共享权限？'))return;permissionBusy=true;document.getElementById('permSave').disabled=true;scope.disabled=role.disabled=employee.disabled=true;for(const x of values)x.disabled=true;
       if(individual)e.permissionOverrides=Object.fromEntries(values.filter(x=>x.value!=='inherit').map(x=>[x.dataset.permission,x.value==='allow']));else state.rolePermissions={...(state.rolePermissions||{}),[r]:values.filter(x=>x.value==='allow').map(x=>x.dataset.permission)};
       addAudit('Permission settings changed',JSON.stringify({actor:currentUser.uid,target:individual?e.id:r,before:previous,after:individual?e.permissionOverrides:state.rolePermissions[r]}));const ok=await saveState();permissionBusy=false;if(!ok){if(individual)e.permissionOverrides=previous;else state.rolePermissions=previous;alert('Permissions not confirmed; reload before retrying / 保存未确认，请刷新');return;}alert('Permissions saved / 权限已保存');openPermissionsCenter();};
   }
@@ -2245,7 +2417,7 @@
 
   function canEditTimer() {
     if(state.paymentPending || squareBusy)return false;
-    return currentUser?.uid === ADMIN_UID && cloudEnabled && initialCloudLoaded && !saveFailed && navigator.onLine;
+    return currentUser?.uid === ADMIN_UID && cloudEnabled && initialCloudLoaded && navigator.onLine;
   }
 
   function changeTimerCancelPin() {
@@ -2817,7 +2989,7 @@
     ]);
 
     if (squareSettingsSaving || !legacyOwner() || state.paymentPending || squareBusy ||
-        saveFailed || !initialCloudLoaded || !cloudEnabled) {
+        !initialCloudLoaded || !cloudEnabled) {
       input.checked = previous;
       psPreview();
       return alert('当前无法修改 Square 设置 / Settings unavailable');
@@ -2851,7 +3023,7 @@
       }
 
       if (session !== sessionVersion || !legacyOwner() || state.paymentPending ||
-          squareBusy || saveFailed) {
+          squareBusy) {
         throw new Error('会话或支付状态已变化 / Session or payment changed');
       }
 
@@ -2900,7 +3072,7 @@
   window.saveSquareToggle=saveSquareToggle;
   async function savePaymentSettings(){
     if(squareSettingsSaving)return alert("正在保存 Square 设置，请稍候 / Saving Square settings");
-    if(currentUser?.uid!==ADMIN_UID||state.paymentPending||squareBusy||saveFailed||!initialCloudLoaded)return alert('当前无法修改支付设置');
+    if(currentUser?.uid!==ADMIN_UID||state.paymentPending||squareBusy||!initialCloudLoaded)return alert('当前无法修改支付设置');
     const methods=Object.fromEntries(paymentMethods.map((m,i)=>[m,el('psM'+i).checked]));
     if(!Object.values(methods).some(Boolean))return alert('至少启用一种支付方式');
     const enabled=squareEnabled();
@@ -2928,7 +3100,7 @@
   }
 
   function confirmManualFee(method,amount){
-    if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded||saveFailed||state.paymentPending||squareBusy||!methodEnabled(method)) {alert('当前无法收款或支付方式已关闭');return null;}
+    if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded||state.paymentPending||squareBusy||!methodEnabled(method)) {alert('当前无法收款或支付方式已关闭');return null;}
     const fee=cardFeeFor({method,amount});
     if(!confirm(`原金额 / Subtotal $${amount.toFixed(2)}\n服务费 / Service Fee $${fee.toFixed(2)}\n实收 / Total $${(amount+fee).toFixed(2)}\n确认已实际收款？ / Confirm payment received${method==='银行卡'?' (external terminal, no automatic charge)':''}`))return null;
     return fee;
@@ -2944,7 +3116,7 @@
 
   function confirmCheckoutPayments(payments) {
     if(squareSettingsSaving)return alert("正在保存 Square 设置，请稍候 / Saving Square settings");
-    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || !cloudEnabled || saveFailed) return alert('云端不可用，无法结账');
+    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || !cloudEnabled) return alert('云端不可用，无法结账');
     if (!(checkoutCart.length||purchaseGifts.length) || checkoutCart.some(it => it.timerId && !state.timers.some(t => t.id === it.timerId))) return alert('服务已变更，请重新打开结账');
     if(payments.some(p=>!methodEnabled(p.method))||(tipTotal()>0&&!methodEnabled(el("coTipMethod").value)))return alert("支付方式已停用");
     if(!validTips())return alert("小费金额无效"); const gifts=payments.filter(p=>p.method==='礼品卡');
@@ -2965,7 +3137,7 @@
   async function commitCheckoutConfirmation(){
     if(squareSettingsSaving)return alert("正在保存 Square 设置，请稍候 / Saving Square settings");
     const p=pendingCheckout;if(!p)return;
-    if(!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded || !cloudEnabled || saveFailed || p.signature!==checkoutSignature()){clearCheckoutConfirmation();return alert('结账信息或云端状态已变化，请重新核对');}
+    if(!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded || !cloudEnabled || p.signature!==checkoutSignature()){clearCheckoutConfirmation();return alert('结账信息或云端状态已变化，请重新核对');}
     if (squareBusy || state.paymentPending || localStorage.getItem(squarePendingKey)) return alert('存在未核对 Square 支付，请先查状态 / Reconcile pending payment');
     if(p.payments.some(x=>!methodEnabled(x.method))||(tipTotal()>0&&!methodEnabled(el('coTipMethod').value)))return alert('支付方式已停用');
     const hasCard=p.payments.some(x=>x.method==='银行卡')||(tipTotal()>0&&el('coTipMethod').value==='银行卡');
@@ -4017,7 +4189,7 @@
   }
 
   async function importJSON(event) {
-    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || saveFailed) return alert('Cloud access is unavailable.');
+    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded) return alert('Cloud access is unavailable.');
     const file = event.target.files[0];
     if (!file) return;
     if (!confirm('Restoring this backup will replace your cloud records. Continue?')) { event.target.value = ''; return; }
@@ -4211,7 +4383,7 @@
     <strong>全部礼卡 / All cards</strong><div class="inline-inputs"><input placeholder="搜索编号" oninput="filterGiftRows()" id="gsSearch"><select id="gsFilter" onchange="filterGiftRows()"><option value="">全部类型</option><option value="paper">纸质</option><option value="digital">电子</option></select></div><div style="overflow:auto"><table><thead><tr><th>日期</th><th>类型</th><th>编号</th><th>面值</th><th>余额 / 状态</th><th>实收</th><th>支付</th><th>备注</th></tr></thead><tbody>${rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr class="gift-record" data-code="${e(x.giftCode||'')}" data-type="${e(x.giftType||'')}"><td>${e(x.date)}</td><td>${x.giftType==='paper'?'纸质':x.giftType==='digital'?'电子':'未分类'}</td><td>${e(x.giftCode||'—')}</td><td>${x.giftFace==null?'—':'$'+Number(x.giftFace).toFixed(2)}</td><td>${x.giftFace==null?'未核实':giftBalance(x)>0?'$'+giftBalance(x).toFixed(2):'已核销'}</td><td>$${Number(x.amount).toFixed(2)}</td><td>${e(x.payMethod)}</td><td>${e(x.note||'')} ${x.giftCode?`<button onclick="giftHistory('${e(x.id)}')">核销记录</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">暂无记录</td></tr>'}</tbody></table></div>`);
     el('gsFace').addEventListener('input',()=>{el('gsAmount').value=el('gsFace').value;});
   }
-  async function recordGiftSale(event){event.preventDefault();if(currentUser?.uid!==ADMIN_UID||saveFailed||!initialCloudLoaded)return alert('请先确认管理员登录及云端同步状态');const historical=el('gsHistorical').checked,kind=el('gsKind').value,service=el('gsService').value,remaining=Number(el('gsBalance').value);const code=el('gsCode').value.trim(),face=Number(el('gsFace').value),amount=historical?0:Number(el('gsAmount').value),date=el('gsDate').value;if(kind==='service'&&!service)return alert('请选择项目');if(historical&&(!el('gsBalance').value||remaining<0||remaining>face))return alert('请核实历史余额');if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face<=0||(!historical&&amount<=0))return alert('请输入有效信息');if(state.serviceFees.some(x=>x.giftCode&&x.giftCode.toLowerCase()===code.toLowerCase()))return alert('编号已存在，请勿重复登记');const method=el('gsPay').value;if(!methodEnabled(method)||state.paymentPending||squareBusy)return alert('当前无法收款');const serviceFee=cardFeeFor({method,amount});const signature=JSON.stringify([code,face,amount,date,method,serviceFee,el('gsType').value,el('gsNote').value,historical,remaining,kind,service,el('gsBuyer').value,el('gsPhone').value,el('gsEmail').value]);const form=event.target;if(form.dataset.confirm!==signature){form.dataset.confirm=signature;el('gsReview').innerHTML=`<div class="co-summary"><div><span>礼卡面值</span><b>$${face.toFixed(2)}</b></div><div><span>销售金额</span><b>$${amount.toFixed(2)}</b></div><div><span>服务费</span><b>$${serviceFee.toFixed(2)}</b></div><div class="co-total"><span>实收</span><span>$${(amount+serviceFee).toFixed(2)}</span></div></div><p>请确认已实际收款；银行卡为独立终端收款，不会自动扣款。</p>`;form.querySelector('button').textContent='确认已收款并发行礼卡';return;}if(!historical)recordManualFee(serviceFee,date,'礼卡 '+code);const btn=event.target.querySelector('button');btn.disabled=true;state.serviceFees.push({id:'sf_gift_'+crypto.randomUUID(),category:historical?'历史礼卡补录':'销售礼卡',date,payMethod:historical?'历史补录':el('gsPay').value,giftKind:kind,giftServiceId:service,giftBuyer:el('gsBuyer').value,giftPhone:el('gsPhone').value,giftEmail:el('gsEmail').value,giftRedemptions:historical&&remaining<face?[{amount:+(face-remaining).toFixed(2),date,note:'历史已使用金额'}]:[],amount:+amount.toFixed(2),giftFace:+face.toFixed(2),giftType:el('gsType').value,giftCode:code,note:el('gsNote').value.trim()});addAudit('登记礼卡销售',code);const ok=await saveState();renderAll();giftStats();if(!ok)alert('云端保存未确认，请检查同步状态，勿重复登记');}
+  async function recordGiftSale(event){event.preventDefault();if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return alert('请先确认管理员登录及云端同步状态');const historical=el('gsHistorical').checked,kind=el('gsKind').value,service=el('gsService').value,remaining=Number(el('gsBalance').value);const code=el('gsCode').value.trim(),face=Number(el('gsFace').value),amount=historical?0:Number(el('gsAmount').value),date=el('gsDate').value;if(kind==='service'&&!service)return alert('请选择项目');if(historical&&(!el('gsBalance').value||remaining<0||remaining>face))return alert('请核实历史余额');if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face<=0||(!historical&&amount<=0))return alert('请输入有效信息');if(state.serviceFees.some(x=>x.giftCode&&x.giftCode.toLowerCase()===code.toLowerCase()))return alert('编号已存在，请勿重复登记');const method=el('gsPay').value;if(!methodEnabled(method)||state.paymentPending||squareBusy)return alert('当前无法收款');const serviceFee=cardFeeFor({method,amount});const signature=JSON.stringify([code,face,amount,date,method,serviceFee,el('gsType').value,el('gsNote').value,historical,remaining,kind,service,el('gsBuyer').value,el('gsPhone').value,el('gsEmail').value]);const form=event.target;if(form.dataset.confirm!==signature){form.dataset.confirm=signature;el('gsReview').innerHTML=`<div class="co-summary"><div><span>礼卡面值</span><b>$${face.toFixed(2)}</b></div><div><span>销售金额</span><b>$${amount.toFixed(2)}</b></div><div><span>服务费</span><b>$${serviceFee.toFixed(2)}</b></div><div class="co-total"><span>实收</span><span>$${(amount+serviceFee).toFixed(2)}</span></div></div><p>请确认已实际收款；银行卡为独立终端收款，不会自动扣款。</p>`;form.querySelector('button').textContent='确认已收款并发行礼卡';return;}if(!historical)recordManualFee(serviceFee,date,'礼卡 '+code);const btn=event.target.querySelector('button');btn.disabled=true;state.serviceFees.push({id:'sf_gift_'+crypto.randomUUID(),category:historical?'历史礼卡补录':'销售礼卡',date,payMethod:historical?'历史补录':el('gsPay').value,giftKind:kind,giftServiceId:service,giftBuyer:el('gsBuyer').value,giftPhone:el('gsPhone').value,giftEmail:el('gsEmail').value,giftRedemptions:historical&&remaining<face?[{amount:+(face-remaining).toFixed(2),date,note:'历史已使用金额'}]:[],amount:+amount.toFixed(2),giftFace:+face.toFixed(2),giftType:el('gsType').value,giftCode:code,note:el('gsNote').value.trim()});addAudit('登记礼卡销售',code);const ok=await saveState();renderAll();giftStats();if(!ok)alert('云端保存未确认，请检查同步状态，勿重复登记');}
   function saveGiftURL(){const v=el('giftURL').value.trim();if(v&&!/^https:\/\//i.test(v))return alert('请输入 HTTPS 链接');state.giftURL=v;saveState();giftStats();}
   window.filterGiftRows=()=>{const q=el('gsSearch').value.toLowerCase(),t=el('gsFilter').value;document.querySelectorAll('.gift-record').forEach(r=>r.hidden=!r.dataset.code.toLowerCase().includes(q)||(!!t&&r.dataset.type!==t));};
   window.giftHistory=id=>{const g=state.serviceFees.find(x=>x.id===id);if(!g)return;showExtra('礼卡核销记录',`<p>${escapeHTML(g.giftCode)} · $${giftBalance(g).toFixed(2)}</p>${(g.giftRedemptions||[]).map(r=>`<p>${escapeHTML(r.date||'')} · $${Number(r.amount).toFixed(2)} · ${escapeHTML((r.items||[]).map(i=>i.serviceName+' / '+i.staffName).join(', ')||r.note||'')}</p>`).join('')||'暂无核销'}<button onclick="giftStats()">返回</button>`);};
@@ -4239,7 +4411,7 @@
   });
 
   setInterval(() => {
-    if (currentUser && currentUser.uid === ADMIN_UID && initialCloudLoaded && cloudEnabled && !saveFailed) {
+    if (currentUser && currentUser.uid === ADMIN_UID && initialCloudLoaded && cloudEnabled) {
       const d=todayStr();if(window.lastStoreDay&&window.lastStoreDay!==d){for(const id of ["entryDate","statDate"])if(el(id).value===window.lastStoreDay)el(id).value=d;renderAll();}window.lastStoreDay=d;
       renderTimers(); renderDispatch(); renderResources();
     }
@@ -4296,7 +4468,7 @@
   const sqMsg=m=>{el('squareStatus').textContent=m;sqTrace('Square status: '+m);};
   async function squareDiagnostics(){
     sqTrace('--- Diagnostics / 连接诊断 ---');
-    sqTrace('Owner: '+legacyOwner()+' | Automatic: '+squareEnabled()+' | Cloud ready: '+(initialCloudLoaded&&cloudEnabled&&!saveFailed));
+    sqTrace('Owner: '+legacyOwner()+' | Automatic: '+squareEnabled()+' | Cloud ready: '+(initialCloudLoaded&&cloudEnabled));
     try{const d=(await getDocFromServer(cloudDocRef)).data();sqTrace('Firestore read OK; revision '+d.ledgerRevision+'; pending '+Boolean(d.paymentPending)+'; schema '+d.operationalSchema+'/'+d.financialSchema);}catch(e){sqTrace('Firestore read failed: '+e.message);}
     const cloud=await sqShowCloud(el('sqCloudInfo'));sqTrace('Production cloud binding: '+(cloud.ok?(cloud.data?.deviceId||'No bound device'):'Unavailable'));
     try{const d=await squareCall('/device');sqTrace('Environment '+d.environment+'; device '+(d.deviceId||'UNBOUND')+'; source '+d.source+'; location match '+d.locationMatches);const l=await squareCall('/locations');sqTrace('Merchant location exists: '+Boolean(l.locations?.some(x=>x.id===d.locationId)));if(d.environment!=='production'||!d.deviceId||!d.locationMatches)throw Error('Production device configuration required');if(squareBusy||state.paymentPending)throw Error('Pending checkout: recover first; ping skipped');const j=await squareCall('/ping',{});const id=j.action?.id;if(!id)throw Error('No ping action ID');for(let i=0;i<12;i++){const r=await squareCall('/ping-status',{id});const status=r.action?.status;sqTrace('Terminal PING: '+status);if(status==='COMPLETED'||status==='CANCELED'||status==='FAILED')return;await new Promise(r=>setTimeout(r,2000));}sqTrace('PING not acknowledged within test window; connectivity unconfirmed');}catch(e){sqTrace('Diagnostic stopped: '+e.message);}
@@ -4317,7 +4489,7 @@
     const a={key:crypto.randomUUID(),cents:cardCents,cart:structuredClone(checkoutCart),purchases:structuredClone(purchaseGifts),tips:tipEntries(),tipMethod:el('coTipMethod').value,memberId:el('checkoutMemberSelect').value,date:el('entryDate').value||todayStr(),payments:p.payments,cardFee:p.fee,createdAt:Date.now()};
     if(a.cents<1||a.cents>100000)return alert('金额范围 $0.01–$1000');
     squareBusy=true;
-    try{sqTrace('Waiting for cloud saves / 等待云端同步');await saveQueue; if(saveFailed)throw Error('Cloud save failed');sqTrace('Creating Firebase payment lock / 创建支付锁');
+    try{sqTrace('Waiting for cloud saves / 等待云端同步');await saveQueue; if(cloudDirty)throw Error('Cloud changes are still queued for synchronization');sqTrace('Creating Firebase payment lock / 创建支付锁');
       await runTransaction(db,async tx=>{const snap=await tx.get(cloudDocRef);const d=snap.data();if(d.paymentConfig?.squareEnabled===false)throw Error('Square 已关闭');if(d.paymentPending||Number(d.ledgerRevision||0)!==ledgerRevision)throw Error('存在其他交易或账本已更新，请刷新');
         for(const it of a.cart.filter(x=>x.timerId)){if(d.operationalSchema===1){const rid='r_'+encodeURIComponent(it.timerId);if(!d.operationalIds?.timers?.includes(rid))throw Error('服务已不存在');const t=await tx.get(opRef('timers',rid));if(!t.exists()||t.data().record?.id!==it.timerId)throw Error('服务已不存在');}else if(!d.timers.some(t=>t.id===it.timerId))throw Error('服务已不存在');}
         tx.update(cloudDocRef,{paymentPending:a,ledgerRevision:ledgerRevision+1});});
