@@ -1357,6 +1357,7 @@
   }
 
   function saveState() {
+    if(confirmedStartBusy)return Promise.resolve(false);
     if (!currentUser || currentUser.uid !== ADMIN_UID || !cloudEnabled || !cloudDocRef ||
         !initialCloudLoaded || isApplyingRemote) return Promise.resolve(false);
 
@@ -1413,7 +1414,7 @@
   }
 
   async function refreshCloudFromServer(expectedSession=sessionVersion) {
-    if (remoteRefreshRunning || expectedSession !== sessionVersion || !cloudEnabled || !initialCloudLoaded || cloudDirty) {
+    if (confirmedStartBusy || remoteRefreshRunning || expectedSession !== sessionVersion || !cloudEnabled || !initialCloudLoaded || cloudDirty) {
       if (savePendingCount > 0) remoteRefreshRequested = true;
       return;
     }
@@ -1510,7 +1511,12 @@
       setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
       hideStartupLoading();
 
-      unsubscribeCloud = onSnapshot(targetDoc, {includeMetadataChanges:true}, async snap => {
+      const stopTimers=onSnapshot(collection(db,'businesses',activeStoreCode,'activeSessions'),{includeMetadataChanges:true},snap=>{
+        if(activeSession!==sessionVersion||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+        if(confirmedStartBusy||cloudDirty||savePendingCount){remoteRefreshRequested=true;return;}
+        refreshCloudFromServer(activeSession);
+      },error=>{lastCloudSaveError=error;});
+      const stopRoot = onSnapshot(targetDoc, {includeMetadataChanges:true}, async snap => {
         if (activeSession !== sessionVersion || !currentUser) return;
         if (snap.metadata.hasPendingWrites) {
           setCloudBadge('☁️ 正在提交 / Syncing...', 'tag-blue');
@@ -1552,6 +1558,7 @@
         setCloudBadge('☁️ 连接暂时中断，正在重连 / Reconnecting...', 'tag-amber');
         scheduleCloudRetry();
       });
+      unsubscribeCloud=()=>{stopRoot();stopTimers();};
     } catch (error) {
       console.error('Cloud initialization failed:', error);
       cloudEnabled = false;
@@ -1863,11 +1870,18 @@
       const markerRef=id=>doc(db,'businesses',activeStoreCode,'cancelledSessions',id);
       const markers=await Promise.all(timerChanges.map(x=>tx.get(markerRef(x.id))));
       const blocked=new Set(timerChanges.filter((x,i)=>markers[i].exists()||latest.cancelledTimerIds?.[x.id]).map(x=>x.id));
-      const newTimers=timerChanges.filter(x=>x.desired&&!x.base&&!blocked.has(x.id));
+      const newTimers=timerChanges.filter(x=>x.desired&&(!x.base||!syncEqual(x.base.record.resourcePlan,x.desired.record.resourcePlan)||x.base.record.endTime!==x.desired.record.endTime||x.base.record.staffId!==x.desired.record.staffId));
       if(newTimers.length){
+        const fail=()=>{const e=Error('Employee, appointment or resource already occupied');e.code='occupancy-conflict';throw e;};
         const existing=await Promise.all((latest.operationalIds?.timers||[]).map(id=>tx.get(opRef('timers',id))));
-        const candidates=existing.filter(x=>x.exists()).map(x=>x.data().record).filter(t=>t.endTime>Date.now());
-        for(const item of newTimers){const t=item.desired.record;if(candidates.some(q=>q.id!==t.id&&(q.staffId===t.staffId||(q.resourcePlan||[]).some(a=>(t.resourcePlan||[]).some(b=>a.resourceId===b.resourceId&&a.start<b.end&&b.start<a.end))))){const e=Error('Employee or resource already occupied');e.code='occupancy-conflict';throw e;}candidates.push(t);}
+        const replacing=new Set(newTimers.map(x=>x.id));
+        const candidates=existing.filter(x=>x.exists()).map(x=>x.data().record).filter(t=>!replacing.has(t.id));
+        const resourceDocs=await Promise.all((latest.operationalIds?.resources||[]).map(id=>tx.get(opRef('resources',id))));
+        const resourceMap=new Map(resourceDocs.filter(x=>x.exists()).map(x=>[x.data().record.id,x.data().record]));
+        for(const item of newTimers){const t=item.desired.record;if(blocked.has(item.id))fail();
+          if(candidates.some(q=>q.id!==t.id&&((q.appointmentId&&q.appointmentId===t.appointmentId&&q.resourceGroup!==t.resourceGroup)||(q.endTime>Date.now()&&((q.staffId===t.staffId&&t.endTime>Date.now())||(q.resourcePlan||[]).some(a=>(t.resourcePlan||[]).some(b=>a.start<b.end&&b.start<Math.min(a.end,q.endTime)&&(a.resourceId===b.resourceId||(resourceMap.get(a.resourceId)?.room==='couple'&&resourceMap.get(b.resourceId)?.room==='couple'&&q.resourceGroup!==t.resourceGroup)))))))))fail();
+          candidates.push(t);
+        }
       }
       const writes = [], resolvedRecords = new Map();
       for (let i=0;i<reads.length;i++) {
@@ -2351,7 +2365,25 @@
   function comboMode(mode){const p=pendingResourceStart;if(!p)return;p.mode=mode;p.chair='';p.bed='';renderResources();}
   function comboConfirm(auto=false){const p=pendingResourceStart;if(!p||!isComboPick(p))return;const a=state.appointments.find(x=>x.id===p.appointmentId);if(p.appointmentId&&(!a||a.status!=='已预约')){cancelResourceStart();return alert('预约状态已变化');}if(!auto&&((p.mode!=='bed'&&!p.chair)||(p.mode!=='chair'&&!p.bed)))return alert('请选择完整设备');startServiceTimer(p.serviceId,p.staffId,a,auto?'':(p.mode==='bed'?p.bed:p.chair),p.group,{mode:p.mode||'split',bed:auto?'':p.bed});}
   Object.assign(window,{comboMode,comboConfirm});
-  function startServiceTimer(serviceId, overrideStaffId = null, appointment = null, selectedResource = null, pendingGroup = null, comboOptions = {}) {
+  let confirmedStartBusy=false;
+  async function confirmedStart(mutate){
+    if(confirmedStartBusy||cloudDirty||savePendingCount||remoteRefreshRunning||!canEditTimer()) {alert('云端正在同步，请稍后再开钟 / Wait for cloud synchronization');return false;}
+    confirmedStartBusy=true;const session=sessionVersion, target=cloudDocRef, original=state;
+    let payload,base;
+    try{base=syncClone(lastSyncedState);state=syncClone(original);mutate();payload=syncClone(getCloudPayload());}
+    catch(e){alert(e.message);return false;}
+    finally{state=original;if(!payload)confirmedStartBusy=false;}
+    setStartupLoading('正在确认云端占用…','Confirming staff and resource availability');
+    setCloudBadge('正在确认开钟 / Confirming start','tag-blue');
+    try{
+      await publishLedger(target,payload,base);
+      if(session!==sessionVersion)return false;
+      mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});
+      return true;
+    }catch(e){lastCloudSaveError=e;alert(e.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(e.code||e.message));return false;}
+    finally{confirmedStartBusy=false;if(session===sessionVersion){hideStartupLoading();await refreshCloudFromServer(session);renderAll();}}
+  }
+  async function startServiceTimer(serviceId, overrideStaffId = null, appointment = null, selectedResource = null, pendingGroup = null, comboOptions = {}) {
     const targetStaff = overrideStaffId || state.selectedStaffId;
     if (!targetStaff) return alert('请先选择「当前技师」');
     const srv = state.services.find(s => s.id === serviceId);
@@ -2370,8 +2402,8 @@
     const preferred=selectedResource!==null?selectedResource:(appointment?.resourcePreferred||'');
     const allocation=resAllocate({serviceId,start:now,end:now+mins*60000,group,exclude:appointment?[appointment.id]:[],preferred,comboMode:comboOptions.mode,preferredBed:comboOptions.bed});
     if(allocation.error){renderResources();return alert(allocation.error);}
-    pendingResourceStart=null;
-    if(appointment)appointment.status='已开钟';
+    const ok=await confirmedStart(()=>{
+    if(appointment)state.appointments.find(x=>x.id===appointment.id).status='已开钟';
     state.timers.push({
       id: 'tm_' + now + '_' + Math.random().toString(36).slice(2, 6),
       staffId: emp.id,
@@ -2390,8 +2422,8 @@
       checked: false
     });
     trackTimer(state.timers.at(-1)); const c=control(); c.override=null;c.skipped=[];
-    saveState();
-    renderTimers(); renderDispatch(); renderResources(); goWorkflowPanel("dispatchPanel");
+    });
+    if(ok){pendingResourceStart=null;renderTimers();renderDispatch();renderResources();goWorkflowPanel("dispatchPanel");}
   }
 
   function openChangeTimerService(timerId) {
@@ -2598,7 +2630,7 @@
   }
 
   function canEditTimer() {
-    if(state.paymentPending || squareBusy)return false;
+    if(confirmedStartBusy || state.paymentPending || squareBusy)return false;
     return currentUser?.uid === ADMIN_UID && cloudEnabled && initialCloudLoaded && navigator.onLine;
   }
 
@@ -4499,7 +4531,7 @@
   }
   function dispatchCheckout(id){const due=state.timers.filter(t=>t.staffId===id&&t.endTime<=Date.now());if(due.length){checkoutCart=due.map(buildCartItemFromTimer);showCheckoutModal();}}
   window.dispatchCheckout=dispatchCheckout;
-  function quickStartService(sid,id){const n=state.timers.length;startServiceTimer(sid,id);if(state.timers.length>n||pendingResourceStart?.serviceId===sid&&pendingResourceStart?.staffId===id)closeModal('extraModal');}
+  async function quickStartService(sid,id){const n=state.timers.length;await startServiceTimer(sid,id);if(state.timers.length>n||pendingResourceStart?.serviceId===sid&&pendingResourceStart?.staffId===id)closeModal('extraModal');}
 
   function refreshMemberExtras(){el('pointsEnabled').checked=state.memberCfg.pointsEnabled!==false;el('pointsRate').value=state.memberCfg.pointsRate||100;const select=el('memTier'),old=select.value;select.querySelectorAll('[data-custom]').forEach(x=>x.remove());for(const t of state.memberCfg.extraTiers||[]){const o=new Option(t.name,t.id);o.dataset.custom='1';select.add(o);}if([...select.options].some(o=>o.value===old))select.value=old;const t=state.contractTemplate;el('contractSign').innerHTML=t?`<details open><summary>会员合同：${escapeHTML(t.name)}</summary><pre style="white-space:pre-wrap;max-height:240px;overflow:auto">${t.format==='pdf'?'':escapeHTML(t.text)}</pre>${t.format==='pdf'?`<button id="contractPreview" onclick="previewContract()">打开 PDF / Open PDF</button><div id="pdfPreviewArea"></div>`:''}</details><label><input id="contractAgree" type="checkbox">我已阅读并同意合同，接受电子签名</label><input id="contractSignature" placeholder="会员本人输入完整姓名"><p>请在下方手写签名</p><canvas id="signaturePad" width="420" height="140"></canvas><button onclick="clearSignature()">清除重签</button>`:'本店尚未设置合同';setupSignature();}
   function editTier(){const list=state.memberCfg.extraTiers??=[];const key=prompt('输入新增等级名称，或输入现有等级名称进行修改：\n'+list.map(t=>t.name).join(' / '));if(!key?.trim())return;const old=list.find(t=>t.name===key.trim());const f=prompt('年费 ($)',old?.fee??99),d=prompt('优惠百分比 (0–100)',old?.discount??10);if(f===null||d===null||!validMemberDiscount(d,'percent')||!validMemberDiscount(f,'fixed'))return alert('金额无效');const t={id:old?.id||crypto.randomUUID(),name:key.trim(),fee:Number(f),discount:Number(d),type:'percent'};if(old)Object.assign(old,t);else list.push(t);saveState();refreshMemberExtras();}
@@ -4849,7 +4881,7 @@
   Object.assign(window,{groupFocus,groupTilePick});
   async function v4GroupCommit(auto=false){if(!canEditTimer()||!pendingGroupStart||groupStarting)return;const d=pendingGroupStart,a=state.appointments.find(x=>x.id===d.appointmentId),now=Date.now(),group=crypto.randomUUID(),plans=[];if(d.appointmentId&&(!a||a.status!=='已预约'||a.date!==todayStr()||apCount(a)!==d.items.length))return alert('预约状态已变化');
     try{for(const i of [...d.items].sort((x,y)=>Number(!auto&&!!(y.chair||y.bed))-Number(!auto&&!!(x.chair||x.bed))||Number(resRule(state.services.find(s=>s.id===x.serviceId))==='either')-Number(resRule(state.services.find(s=>s.id===y.serviceId))==='either'))){const emp=state.employees.find(x=>x.id===i.staffId),srv=state.services.find(x=>x.id===i.serviceId);if(!emp||!srv||!staffAvailable(emp)||(a&&!v4Eligible(emp,{...a,time:storeHour()})))throw Error('技师或项目状态已变化，请重新选择');const mins=Number(srv.duration)||60,rule=resRule(srv),allocation=resAllocate({serviceId:srv.id,start:now,end:now+mins*60000,group,exclude:a?[a.id]:[],additional:plans.flatMap(x=>x.plan),preferred:auto?'':rule==='bed'?i.bed:i.chair,preferredBed:auto?'':i.bed,comboMode:rule==='combo'?'split':''});if(allocation.error)throw Error(emp.name+'：'+allocation.error);plans.push({emp,srv,mins,plan:allocation.plan});}}catch(err){return alert(err.message);}
-    groupStarting=true;renderResources();try{if(a){a.status='已开钟';a.arrivedAt??=now;a.actualStartAt=now;}for(const {emp,srv,mins,plan} of plans){const t={id:'tm_'+crypto.randomUUID(),staffId:emp.id,staffName:emp.name,serviceId:srv.id,serviceName:srv.name,price:Number(srv.price||0),extraCharge:0,extraNote:'',durationMins:mins,startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:plan,resourceGroup:group,appointmentId:a?.id||null,bellPlayed:false,checked:false};state.timers.push(t);trackTimer(t);}const c=control();c.override=null;c.skipped=[];addAudit('合并开单',group);pendingGroupStart=null;groupDraft=null;v4Arrival=null;groupStaffSelection.clear();renderGroupEntry();renderAll();goWorkflowPanel('dispatchPanel');await saveState();}finally{groupStarting=false;renderResources();}}
+    groupStarting=true;renderResources();try{const ok=await confirmedStart(()=>{const a=state.appointments.find(x=>x.id===d.appointmentId);if(a){a.status='已开钟';a.arrivedAt??=now;a.actualStartAt=now;}for(const {emp,srv,mins,plan} of plans){const t={id:'tm_'+crypto.randomUUID(),staffId:emp.id,staffName:emp.name,serviceId:srv.id,serviceName:srv.name,price:Number(srv.price||0),extraCharge:0,extraNote:'',durationMins:mins,startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:plan,resourceGroup:group,appointmentId:a?.id||null,bellPlayed:false,checked:false};state.timers.push(t);trackTimer(t);}const c=control();c.override=null;c.skipped=[];addAudit('合并开单',group);});if(!ok)return;pendingGroupStart=null;groupDraft=null;v4Arrival=null;groupStaffSelection.clear();renderGroupEntry();renderAll();goWorkflowPanel('dispatchPanel');}finally{groupStarting=false;renderResources();}}
   function v4GroupCancelPending(){pendingGroupStart=null;renderResources();renderGroupEntry();goWorkflowPanel('orderEntryPanel');}
   function v4ArrivalCancel(){groupStaffSelection.clear();v4Arrival=null;pendingGroupStart=null;groupDraft=null;renderGroupEntry();renderDispatch();renderResources();goWorkflowPanel('dispatchPanel');}
   function v4GroupCount(){} function v4GroupSelectAll(){}
