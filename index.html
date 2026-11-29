@@ -1806,7 +1806,7 @@
   // Concurrent publisher: merge only records changed since this device's last
   // hydrated snapshot. Firestore transaction retries serialize manifest updates,
   // while unrelated records from other devices are retained.
-  async function publishLedger(target, payload, baseSnapshot, finalizingKey=null, finalizingRecord=null) {
+  async function publishLedger(target, payload, baseSnapshot, finalizingKey=null, finalizingRecord=null, startGuard=null) {
     const schemasReady = !!baseSnapshot && baseSnapshot.employeeSchema === 1 &&
       baseSnapshot.operationalSchema === 1 && baseSnapshot.financialSchema === 1;
     if (!schemasReady) {
@@ -1841,6 +1841,7 @@
 
     let committedRevision = ledgerRevision;
     await runTransaction(db, async tx => {
+      startGuard?.check();
       const rootSnap = await tx.get(target);
       if (!rootSnap.exists()) throw Error('Cloud ledger missing');
       const latest = rootSnap.data() || {};
@@ -1924,6 +1925,8 @@
       if (changedEmployees.length) { manifestPatch.employeeSchema=1; manifestPatch.employeeIds=[...employeeIds]; }
       if (writes.length + timerChanges.length + 1 + (finalizingKey?1:0) > 450) throw Error('Concurrent save exceeds Firestore transaction write limit');
 
+      startGuard?.check();
+      if(startGuard) startGuard.commitAttempted=true;
       for (const w of writes) {
         if (w.wanted === undefined) tx.delete(w.ref);
         else if (w.item.type==='op') tx.set(w.ref,{id:w.item.id,key:w.item.desired.key,record:w.wanted});
@@ -2366,24 +2369,56 @@
   function comboConfirm(auto=false){const p=pendingResourceStart;if(!p||!isComboPick(p))return;const a=state.appointments.find(x=>x.id===p.appointmentId);if(p.appointmentId&&(!a||a.status!=='已预约')){cancelResourceStart();return alert('预约状态已变化');}if(!auto&&((p.mode!=='bed'&&!p.chair)||(p.mode!=='chair'&&!p.bed)))return alert('请选择完整设备');startServiceTimer(p.serviceId,p.staffId,a,auto?'':(p.mode==='bed'?p.bed:p.chair),p.group,{mode:p.mode||'split',bed:auto?'':p.bed});}
   Object.assign(window,{comboMode,comboConfirm});
   let confirmedStartBusy=false;
+  // V2.2: expire unsubmitted starts; never claim an in-flight commit failed.
+  const START_CONFIRM_MS=10000;
+  let activeStartGuard=null;
   async function confirmedStart(mutate){
-    if(confirmedStartBusy||cloudDirty||savePendingCount||remoteRefreshRunning||!canEditTimer()) {alert('云端正在同步，请稍后再开钟 / Wait for cloud synchronization');return false;}
-    confirmedStartBusy=true;const session=sessionVersion, target=cloudDocRef, original=state;
+    if(!navigator.onLine){alert('网络已断开，未提交开钟。恢复网络后请重新开钟。 / Offline. Start not submitted. Please retry after reconnecting.');return false;}
+    if(confirmedStartBusy||cloudDirty||savePendingCount||remoteRefreshRunning||!canEditTimer()){alert('云端正在同步或核实上一笔开钟，请稍后重试 / Wait for cloud synchronization or previous start verification');return false;}
+    confirmedStartBusy=true;const session=sessionVersion,target=cloudDocRef,original=state;
     let payload,base;
     try{base=syncClone(lastSyncedState);state=syncClone(original);mutate();payload=syncClone(getCloudPayload());}
     catch(e){alert(e.message);return false;}
     finally{state=original;if(!payload)confirmedStartBusy=false;}
+    const guard={deadline:Date.now()+START_CONFIRM_MS,expired:false,commitAttempted:false,check(){if(this.expired||Date.now()>=this.deadline||!navigator.onLine||session!==sessionVersion){const e=Error('Start request expired');e.code='start-expired';throw e;}}};
+    activeStartGuard=guard;
     setStartupLoading('正在确认云端占用…','Confirming staff and resource availability');
     setCloudBadge('正在确认开钟 / Confirming start','tag-blue');
-    try{
-      await publishLedger(target,payload,base);
+    let timer,offlineHandler;
+    const pending=publishLedger(target,payload,base,null,null,guard);
+    const interrupted=new Promise(resolve=>{const expire=()=>{guard.expired=true;resolve({interrupted:true});};timer=setTimeout(expire,START_CONFIRM_MS);offlineHandler=expire;window.addEventListener('offline',expire,{once:true});});
+    const settled=pending.then(()=>({ok:true}),error=>({error}));
+    const finish=async result=>{
+      if(activeStartGuard===guard){activeStartGuard=null;confirmedStartBusy=false;}
       if(session!==sessionVersion)return false;
-      mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});
-      return true;
-    }catch(e){lastCloudSaveError=e;alert(e.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(e.code||e.message));return false;}
-    finally{confirmedStartBusy=false;if(session===sessionVersion){hideStartupLoading();await refreshCloudFromServer(session);renderAll();}}
+      hideStartupLoading();
+      if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});}
+      else {lastCloudSaveError=result.error;setCloudBadge('⚠️ 开钟未确认 / Start not confirmed','tag-amber');}
+      renderAll();
+      if(navigator.onLine)refreshCloudFromServer(session);
+      return !!result.ok;
+    };
+    const result=await Promise.race([settled,interrupted]);
+    clearTimeout(timer);window.removeEventListener('offline',offlineHandler);
+    if(result.interrupted){
+      hideStartupLoading();
+      if(!guard.commitAttempted){
+        // Any delayed SDK transaction callback is now forbidden to write.
+        activeStartGuard=null;confirmedStartBusy=false;
+        setCloudBadge('⚠️ 开钟已取消，未提交 / Start expired, not submitted','tag-amber');
+        alert('网络异常或确认超时，开钟未提交。恢复网络后请重新操作。 / Start not submitted. Retry after reconnecting.');
+        return false;
+      }
+      setCloudBadge('⚠️ 正在核实开钟结果 / Verifying start result','tag-amber');
+      alert('开钟结果尚未确认，请勿重复开钟。恢复网络后系统将核实原请求。 / Start outcome unknown. Do not retry until verified.');
+      settled.then(async r=>{await finish(r);if(session===sessionVersion)alert(r.ok?'原开钟请求已确认成功 / Original start confirmed':'原开钟请求未获确认，请核查云端看板 / Original start not confirmed; check cloud board');});
+      return false;
+    }
+    if(result.error)alert(result.error.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(result.error.code||result.error.message));
+    return finish(result);
   }
   async function startServiceTimer(serviceId, overrideStaffId = null, appointment = null, selectedResource = null, pendingGroup = null, comboOptions = {}) {
+    if(!navigator.onLine)return alert("网络已断开，请恢复网络后重新开钟 / Offline. Reconnect before starting.");
     const targetStaff = overrideStaffId || state.selectedStaffId;
     if (!targetStaff) return alert('请先选择「当前技师」');
     const srv = state.services.find(s => s.id === serviceId);
