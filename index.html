@@ -1142,7 +1142,62 @@
   }
 
   function syncClone(value) {
-    return structuredClone(sanitizeStateData(value || {}));
+    return value === undefined ? undefined : Array.isArray(value) || value===null || typeof value!=='object' ? structuredClone(value) : sanitizeStateData(value);
+  }
+  // V2.3.3: only empty placeholders are automatically excluded from the local view.
+  const validTimerId=id=>typeof id==='string'&&id.trim()!==''&&!['undefined','null'].includes(id);
+  const emptyTimer=t=>t===null||t===undefined||(typeof t==='object'&&!Array.isArray(t)&&Object.keys(t).length===0);
+  const ghostDispatch=(key,r)=>key==='undefined'&&r&&typeof r==='object'&&Object.keys(r).every(k=>['day','cancelled'].includes(k))&&r.cancelled===false;
+  let integrityIssues=[];
+  function cleanTimerView(data){
+    const issues=[];
+    if(Array.isArray(data.timers))data.timers=data.timers.filter((t,i)=>{if(emptyTimer(t)){issues.push({group:'timers',index:i,record:t??null});return false;}return true;});
+    if(ghostDispatch('undefined',data.dispatchRecords?.undefined)){issues.push({group:'dispatchRecords',key:'undefined',record:data.dispatchRecords.undefined});delete data.dispatchRecords.undefined;}
+    if(issues.length){integrityIssues.push(...issues);integrityIssues=integrityIssues.slice(-100);}
+    return data;
+  }
+  function validateTimerRecord(t){return !!t&&typeof t==='object'&&!Array.isArray(t)&&validTimerId(t.id);}
+  function integrityError(message){const e=Error(message);e.code='data-integrity';return e;}
+  function downloadIntegrityBackup(data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='pos-integrity-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  // Explicit, narrowly scoped recovery: no valid service, payment or historical record is deleted.
+  async function repairIntegrity(){
+    if(!cloudEnabled||!initialCloudLoaded||savePendingCount||confirmedStartBusy||squareBusy||state.paymentPending||!navigator.onLine)return alert('请等待当前操作完成 / Finish pending operations first');
+    const session=sessionVersion,target=cloudDocRef,store=activeStoreCode;
+    const local=structuredClone(state),base=structuredClone(lastSyncedState);
+    downloadIntegrityBackup({store,local,base,issues:integrityIssues});
+    if(!confirm('已请求导出备份。仅清理云端空白计时占位及 undefined 排工占位；不会删除有效服务。确认已保存备份并核对门店没有正在操作？ / Confirm backup saved and store idle?'))return;
+    confirmedStartBusy=true;
+    try{
+      await runTransaction(db,async tx=>{
+        if(session!==sessionVersion)throw Error('Session changed');
+        const root=await tx.get(target);if(!root.exists())throw Error('Ledger missing');const d=root.data();
+        if(d.paymentPending||d.operationalSchema!==1)throw Error('Payment pending or schema not ready');
+        const ids=d.operationalIds.timers, dispatchIds=d.operationalIds.dispatchRecords;
+        const rows=await Promise.all(ids.map(id=>tx.get(doc(db,'businesses',store,'activeSessions',id))));
+        const markers=await Promise.all(ids.map(id=>tx.get(doc(db,'businesses',store,'cancelledSessions',id))));
+        const ghostRef=doc(db,'businesses',store,'dispatchRecords','r_undefined'),ghost=await tx.get(ghostRef);
+        const remove=[];const evidence=[];
+        for(let i=0;i<ids.length;i++){
+          const row=rows[i].exists()?rows[i].data():null;
+          if(row&&row.id===ids[i]&&typeof row.key==='string'&&'r_'+encodeURIComponent(row.key)===ids[i]&&emptyTimer(row.record)){remove.push(ids[i]);evidence.push({id:ids[i],record:row});}
+          else if(!row&&markers[i].exists()){remove.push(ids[i]);evidence.push({id:ids[i],cancelled:true});}
+          else if(!row||!validateTimerRecord(row.record)||row.record.id!==row.key)throw integrityError('Unresolved timer: '+ids[i]);
+        }
+        const g=ghost.exists()&&ghost.data().id==='r_undefined'&&ghost.data().key==='undefined'&&ghostDispatch('undefined',ghost.data().record);
+        if(g)evidence.push({id:'r_undefined',record:ghost.data()});
+        if(!remove.length&&!g)return;
+        if(session!==sessionVersion)throw Error('Session changed');
+        for(const id of remove){const i=ids.indexOf(id);if(rows[i].exists())tx.delete(rows[i].ref);if(!markers[i].exists())tx.set(markers[i].ref,{id,cancelledAt:serverTimestamp()});}
+        if(g)tx.delete(ghostRef);
+        tx.update(target,{operationalIds:{...d.operationalIds,timers:ids.filter(id=>!remove.includes(id)),dispatchRecords:g?dispatchIds.filter(id=>id!=='r_undefined'):dispatchIds},ledgerRevision:Number(d.ledgerRevision||0)+1,updatedAt:serverTimestamp(),auditLogs:[{time:new Date().toISOString(),role:'boss',action:'Integrity recovery',detail:JSON.stringify(evidence)},...(d.auditLogs||[])].slice(0,300)});
+      });
+      if(session!==sessionVersion)return;
+      cleanTimerView(state);if(lastSyncedState)cleanTimerView(lastSyncedState);
+      confirmedStartBusy=false;
+      if(cloudDirty){if(!await saveState())throw Error('Local changes still unsynced; retain backup');}
+      await refreshCloudFromServer(session);alert('修复事务已完成，请检查同步诊断 / Recovery transaction completed; check diagnostics');
+    }catch(e){lastCloudSaveError=e;alert('修复未完全确认，请保留备份 / Recovery not fully confirmed: '+e.message);}
+    finally{if(session===sessionVersion)confirmedStartBusy=false;}
   }
   function syncEqual(a, b) {
     if (a === undefined || b === undefined) return a === b;
@@ -1209,7 +1264,7 @@
   }
 
   function mergeStateData(incoming) {
-    const clean = sanitizeStateData(incoming);
+    const clean = cleanTimerView(sanitizeStateData(incoming));
     state = {
       ...state,
       ...clean,
@@ -1243,9 +1298,9 @@
   const operationalMaps=new Set(['dispatchDays','dispatchRecords','dispatchControls']);
   function opRef(key,id){return doc(db,'businesses',activeStoreCode,liveGroups[key],id);}
   function opRows(key,value){
-    const entries=operationalMaps.has(key)?Object.entries(value||{}):(value||[]).map((record,index)=>[key==='receipts'?(record.storageId??record.id):record.id,record]);
+    const entries=operationalMaps.has(key)?Object.entries(value||{}):(value||[]).map((record,index)=>[key==='receipts'?(record?.storageId??record?.id):record?.id,record]);
     const seen=new Set();return entries.map(([keyValue,record])=>{
-      if(typeof keyValue!=='string'||!keyValue.length||!record||typeof record!=='object')throw Error('Invalid operational record: '+key);
+      if(typeof keyValue!=='string'||!keyValue.length||!record||typeof record!=='object'||(key==='timers'&&!validateTimerRecord(record)))throw integrityError('Invalid operational record: '+key+' / '+String(keyValue));
       const id='r_'+encodeURIComponent(keyValue);if(id.length>1400||seen.has(id))throw Error('Invalid or duplicate operational ID: '+key);seen.add(id);
       return {id,key:keyValue,record};
     });
@@ -1312,14 +1367,15 @@
     return data;
   }
   function getCloudPayload() {
-    for(const k of Object.keys(financialGroups)){for(const row of state[k]||[]){if(k==='receipts'){row.storageId??=crypto.randomUUID();}else{row.id??=crypto.randomUUID();}}} return { ...sanitizeStateData(state), updatedAt: serverTimestamp() };
+    for(const k of Object.keys(financialGroups)){for(const row of state[k]||[]){if(k==='receipts'){row.storageId??=crypto.randomUUID();}else{row.id??=crypto.randomUUID();}}} return sanitizeStateData(state);
   }
 
   window.addEventListener('beforeunload', e=>{if(cloudDirty||savePendingCount){e.preventDefault();e.returnValue='';}});
   document.getElementById('cloudStatusBadge').addEventListener('click',()=>{
     const d=document.createElement('dialog');const title=document.createElement('h3');title.textContent='云端同步诊断 / Sync diagnostics';d.append(title);
-    const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify({online:navigator.onLine,connected:cloudEnabled,pending:savePendingCount,dirty:cloudDirty,revision:ledgerRevision,error:lastCloudSaveError?.code||lastCloudSaveError?.message||null,paymentPending:!!state.paymentPending,remoteRefreshRunning,confirmedStartBusy,refreshMs:syncMetrics.refreshMs,recentOperations:syncMetrics.operations,collectionListeners:hotSync?.metrics||{}},null,2);d.append(pre);
+    const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify({online:navigator.onLine,connected:cloudEnabled,pending:savePendingCount,dirty:cloudDirty,revision:ledgerRevision,error:lastCloudSaveError?.code||lastCloudSaveError?.message||null,paymentPending:!!state.paymentPending,remoteRefreshRunning,confirmedStartBusy,refreshMs:syncMetrics.refreshMs,recentOperations:syncMetrics.operations,collectionListeners:hotSync?.metrics||{},integrityIssues:integrityIssues.map(({record,...meta})=>meta)},null,2);d.append(pre);
     const retry=document.createElement('button');retry.textContent='重新同步 / Retry';retry.disabled=!!(savePendingCount||state.paymentPending||squareBusy);retry.onclick=async()=>{retry.disabled=true;if(cloudDirty)await saveState();else await refreshCloudFromServer();d.close();};d.append(retry);
+    const repair=document.createElement('button');repair.textContent='备份并核对修复 / Backup & repair';repair.onclick=async()=>{repair.disabled=true;await repairIntegrity();d.close();};d.append(repair);
     const close=document.createElement('button');close.textContent='关闭 / Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
   });
   function setDashboardLocked(locked) {
@@ -1343,7 +1399,7 @@
   function isRetryableCloudError(error) {
     const code = String(error?.code || '');
     if (['permission-denied','unauthenticated','invalid-argument','failed-precondition',
-         'ledger-schema-not-ready','payment-lock-conflict'].includes(code)) return false;
+         'ledger-schema-not-ready','payment-lock-conflict','data-integrity'].includes(code)) return false;
     return !code || ['unavailable','deadline-exceeded','aborted','resource-exhausted',
       'internal','unknown','cancelled','record-conflict','root-field-conflict'].includes(code) ||
       /network|offline|timeout|temporar|changed remotely/i.test(String(error?.message||''));
@@ -1366,6 +1422,7 @@
     if (!currentUser || currentUser.uid !== ADMIN_UID || !cloudEnabled || !cloudDocRef ||
         !initialCloudLoaded || isApplyingRemote) return Promise.resolve(false);
 
+    cleanTimerView(state);if(lastSyncedState)cleanTimerView(lastSyncedState);
     const payload = syncClone(getCloudPayload());
     const paymentKeyAtQueue = finalizingKey, paymentRecordAtQueue = finalizingRecord;
     queuedSaveSnapshot = syncClone(payload);
@@ -1427,7 +1484,7 @@
     let changed=false;
     for(const key of ['timers','dispatchRecords']){
       const rows=h.rows.get(key);if(!rows||!h.pending?.has(key))continue;
-      const valid=[...rows.values()].filter(r=>key!=='timers'||!h.cancelled.has(r.id));
+      const valid=[...rows.values()].filter(r=>key==='timers'?(!h.cancelled.has(r.id)&&!emptyTimer(r.record)):!ghostDispatch(r.key,r.record));
       const value=key==='timers'?valid.map(r=>r.record):Object.fromEntries(valid.map(r=>[r.key,r.record]));
       if(!syncEqual(state[key],value)){if(key==='timers'){const ids=new Set(value.map(t=>t.id));for(const t of state.timers)if(!ids.has(t.id))invalidateTimerCheckout(t.id);}state[key]=syncClone(value);changed=true;}
       if(lastSyncedState)lastSyncedState[key]=syncClone(value);
@@ -1549,7 +1606,7 @@
           const changes=initialized?snap.docChanges():snap.docs.map(doc=>({type:'added',doc}));
           initialized=true;if(!changes.length)return;
           if(key==='cancelled'){for(const c of changes)if(c.type!=='removed')h.cancelled.add(c.doc.id);}
-          else {const rows=h.rows.get(key)||new Map();for(const c of changes){if(c.type==='removed')rows.delete(c.doc.id);else {const r=c.doc.data();if(r.id===c.doc.id&&r.record)rows.set(c.doc.id,r);}}h.rows.set(key,rows);}
+          else {const rows=h.rows.get(key)||new Map();for(const c of changes){if(c.type==='removed')rows.delete(c.doc.id);else {const r=c.doc.data();if(r.id===c.doc.id&&r.record){rows.set(c.doc.id,r);if((key==='timers'&&!validateTimerRecord(r.record))||(key==='dispatchRecords'&&ghostDispatch(r.key,r.record)))integrityIssues.push({group:key,id:r.id,record:r.record});}}}h.rows.set(key,rows);}
           h.pending??=new Set();h.pending.add(key);if(key==='cancelled')h.pending.add('timers');h.generation++;h.metrics[key]={at:new Date().toISOString(),changes:changes.length,applyMs:Math.round(performance.now()-started)};
           flushHotSync();
         },error=>{lastCloudSaveError=error;h.metrics[key]={error:error.code||error.message};}));
@@ -1674,7 +1731,7 @@
     staffView = null; loggedInStaffId = null;
     timerMarkupKey = null;
     document.getElementById('timerGrid').replaceChildren();
-    sessionVersion++;
+    sessionVersion++;integrityIssues=[];
     if (unsubscribeCloud) { unsubscribeCloud(); unsubscribeCloud = null; }
     cloudEnabled = false;
     initialCloudLoaded = false;
@@ -1917,7 +1974,8 @@
         const fail=()=>{const e=Error('Employee, appointment or resource already occupied');e.code='occupancy-conflict';throw e;};
         const existing=await Promise.all((latest.operationalIds?.timers||[]).map(id=>tx.get(opRef('timers',id))));
         const replacing=new Set(newTimers.map(x=>x.id));
-        const candidates=existing.filter(x=>x.exists()).map(x=>x.data().record).filter(t=>!replacing.has(t.id));
+        const candidates=existing.filter(x=>x.exists()).map(x=>x.data().record).filter(t=>!emptyTimer(t)&&!replacing.has(t.id));
+        if(candidates.some(t=>!validateTimerRecord(t)))throw integrityError("Unresolved active session");
         const resourceDocs=await Promise.all((latest.operationalIds?.resources||[]).map(id=>tx.get(opRef('resources',id))));
         const resourceMap=new Map(resourceDocs.filter(x=>x.exists()).map(x=>[x.data().record.id,x.data().record]));
         for(const item of newTimers){const t=item.desired.record;if(blocked.has(item.id))fail();
@@ -1954,6 +2012,7 @@
           resolvedWanted = mergeConcurrentValue(expected, wanted, actual);
           if (syncEqual(actual, resolvedWanted)) { resolvedRecords.set((item.key||item.group)+":"+item.id,actual); continue; }
         }
+        if(item.key==='timers'&&resolvedWanted!==undefined&&(!validateTimerRecord(resolvedWanted)||'r_'+encodeURIComponent(resolvedWanted.id)!==item.id))throw integrityError("Invalid merged timer: "+item.id);
         resolvedRecords.set((item.key||item.group)+":"+item.id,resolvedWanted);
         writes.push({item,ref:item.ref,wanted:resolvedWanted});
       }
@@ -2458,7 +2517,7 @@
       if(session!==sessionVersion)return false;
       hideStartupLoading();
       logCritical(kind,result.ok?'confirmed':'failed',started,result.error);
-      if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});hotSync?.pending?.clear();}
+      if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});if(hotSync)hotSync.applied=hotSync.generation;}
       else {lastCloudSaveError=result.error;setCloudBadge('⚠️ 开钟未确认 / Start not confirmed','tag-amber');}
       flushHotSync();renderAll();
       if(navigator.onLine){remoteRefreshRequested=true;refreshCloudFromServer(session);}
@@ -4594,7 +4653,7 @@
   function staffStatus(e){if(!dispatchIds().includes(e.id))return '未上班';if(state.timers.some(t=>t.staffId===e.id&&t.endTime>Date.now()))return '服务中';if(state.timers.some(t=>t.staffId===e.id))return '待结账';if(apStaffLeaveAt(e,todayStr(),storeHour(),1))return '休息中';return '空闲';}
   function staffAvailable(e){return staffStatus(e)==='空闲';}
   function control(){state.dispatchControls??={};return state.dispatchControls[todayStr()]??={resetAt:0,override:null,skipped:[]};}
-  function trackTimer(t){state.dispatchRecords??={};const old=state.dispatchRecords[t.id];state.dispatchRecords[t.id]={staffId:t.staffId,day:old?.day||dayAt(t.startTime),start:t.startTime,end:t.endTime,cancelled:false};}
+  function trackTimer(t){if(!validateTimerRecord(t))return;state.dispatchRecords??={};const old=state.dispatchRecords[t.id];state.dispatchRecords[t.id]={staffId:t.staffId,day:old?.day||dayAt(t.startTime),start:t.startTime,end:t.endTime,cancelled:false};}
   function dispatchList(){
     const now=Date.now(), day=todayStr(), c=state.dispatchControls?.[day]||{resetAt:0,skipped:[]}, ids=dispatchIds();
     const records=Object.values(state.dispatchRecords||{}).filter(r=>r.day===day&&r.start>=(c.resetAt||0));
