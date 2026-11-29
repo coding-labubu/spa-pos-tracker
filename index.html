@@ -1009,8 +1009,8 @@
       </div>
       <p>请选择要重置的范围（操作将记入审计日志）：</p>
       <div class="inline-inputs">
-        <button class="btn-warning btn-sm" onclick="resetData('orders')">🧹 仅清空流水账单（保留技师与项目）</button>
-        <button class="btn-danger btn-sm" onclick="resetData('all')">💥 全部清空（彻底重置为空白账本）</button>
+        <button class="btn-warning btn-sm" onclick="resetData('timers')">🧹 清空未结账服务（保留财务记录）</button>
+        
       </div>
     </div>
   </div>
@@ -1157,6 +1157,7 @@
     if (syncEqual(local, base)) return remote;
     if (syncEqual(remote, base)) return local;
     if (syncEqual(local, remote)) return local;
+    if (base !== undefined && (local === undefined || remote === undefined)) return undefined;
     const plain = v => v && typeof v === 'object' && !Array.isArray(v) &&
       (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
     if (plain(base) || plain(local) || plain(remote)) {
@@ -1192,7 +1193,7 @@
     const result = { ...payload };
     for (const key of Object.keys(liveGroups)) delete result[key];
     for (const key of ['employees','employeeIds','employeeSchema','operationalSchema','operationalIds',
-      'financialSchema','financialIds','ledgerRevision','updatedAt','sensitivePassword']) delete result[key];
+      'financialSchema','financialIds','ledgerRevision','updatedAt','sensitivePassword','cancelledTimerIds']) delete result[key];
     return result;
   }
   function auditDelta(baseRows, desiredRows, remoteRows) {
@@ -1309,6 +1310,13 @@
     for(const k of Object.keys(financialGroups)){for(const row of state[k]||[]){if(k==='receipts'){row.storageId??=crypto.randomUUID();}else{row.id??=crypto.randomUUID();}}} return { ...sanitizeStateData(state), updatedAt: serverTimestamp() };
   }
 
+  window.addEventListener('beforeunload', e=>{if(cloudDirty||savePendingCount){e.preventDefault();e.returnValue='';}});
+  document.getElementById('cloudStatusBadge').addEventListener('click',async()=>{
+    if(savePendingCount)return;
+    if(state.paymentPending||squareBusy)return alert('请先恢复支付交易 / Recover payment first');
+    if(cloudDirty){if(confirm('重试云端保存？ / Retry cloud save?'))await saveState();}
+    else await refreshCloudFromServer();
+  });
   function setDashboardLocked(locked) {
     const dashboard = document.getElementById('appContainer');
     const logoutButton = dashboard.querySelector('.logout-btn');
@@ -1337,6 +1345,7 @@
   }
 
   function scheduleCloudRetry() {
+    if (lastCloudSaveError && !isRetryableCloudError(lastCloudSaveError)) return;
     if (cloudRetryTimer || !cloudDirty || !navigator.onLine || !cloudEnabled || !initialCloudLoaded) return;
     const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(cloudRetryAttempt, 5)));
     cloudRetryAttempt++;
@@ -1351,9 +1360,8 @@
     if (!currentUser || currentUser.uid !== ADMIN_UID || !cloudEnabled || !cloudDocRef ||
         !initialCloudLoaded || isApplyingRemote) return Promise.resolve(false);
 
-    const payload = getCloudPayload();
-    const baseSnapshot = queuedSaveSnapshot ? syncClone(queuedSaveSnapshot) :
-      (lastSyncedState ? syncClone(lastSyncedState) : null);
+    const payload = syncClone(getCloudPayload());
+    const paymentKeyAtQueue = finalizingKey, paymentRecordAtQueue = finalizingRecord;
     queuedSaveSnapshot = syncClone(payload);
     const targetDoc = cloudDocRef;
     const activeSession = sessionVersion;
@@ -1366,13 +1374,15 @@
       let lastError = null;
       for (let attempt = 0; attempt < 5; attempt++) {
         try {
-          await publishLedger(targetDoc, payload, baseSnapshot);
+          const baseSnapshot = lastSyncedState ? syncClone(lastSyncedState) : null;
+          await publishLedger(targetDoc, payload, baseSnapshot, paymentKeyAtQueue, paymentRecordAtQueue);
           if (activeSession !== sessionVersion) return false;
-          cloudDirty = false;
+          cloudDirty = savePendingCount > 1;
           cloudRetryAttempt = 0;
           lastCloudSaveError = null;
           if (cloudRetryTimer) { clearTimeout(cloudRetryTimer); cloudRetryTimer = null; }
-          setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
+          setCloudBadge(cloudDirty ? '☁️ 正在同步 / Syncing...' : '☁️ 云端已同步 / Cloud synced', cloudDirty ? 'tag-blue' : 'tag-green');
+          remoteRefreshRequested = true;
           return true;
         } catch (error) {
           lastError = error;
@@ -1384,13 +1394,14 @@
       if (activeSession === sessionVersion) {
         cloudDirty = true;
         lastCloudSaveError = lastError;
-        setCloudBadge('☁️ 同步待恢复 / Sync queued', 'tag-amber');
-        scheduleCloudRetry();
+        setCloudBadge('⚠️ '+(lastError?.code || lastError?.message || 'Save failed'), 'tag-amber');
+        if (!paymentKeyAtQueue && isRetryableCloudError(lastError)) scheduleCloudRetry();
       }
       return false;
     });
 
     saveQueue = task.finally(() => {
+      if (activeSession !== sessionVersion) return;
       savePendingCount = Math.max(0, savePendingCount - 1);
       if (savePendingCount === 0) queuedSaveSnapshot = null;
       if (savePendingCount === 0 && remoteRefreshRequested && activeSession === sessionVersion && !cloudDirty) {
@@ -1410,7 +1421,7 @@
     remoteRefreshRunning = true;
     try {
       const latest = await hydrateLedger(cloudDocRef);
-      if (!latest || expectedSession !== sessionVersion || savePendingCount > 0) {
+      if (!latest || expectedSession !== sessionVersion || cloudDirty || savePendingCount > 0) {
         if (savePendingCount > 0) remoteRefreshRequested = true;
         return;
       }
@@ -1630,6 +1641,7 @@
     checkoutCart = [];
     sensitiveUnlocked = false;
     saveQueue = Promise.resolve();
+    savePendingCount=0; queuedSaveSnapshot=null; lastSyncedState=null; remoteRefreshRequested=false;
     state = structuredClone(EMPTY_STATE);
   }
 
@@ -1787,7 +1799,7 @@
   // Concurrent publisher: merge only records changed since this device's last
   // hydrated snapshot. Firestore transaction retries serialize manifest updates,
   // while unrelated records from other devices are retained.
-  async function publishLedger(target, payload, baseSnapshot) {
+  async function publishLedger(target, payload, baseSnapshot, finalizingKey=null, finalizingRecord=null) {
     const schemasReady = !!baseSnapshot && baseSnapshot.employeeSchema === 1 &&
       baseSnapshot.operationalSchema === 1 && baseSnapshot.financialSchema === 1;
     if (!schemasReady) {
@@ -1818,7 +1830,7 @@
       if (ids.length) changedOps[key] = { before, after, ids };
     }
 
-    if (!changedRoot.length && !changedEmployees.length && !Object.keys(changedOps).length && !finalizingKey) return;
+    if (!changedRoot.length && !changedEmployees.length && !Object.keys(changedOps).length && !finalizingKey && syncEqual(baseSnapshot.auditLogs,payload.auditLogs)) return;
 
     let committedRevision = ledgerRevision;
     await runTransaction(db, async tx => {
@@ -1847,17 +1859,19 @@
         for (let i=0;i<employeeGroups.length;i++) reads.push({type:'employee',id,group:employeeGroups[i],part:i,ref:employeeRef(employeeGroups[i],id),base:before?splitEmployee(before)[i]:undefined,desired:after?splitEmployee(after)[i]:undefined});
       }
       const snaps = await Promise.all(reads.map(item => tx.get(item.ref)));
-      const writes = [];
+      const writes = [], resolvedRecords = new Map();
       for (let i=0;i<reads.length;i++) {
         const item=reads[i], snap=snaps[i], actual=snap.exists()?(item.type==='op'?snap.data().record:snap.data()):undefined;
         const expected=item.base?.record ?? item.base;
         const wanted=item.desired?.record ?? item.desired;
-        if (syncEqual(actual,wanted)) continue; // another retry/device already applied the same result
+        if (item.type==='op' && item.key==='timers' && wanted !== undefined && latest.cancelledTimerIds?.[item.id]) { resolvedRecords.set(item.key+":"+item.id,undefined); continue; }
+        if (syncEqual(actual,wanted)) { resolvedRecords.set((item.key||item.group)+":"+item.id,actual); continue; }
         let resolvedWanted = wanted;
         if (!syncEqual(actual,expected)) {
           resolvedWanted = mergeConcurrentValue(expected, wanted, actual);
-          if (syncEqual(actual, resolvedWanted)) continue;
+          if (syncEqual(actual, resolvedWanted)) { resolvedRecords.set((item.key||item.group)+":"+item.id,actual); continue; }
         }
+        resolvedRecords.set((item.key||item.group)+":"+item.id,resolvedWanted);
         writes.push({item,ref:item.ref,wanted:resolvedWanted});
       }
 
@@ -1875,11 +1889,11 @@
       }
 
       const employeeIds = new Set(Array.isArray(latest.employeeIds)?latest.employeeIds:[]);
-      for (const id of changedEmployees) { if (employeeDesired.has(id)) employeeIds.add(id); else employeeIds.delete(id); }
+      for (const id of changedEmployees) { if (resolvedRecords.get("employees:"+id)!==undefined) employeeIds.add(id); else employeeIds.delete(id); }
       const manifestPatch = {};
       for (const [key, group] of Object.entries(changedOps)) {
         const schema=schemaFor(key), ids=new Set(Array.isArray(latest[schema+'Ids']?.[key])?latest[schema+'Ids'][key]:[]);
-        for (const id of group.ids) { if (group.after.has(id)) ids.add(id); else ids.delete(id); }
+        for (const id of group.ids) { if (resolvedRecords.get(key+":"+id)!==undefined) ids.add(id); else ids.delete(id); }
         manifestPatch[schema+'Ids']={...(manifestPatch[schema+'Ids']||latest[schema+'Ids']||{}),[key]:[...ids]};
         manifestPatch[schema+'Schema']=1;
       }
@@ -1892,7 +1906,9 @@
         else tx.set(w.ref,w.wanted);
       }
       const nextRevision=Number(latest.ledgerRevision||0)+1;
-      const nextRoot={...latest,...rootPatch,...manifestPatch,ledgerRevision:nextRevision,updatedAt:serverTimestamp()};
+      const cancelledTimerIds={...(latest.cancelledTimerIds||{})};
+      for(const id of changedOps.timers?.ids||[]) if(!changedOps.timers.after.has(id)) cancelledTimerIds[id]=true;
+      const nextRoot={...latest,...rootPatch,...manifestPatch,cancelledTimerIds,ledgerRevision:nextRevision,updatedAt:serverTimestamp()};
       delete nextRoot.sensitivePassword;
       tx.set(target,nextRoot);
       if(finalizingKey)tx.set(doc(target,'checkoutOrders',finalizingKey),{...finalizingRecord,recordedAt:serverTimestamp()});
@@ -1901,7 +1917,7 @@
     ledgerRevision=Math.max(ledgerRevision,committedRevision);
     // Keep the local merge base at this device's committed view. The root listener
     // hydrates any additional remote records/changes that arrived concurrently.
-    lastSyncedState=syncClone(payload);
+    lastSyncedState=syncClone({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1});
   }
 
   async function syncStaffAccounts(){ if(await saveState()) alert('员工账号及个人数据已同步'); }
@@ -2592,7 +2608,7 @@
     saveState().then(ok => { if (ok) alert('取消密码已保存'); });
   }
 
-  function cancelServiceTimer(timerId) {
+  async function cancelServiceTimer(timerId) {
     if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
     const t = state.timers.find(item => item.id === timerId);
     if (!t) return;
@@ -2604,8 +2620,8 @@
     state.timers = state.timers.filter(item => item.id !== timerId);
     invalidateTimerCheckout(timerId);
     addAudit('取消服务', `${t.staffName} · ${t.serviceName} · $${(Number(t.price || 0) + Number(t.extraCharge || 0)).toFixed(2)} · ${t.id}`);
-    saveState();
     renderAll();
+    if(!await saveState()) alert('取消尚未获得云端确认，请勿刷新；点击云端状态重试 / Cancellation not confirmed. Retry sync before refreshing.');
   }
 
   function endServiceTimerEarly(timerId) {
@@ -4404,20 +4420,16 @@
 
   function openResetModal() { document.getElementById('resetModal').classList.add('open'); }
 
-  function resetData(mode) {
-    if (state.role !== 'boss') return alert('仅店长可清空数据');
-    if (mode === 'orders') {
-      state.orders = []; state.tips = []; state.serviceFees = []; state.expenses = []; state.timers = [];
-      addAudit('清空流水账单', '保留员工、项目与会员');
-    } else {
-      state.employees = []; state.services = []; state.orders = []; state.tips = [];
-      state.serviceFees = []; state.expenses = []; state.timers = []; state.members = []; state.appointments = [];
-      state.selectedStaffId = null; state.filterStaffId = null;
-      addAudit('全部清空账本', '重置为空白账本');
-    }
-    saveState();
-    closeModal('resetModal');
+  async function resetData(mode) {
+    if (!canEditTimer() || cloudDirty || savePendingCount) return alert('请先完成云端同步及支付恢复');
+    if(mode !== 'orders' && mode !== 'timers') return alert('为保护财务及会员数据，已停用全部清空。');
+    if(mode==='orders' && (state.orders.length || state.tips.length || state.serviceFees.length || state.expenses.length || state.receipts.length)) return alert('存在财务记录，请使用退款或冲销流程，不允许直接清空。');
+    if(!confirm('确认取消所有未结账服务？保留财务及员工资料。'))return;
+    for(const t of state.timers){trackTimer(t);state.dispatchRecords[t.id].cancelled=true;invalidateTimerCheckout(t.id);}
+    state.timers=[];
+    addAudit('清空未结账服务','保留财务、员工、预约与会员');
     renderAll();
+    if(await saveState())closeModal('resetModal');else alert('清理尚未获得云端确认，请重试同步，勿刷新。');
   }
 
 
