@@ -1934,7 +1934,11 @@
       }
       for(let i=0;i<reads.length;i++){
         const item=reads[i];if(item.type!=='op'||item.key!=='timers'||item.desired)continue;
-        if(!snaps[i].exists()||blocked.has(item.id)||!syncEqual(snaps[i].data().record,item.base?.record)){
+        // Cancellation targets a specific existing unpaid session, not a stale field snapshot.
+        // Checkout and all other removals retain strict snapshot validation.
+        const explicitCancel=startGuard?.kind==='cancel' && item.id==='r_'+encodeURIComponent(startGuard.cancelId);
+        const remoteRecord=snaps[i].exists()?snaps[i].data().record:null;
+        if(!remoteRecord||blocked.has(item.id)||(explicitCancel ? String(remoteRecord.id)!==String(startGuard.cancelId) : !syncEqual(remoteRecord,item.base?.record))){
           const e=Error('Service changed or already removed; reload before checkout or cancellation');e.code='session-conflict';throw e;
         }
       }
@@ -2476,7 +2480,10 @@
       settled.then(async r=>{await finish(r);if(session===sessionVersion)alert(r.ok?'原开钟请求已确认成功 / Original start confirmed':'原开钟请求未获确认，请核查云端看板 / Original start not confirmed; check cloud board');});
       return false;
     }
-    if(result.error&&kind==='cancel')alert('取消未获云端确认，请检查最新状态 / Cancellation not confirmed: '+(result.error.code||result.error.message));
+    if(result.error&&kind==='cancel'){
+      const code=result.error.code;
+      alert(code==='session-not-active'?'云端服务已不存在或已取消，请核对最新看板 / Session no longer exists or was cancelled. Check the latest board.':code==='payment-lock-conflict'?'有支付正在处理，暂时无法取消 / Payment in progress; cancellation blocked.':code==='session-conflict'?'云端服务编号或状态冲突，请核对后重试 / Session conflict; check the latest board.':'取消未获云端确认，请检查最新状态 / Cancellation not confirmed: '+(code||result.error.message));
+    }
     else if(result.error)alert(result.error.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(result.error.code||result.error.message));
     return finish(result);
   }
