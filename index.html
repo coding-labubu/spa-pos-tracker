@@ -4077,8 +4077,12 @@
     const initial=x=>x.i<0?99999:x.i;
     return rows.sort((a,b)=>opened?(a.count-b.count||initial(a)-initial(b)||a.last-b.last):(initial(a)-initial(b)));
   }
+  const groupStaffSelection = new Set();
+  function groupStaffToggle(box){if(box.checked)groupStaffSelection.add(box.dataset.staffId);else groupStaffSelection.delete(box.dataset.staffId);}
+  window.groupStaffToggle=groupStaffToggle;
   function renderDispatch(){
     const c=state.dispatchControls?.[todayStr()]||{skipped:[]}, skipped=c.skipped||[], rows=dispatchList();
+    for(const id of groupStaffSelection){if(!rows.some(x=>String(x.e.id)===id&&x.status==='空闲'))groupStaffSelection.delete(id);}
     let eligible=rows.filter(x=>x.status==='空闲');
     const unskipped=eligible.filter(x=>!skipped.includes(x.e.id));if(unskipped.length)eligible=unskipped;
     eligible.sort((a,b)=>Number(b.e.id===c.override)-Number(a.e.id===c.override));
@@ -4086,7 +4090,7 @@
     const rest=rows.filter(x=>!eligible.includes(x));const group=x=>x.status==='空闲'?0:x.status==='服务中'?1:x.status==='休息中'?2:3;
     rest.sort((a,b)=>group(a)-group(b)||(a.status==='服务中'?a.remaining-b.remaining:0));
     const countdown=ms=>{const sec=Math.ceil(ms/1000);return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');};
-    const html=[...eligible,...rest].map(x=>{const rank=eligible.indexOf(x),id=escapeHTML(x.e.id);return `<tr class="${rank===0?'dispatch-first':x.status==='服务中'?'dispatch-busy':rank<0?'dispatch-inactive':''}"><td><input type="checkbox" class="dispatch-group-check" data-staff-id="${id}" ${x.status!=='空闲'?'disabled':''} aria-label="选择${escapeHTML(x.e.name)}合并开单"></td><td><button class="dispatch-name ${rank===0?'dispatch-bold':''}" onclick="quickStart('${id}')">${escapeHTML(x.e.name)}</button></td><td>${x.count}</td><td>${rank<0?'—':rank===0?'<span class="tag tag-green">第1位</span>':'第'+(rank+1)+'位'}</td><td>${x.status==='服务中'?'<span class="tag tag-blue">服务中 · '+countdown(x.remaining)+'</span>':x.status==='待结账'?`<button class="btn-warning" onclick="dispatchCheckout('${id}')">待结账 / Checkout</button>`:x.status}${skipped.includes(x.e.id)?' · 已跳过':''}</td><td>${x.status!=='空闲'?'—':x.last?Math.max(0,Math.floor((Date.now()-x.last)/60000))+' 分钟':'未开工'}</td><td><button class="btn-sm" onclick="overrideDispatch('${id}')" ${x.status!=='空闲'?'disabled':''}>指定下一位</button> <button class="btn-sm" onclick="skipDispatch('${id}')" ${x.status!=='空闲'?'disabled':''}>跳过</button></td></tr>`}).join('');
+    const html=[...eligible,...rest].map(x=>{const rank=eligible.indexOf(x),id=escapeHTML(x.e.id);return `<tr class="${rank===0?'dispatch-first':x.status==='服务中'?'dispatch-busy':rank<0?'dispatch-inactive':''}"><td><input type="checkbox" class="dispatch-group-check" data-staff-id="${id}" onchange="groupStaffToggle(this)" ${groupStaffSelection.has(String(x.e.id))?'checked':''} ${x.status!=='空闲'?'disabled':''} aria-label="选择${escapeHTML(x.e.name)}合并开单"></td><td><button class="dispatch-name ${rank===0?'dispatch-bold':''}" onclick="quickStart('${id}')">${escapeHTML(x.e.name)}</button></td><td>${x.count}</td><td>${rank<0?'—':rank===0?'<span class="tag tag-green">第1位</span>':'第'+(rank+1)+'位'}</td><td>${x.status==='服务中'?'<span class="tag tag-blue">服务中 · '+countdown(x.remaining)+'</span>':x.status==='待结账'?`<button class="btn-warning" onclick="dispatchCheckout('${id}')">待结账 / Checkout</button>`:x.status}${skipped.includes(x.e.id)?' · 已跳过':''}</td><td>${x.status!=='空闲'?'—':x.last?Math.max(0,Math.floor((Date.now()-x.last)/60000))+' 分钟':'未开工'}</td><td><button class="btn-sm" onclick="overrideDispatch('${id}')" ${x.status!=='空闲'?'disabled':''}>指定下一位</button> <button class="btn-sm" onclick="skipDispatch('${id}')" ${x.status!=='空闲'?'disabled':''}>跳过</button></td></tr>`}).join('');
     if(el('dispatchBoard').dataset.markup!==html){el('dispatchBoard').innerHTML=html;el('dispatchBoard').dataset.markup=html;}el('storeClock').textContent='门店 '+nowStr()+' · 设备 '+new Date().toLocaleString();
   }
   function resetDispatch(){if(!canEditTimer()||!confirm('仅重置今日排工统计？营业及工资记录不变。'))return;Object.assign(control(),{resetAt:Date.now(),override:null,skipped:[]});saveState();renderDispatch();}
@@ -4395,7 +4399,7 @@
   function v4Group(first){
     if(!canEditTimer())return;
     const a=state.appointments.find(x=>x.id===v4Arrival),e=escapeHTML;
-    const checked=[...document.querySelectorAll('.dispatch-group-check:checked')].map(x=>x.dataset.staffId);
+    const checked=[...groupStaffSelection];
     const preselected=first?[first]:checked;
     const eligible=v4Staff(todayStr()).filter(x=>staffAvailable(x)&&(!a||v4Eligible(x,{...a,time:storeHour()})));
     const chosen=eligible.filter(x=>preselected.includes(x.id));
@@ -4460,10 +4464,10 @@
       const c=control();c.override=null;c.skipped=[];addAudit('合并开单（统一项目 / 自动分配设备）',group);
     }catch(err){state=before;return alert(err.message);}
     pendingGroupStart=null;v4Arrival=null;
-    if(await saveState()){renderAll();goWorkflowPanel('dispatchPanel');}
+    if(await saveState()){groupStaffSelection.clear();renderAll();goWorkflowPanel('dispatchPanel');}
   }
   function v4GroupCancelPending(){pendingGroupStart=null;renderResources();goWorkflowPanel('dispatchPanel');v4Group();}
-  function v4ArrivalCancel(){v4Arrival=null;pendingGroupStart=null;closeModal('extraModal');renderResources();}
+  function v4ArrivalCancel(){groupStaffSelection.clear();renderDispatch();v4Arrival=null;pendingGroupStart=null;closeModal('extraModal');renderResources();}
   function v4Detail(emp){const e=escapeHTML,id=e(emp.id),a=(state.attendance||[]).filter(x=>x.staffId===emp.id&&v41Match(x.date));return `<h4>打卡 / Attendance</h4>${a.map(x=>`<p>${e(storeTime(x.inAt))} – ${x.outAt?e(storeTime(x.outAt)):'在岗'}</p>`).join('')}<button data-id="${id}" onclick="v4Punch(this.dataset.id)">上工 / 下工</button><label>性别 / Gender <select data-id="${id}" onchange="v4Gender(this.dataset.id,this.value)"><option value="">未知</option><option value="male" ${emp.gender==='male'?'selected':''}>男</option><option value="female" ${emp.gender==='female'?'selected':''}>女</option></select></label><h4>待结账 / Unpaid</h4>${state.timers.filter(t=>t.staffId===emp.id&&v41Match(dayAt(t.startTime))).map(t=>`<p>${e(t.serviceName)} · ${e(storeTime(t.startTime))} – ${e(storeTime(t.endTime))} <button data-id="${e(t.id)}" onclick="v4DeleteUnpaid(this.dataset.id)">${t.endTime<=Date.now()?'删除未付款项目':'取消服务'}</button></p>`).join('')}<p>已付款项目保留，避免破坏支付记录。</p>`;}
   async function v4Punch(id){if(!canEditTimer())return;state.attendance??=[];const a=state.attendance.find(x=>x.staffId===id&&!x.outAt);if(a)a.outAt=Date.now();else state.attendance.push({id:crypto.randomUUID(),staffId:id,date:todayStr(),inAt:Date.now(),outAt:null});if(await saveState())openStaffDetailModal(id);}
   async function v4Gender(id,value){if(!canEditTimer())return;const e=state.employees.find(x=>x.id===id);if(e&&['','male','female'].includes(value)){e.gender=value;addAudit('修改技师性别',e.name);if(await saveState()){renderAll();openStaffDetailModal(id);}}}
