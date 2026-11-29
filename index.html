@@ -1313,7 +1313,7 @@
   window.addEventListener('beforeunload', e=>{if(cloudDirty||savePendingCount){e.preventDefault();e.returnValue='';}});
   document.getElementById('cloudStatusBadge').addEventListener('click',()=>{
     const d=document.createElement('dialog');const title=document.createElement('h3');title.textContent='云端同步诊断 / Sync diagnostics';d.append(title);
-    const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify({online:navigator.onLine,connected:cloudEnabled,pending:savePendingCount,dirty:cloudDirty,revision:ledgerRevision,error:lastCloudSaveError?.code||lastCloudSaveError?.message||null,paymentPending:!!state.paymentPending},null,2);d.append(pre);
+    const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify({online:navigator.onLine,connected:cloudEnabled,pending:savePendingCount,dirty:cloudDirty,revision:ledgerRevision,error:lastCloudSaveError?.code||lastCloudSaveError?.message||null,paymentPending:!!state.paymentPending,remoteRefreshRunning,confirmedStartBusy,refreshMs:syncMetrics.refreshMs,recentOperations:syncMetrics.operations},null,2);d.append(pre);
     const retry=document.createElement('button');retry.textContent='重新同步 / Retry';retry.disabled=!!(savePendingCount||state.paymentPending||squareBusy);retry.onclick=async()=>{retry.disabled=true;if(cloudDirty)await saveState();else await refreshCloudFromServer();d.close();};d.append(retry);
     const close=document.createElement('button');close.textContent='关闭 / Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
   });
@@ -1420,14 +1420,15 @@
     }
     if (savePendingCount > 0) { remoteRefreshRequested = true; return; }
     remoteRefreshRunning = true;
+    const refreshStarted=performance.now(), refreshRevision=ledgerRevision;
     try {
       const latest = await hydrateLedger(cloudDocRef);
-      if (!latest || expectedSession !== sessionVersion || cloudDirty || savePendingCount > 0) {
+      if (!latest || expectedSession !== sessionVersion || confirmedStartBusy || cloudDirty || savePendingCount > 0) {
         if (savePendingCount > 0) remoteRefreshRequested = true;
         return;
       }
       const revision = Number(latest.ledgerRevision || 0);
-      if (revision >= lastHydratedRevision) {
+      if (revision >= lastHydratedRevision && revision >= ledgerRevision && refreshRevision <= revision) {
         isApplyingRemote = true;
         try { mergeStateData(latest); }
         finally { isApplyingRemote = false; }
@@ -1444,6 +1445,7 @@
       }
     } finally {
       remoteRefreshRunning = false;
+      syncMetrics.refreshMs=Math.round(performance.now()-refreshStarted);
     }
   }
 
@@ -1514,7 +1516,11 @@
       const stopTimers=onSnapshot(collection(db,'businesses',activeStoreCode,'activeSessions'),{includeMetadataChanges:true},snap=>{
         if(activeSession!==sessionVersion||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
         if(confirmedStartBusy||cloudDirty||savePendingCount){remoteRefreshRequested=true;return;}
-        refreshCloudFromServer(activeSession);
+        const timers=snap.docs.map(d=>d.data().record);
+        if(timers.some(t=>!t||!t.id))return;
+        state.timers=syncClone(timers);
+        if(lastSyncedState)lastSyncedState.timers=syncClone(timers);
+        renderAll();
       },error=>{lastCloudSaveError=error;});
       const stopRoot = onSnapshot(targetDoc, {includeMetadataChanges:true}, async snap => {
         if (activeSession !== sessionVersion || !currentUser) return;
@@ -1845,6 +1851,9 @@
       const rootSnap = await tx.get(target);
       if (!rootSnap.exists()) throw Error('Cloud ledger missing');
       const latest = rootSnap.data() || {};
+      if(startGuard?.kind==='cancel' && latest.paymentPending) {
+        const e=Error('Payment in progress');e.code='payment-lock-conflict';throw e;
+      }
       if (payload.paymentPending && latest.paymentPending &&
           latest.paymentPending.key !== payload.paymentPending.key &&
           latest.paymentPending.key !== finalizingKey) {
@@ -1882,6 +1891,13 @@
         for(const item of newTimers){const t=item.desired.record;if(blocked.has(item.id))fail();
           if(candidates.some(q=>q.id!==t.id&&((q.appointmentId&&q.appointmentId===t.appointmentId&&q.resourceGroup!==t.resourceGroup)||(q.endTime>Date.now()&&((q.staffId===t.staffId&&t.endTime>Date.now())||(q.resourcePlan||[]).some(a=>(t.resourcePlan||[]).some(b=>a.start<b.end&&b.start<Math.min(a.end,q.endTime)&&(a.resourceId===b.resourceId||(resourceMap.get(a.resourceId)?.room==='couple'&&resourceMap.get(b.resourceId)?.room==='couple'&&q.resourceGroup!==t.resourceGroup)))))))))fail();
           candidates.push(t);
+        }
+      }
+      if(startGuard?.kind==='cancel'){
+        const id='r_'+encodeURIComponent(startGuard.cancelId);
+        const index=reads.findIndex(x=>x.type==='op'&&x.key==='timers'&&x.id===id);
+        if(index<0 || !snaps[index].exists() || blocked.has(id)){
+          const e=Error('Session already removed or changed');e.code='session-not-active';throw e;
         }
       }
       const writes = [], resolvedRecords = new Map();
@@ -1938,6 +1954,7 @@
       const nextRoot={...latest,...rootPatch,...manifestPatch,cancelledTimerIds,ledgerRevision:nextRevision,updatedAt:serverTimestamp()};
       delete nextRoot.sensitivePassword;
       tx.set(target,nextRoot);
+      if(startGuard)tx.set(doc(db,'businesses',activeStoreCode,'operationReceipts',startGuard.operationId),{id:startGuard.operationId,kind:startGuard.kind,revision:nextRevision,committedAt:serverTimestamp()});
       if(finalizingKey)tx.set(doc(target,'checkoutOrders',finalizingKey),{...finalizingRecord,recordedAt:serverTimestamp()});
       committedRevision=nextRevision;
     });
@@ -2368,21 +2385,27 @@
   function comboMode(mode){const p=pendingResourceStart;if(!p)return;p.mode=mode;p.chair='';p.bed='';renderResources();}
   function comboConfirm(auto=false){const p=pendingResourceStart;if(!p||!isComboPick(p))return;const a=state.appointments.find(x=>x.id===p.appointmentId);if(p.appointmentId&&(!a||a.status!=='已预约')){cancelResourceStart();return alert('预约状态已变化');}if(!auto&&((p.mode!=='bed'&&!p.chair)||(p.mode!=='chair'&&!p.bed)))return alert('请选择完整设备');startServiceTimer(p.serviceId,p.staffId,a,auto?'':(p.mode==='bed'?p.bed:p.chair),p.group,{mode:p.mode||'split',bed:auto?'':p.bed});}
   Object.assign(window,{comboMode,comboConfirm});
+  const syncMetrics={refreshMs:null,operations:[]};
+  function logCritical(kind,status,started,error){
+    syncMetrics.operations.unshift({kind,status,ms:Math.round(performance.now()-started),at:new Date().toISOString(),error:error?.code||error?.message||null});
+    syncMetrics.operations.length=Math.min(20,syncMetrics.operations.length);
+  }
   let confirmedStartBusy=false;
   // V2.2: expire unsubmitted starts; never claim an in-flight commit failed.
   const START_CONFIRM_MS=10000;
   let activeStartGuard=null;
-  async function confirmedStart(mutate){
+  async function confirmedStart(mutate,kind="start",cancelId=null){
+    const started=performance.now();
     if(!navigator.onLine){alert('网络已断开，未提交开钟。恢复网络后请重新开钟。 / Offline. Start not submitted. Please retry after reconnecting.');return false;}
-    if(confirmedStartBusy||cloudDirty||savePendingCount||remoteRefreshRunning||!canEditTimer()){alert('云端正在同步或核实上一笔开钟，请稍后重试 / Wait for cloud synchronization or previous start verification');return false;}
+    if(confirmedStartBusy||cloudDirty||savePendingCount||!canEditTimer()){alert('云端正在同步或核实上一笔开钟，请稍后重试 / Wait for cloud synchronization or previous start verification');return false;}
     confirmedStartBusy=true;const session=sessionVersion,target=cloudDocRef,original=state;
     let payload,base;
     try{base=syncClone(lastSyncedState);state=syncClone(original);mutate();payload=syncClone(getCloudPayload());}
     catch(e){alert(e.message);return false;}
     finally{state=original;if(!payload)confirmedStartBusy=false;}
-    const guard={deadline:Date.now()+START_CONFIRM_MS,expired:false,commitAttempted:false,check(){if(this.expired||Date.now()>=this.deadline||!navigator.onLine||session!==sessionVersion){const e=Error('Start request expired');e.code='start-expired';throw e;}}};
+    const guard={kind,cancelId,operationId:crypto.randomUUID(),deadline:Date.now()+START_CONFIRM_MS,expired:false,commitAttempted:false,check(){if(this.expired||Date.now()>=this.deadline||!navigator.onLine||session!==sessionVersion){const e=Error('Start request expired');e.code='start-expired';throw e;}}};
     activeStartGuard=guard;
-    setStartupLoading('正在确认云端占用…','Confirming staff and resource availability');
+    setStartupLoading(kind==='cancel'?'正在确认取消服务…':'正在确认云端占用…',kind==='cancel'?'Confirming cancellation':'Confirming staff and resource availability');
     setCloudBadge('正在确认开钟 / Confirming start','tag-blue');
     let timer,offlineHandler;
     const pending=publishLedger(target,payload,base,null,null,guard);
@@ -2392,10 +2415,11 @@
       if(activeStartGuard===guard){activeStartGuard=null;confirmedStartBusy=false;}
       if(session!==sessionVersion)return false;
       hideStartupLoading();
+      logCritical(kind,result.ok?'confirmed':'failed',started,result.error);
       if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});}
       else {lastCloudSaveError=result.error;setCloudBadge('⚠️ 开钟未确认 / Start not confirmed','tag-amber');}
       renderAll();
-      if(navigator.onLine)refreshCloudFromServer(session);
+      if(navigator.onLine){remoteRefreshRequested=true;refreshCloudFromServer(session);}
       return !!result.ok;
     };
     const result=await Promise.race([settled,interrupted]);
@@ -2414,7 +2438,8 @@
       settled.then(async r=>{await finish(r);if(session===sessionVersion)alert(r.ok?'原开钟请求已确认成功 / Original start confirmed':'原开钟请求未获确认，请核查云端看板 / Original start not confirmed; check cloud board');});
       return false;
     }
-    if(result.error)alert(result.error.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(result.error.code||result.error.message));
+    if(result.error&&kind==='cancel')alert('取消未获云端确认，请检查最新状态 / Cancellation not confirmed: '+(result.error.code||result.error.message));
+    else if(result.error)alert(result.error.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(result.error.code||result.error.message));
     return finish(result);
   }
   async function startServiceTimer(serviceId, overrideStaffId = null, appointment = null, selectedResource = null, pendingGroup = null, comboOptions = {}) {
@@ -2693,12 +2718,14 @@
     const pin = prompt(`取消 ${t.staffName} · ${t.serviceName}？请输入四位取消密码。取消后不生成订单。`);
     if (pin === null) return;
     if (pin !== state.timerCancelPin) return alert('密码错误，服务未取消');
-    trackTimer(t);state.dispatchRecords[t.id].cancelled=true;
-    state.timers = state.timers.filter(item => item.id !== timerId);
-    invalidateTimerCheckout(timerId);
-    addAudit('取消服务', `${t.staffName} · ${t.serviceName} · $${(Number(t.price || 0) + Number(t.extraCharge || 0)).toFixed(2)} · ${t.id}`);
-    renderAll();
-    if(!await saveState()) alert('取消尚未获得云端确认，请勿刷新；点击云端状态重试 / Cancellation not confirmed. Retry sync before refreshing.');
+    const ok=await confirmedStart(()=>{
+      const current=state.timers.find(item=>item.id===timerId);
+      if(!current)throw Error('Service no longer exists');
+      trackTimer(current);state.dispatchRecords[current.id].cancelled=true;
+      state.timers=state.timers.filter(item=>item.id!==timerId);
+      addAudit('取消服务', `${current.staffName} · ${current.serviceName} · $${(Number(current.price || 0) + Number(current.extraCharge || 0)).toFixed(2)} · ${current.id}`);
+    },'cancel',timerId);
+    if(ok){invalidateTimerCheckout(timerId);renderAll();}
   }
 
   function endServiceTimerEarly(timerId) {
