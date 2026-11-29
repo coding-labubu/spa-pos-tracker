@@ -1044,6 +1044,13 @@
   function storeHour(){return new Intl.DateTimeFormat('en-GB',{timeZone:zone(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());}
 
   let ledgerRevision = 0;
+  // Last fully hydrated/saved state is the three-way merge base for concurrent POS clients.
+  let lastSyncedState = null;
+  let lastHydratedRevision = 0;
+  let savePendingCount = 0;
+  let queuedSaveSnapshot = null;
+  let remoteRefreshRequested = false;
+  let remoteRefreshRunning = false;
   let state = {
     paymentPending: null,
     paymentConfig: {squareEnabled:true, methods:{}},
@@ -1129,6 +1136,37 @@
     return clean;
   }
 
+  function syncClone(value) {
+    return structuredClone(sanitizeStateData(value || {}));
+  }
+  function syncEqual(a, b) {
+    if (a === undefined || b === undefined) return a === b;
+    try { return JSON.stringify(a) === JSON.stringify(b); }
+    catch { return false; }
+  }
+  function recordMapFor(payload, key) {
+    const value = key === 'resources' ? (payload.resources ?? resDefaults()) : payload[key];
+    return new Map(opRows(key, value).map(row => [row.id, row]));
+  }
+  function rootSyncFields(payload) {
+    const result = { ...payload };
+    for (const key of Object.keys(liveGroups)) delete result[key];
+    for (const key of ['employees','employeeIds','employeeSchema','operationalSchema','operationalIds',
+      'financialSchema','financialIds','ledgerRevision','updatedAt','sensitivePassword']) delete result[key];
+    return result;
+  }
+  function auditDelta(baseRows, desiredRows, remoteRows) {
+    const keyOf = row => JSON.stringify([row?.time,row?.role,row?.action,row?.detail]);
+    const baseKeys = new Set((baseRows || []).map(keyOf));
+    const remote = [...(remoteRows || [])];
+    const seen = new Set(remote.map(keyOf));
+    for (const row of desiredRows || []) {
+      const k = keyOf(row);
+      if (!baseKeys.has(k) && !seen.has(k)) { remote.unshift(row); seen.add(k); }
+    }
+    return remote.slice(0, 300);
+  }
+
   function mergeStateData(incoming) {
     const clean = sanitizeStateData(incoming);
     state = {
@@ -1143,6 +1181,9 @@
       quickTips: Array.isArray(clean.quickTips) ? clean.quickTips : state.quickTips,
       role: currentUser?.uid === ADMIN_UID ? 'boss' : null
     };
+    ledgerRevision = Number(incoming.ledgerRevision || ledgerRevision || 0);
+    lastHydratedRevision = ledgerRevision;
+    lastSyncedState = syncClone(state);
   }
 
   // V2.2.2: owner-only live employee documents; root retains only an ID manifest.
@@ -1176,11 +1217,11 @@
   }
   async function hydrateLedger(target,onRootReady){
     const session=sessionVersion;
-    for(let attempt=0;attempt<5;attempt++){
+    for(let attempt=0;attempt<8;attempt++){
       if(session!==sessionVersion)throw Error('Session changed during loading');
       try{return await hydrateLedgerOnce(target,onRootReady);}
       catch(error){
-        if(error.code!=='ledger-revision-changed'||attempt===4)throw error;
+        if(error.code!=='ledger-revision-changed'||attempt===7)throw error;
         await new Promise(resolve=>setTimeout(resolve,300*Math.pow(2,attempt)));
       }
     }
@@ -1221,7 +1262,7 @@
     const verify=await getDocFromServer(target);
     if(!verify.exists())throw Error('Ledger disappeared during loading');
     const latest=verify.data();
-    if(Number(latest.ledgerRevision||0)!==Number(data.ledgerRevision||0)){const error=Error('门店数据持续变化，请关闭其他收银页面后重试 / Store data keeps changing. Close other POS tabs and retry.');error.code='ledger-revision-changed';throw error;}
+    if(Number(latest.ledgerRevision||0)!==Number(data.ledgerRevision||0)){const error=Error('门店正在被其他设备更新，系统将自动重新同步 / Store is being updated by another device; retrying synchronization.');error.code='ledger-revision-changed';throw error;}
     return data;
   }
   function getCloudPayload() {
@@ -1252,16 +1293,19 @@
       return Promise.resolve(false);
     }
     const payload = getCloudPayload();
+    const baseSnapshot = queuedSaveSnapshot ? syncClone(queuedSaveSnapshot) : (lastSyncedState ? syncClone(lastSyncedState) : null);
+    queuedSaveSnapshot = syncClone(payload);
     const targetDoc = cloudDocRef;
     const activeSession = sessionVersion;
+    savePendingCount++;
     setCloudBadge('☁️ 同步中 / Saving...', 'tag-blue');
 
-    saveQueue = saveQueue
+    const task = saveQueue
       .catch(err => console.error('Previous save failed:', err))
       .then(async () => {
         if (activeSession !== sessionVersion || !currentUser || saveFailed) return false;
         try {
-          await publishLedger(targetDoc, payload);
+          await publishLedger(targetDoc, payload, baseSnapshot);
           if (activeSession === sessionVersion) setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
           return true;
         } catch (error) {
@@ -1270,12 +1314,53 @@
             saveFailed = true;
             setCloudBadge('⚠️ 保存失败 / Save failed', 'tag-amber');
             setDashboardLocked(true);
-            alert('保存失败 / Cloud save failed. 请导出 JSON 备份。\n'+(error.code||'local-validation')+'\n'+error.message);
+            const conflict = error.code === 'record-conflict' || error.code === 'root-field-conflict';
+            alert((conflict ? '同一笔资料已被另一台设备修改，请先刷新并核对 / This record was changed on another device. Reload and review.' : '保存失败 / Cloud save failed. 请导出 JSON 备份。') + '\n' + (error.code||'local-validation') + '\n' + error.message);
           }
           return false;
         }
       });
+    saveQueue = task.finally(() => {
+      savePendingCount = Math.max(0, savePendingCount - 1);
+      if (savePendingCount === 0) queuedSaveSnapshot = null;
+      if (savePendingCount === 0 && remoteRefreshRequested && activeSession === sessionVersion) {
+        remoteRefreshRequested = false;
+        queueMicrotask(() => refreshCloudFromServer(activeSession));
+      }
+    });
     return saveQueue;
+  }
+
+  async function refreshCloudFromServer(expectedSession=sessionVersion) {
+    if (remoteRefreshRunning || expectedSession !== sessionVersion || !cloudEnabled || !initialCloudLoaded || saveFailed) {
+      if (savePendingCount > 0) remoteRefreshRequested = true;
+      return;
+    }
+    if (savePendingCount > 0) { remoteRefreshRequested = true; return; }
+    remoteRefreshRunning = true;
+    try {
+      const latest = await hydrateLedger(cloudDocRef);
+      if (!latest || expectedSession !== sessionVersion || savePendingCount > 0) {
+        if (savePendingCount > 0) remoteRefreshRequested = true;
+        return;
+      }
+      const revision = Number(latest.ledgerRevision || 0);
+      if (revision >= lastHydratedRevision) {
+        isApplyingRemote = true;
+        try { mergeStateData(latest); }
+        finally { isApplyingRemote = false; }
+        setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
+        setDashboardLocked(false);
+        renderAll();
+      }
+    } catch (error) {
+      console.error('Remote refresh failed:', error.code, error.message);
+      if (expectedSession === sessionVersion) {
+        setCloudBadge('⚠️ 同步延迟 / Sync delayed', 'tag-amber');
+      }
+    } finally {
+      remoteRefreshRunning = false;
+    }
   }
 
   function setStartupLoading(title,detail){
@@ -1325,7 +1410,20 @@
         if(snap.metadata.hasPendingWrites){setCloudBadge('☁️ 等待同步 / Sync pending','tag-blue');return;}
         if(snap.metadata.fromCache){if(!navigator.onLine){setCloudBadge('⚠️ 离线 / Offline','tag-amber');setDashboardLocked(true);}else setCloudBadge('☁️ 同步中 / Syncing...','tag-blue');return;}
         if(!snap.exists()){cloudEnabled=false;setDashboardLocked(true);setCloudBadge('⚠️ 云端账本不存在','tag-amber');return;}
-        if(!saveFailed){const remote=snap.data();if(Number(remote.ledgerRevision||0)>ledgerRevision&&remote.managerRevision===remote.ledgerRevision){saveFailed=true;setDashboardLocked(true);setCloudBadge('Manager updated store — reload / 店长操作已更新，请刷新','tag-amber');return;}if(remote.paymentConfig&&!snap.metadata.hasPendingWrites){state.paymentConfig=remote.paymentConfig;if(remote.cardFeeConfig)state.cardFeeConfig=remote.cardFeeConfig;if(el('checkoutModal').classList.contains('open')){clearCheckoutConfirmation();renderCheckoutSummary();}}if(remote.paymentPending){state.paymentPending=remote.paymentPending;}else if(state.paymentPending&&!squareBusy){try{const hydrated=await hydrateLedger(targetDoc);if(activeSession!==sessionVersion||!hydrated)return;mergeStateData(hydrated);ledgerRevision=Number(hydrated.ledgerRevision||0);}catch(e){saveFailed=true;setDashboardLocked(true);alert(e.message);return;}}setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');setDashboardLocked(false);renderAll();}
+        if(!saveFailed){
+          const remote=snap.data();
+          if(remote.paymentPending){state.paymentPending=remote.paymentPending;}
+          else if(state.paymentPending&&!squareBusy){remoteRefreshRequested=true;}
+          const remoteRevision=Number(remote.ledgerRevision||0);
+          if(remoteRevision>lastHydratedRevision){
+            if(savePendingCount>0){remoteRefreshRequested=true;setCloudBadge('☁️ 其他设备有新更新，等待本机保存完成 / Remote update queued','tag-blue');}
+            else await refreshCloudFromServer(activeSession);
+          }else{
+            if(remote.paymentConfig&&!snap.metadata.hasPendingWrites){state.paymentConfig=remote.paymentConfig;if(remote.cardFeeConfig)state.cardFeeConfig=remote.cardFeeConfig;if(el('checkoutModal').classList.contains('open')){clearCheckoutConfirmation();renderCheckoutSummary();}}
+            setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
+            setDashboardLocked(false);
+          }
+        }
       },error=>{console.error('Firestore listener error:',error.code);cloudEnabled=false;setCloudBadge('⚠️ 连接异常 / Connection error','tag-amber');setDashboardLocked(true);});
     }catch(error){
       console.error('Cloud initialization failed:',error);
@@ -1452,7 +1550,7 @@
   const permissionDefaults={manager:['appointments','services','resources','sessions'],receptionist:['appointments','services','resources','sessions'],therapist:[],accountant:['revenue','commissions','tips','expenses']};
   function rolePermissions(p,role){const v=p.rolePermissions?.[role];return Array.isArray(v)?permissionKeys.filter(k=>v.includes(k)):permissionDefaults[role].slice();}
   function effectivePermissions(p,e){const base=rolePermissions(p,safeRole(e));return permissionKeys.filter(k=>typeof e.permissionOverrides?.[k]==='boolean'?e.permissionOverrides[k]:base.includes(k));}
-  async function publishLedger(target, payload) {
+  async function publishLedgerLegacy(target, payload) {
     const existing = await getDocsFromServer(collection(db,'store_codes',activeStoreCode,'email_portals'));
     const projectionWrites = [], keep = new Set();
     const employees = payload.employees || [];
@@ -1509,8 +1607,129 @@
       tx.set(target,operationalRoot(root,opData));
       if(finalizingKey)tx.set(doc(target,'checkoutOrders',finalizingKey),{...finalizingRecord,recordedAt:serverTimestamp()});
     }); ledgerRevision++;
+    try {
+      const hydrated = await hydrateLedger(target);
+      if (hydrated) {
+        ledgerRevision = Number(hydrated.ledgerRevision || ledgerRevision);
+        lastHydratedRevision = ledgerRevision;
+        lastSyncedState = syncClone(hydrated);
+      }
+    } catch (error) {
+      console.warn('Initial ledger baseline refresh deferred:', error.code || error.message);
+      lastSyncedState = null;
+    }
 
   }
+
+  // Concurrent publisher: merge only records changed since this device's last
+  // hydrated snapshot. Firestore transaction retries serialize manifest updates,
+  // while unrelated records from other devices are retained.
+  async function publishLedger(target, payload, baseSnapshot) {
+    const schemasReady = !!baseSnapshot && baseSnapshot.employeeSchema === 1 &&
+      baseSnapshot.operationalSchema === 1 && baseSnapshot.financialSchema === 1;
+    if (!schemasReady) return publishLedgerLegacy(target, payload);
+
+    const base = rootSyncFields(baseSnapshot);
+    const desired = rootSyncFields(payload);
+    const changedRoot = [];
+    for (const key of new Set([...Object.keys(base), ...Object.keys(desired)])) {
+      if (key === 'auditLogs') continue;
+      if (!syncEqual(base[key], desired[key])) changedRoot.push(key);
+    }
+
+    const employeeBase = new Map((baseSnapshot.employees || []).map(e => [e.id, e]));
+    const employeeDesired = new Map((payload.employees || []).map(e => [e.id, e]));
+    const changedEmployees = [...new Set([...employeeBase.keys(), ...employeeDesired.keys()])]
+      .filter(id => !syncEqual(employeeBase.get(id), employeeDesired.get(id)));
+
+    const changedOps = {};
+    for (const key of Object.keys(liveGroups)) {
+      const before = recordMapFor(baseSnapshot, key);
+      const after = recordMapFor(payload, key);
+      const ids = [...new Set([...before.keys(), ...after.keys()])]
+        .filter(id => !syncEqual(before.get(id)?.record, after.get(id)?.record));
+      if (ids.length) changedOps[key] = { before, after, ids };
+    }
+
+    if (!changedRoot.length && !changedEmployees.length && !Object.keys(changedOps).length && !finalizingKey) return;
+
+    let committedRevision = ledgerRevision;
+    await runTransaction(db, async tx => {
+      const rootSnap = await tx.get(target);
+      if (!rootSnap.exists()) throw Error('Cloud ledger missing');
+      const latest = rootSnap.data() || {};
+      if (latest.paymentPending && latest.paymentPending.key !== payload.paymentPending?.key && latest.paymentPending.key !== finalizingKey)
+        throw Error('Payment locked by another device');
+      if (latest.paymentPending && !finalizingKey) throw Error('Payment pending; reconcile first');
+
+      const reads = [];
+      for (const [key, group] of Object.entries(changedOps)) {
+        for (const id of group.ids) reads.push({ type:'op', key, id, ref:opRef(key,id), base:group.before.get(id), desired:group.after.get(id) });
+      }
+      for (const id of changedEmployees) {
+        const before = employeeBase.get(id), after = employeeDesired.get(id);
+        for (let i=0;i<employeeGroups.length;i++) reads.push({type:'employee',id,group:employeeGroups[i],part:i,ref:employeeRef(employeeGroups[i],id),base:before?splitEmployee(before)[i]:undefined,desired:after?splitEmployee(after)[i]:undefined});
+      }
+      const snaps = await Promise.all(reads.map(item => tx.get(item.ref)));
+      const writes = [];
+      for (let i=0;i<reads.length;i++) {
+        const item=reads[i], snap=snaps[i], actual=snap.exists()?(item.type==='op'?snap.data().record:snap.data()):undefined;
+        const expected=item.base?.record ?? item.base;
+        const wanted=item.desired?.record ?? item.desired;
+        if (syncEqual(actual,wanted)) continue; // another retry/device already applied the same result
+        if (!syncEqual(actual,expected)) {
+          const err=Error(item.type==='op'
+            ? `记录 ${item.key}/${item.id} 已在另一台设备修改，未覆盖远端数据 / Record changed remotely`
+            : `员工 ${item.id} 的资料已在另一台设备修改 / Employee changed remotely`);
+          err.code='record-conflict'; throw err;
+        }
+        writes.push({item,ref:item.ref,wanted});
+      }
+
+      const rootPatch = {};
+      for (const key of changedRoot) {
+        const remoteValue=latest[key], baseValue=base[key], wanted=desired[key];
+        if (syncEqual(remoteValue,wanted)) continue;
+        if (!syncEqual(remoteValue,baseValue)) {
+          const err=Error(`设置项 ${key} 已在另一台设备修改，请刷新后重试 / Setting changed remotely: ${key}`);
+          err.code='root-field-conflict'; throw err;
+        }
+        rootPatch[key] = wanted === undefined ? null : wanted;
+      }
+      if (!syncEqual(baseSnapshot.auditLogs || [], payload.auditLogs || [])) {
+        rootPatch.auditLogs = auditDelta(baseSnapshot.auditLogs, payload.auditLogs, latest.auditLogs);
+      }
+
+      const employeeIds = new Set(Array.isArray(latest.employeeIds)?latest.employeeIds:[]);
+      for (const id of changedEmployees) { if (employeeDesired.has(id)) employeeIds.add(id); else employeeIds.delete(id); }
+      const manifestPatch = {};
+      for (const [key, group] of Object.entries(changedOps)) {
+        const schema=schemaFor(key), ids=new Set(Array.isArray(latest[schema+'Ids']?.[key])?latest[schema+'Ids'][key]:[]);
+        for (const id of group.ids) { if (group.after.has(id)) ids.add(id); else ids.delete(id); }
+        manifestPatch[schema+'Ids']={...(manifestPatch[schema+'Ids']||latest[schema+'Ids']||{}),[key]:[...ids]};
+        manifestPatch[schema+'Schema']=1;
+      }
+      if (changedEmployees.length) { manifestPatch.employeeSchema=1; manifestPatch.employeeIds=[...employeeIds]; }
+      if (writes.length + 1 + (finalizingKey?1:0) > 450) throw Error('Concurrent save exceeds Firestore transaction write limit');
+
+      for (const w of writes) {
+        if (w.wanted === undefined) tx.delete(w.ref);
+        else if (w.item.type==='op') tx.set(w.ref,{id:w.item.id,key:w.item.desired.key,record:w.wanted});
+        else tx.set(w.ref,w.wanted);
+      }
+      const nextRevision=Number(latest.ledgerRevision||0)+1;
+      const nextRoot={...latest,...rootPatch,...manifestPatch,ledgerRevision:nextRevision,updatedAt:serverTimestamp()};
+      delete nextRoot.sensitivePassword;
+      tx.set(target,nextRoot);
+      if(finalizingKey)tx.set(doc(target,'checkoutOrders',finalizingKey),{...finalizingRecord,recordedAt:serverTimestamp()});
+      committedRevision=nextRevision;
+    });
+    ledgerRevision=Math.max(ledgerRevision,committedRevision);
+    // Keep the local merge base at this device's committed view. The root listener
+    // hydrates any additional remote records/changes that arrived concurrently.
+    lastSyncedState=syncClone(payload);
+  }
+
   async function syncStaffAccounts(){ if(await saveState()) alert('员工账号及个人数据已同步'); }
   function toggleStaffAccess(id){ const e=state.employees.find(x=>x.id===id); if(!e||currentUser?.uid!==ADMIN_UID)return; e.portalDisabled=!e.portalDisabled; addAudit('员工账号权限',e.name); saveState(); renderAll(); }
   function storeCode(){return loginEl('staffStore').value.trim();}
