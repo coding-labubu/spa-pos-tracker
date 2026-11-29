@@ -2366,6 +2366,160 @@
     renderTimers(); renderDispatch(); renderResources(); goWorkflowPanel("dispatchPanel");
   }
 
+  function openChangeTimerService(timerId) {
+    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    const t = state.timers.find(x => String(x.id) === String(timerId));
+    if (!t) return alert('找不到这笔服务计时');
+    if (t.earlyEndedAt) return alert('服务已提前结束，不能更改项目');
+    if ((state.paymentPending?.cart || []).some(x => String(x.timerId) === String(timerId))) return alert('该服务正在处理付款，暂时不能更改项目');
+    if (checkoutCart.some(x => String(x.timerId) === String(timerId))) return alert('该服务已加入结账页面，请先关闭结账页面再更改项目');
+
+    const elapsed = Math.max(0, Math.floor((Date.now() - Number(t.startTime)) / 60000));
+    const options = state.services.map(srv => {
+      const selected = String(srv.id) === String(t.serviceId) ? 'selected' : '';
+      return `<option value="${escapeHTML(srv.id)}" ${selected}>${escapeHTML(srv.name)} · ${Number(srv.duration || 60)}分钟 · $${Number(srv.price || 0).toFixed(2)}</option>`;
+    }).join('');
+    if (!options) return alert('请先在项目设置中添加服务项目');
+
+    showExtra('更改服务项目 / Change Service', `
+      <div style="display:grid;gap:12px">
+        <div style="padding:12px;border:1px solid var(--border,#dbe3ee);border-radius:10px;background:var(--surface,#f8fafc)">
+          <div style="font-size:12px;color:var(--muted)">当前服务 / CURRENT SERVICE</div>
+          <strong>${escapeHTML(t.serviceName)}</strong>
+          <div style="font-size:13px;color:var(--muted)">$${Number(t.price || 0).toFixed(2)} · ${Number(t.durationMins || 0)}分钟</div>
+          <div style="font-size:13px;margin-top:5px">已服务：<strong>${elapsed}分钟</strong> · 开始时间：${escapeHTML(storeTime(t.startTime))}</div>
+        </div>
+        <label style="display:grid;gap:6px;font-weight:700">选择新项目
+          <select id="changeTimerServiceSelect" style="width:100%;min-height:42px" onchange="previewTimerServiceChange('${escapeHTML(t.id)}')">${options}</select>
+        </label>
+        <div id="changeTimerServicePreview" style="padding:12px;border:1px solid var(--border,#dbe3ee);border-radius:10px"></div>
+        <label style="display:grid;gap:5px;font-size:13px">更改原因（可选）
+          <input id="changeTimerServiceReason" maxlength="160" placeholder="例如：客人到店后更换项目" style="width:100%;box-sizing:border-box"/>
+        </label>
+        <div style="font-size:12px;color:var(--muted)">保留原开始时间、已服务分钟、技师、合并组编号和已有加项；新项目价格及提成规则将用于本次结账。更换设备时会先检查设备可用性。</div>
+        <div class="inline-inputs">
+          <button class="btn-outline" onclick="closeModal('extraModal')">取消</button>
+          <button class="btn-primary" style="margin-left:auto" onclick="applyTimerServiceChange('${escapeHTML(t.id)}')">确认更改项目</button>
+        </div>
+      </div>`);
+    previewTimerServiceChange(t.id);
+  }
+
+  function previewTimerServiceChange(timerId) {
+    const t = state.timers.find(x => String(x.id) === String(timerId));
+    const select = el('changeTimerServiceSelect');
+    const box = el('changeTimerServicePreview');
+    if (!t || !select || !box) return;
+    const srv = state.services.find(x => String(x.id) === String(select.value));
+    if (!srv) { box.textContent = '请选择有效项目'; return; }
+    const elapsed = Math.max(0, Math.floor((Date.now() - Number(t.startTime)) / 60000));
+    const duration = Math.max(1, Number(srv.duration) || 60);
+    const remaining = duration - elapsed;
+    const commission = calcCommission(srv, Number(srv.price || 0));
+    const rule = resRule(srv);
+    const ruleLabel = rule === 'chair' ? '足疗沙发' : rule === 'bed' ? '按摩床' : rule === 'either' ? '足疗沙发或按摩床' : rule === 'combo' ? '分阶段设备' : rule === 'none' ? '无需设备' : '未配置设备规则';
+    box.innerHTML = `
+      <div style="font-weight:700;margin-bottom:7px">更改后预览</div>
+      <div style="display:flex;justify-content:space-between;gap:10px"><span>${escapeHTML(srv.name)}</span><strong>$${Number(srv.price || 0).toFixed(2)}</strong></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span>新项目时长</span><strong>${duration}分钟</strong></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span>已服务 / 剩余</span><strong>${elapsed} / ${Math.max(0, remaining)}分钟</strong></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span>预计结束</span><strong>${remaining > 0 ? escapeHTML(storeTime(Number(t.startTime) + duration * 60000)) : '已超过新项目时长'}</strong></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-top:4px"><span>新提成</span><strong>$${commission.toFixed(2)}</strong></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">设备要求：${escapeHTML(ruleLabel)} · 已有加项 $${Number(t.extraCharge || 0).toFixed(2)} 将保留</div>
+      ${remaining <= 0 ? '<div style="color:#b45309;font-size:12px;margin-top:7px">新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。</div>' : ''}`;
+  }
+
+  async function applyTimerServiceChange(timerId) {
+    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    const t = state.timers.find(x => String(x.id) === String(timerId));
+    const srv = state.services.find(x => String(x.id) === String(el('changeTimerServiceSelect')?.value));
+    if (!t || !srv) return alert('服务或新项目不存在，请重新打开更改项目');
+    if (t.earlyEndedAt) return alert('服务已提前结束，不能更改项目');
+    if ((state.paymentPending?.cart || []).some(x => String(x.timerId) === String(timerId)) ||
+        checkoutCart.some(x => String(x.timerId) === String(timerId))) return alert('该服务正在结账，暂时不能更改项目');
+
+    const now = Date.now();
+    const elapsed = Math.max(0, Math.floor((now - Number(t.startTime)) / 60000));
+    const newDuration = Math.max(1, Number(srv.duration) || 60);
+    if (newDuration <= elapsed) return alert(`客人已经服务 ${elapsed} 分钟。新项目时长必须大于已服务分钟数；如需按实际时间结束，请使用「提前结束」。`);
+    const newEnd = Number(t.startTime) + newDuration * 60000;
+    const rule = resRule(srv);
+    if (!rule) return alert('新项目尚未设置房间与设备规则，请先到房间与设备设置中配置后再更改。');
+
+    // Allocate only the remaining interval. The old timer is excluded from conflict checks,
+    // and the old resource plan is retained in history for audit.
+    const allocation = resAllocate({
+      serviceId: srv.id,
+      start: now,
+      end: newEnd,
+      count: 1,
+      group: t.resourceGroup || t.groupId || t.id,
+      exclude: [t.id]
+    });
+    if (allocation.error) return alert(`无法更改项目：${allocation.error}`);
+
+    const old = {
+      serviceId: t.serviceId,
+      serviceName: t.serviceName,
+      price: Number(t.price || 0),
+      durationMins: Number(t.durationMins || 0),
+      endTime: Number(t.endTime || 0),
+      resourcePlan: Array.isArray(t.resourcePlan) ? structuredClone(t.resourcePlan) : [],
+      changedAt: now
+    };
+    const reason = String(el('changeTimerServiceReason')?.value || '').trim();
+    t.serviceChangeHistory = Array.isArray(t.serviceChangeHistory) ? t.serviceChangeHistory : [];
+    t.resourceHistory = Array.isArray(t.resourceHistory) ? t.resourceHistory : [];
+    t.serviceChangeHistory.push({
+      ...old,
+      newServiceId: srv.id,
+      newServiceName: srv.name,
+      newPrice: Number(srv.price || 0),
+      newDurationMins: newDuration,
+      newEndTime: newEnd,
+      reason,
+      changedBy: currentUser?.uid || '',
+      changedAt: now
+    });
+    if (old.resourcePlan.length) {
+      t.resourceHistory.push({
+        serviceId: old.serviceId,
+        serviceName: old.serviceName,
+        plan: old.resourcePlan,
+        endedAt: now,
+        reason: '更改项目'
+      });
+    }
+
+    t.serviceId = srv.id;
+    t.serviceName = srv.name;
+    t.price = Number(srv.price || 0);
+    t.durationMins = newDuration;
+    t.endTime = newEnd;
+    t.resourcePlan = allocation.plan;
+    t.status = 'running';
+    t.bellPlayed = false;
+    t.earlyEndedAt = null;
+    t.checked = false;
+    trackTimer(t);
+
+    const appt = t.appointmentId ? state.appointments.find(a => String(a.id) === String(t.appointmentId)) : null;
+    if (appt) {
+      appt.serviceChangeHistory = Array.isArray(appt.serviceChangeHistory) ? appt.serviceChangeHistory : [];
+      appt.serviceChangeHistory.push({ oldServiceId: old.serviceId, oldServiceName: old.serviceName, newServiceId: srv.id, newServiceName: srv.name, changedAt: now, reason });
+      appt.serviceId = srv.id;
+      appt.serviceName = srv.name;
+      appt.serviceType = srv.name;
+    }
+
+    invalidateTimerCheckout(timerId);
+    addAudit('更改服务项目', `${t.staffName} · ${old.serviceName} → ${srv.name} · $${old.price.toFixed(2)} → $${Number(srv.price || 0).toFixed(2)} · 已服务${elapsed}分钟${reason ? ' · '+reason : ''}`);
+    closeModal('extraModal');
+    renderAll();
+    const saved = await saveState();
+    if (!saved) console.warn('Service change is queued for cloud synchronization; local state remains updated.');
+  }
+
   function extendTimerCustom(timerId) {
     if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
     const input = document.getElementById(`extMins_${timerId}`);
@@ -3912,6 +4066,7 @@
           <div class="inline-inputs">
             <input type="number" id="extMins_${t.id}" min="1" step="1" placeholder="加钟(分)" style="width:88px; padding:4px 7px;" />
             <button class="btn-outline btn-sm" onclick="extendTimerCustom('${t.id}')" ${t.earlyEndedAt ? 'disabled' : ''}>⏱️ 加钟</button>
+            <button class="btn-outline btn-sm" onclick="openChangeTimerService('${t.id}')" ${t.earlyEndedAt || isDone || pendingTimerIds.has(String(t.id)) ? 'disabled' : ''}>🔄 更改项目</button>
             <button class="btn-success btn-sm" style="margin-left:auto;" onclick="openTimerCheckout('${t.id}')">单独结账</button>
             ${t.resourceGroup ? `<button class="btn-purple btn-sm" onclick="openGroupCheckout('${escapeHTML(t.resourceGroup)}')">同组结账</button>` : ''}
           </div>
@@ -3927,7 +4082,7 @@
     }).join('');
 
     const grid = document.getElementById('timerGrid');
-    const key = JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',pendingTimerIds.has(String(t.id))]));
+    const key = JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',(t.serviceChangeHistory||[]).length,(t.resourceHistory||[]).length,pendingTimerIds.has(String(t.id))]));
     if (timerMarkupKey !== key || !grid.children.length) {
       const drafts = new Map([...grid.querySelectorAll('input[id]')].map(el => [el.id, el.value]));
       const focused = grid.contains(document.activeElement) ? document.activeElement.id : '';
@@ -4421,7 +4576,8 @@
     setSfPay, addServiceFee, setPeriod, clearStaffFilter, saveEmployee, editEmployee, deleteEmployee,
     updateCommLabel, saveService, editService, deleteService, completeCheckout, completeSplitCheckout,
     selectCheckoutMethod, beginSelectedCheckout, clearCheckoutConfirmation, commitCheckoutConfirmation, toggleCustomCheckout, setInlineCheckoutAmount, addSplitRow, updateSplitHint, resetData, configureCardFee, customCheckoutAmount,
-    startServiceTimer, extendTimerCustom, addTimerExtraCharge, toggleTimerCheck, changeTimerCancelPin, cancelServiceTimer, endServiceTimerEarly,
+    startServiceTimer, openChangeTimerService, previewTimerServiceChange, applyTimerServiceChange,
+    extendTimerCustom, addTimerExtraCharge, toggleTimerCheck, changeTimerCancelPin, cancelServiceTimer, endServiceTimerEarly,
     openDirectServiceCheckout, openTimerCheckout, deleteOrder, deleteTip, deleteServiceFee,
     selectAndFocusStaff, openStaffDetailModal, openMemberModal, saveMemberConfig,
     createMember, topupMember, chargeMemberTip, editMemberDiscount, renderMembers,
