@@ -1311,11 +1311,11 @@
   }
 
   window.addEventListener('beforeunload', e=>{if(cloudDirty||savePendingCount){e.preventDefault();e.returnValue='';}});
-  document.getElementById('cloudStatusBadge').addEventListener('click',async()=>{
-    if(savePendingCount)return;
-    if(state.paymentPending||squareBusy)return alert('请先恢复支付交易 / Recover payment first');
-    if(cloudDirty){if(confirm('重试云端保存？ / Retry cloud save?'))await saveState();}
-    else await refreshCloudFromServer();
+  document.getElementById('cloudStatusBadge').addEventListener('click',()=>{
+    const d=document.createElement('dialog');const title=document.createElement('h3');title.textContent='云端同步诊断 / Sync diagnostics';d.append(title);
+    const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify({online:navigator.onLine,connected:cloudEnabled,pending:savePendingCount,dirty:cloudDirty,revision:ledgerRevision,error:lastCloudSaveError?.code||lastCloudSaveError?.message||null,paymentPending:!!state.paymentPending},null,2);d.append(pre);
+    const retry=document.createElement('button');retry.textContent='重新同步 / Retry';retry.disabled=!!(savePendingCount||state.paymentPending||squareBusy);retry.onclick=async()=>{retry.disabled=true;if(cloudDirty)await saveState();else await refreshCloudFromServer();d.close();};d.append(retry);
+    const close=document.createElement('button');close.textContent='关闭 / Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
   });
   function setDashboardLocked(locked) {
     const dashboard = document.getElementById('appContainer');
@@ -1859,12 +1859,22 @@
         for (let i=0;i<employeeGroups.length;i++) reads.push({type:'employee',id,group:employeeGroups[i],part:i,ref:employeeRef(employeeGroups[i],id),base:before?splitEmployee(before)[i]:undefined,desired:after?splitEmployee(after)[i]:undefined});
       }
       const snaps = await Promise.all(reads.map(item => tx.get(item.ref)));
+      const timerChanges=reads.filter(x=>x.type==='op'&&x.key==='timers');
+      const markerRef=id=>doc(db,'businesses',activeStoreCode,'cancelledSessions',id);
+      const markers=await Promise.all(timerChanges.map(x=>tx.get(markerRef(x.id))));
+      const blocked=new Set(timerChanges.filter((x,i)=>markers[i].exists()||latest.cancelledTimerIds?.[x.id]).map(x=>x.id));
+      const newTimers=timerChanges.filter(x=>x.desired&&!x.base&&!blocked.has(x.id));
+      if(newTimers.length){
+        const existing=await Promise.all((latest.operationalIds?.timers||[]).map(id=>tx.get(opRef('timers',id))));
+        const candidates=existing.filter(x=>x.exists()).map(x=>x.data().record).filter(t=>t.endTime>Date.now());
+        for(const item of newTimers){const t=item.desired.record;if(candidates.some(q=>q.id!==t.id&&(q.staffId===t.staffId||(q.resourcePlan||[]).some(a=>(t.resourcePlan||[]).some(b=>a.resourceId===b.resourceId&&a.start<b.end&&b.start<a.end))))){const e=Error('Employee or resource already occupied');e.code='occupancy-conflict';throw e;}candidates.push(t);}
+      }
       const writes = [], resolvedRecords = new Map();
       for (let i=0;i<reads.length;i++) {
         const item=reads[i], snap=snaps[i], actual=snap.exists()?(item.type==='op'?snap.data().record:snap.data()):undefined;
         const expected=item.base?.record ?? item.base;
         const wanted=item.desired?.record ?? item.desired;
-        if (item.type==='op' && item.key==='timers' && wanted !== undefined && latest.cancelledTimerIds?.[item.id]) { resolvedRecords.set(item.key+":"+item.id,undefined); continue; }
+        if (item.type==='op' && item.key==='timers' && wanted !== undefined && blocked.has(item.id)) { resolvedRecords.set(item.key+":"+item.id,undefined); continue; }
         if (syncEqual(actual,wanted)) { resolvedRecords.set((item.key||item.group)+":"+item.id,actual); continue; }
         let resolvedWanted = wanted;
         if (!syncEqual(actual,expected)) {
@@ -1898,7 +1908,7 @@
         manifestPatch[schema+'Schema']=1;
       }
       if (changedEmployees.length) { manifestPatch.employeeSchema=1; manifestPatch.employeeIds=[...employeeIds]; }
-      if (writes.length + 1 + (finalizingKey?1:0) > 450) throw Error('Concurrent save exceeds Firestore transaction write limit');
+      if (writes.length + timerChanges.length + 1 + (finalizingKey?1:0) > 450) throw Error('Concurrent save exceeds Firestore transaction write limit');
 
       for (const w of writes) {
         if (w.wanted === undefined) tx.delete(w.ref);
@@ -1907,7 +1917,7 @@
       }
       const nextRevision=Number(latest.ledgerRevision||0)+1;
       const cancelledTimerIds={...(latest.cancelledTimerIds||{})};
-      for(const id of changedOps.timers?.ids||[]) if(!changedOps.timers.after.has(id)) cancelledTimerIds[id]=true;
+      for(const item of timerChanges) if(!item.desired && !blocked.has(item.id)) tx.set(markerRef(item.id),{id:item.id,cancelledAt:serverTimestamp()});
       const nextRoot={...latest,...rootPatch,...manifestPatch,cancelledTimerIds,ledgerRevision:nextRevision,updatedAt:serverTimestamp()};
       delete nextRoot.sensitivePassword;
       tx.set(target,nextRoot);
