@@ -386,7 +386,7 @@
 .startup-spinner{width:34px;height:34px;border:3px solid #dbeafe;border-top-color:#2563eb;border-radius:50%;animation:startup-spin .8s linear infinite}
 @keyframes startup-spin{to{transform:rotate(360deg)}}
 </style>
-<style>.product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0}.product-form label{display:grid;gap:5px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-tile{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.product-tile img,.product-placeholder{width:100%;height:150px;object-fit:cover;background:#f1f5f9}.product-placeholder{display:grid;place-items:center;font-size:42px}.product-content{padding:14px;display:grid;gap:6px;overflow-wrap:anywhere}.product-content h3,.product-content p{margin:0}.product-content strong{font-size:22px}</style><style>.shift-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}.shift-layout aside{display:grid;align-content:start;gap:9px;border-right:1px solid var(--border);padding-right:14px}.shift-layout aside label{display:grid;gap:4px}.shift-layout aside input{width:100%}.shift-layout .sc-table button:disabled{opacity:1;cursor:default}#extraModal .modal:has(.shift-layout){max-width:1350px}@media(max-width:700px){.shift-layout{grid-template-columns:1fr}.shift-layout aside{border:0}}</style><style>.dispatch-new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.dispatch-new-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;margin:7px 0;background:var(--card)}.dispatch-new-row small{display:block;color:var(--success)}.dispatch-rank{background:#e0e7ff;color:#3730a3;padding:6px 10px;border-radius:8px}</style></head>
+<style>.product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0}.product-form label{display:grid;gap:5px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-tile{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.product-tile img,.product-placeholder{width:100%;height:150px;object-fit:cover;background:#f1f5f9}.product-placeholder{display:grid;place-items:center;font-size:42px}.product-content{padding:14px;display:grid;gap:6px;overflow-wrap:anywhere}.product-content h3,.product-content p{margin:0}.product-content strong{font-size:22px}</style><style>.shift-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}.shift-layout aside{display:grid;align-content:start;gap:9px;border-right:1px solid var(--border);padding-right:14px}.shift-layout aside label{display:grid;gap:4px}.shift-layout aside input{width:100%}.shift-layout .sc-table button:disabled{opacity:1;cursor:default}#extraModal .modal:has(.shift-layout){max-width:1350px}@media(max-width:700px){.shift-layout{grid-template-columns:1fr}.shift-layout aside{border:0}}</style><style>.dispatch-new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.dispatch-new-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;margin:7px 0;background:var(--card)}.dispatch-new-row small{display:block;color:var(--success)}.dispatch-rank{background:#e0e7ff;color:#3730a3;padding:6px 10px;border-radius:8px}</style><style>#checkoutModal .pay-btn[data-method="银行卡"]{order:-1}#srvName{box-sizing:border-box}</style></head>
 <body>
 
   <div id="loginScreen" class="login-screen"><div class="login-card">
@@ -546,8 +546,8 @@
             <option value="销售礼卡">🎁 销售礼卡</option>
             <option value="销售优惠券">🎟️ 销售优惠券</option>
           </select>
-          <button class="btn-primary btn-sm sf-pay-btn" data-pay="现金" onclick="setSfPay('现金')">💵 现金</button>
-          <button class="btn-outline btn-sm sf-pay-btn" data-pay="银行卡" onclick="setSfPay('银行卡')">💳 银行卡</button>
+          <button class="btn-outline btn-sm sf-pay-btn" data-pay="现金" onclick="setSfPay('现金')">💵 现金</button>
+          <button class="btn-primary btn-sm sf-pay-btn" data-pay="银行卡" onclick="setSfPay('银行卡')">💳 银行卡</button>
           <button class="btn-outline btn-sm sf-pay-btn" data-pay="Venmo" onclick="setSfPay('Venmo')">📱 Venmo</button>
           <input type="number" id="sfAmount" step="0.01" placeholder="金额 ($)" style="width:105px;" />
           <input type="text" id="sfNote" placeholder="备注" style="flex:1; min-width:100px;" />
@@ -692,7 +692,7 @@
         </div>
         <input type="hidden" id="editSrvId" />
         <div class="inline-inputs" style="margin-bottom:10px;">
-          <input type="text" id="srvName" placeholder="项目名称" style="width:125px;" />
+          <input type="text" id="srvName" placeholder="项目名称 / Service name" style="width:100%;min-height:44px;font-size:16px;flex:1 0 100%;" />
           <input type="number" id="srvPrice" step="0.01" placeholder="单价 ($)" style="width:90px;" />
           <select id="srvCommType" onchange="updateCommLabel()">
             <option value="fixed">固定提成 ($)</option>
@@ -919,7 +919,7 @@
         <span>收款结账 / Checkout</span>
         <button class="btn-outline btn-sm" onclick="closeModal('checkoutModal')">✕</button>
       </div>
-      <div id="checkoutItemsList" style="margin-bottom:10px;"></div><div class="split-box"><button onclick="addPurchaseGift()" class="btn-purple">＋购买礼卡 / Add gift card</button><div id="purchaseGiftRows"></div></div>
+      <div id="checkoutItemsList" style="margin-bottom:10px;"></div><div class="split-box"><button onclick="addPurchaseGift()" class="btn-purple">＋购买礼卡 / Add gift card</button> <button class="btn-purple" onclick="checkoutEnroll()">＋购买年会员 / Add annual membership</button><div id="checkoutEnrollment"></div><div id="purchaseGiftRows"></div></div>
 
       <div class="member-highlight">
         <label for="checkoutMemberSearch" style="font-weight:700">👑 关联会员（可选） / Member</label>
@@ -1072,7 +1072,7 @@
     selectedStaffId: null,
     filterStaffId: null,
     tipType: '银行卡小费',
-    sfPayMethod: '现金',
+    sfPayMethod: '银行卡',
     period: 'day',
     soundEnabled: true,
     touchMode: false,
@@ -1413,6 +1413,7 @@
   }
 
   function closeModal(id) {
+    if(id==='memberModal'){enrollmentMode=false;el(id).style.zIndex='';}
     if(id==='extraModal'&&el('scGrid')&&scSaving)return;
     document.getElementById(id).classList.remove('open');
   }
@@ -2971,6 +2972,7 @@
      第4项 & 第12项：年费会员、充值卡、积分与办卡打印收据
   ========================================================= */
   function openMemberModal() {
+    el("memPayMethod").value="银行卡";
     document.getElementById('cfgSinglePrice').value = (state.memberCfg.singlePrice ?? 99) || "";
     document.getElementById('cfgSingleDiscType').value = state.memberCfg.singleDiscType || 'percent';
     document.getElementById('cfgSingleDisc').value = (state.memberCfg.singleDisc ?? 10) || "";
@@ -2999,6 +3001,11 @@
     alert('会员与积分规则已保存');
   }
 
+  let enrollment=null, enrollmentMode=false;
+  function checkoutEnroll(){enrollmentMode=true;openMemberModal();el('memberModal').style.zIndex='1101';}
+  function enrollmentRows(e){return e?[{id:e.member.id,amount:e.fee}]:[];}
+  function enrollmentTotal(e=enrollment){return e?e.fee:0;}
+  function renderEnrollment(){el('checkoutEnrollment').innerHTML=enrollment?`<p>${escapeHTML(enrollment.member.name)} · ${escapeHTML(enrollment.member.tierLabel)} · $${enrollment.fee.toFixed(2)} <button onclick="enrollment=null;renderEnrollment();updateCheckoutTotalDisplay()">移除 / Remove</button></p>`:'';}
   async function createMember() {
     const name = document.getElementById('memName').value.trim();
     const phone = document.getElementById('memPhone').value.trim();
@@ -3030,7 +3037,7 @@
     const initPoints = Math.round(totalCollected * (state.memberCfg.pointsEnabled===false?0:Number(state.memberCfg.pointsPerDollar ?? 1)));
     const dateVal = document.getElementById('entryDate').value || todayStr();
 
-    const serviceFee=confirmManualFee(payMethod,totalCollected);if(serviceFee===null)return;
+    const serviceFee=enrollmentMode?0:confirmManualFee(payMethod,totalCollected);if(serviceFee===null)return;
     const newMem = {
       id: 'mem_' + Date.now(),
       name, phone, email, birthday, tier, tierLabel, discount, discountType,
@@ -3039,6 +3046,7 @@
       points: initPoints,
       createdAt: dateVal, expiresAt: tier==='prepaid'?'':annualExpiry(dateVal)
     };
+    if(enrollmentMode){if(tier==='prepaid'||initBalance!==0)return alert('合并购买仅支持年会员，不含充值 / Annual membership only');enrollment={member:newMem,fee:totalCollected};enrollmentMode=false;closeModal('memberModal');el('memberModal').style.zIndex='';clearCheckoutMember();renderEnrollment();updateCheckoutTotalDisplay();return;}
     state.members.unshift(newMem);
     el("memEmail").value="";el("memBirthday").value="";refreshMemberExtras();
 
@@ -3196,7 +3204,7 @@
   /* =========================================================
      第10项 & 第12项：收款结账（含拆分结账 + 打印收据）
   ========================================================= */
-  let selectedCheckoutMethod = '现金';
+  let selectedCheckoutMethod = '银行卡';
   let pendingCheckout = null;
   function clearCheckoutConfirmation() { pendingCheckout = null; document.getElementById('coConfirm').hidden = true; }
   function selectCheckoutMethod(method) { if(!methodEnabled(method))return; selectedCheckoutMethod = method; clearCheckoutConfirmation(); renderCheckoutSummary(); }
@@ -3211,14 +3219,14 @@
     el('squareSetupCheckout').hidden=!squareEnabled();
     const giftActive=selectedCheckoutMethod==='礼品卡';
     el('giftCheckoutPanel').hidden=!giftActive;
-    if(!giftActive){el('giftLookup').value='';el('giftDebitInput').value='';el('giftLookupResult').textContent='';el('giftRemainder').value='现金';}
+    if(!giftActive){el('giftLookup').value='';el('giftDebitInput').value='';el('giftLookupResult').textContent='';el('giftRemainder').value=paymentMethods.find(m=>['银行卡','现金','Venmo'].includes(m)&&methodEnabled(m))||'';}
     const debit=Number(el('giftDebitInput').value)||0;
     const remainder=selectedCheckoutMethod==='礼品卡'&&findGift()&&debit>0?Math.max(0,Math.round((total-debit)*100)/100):0;
     el('giftRemainderRow').hidden=!(remainder>0);
     const fee = combinedFee(selectedCheckoutMethod==='礼品卡'?[{method:el('giftRemainder').value,amount:remainder}]:[{method:selectedCheckoutMethod,amount:total}]);
     document.querySelectorAll('#checkoutModal .pay-btn').forEach(b=>{const active=b.dataset.method===selectedCheckoutMethod;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
     document.getElementById('coNext').disabled = selectedCheckoutMethod==='会员充值卡' && document.getElementById('payMemberCardBtn').disabled;
-    document.getElementById('checkoutTotalInfo').innerHTML = `<div><span class="co-muted">项目及礼卡 / Subtotal</span><strong>$${total.toFixed(2)}</strong></div><div><span class="co-muted">服务费 / Service Fee（小费 $${tipTotal().toFixed(2)}）</span><strong>$${fee.toFixed(2)}</strong></div><div class="co-total"><span>最终应收 / Total</span><span>$${(total+fee+tipTotal()).toFixed(2)}</span></div>`;
+    document.getElementById('checkoutTotalInfo').innerHTML = `<div><span class="co-muted">项目、礼卡及会员 / Subtotal</span><strong>$${total.toFixed(2)}</strong></div><div><span class="co-muted">服务费 / Service Fee（小费 $${tipTotal().toFixed(2)}）</span><strong>$${fee.toFixed(2)}</strong></div><div class="co-total"><span>最终应收 / Total</span><span>$${(total+fee+tipTotal()).toFixed(2)}</span></div>`;
   }
   function checkoutMemberMatches(m, query) {
     const q = query.trim().toLowerCase();
@@ -3265,8 +3273,8 @@
   function validPurchases(rows){const codes=new Set(state.serviceFees.filter(g=>g.giftCode).map(g=>g.giftCode.trim().toLowerCase()));for(const g of rows){const code=g.giftCode.trim().toLowerCase();if(!code||codes.has(code)||![g.amount,g.giftFace].every(v=>Number.isFinite(v)&&v>0&&Math.abs(v*100-Math.round(v*100))<1e-6)|| (g.giftKind==='service'&&!state.services.some(x=>x.id===g.giftServiceId)))return false;codes.add(code);}return true;}
   function allocatePurchases(payments,rows){const available=payments.filter(p=>['现金','银行卡','Venmo'].includes(p.method)).map(p=>({...p,left:Math.round(p.amount*100)}));const sales=[];for(const g of rows){let need=Math.round(g.amount*100);const parts=[];for(const p of available){const take=Math.min(need,p.left);if(take){parts.push({method:p.method,amount:take/100});p.left-=take;need-=take;}}if(need)return null;sales.push({...g,payments:parts});}const remaining=payments.map(p=>({...p,amount:Math.round(p.amount*100)}));for(const sale of sales)for(const part of sale.payments){let need=Math.round(part.amount*100);for(const p of remaining.filter(p=>p.method===part.method)){const take=Math.min(need,p.amount);p.amount-=take;need-=take;}}return {sales,servicePayments:remaining.filter(p=>p.amount>0).map(p=>({...p,amount:p.amount/100}))};}
   Object.assign(window,{openGiftPurchase,addPurchaseGift,editPurchaseGift,removePurchaseGift});
-  function showCheckoutModal() {purchaseGifts=[];renderPurchaseGifts();
-    selectedCheckoutMethod = '现金'; el('giftLookup').value='';el('giftDebitInput').value='';el('giftLookupResult').textContent=''; clearCheckoutConfirmation(); el('checkoutTips').innerHTML=[...new Map(checkoutCart.map(x=>[x.staffId,x.staffName]))].map(([id,name])=>`<label style="display:block;margin:6px">${escapeHTML(name)} <input class="co-tip" data-id="${escapeHTML(id)}" type="number" min="0" step="0.01" oninput="updateCheckoutTotalDisplay()"></label>`).join('');
+  function showCheckoutModal() {enrollment=null;renderEnrollment();el("coTipMethod").value="银行卡";purchaseGifts=[];renderPurchaseGifts();
+    selectedCheckoutMethod = '银行卡'; el('giftLookup').value='';el('giftDebitInput').value='';el('giftLookupResult').textContent=''; clearCheckoutConfirmation(); el('checkoutTips').innerHTML=[...new Map(checkoutCart.map(x=>[x.staffId,x.staffName]))].map(([id,name])=>`<label style="display:block;margin:6px">${escapeHTML(name)} <input class="co-tip" data-id="${escapeHTML(id)}" type="number" min="0" step="0.01" oninput="updateCheckoutTotalDisplay()"></label>`).join('');
     el('checkoutMemberSelect').replaceChildren(new Option('非会员',''));
     el('checkoutMemberSearch').value = '';
     searchCheckoutMembers();
@@ -3300,11 +3308,12 @@
       </div>
     `;
     container.appendChild(row);
+    row.querySelector(".split-method").value=paymentMethods.find(methodEnabled)||"";
     updateSplitHint();
   }
 
   function getCurrentCheckoutPayable() {
-    return serviceSubtotal()+giftPurchaseTotal();
+    return serviceSubtotal()+giftPurchaseTotal()+enrollmentTotal();
   }
 
   function updateSplitHint() {
@@ -3336,7 +3345,7 @@
 
   function updateCheckoutTotalDisplay() {
     const memId = document.getElementById('checkoutMemberSelect')?.value;
-    const member = state.members.find(m => m.id === memId);
+    const member = enrollment?.member || state.members.find(m => m.id === memId);
     const discountValue = Math.max(0, Number(member && (!memberExpiry(member)||memberExpiry(member)>=todayStr()) ? member.discount||0 : 0));
     const fixedDiscount = member?.discountType === 'fixed';
 
@@ -3358,7 +3367,7 @@
     if (member) {
       const earnPts = calcCartEarnedPoints(checkoutCart);
       hintEl.textContent = `已关联会员【${member.name} · ${maskPhone(member.phone)}】享 ${memberDiscountLabel(member)} 优惠，卡余额 $${Number(member.balance).toFixed(2)}，预计得 +${earnPts} 积分`;
-      cardBtn.disabled = Number(member.balance) < finalTotal || purchaseGifts.length>0;
+      cardBtn.disabled = Number(member.balance) < finalTotal || purchaseGifts.length>0 || !!enrollment;
     } else {
       hintEl.textContent = '选择会员可自动享受对应折扣、从充值卡扣款并累计积分';
       cardBtn.disabled = true;
@@ -3383,7 +3392,7 @@
     updateCheckoutTotalDisplay();
   }
 
-  const paymentMethods=['现金','银行卡','Venmo','会员充值卡','礼品卡','优惠券'];
+  const paymentMethods=['银行卡','现金','Venmo','会员充值卡','礼品卡','优惠券'];
   let squareSettingsSaving=false;
   function squareEnabled(){return legacyOwner() && state.paymentConfig?.squareEnabled!==false;}
   function methodEnabled(m){return state.paymentConfig?.methods?.[m]!==false;}
@@ -3540,14 +3549,15 @@
   function confirmCheckoutPayments(payments) {
     if(squareSettingsSaving)return alert("正在保存 Square 设置，请稍候 / Saving Square settings");
     if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || !cloudEnabled) return alert('云端不可用，无法结账');
-    if (!(checkoutCart.length||purchaseGifts.length) || checkoutCart.some(it => it.timerId && !state.timers.some(t => t.id === it.timerId))) return alert('服务已变更，请重新打开结账');
+    if (!(checkoutCart.length||purchaseGifts.length||enrollment) || checkoutCart.some(it => it.timerId && !state.timers.some(t => t.id === it.timerId))) return alert('服务已变更，请重新打开结账');
     if(payments.some(p=>!methodEnabled(p.method))||(tipTotal()>0&&!methodEnabled(el("coTipMethod").value)))return alert("支付方式已停用");
+    if(enrollment && (payments.some(p=>p.method==='会员充值卡')||el('coTipMethod').value==='会员充值卡'&&tipTotal()>0))return alert("新会员不可使用储值余额支付");
     if(!validTips())return alert("小费金额无效"); const gifts=payments.filter(p=>p.method==='礼品卡');
     if(el('coTipMethod').value==='礼品卡'&&tipTotal()>0&&gifts.length!==1)return alert('礼卡小费须指定唯一一张礼卡；多张礼卡时请选择其他小费方式');
     for(const p of gifts){p.giftDebit=+(p.amount+(el('coTipMethod').value==='礼品卡'?tipTotal():0)).toFixed(2);}
     if(!validateGiftPayments(payments,checkoutCart,el('coTipMethod').value,tipTotal()))return alert('礼卡编号重复、无效、余额不足或项目不符');
 
-    if(!validPurchases(purchaseGifts)||!allocatePurchases(payments,purchaseGifts))return alert("礼卡编号或金额无效，购买新礼卡须使用现金、银行卡或 Venmo");
+    if(!validPurchases(purchaseGifts)||!allocatePurchases(payments,[...enrollmentRows(enrollment),...purchaseGifts]))return alert("礼卡编号或金额无效，购买新礼卡须使用现金、银行卡或 Venmo");
     const fee = combinedFee(payments);
     const total = getCurrentCheckoutPayable();
     pendingCheckout = {payments, fee, total, signature: checkoutSignature()};
@@ -3556,7 +3566,7 @@
     el('coCommitPayment').textContent=(cardSelected&&squareEnabled())?'发送至 Square Terminal / Send to Terminal':'直接收款并记账 / Collect & Record';
     const panel=document.getElementById('coConfirm');panel.hidden=false;panel.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
-  function checkoutSignature(){return JSON.stringify([checkoutCart,purchaseGifts,tipEntries(),el("coTipMethod").value,state.cardFeeConfig,state.paymentConfig,el('checkoutMemberSelect').value,state.members.find(m=>m.id===el('checkoutMemberSelect').value),checkoutCart.map(it=>{const t=state.timers.find(t=>t.id===it.timerId);if(!t)return null;const {status,bellPlayed,checked,...stable}=t;return stable;}),el('entryDate').value,el('giftLookup').value,el('giftDebitInput').value,el('giftRemainder').value,[...document.querySelectorAll('.split-row')].map(r=>[r.querySelector('.split-method').value,r.querySelector('.split-amount').value,r.querySelector('.split-gift-code').value]),state.serviceFees.filter(g=>g.giftCode)]);}
+  function checkoutSignature(){return JSON.stringify([checkoutCart,purchaseGifts,enrollment,tipEntries(),el("coTipMethod").value,state.cardFeeConfig,state.paymentConfig,el('checkoutMemberSelect').value,state.members.find(m=>m.id===el('checkoutMemberSelect').value),checkoutCart.map(it=>{const t=state.timers.find(t=>t.id===it.timerId);if(!t)return null;const {status,bellPlayed,checked,...stable}=t;return stable;}),el('entryDate').value,el('giftLookup').value,el('giftDebitInput').value,el('giftRemainder').value,[...document.querySelectorAll('.split-row')].map(r=>[r.querySelector('.split-method').value,r.querySelector('.split-amount').value,r.querySelector('.split-gift-code').value]),state.serviceFees.filter(g=>g.giftCode)]);}
   async function commitCheckoutConfirmation(){
     if(squareSettingsSaving)return alert("正在保存 Square 设置，请稍候 / Saving Square settings");
     const p=pendingCheckout;if(!p)return;
@@ -3580,19 +3590,23 @@
     const cart=frozen?.cart||checkoutCart; const tips=frozen?.tips||tipEntries(); const tipMethod=frozen?.tipMethod||el('coTipMethod').value; const tipsTotal=tips.reduce((n,t)=>n+t.amount,0);
     const dateVal = frozen?.date || el('entryDate').value || todayStr();
     const memId = frozen?.memberId ?? el('checkoutMemberSelect').value;
-    const member = state.members.find(m => m.id === memId);
-    const purchases=frozen?.purchases|| (frozen?[]:purchaseGifts);const totalPayable=serviceSubtotal(cart);const fullPayments=payments;const allocation=allocatePurchases(payments,purchases);if(!validPurchases(purchases)||!allocation||Math.round(payments.reduce((n,p)=>n+p.amount,0)*100)!==Math.round((totalPayable+giftPurchaseTotal(purchases))*100))return alert('礼卡或订单金额已变化');payments=allocation.servicePayments;if(!payments.length&&cart.length)payments=[{method:'现金',amount:0}];
+    const enrolled=frozen?frozen.enrollment:enrollment;
+    const member = enrolled?.member || state.members.find(m => m.id === memId);
+    if(enrolled && state.members.some(m=>m.phone===member.phone))return alert("会员已存在，请核对交易");
+    const purchases=frozen?.purchases|| (frozen?[]:purchaseGifts);const totalPayable=serviceSubtotal(cart);const fullPayments=payments;const allocation=allocatePurchases(payments,[...enrollmentRows(enrolled),...purchases]);if(!validPurchases(purchases)||!allocation||Math.round(payments.reduce((n,p)=>n+p.amount,0)*100)!==Math.round((totalPayable+giftPurchaseTotal(purchases)+enrollmentTotal(enrolled))*100))return alert('礼卡或订单金额已变化');payments=allocation.servicePayments;if(!payments.length&&cart.length)payments=[{method:'现金',amount:0}];
 
     if(tipMethod==='礼品卡'&&tipsTotal>0&&!payments.some(p=>p.method==='礼品卡'))return alert('礼卡小费需要同时使用礼卡支付项目');
     if(!validateGiftPayments(payments,cart,tipMethod,tipsTotal))return alert('礼卡余额或状态已变化');
     const memberCardCharge = payments.filter(p => p.method === '会员充值卡').reduce((s, p) => s + p.amount, 0)+(tipMethod==='会员充值卡'?tipsTotal:0);
     if (memberCardCharge > 0) {
+      if(enrolled)return alert("新会员不可使用储值余额支付");
       if (!member) return alert('使用会员充值卡扣款前，请先选择关联会员！');
       if (Number(member.balance) < memberCardCharge) return alert('会员充值卡余额不足！');
       member.balance = +((Number(member.balance) - memberCardCharge).toFixed(2));
     }
 
     for(const giftPayment of payments.filter(p=>p.method==='礼品卡')){const g=state.serviceFees.find(x=>x.id===giftPayment.giftId);if(!g||!giftPayment.giftDebit||giftBalance(g)<giftPayment.giftDebit)return alert('礼卡核销失败，请重新核对');g.giftRedemptions??=[];g.giftRedemptions.push({id:crypto.randomUUID(),amount:giftPayment.giftDebit,date:dateVal,at:Date.now(),remaining:Math.round((giftBalance(g)-giftPayment.giftDebit)*100)/100,items:cart.map(i=>({serviceId:i.serviceId||'',serviceName:i.serviceName,staffName:i.staffName,timerId:i.timerId||''}))});}
+    if(enrolled){state.members.unshift(member);const sale=allocation.sales.shift();for(const [i,part] of sale.payments.entries())state.serviceFees.push({id:'sf_mem_'+member.id+'_'+i,date:dateVal,category:'会员费',payMethod:part.method,amount:part.amount,note:member.name,...(square?{squareCheckoutId:square.id}:{})});}
     const finishedTimerIds = new Set();
     const baseTs = Date.now();
     const payLabel = payments.length === 1
@@ -3669,10 +3683,12 @@
       time: nowStr(),
       title: '门店服务消费收据',
       items: cart.map(it => ({ name: `${it.serviceName} (${it.staffName})`, serviceName:it.serviceName, staffName:it.staffName, amount: Number(it.finalPrice ?? it.price ?? 0) })),
-      totalPaid: +(totalPayable + giftPurchaseTotal(purchases) + cardFee + tipsTotal).toFixed(2),
+      totalPaid: +(totalPayable + giftPurchaseTotal(purchases) + enrollmentTotal(enrolled) + cardFee + tipsTotal).toFixed(2),
       payments: [...fullPayments.map(p=>({...p})),...(tipsTotal?[{method:tipMethod+"小费",amount:tipsTotal}]:[]),...(cardFee?[{method:"银行卡手续费",amount:cardFee}]:[])],
       memberInfo: memberSummaryText
     };
+    if(enrolled)receiptPayload.items.push({name:member.tierLabel,amount:enrolled.fee});
+    enrollment=null;
     for(const g of purchases)receiptPayload.items.push({name:"礼卡 / Gift card "+g.giftCode,amount:g.amount});
     purchaseGifts=[];
     if(tipsTotal)receiptPayload.items.push({name:"小费",amount:tipsTotal});
@@ -3692,18 +3708,18 @@
     if(frozen)state.paymentPending=null;
     const saved=await saveState();
     renderAll();
-    if(saved)showReceiptModal(receiptPayload);
+    if(saved){showReceiptModal(receiptPayload);if(enrolled?.member.contract&&MAIL_ENDPOINT&&legacyOwner())sendContractMail(member.id).catch(e=>alert(e.message));}
     return saved;
   }
 
   function completeCheckout(payMethod) {
-    if (!(checkoutCart.length||purchaseGifts.length)) return;
+    if (!(checkoutCart.length||purchaseGifts.length||enrollment)) return;
     const total = getCurrentCheckoutPayable();
     if(payMethod==='礼品卡'){const amount=Number(el('giftDebitInput').value);if(!Number.isFinite(amount)||amount<=0||amount>total||Math.abs(amount*100-Math.round(amount*100))>1e-6)return alert('请输入有效礼卡扣款金额');const rest=+(total-amount).toFixed(2);return confirmCheckoutPayments([{method:payMethod,amount,giftId:findGift()?.id||''},...(rest?[{method:el('giftRemainder').value,amount:rest}]:[])]);} confirmCheckoutPayments([{ method: payMethod, amount: +total.toFixed(2) }]);
   }
 
   function completeSplitCheckout() {
-    if (!(checkoutCart.length||purchaseGifts.length)) return;
+    if (!(checkoutCart.length||purchaseGifts.length||enrollment)) return;
     const target = getCurrentCheckoutPayable();
     const payments = [];
     for(const row of document.querySelectorAll('.split-row')) {
@@ -4883,7 +4899,7 @@
     sqTrace('Checkout confirmed / 已确认银行卡金额 $'+(cardCents/100).toFixed(2));
     try{const d=await squareCall('/device');if(d.environment!=='production'||!d.deviceId||!d.locationMatches)throw Error('Production and matching bound device required / 请检查生产环境及设备绑定');}catch(e){return alert(e.message);}
     if(squareBusy||state.paymentPending)return;
-    const a={key:crypto.randomUUID(),cents:cardCents,cart:structuredClone(checkoutCart),purchases:structuredClone(purchaseGifts),tips:tipEntries(),tipMethod:el('coTipMethod').value,memberId:el('checkoutMemberSelect').value,date:el('entryDate').value||todayStr(),payments:p.payments,cardFee:p.fee,createdAt:Date.now()};
+    const a={key:crypto.randomUUID(),cents:cardCents,cart:structuredClone(checkoutCart),purchases:structuredClone(purchaseGifts),enrollment:structuredClone(enrollment),tips:tipEntries(),tipMethod:el('coTipMethod').value,memberId:el('checkoutMemberSelect').value,date:el('entryDate').value||todayStr(),payments:p.payments,cardFee:p.fee,createdAt:Date.now()};
     if(a.cents<1||a.cents>100000)return alert('金额范围 $0.01–$1000');
     squareBusy=true;
     try{sqTrace('Waiting for cloud saves / 等待云端同步');await saveQueue; if(cloudDirty)throw Error('Cloud changes are still queued for synchronization');sqTrace('Creating Firebase payment lock / 创建支付锁');
