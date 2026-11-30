@@ -1,3 +1,4 @@
+import { commitSchedule } from './schedule-transaction.mjs';
 import { commitProduct, productQueue } from './transaction-engine.mjs';
 import { createCollectionObserver } from './collection-sync.mjs';
 
@@ -3701,7 +3702,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function dispatchSwitch(old){if(dispatchSaving)return;dispatchViewDay=old?scheduleDate(todayStr(),-1):todayStr();dispatchRender();}
   function dispatchAuto(){if(dispatchSaving)return;dispatchDraft=dispatchSuggested(todayStr());dispatchDirty=true;dispatchRender();}
   function moveDispatch(i,d){if(dispatchSaving||i+d<0||i+d>=dispatchDraft.length)return;[dispatchDraft[i],dispatchDraft[i+d]]=[dispatchDraft[i+d],dispatchDraft[i]];dispatchDirty=true;dispatchRender();}
-  async function saveDispatch(){if(dispatchSaving||!canEditTimer()||dispatchSession!==sessionVersion||dispatchViewDay!==todayStr())return;const day=dispatchViewDay,ids=[...dispatchDraft],status=el('dispatchSaveStatus');if(JSON.stringify(state.dispatchDays?.[day]??null)!==dispatchBase||!syncEqual([...ids].sort(),dispatchForDay(day).sort()))return alert('排班或顺序已变化，请重新打开 / Schedule changed');dispatchSaving=true;el('dispatchSaveBtn').disabled=true;status.textContent='正在保存 / Saving…';try{state.dispatchDays??={};state.dispatchDays[day]=ids;const ok=await saveState();if(dispatchSession!==sessionVersion)return;if(!ok)throw Error(lastCloudSaveError?.message||'Cloud save failed');const ref=doc(db,'businesses',ADMIN_UID,'dispatchDays','r_'+encodeURIComponent(day));const snap=await getDocFromServer(ref);if(!snap.exists()||!syncEqual(snap.data().record,ids))throw Error('Server verification differs');dispatchBase=JSON.stringify(ids);dispatchDirty=false;status.textContent='✓ 云端已保存并核对 / Verified';renderAll();}catch(err){status.textContent='保存未确认 / '+err.message;dispatchBase=JSON.stringify(state.dispatchDays?.[day]??null);}finally{dispatchSaving=false;if(el('dispatchSaveBtn'))el('dispatchSaveBtn').disabled=false;}}
+  async function saveDispatch(){if(dispatchSaving||!canEditTimer()||dispatchSession!==sessionVersion||dispatchViewDay!==todayStr())return;const day=dispatchViewDay,ids=[...dispatchDraft],status=el('dispatchSaveStatus');if(JSON.stringify(state.dispatchDays?.[day]??null)!==dispatchBase||!syncEqual([...ids].sort(),dispatchForDay(day).sort()))return alert('排班或顺序已变化，请重新打开 / Schedule changed');dispatchSaving=true;el('dispatchSaveBtn').disabled=true;status.textContent='正在保存 / Saving…';try{state.dispatchDays??={};state.dispatchDays[day]=ids;const ok=await saveState();if(dispatchSession!==sessionVersion)return;if(!ok)throw Error(lastCloudSaveError?.message||'Cloud save failed');const ref=doc(db,'businesses',activeStoreCode,'dispatchDays','r_'+encodeURIComponent(day));const snap=await getDocFromServer(ref);if(!snap.exists()||!syncEqual(snap.data().record,ids))throw Error('Server verification differs');dispatchBase=JSON.stringify(ids);dispatchDirty=false;status.textContent='✓ 云端已保存并核对 / Verified';renderAll();}catch(err){status.textContent='保存未确认 / '+err.message;dispatchBase=JSON.stringify(state.dispatchDays?.[day]??null);}finally{dispatchSaving=false;if(el('dispatchSaveBtn'))el('dispatchSaveBtn').disabled=false;}}
   Object.assign(window,{dispatchSwitch,dispatchAuto,moveDispatch,saveDispatch});
   function showExtra(title,html){el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
@@ -4042,18 +4043,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     try{
       const refs=ids.map(id=>doc(db,'businesses',store,'employees',id));
       const dayRefs=days.map(day=>doc(db,'businesses',store,'dispatchDays','r_'+encodeURIComponent(day)));
-      const rev=await runTransaction(db,async tx=>{
-        const root=await tx.get(target);if(!root.exists()||session!==sessionVersion)throw Error('Ledger/session changed');const d=root.data();
-        if(d.paymentPending||d.employeeSchema!==1||d.operationalSchema!==1)throw Error('Payment pending or schema not ready');
-        const rows=await Promise.all([...refs,...dayRefs].map(ref=>tx.get(ref)));
-        for(let i=0;i<ids.length;i++){const id=ids[i],row=rows[i],old=before.find(e=>e.id===id);if(!row.exists()||!d.employeeIds.includes(id)||!expected.has(id)||!syncEqual(row.data().schedule??{},old?.schedule??{}))throw Error('员工班表已变化，请刷新后重试 / Schedule conflict: '+id);}
-        for(let i=0;i<days.length;i++){const row=rows[ids.length+i];if(!row.exists()||!syncEqual(row.data().record,beforeDispatch[days[i]]))throw Error('Dispatch changed: '+days[i]);}
-        if(session!==sessionVersion)throw Error('Session changed');
-        refs.forEach((ref,i)=>tx.update(ref,{schedule:expected.get(ids[i])}));
-        dayRefs.forEach((ref,i)=>tx.update(ref,{record:dispatch[days[i]]}));
-        const revision=Number(d.ledgerRevision||0)+1;
-        tx.update(target,{ledgerRevision:revision,updatedAt:serverTimestamp(),auditLogs:[{time:new Date().toISOString(),role:'boss',action:'员工排班',detail},...(d.auditLogs||[])].slice(0,300)});return revision;
-      });
+      const operationId=crypto.randomUUID();
+      const receipt=doc(db,'businesses',store,'operationReceipts',operationId);
+      const rev=await commitSchedule({run:fn=>runTransaction(db,fn),target,receipt,operationId,refs,dayRefs,ids,days,before,beforeDispatch,expected,dispatch,detail,equal:syncEqual,timestamp:serverTimestamp,authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID});
       if(session!==sessionVersion)return false;
       const docs=await Promise.all([...refs,...dayRefs].map(ref=>getDocFromServer(ref)));
       if(session!==sessionVersion)return false;
