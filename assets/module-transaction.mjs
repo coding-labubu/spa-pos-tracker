@@ -6,13 +6,19 @@ export async function commitModule({run,target,receipt,operationId,kind,changes,
   const [root,prior]=await Promise.all([tx.get(target),tx.get(receipt)]);
   if(prior.exists()){const p=prior.data();if(p.id!==operationId||p.kind!==kind)throw Error('Receipt mismatch');return p.revision;}
   if(!root.exists())throw Error('Ledger missing');const d=root.data();
-  if(d.paymentPending||d.employeeSchema!==1||d.operationalSchema!==1||Number(d.ledgerRevision||0)!==expectedRevision)throw Error('Ledger changed; reload before saving');
+  // Only existing contact-only edits may rebase across unrelated ledger changes.
+  const contactFields=new Set(['address','emergency']);
+  const contactOnly=kind==='employee'&&Array.isArray(d.employeeIds)&&changes.every(c=>{
+   if(c.ref.parent?.id!=='employeePrivate'||!c.before||!c.after||c.before.id!==c.after.id||c.ref.id!==c.before.id||!d.employeeIds.includes(c.ref.id))return false;
+   return [...new Set([...Object.keys(c.before),...Object.keys(c.after)])].every(k=>equal(c.before[k],c.after[k])||contactFields.has(k));
+  });
+  if(d.paymentPending||d.employeeSchema!==1||d.operationalSchema!==1||(!contactOnly&&Number(d.ledgerRevision||0)!==expectedRevision))throw Error('Ledger changed; reload before saving');
   const docs=await Promise.all(changes.map(c=>tx.get(c.ref)));
   for(let i=0;i<changes.length;i++)if(!equal(docs[i].exists()?docs[i].data():undefined,changes[i].before))throw Error('Record conflict');
   if(!authorized())throw Error('Session changed');
   for(const c of changes)c.after===undefined?tx.delete(c.ref):tx.set(c.ref,c.after);
-  const revision=expectedRevision+1;
-  tx.update(target,{...(kind==='employee'?{employeeIds:ids}:{'operationalIds.appointments':ids}),ledgerRevision:revision,updatedAt:timestamp(),auditLogs:[{time:new Date().toISOString(),role:'boss',action:kind+' transaction',detail:operationId},...(d.auditLogs||[])].slice(0,300)});
+  const revision=Number(d.ledgerRevision||0)+1;
+  tx.update(target,{...(contactOnly?{}:kind==='employee'?{employeeIds:ids}:{'operationalIds.appointments':ids}),ledgerRevision:revision,updatedAt:timestamp(),auditLogs:[{time:new Date().toISOString(),role:'boss',action:kind+' transaction',detail:operationId},...(d.auditLogs||[])].slice(0,300)});
   tx.set(receipt,{id:operationId,kind,revision,committedAt:timestamp()});return revision;
  });
 }
