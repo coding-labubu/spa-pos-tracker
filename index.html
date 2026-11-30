@@ -14,7 +14,9 @@
 </head>
 <body>
 
-  <div id="loginScreen" class="login-screen"><div class="login-card">
+  <div id="authStartup" role="status" aria-live="polite" style="position:fixed;inset:0;z-index:9999;background:#f5f7fb;color:#263b59;display:grid;place-content:center;text-align:center;padding:24px"><strong style="font-size:24px">Spa POS System</strong><p id="authStartupText">正在安全连接门店… / Securely connecting…</p></div>
+  <style>#authStartup[hidden],#loginScreen[hidden]{display:none!important}</style>
+  <div id="loginScreen" class="login-screen" hidden><div class="login-card">
     <div class="login-languages"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button></div>
     <div class="login-logo">✦</div><h1 class="login-title">Spa POS System</h1>
     <div class="login-subtitle" data-l="专业门店经营与员工管理平台|Business & Workforce Management">专业门店经营与员工管理平台</div>
@@ -623,6 +625,6 @@
 
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')">关闭</button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script type="module" src="./assets/app.mjs"></script>
+<script type="module" src="./assets/app.mjs" onerror="document.getElementById('authStartupText').textContent='系统加载失败，请刷新或联系管理员 / Application failed to load. Refresh or contact support.'"></script>
 </body>
 </html>

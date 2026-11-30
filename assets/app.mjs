@@ -627,7 +627,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const targetDoc = cloudDocRef;
     cloudEnabled = false;
     initialCloudLoaded = false;
-    showLogin('正在验证门店并连接云端 / Verifying business and connecting...');
+    showAuthStartup();
     setCloudBadge('☁️ 正在连接 / Connecting...', 'tag-blue');
     try {
       let loaded = await hydrateLedger(targetDoc, () => {
@@ -772,6 +772,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       onAuthStateChanged(auth, async user => {
         clearSessionData();
         if (!user) { showLogin(); return; }
+        showAuthStartup();
         currentUser = user;
         if (user.uid !== LEGACY_ADMIN_UID && !ownerMode()) { await startStaffPortal(user); return; }
         if (user.uid !== LEGACY_ADMIN_UID && !user.emailVerified) {
@@ -789,7 +790,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }
   }
 
+  function showAuthStartup(){
+    document.getElementById('loginScreen').hidden=true;
+    document.getElementById('appContainer').hidden=true;
+    document.getElementById('staffPortalContainer').hidden=true;
+    const overlay=document.getElementById('authStartup');if(overlay)overlay.hidden=false;
+  }
+  function hideAuthStartup(){const overlay=document.getElementById('authStartup');if(overlay)overlay.hidden=true;}
+
   function showLogin(message = '') {
+    hideAuthStartup();
     hideStartupLoading();
     document.getElementById('appContainer').hidden = true;
     document.getElementById('staffPortalContainer').hidden = true;
@@ -799,6 +809,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function showDashboard() {
+    hideAuthStartup();
     document.getElementById('loginScreen').hidden = true;
     document.getElementById('staffPortalContainer').hidden = true;
     document.getElementById('appContainer').hidden = false;
@@ -1280,6 +1291,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(!snap.exists())throw Error('staff-not-authorized');
       if(!snap.data().uid)await runTransaction(db,async tx=>{const d=await tx.get(ref);if(!d.exists())throw Error('Not authorized');if(!d.data().uid)tx.update(ref,{uid:user.uid});else if(d.data().uid!==user.uid)throw Error('Not authorized');});
       if(version!==sessionVersion)return;
+      hideAuthStartup();
       document.getElementById('loginScreen').hidden=true; document.getElementById('appContainer').hidden=true; document.getElementById('staffPortalContainer').hidden=false;
       unsubscribeCloud=onSnapshot(ref,{includeMetadataChanges:true},snap=>{
         if(version!==sessionVersion)return;
