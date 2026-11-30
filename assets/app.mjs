@@ -1,3 +1,4 @@
+import {openQueue,locked,recoverRows} from './persistent-queue.mjs';
 import { commitModule } from './module-transaction.mjs';
 import { commitSchedule } from './schedule-transaction.mjs';
 import { commitProduct, productQueue } from './transaction-engine.mjs';
@@ -633,6 +634,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       initializeDashboard();
       setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
       hideStartupLoading();
+      void recoverReceipts();
 
       const h=hotSync={session:activeSession,rows:new Map(),cancelled:new Set(),generation:0,metrics:{}};
       const stops=[];
@@ -707,7 +709,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (!currentUser || !cloudEnabled || !initialCloudLoaded) return;
     setCloudBadge('☁️ 网络已恢复，正在同步 / Reconnected; syncing...', 'tag-blue');
     if (cloudDirty) scheduleCloudRetry();
-    else refreshCloudFromServer(sessionVersion);
+    else refreshCloudFromServer(sessionVersion).then(()=>recoverReceipts());
   });
   window.addEventListener('offline', () => {
     if (currentUser && cloudEnabled) setCloudBadge('☁️ 离线，等待自动同步 / Offline queue', 'tag-amber');
@@ -3060,7 +3062,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const changes=[...new Set([...a.keys(),...b.keys()])].filter(k=>!syncEqual(a.get(k)?.data,b.get(k)?.data)).map(k=>{const x=b.get(k)||a.get(k);return {ref:doc(db,'businesses',store,x.group,x.id),before:a.get(k)?.data,after:b.get(k)?.data};});
       if(!changes.length)return true;
       const ids=kind==='employee'?after.map(e=>e.id):next.map(e=>e.id);
-      await commitModule({run:fn=>runTransaction(db,fn),target,receipt:doc(db,'businesses',store,'operationReceipts',operationId),operationId,kind,changes,ids,expectedRevision:rev,equal:syncEqual,timestamp:serverTimestamp,authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID});
+      await trackReceipt(kind,operationId,()=>commitModule({run:fn=>runTransaction(db,fn),target,receipt:doc(db,'businesses',store,'operationReceipts',operationId),operationId,kind,changes,ids,expectedRevision:rev,equal:syncEqual,timestamp:serverTimestamp,authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID}));
       if(session!==sessionVersion)return false;
       const latest=await hydrateLedger(target);if(session!==sessionVersion)return false;mergeStateData(latest);renderAll();return true;
     }catch(e){if(session===sessionVersion){alert('保存未确认，请刷新核对后再试 / Save not confirmed: '+e.message);setCloudBadge('⚠️ 保存未确认 / Not confirmed','tag-amber');}return false;}
@@ -4067,7 +4069,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const dayRefs=days.map(day=>doc(db,'businesses',store,'dispatchDays','r_'+encodeURIComponent(day)));
       const operationId=crypto.randomUUID();
       const receipt=doc(db,'businesses',store,'operationReceipts',operationId);
-      const rev=await commitSchedule({run:fn=>runTransaction(db,fn),target,receipt,operationId,refs,dayRefs,ids,days,before,beforeDispatch,expected,dispatch,detail,equal:syncEqual,timestamp:serverTimestamp,authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID});
+      const rev=await trackReceipt('schedule',operationId,()=>commitSchedule({run:fn=>runTransaction(db,fn),target,receipt,operationId,refs,dayRefs,ids,days,before,beforeDispatch,expected,dispatch,detail,equal:syncEqual,timestamp:serverTimestamp,authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID}));
       if(session!==sessionVersion)return false;
       const docs=await Promise.all([...refs,...dayRefs].map(ref=>getDocFromServer(ref)));
       if(session!==sessionVersion)return false;
@@ -4179,7 +4181,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(op.uid!==uid||op.store!==store||!authorized())throw Error('Operation scope mismatch');
     productBusy=true;productRender();
     try{
-      await commitProduct({run:fn=>runTransaction(db,fn),productRef:doc(db,'businesses',store,'products',op.productId),receiptRef:doc(db,'businesses',store,'productOperationReceipts',op.id),timestamp:serverTimestamp,operation:op,authorized});
+      await trackReceipt('product',op.id,()=>commitProduct({run:fn=>runTransaction(db,fn),productRef:doc(db,'businesses',store,'products',op.productId),receiptRef:doc(db,'businesses',store,'productOperationReceipts',op.id),timestamp:serverTimestamp,operation:op,authorized}));
       q.clear(op.id);
       if(authorized()){productEdit=null;el('productForm').reset();el('productStatus').textContent='事务已确认 / Transaction confirmed';}
     }catch(err){if(authorized()){el('productStatus').textContent='待处理 / Pending: '+err.message;alert('操作已保留，请核对后重试 / Operation retained: '+err.message);}}
@@ -4192,7 +4194,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   Object.assign(window,{productOpen,productClose,productRender,productSelect,productNew});
   el('productForm').addEventListener('submit',persistProductToCloud);
-  {const controls=document.createElement('div');controls.innerHTML='<button type="button" onclick="recoverProductOperation()">恢复待同步商品 / Retry pending product</button> <button type="button" onclick="discardProductOperation()">移除本地待处理 / Discard local pending</button>';el('productForm').after(controls);}
+  {const controls=document.createElement('div');controls.innerHTML='<button type="button" onclick="recoverProductOperation()">恢复待同步商品 / Retry pending product</button> <button type="button" onclick="recoverReceipts()">核对待处理事务 / Verify pending operations</button> <button type="button" onclick="discardProductOperation()">移除本地待处理 / Discard local pending</button>';el('productForm').after(controls);}
 
 
 
@@ -4227,6 +4229,33 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function careStatus(id,status){if(!canEditTimer()||!state.careTasks?.[id])return;state.careTasks[id]={...state.careTasks[id],status,updated:todayStr()};if(await saveState())careOpen();else alert('云端保存未确认');}
   function careMessage(t,m,channel){const c={...careDefaults,...state.careConfig},body=(t.kind==='birthday'?c.birthdayText:c.expiryText).replace(/\{(name|store|date)\}/g,(_,k)=>({name:m.name,store:state.businessProfile?.name||'SPA & WELLNESS',date:t.due}[k]));if(!confirm('确认客户允许接收此类消息？ / Confirm customer consent?'))return;const target=channel==='email'?String(m.email||''):String(m.phone||'').replace(/[^+\d]/g,'');if(!target||(channel==='email'&&!/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(target)))return alert('缺少有效联系方式 / Missing contact');location.href=channel==='email'?'mailto:'+encodeURIComponent(target)+'?subject='+encodeURIComponent(t.kind==='birthday'?'Birthday wishes':'Membership reminder')+'&body='+encodeURIComponent(body):'sms:'+target+'?body='+encodeURIComponent(body);}
   Object.assign(window,{brandOpen,brandSave,careOpen,careSave,careGenerate});
+
+
+  function recoveryScope(){return JSON.stringify([FIREBASE_CONFIG.projectId,activeStoreCode,currentUser.uid]);}
+  async function trackReceipt(kind,id,execute){
+    const scope=recoveryScope(),q=openQueue(scope);
+    try{return await locked(scope,async()=>{const existing=(await q.list()).find(r=>r.id===id);if(existing&&existing.kind!==kind)throw Error("Operation kind mismatch");if(!existing)await q.add(kind,id,{});const result=await execute();await q.remove(id);return result;});}finally{await q.close();}
+  }
+  let recoveryRunning=false;
+  async function recoverReceipts(manual=false){
+    if(recoveryRunning||!currentUser||currentUser.uid!==ADMIN_UID||!initialCloudLoaded||!cloudEnabled||!navigator.onLine||confirmedStartBusy||squareBusy||cloudDirty||savePendingCount)return;
+    const scope=recoveryScope(),session=sessionVersion,store=activeStoreCode,uid=currentUser.uid;
+    const authorized=()=>session===sessionVersion&&currentUser?.uid===uid&&activeStoreCode===store;
+    recoveryRunning=true;let q;
+    try{q=openQueue(scope);await locked(scope,async()=>{
+      const rows=await q.list();const result=await recoverRows(rows,async row=>{
+        const snap=await getDocFromServer(doc(db,'businesses',store,row.kind==='product'?'productOperationReceipts':'operationReceipts',row.id));
+        if(!authorized())throw Error('Session changed');
+        if(!snap.exists())throw Error('No server receipt; review original operation before retry');
+        const data=snap.data();if(row.kind==='product'?data.uid!==uid:data.id!==row.id||data.kind!==row.kind)throw Error('Receipt mismatch');
+      },id=>q.remove(id),authorized);
+      if(!authorized())return;
+      if(result.some(r=>r.status==='confirmed')){remoteRefreshRequested=true;await refreshCloudFromServer(session);}
+      if(manual)alert(result.length?result.map(r=>r.status+' '+r.id+(r.error?' : '+r.error:'')).join('\n'):'没有待核对事务 / No pending receipts');
+      else if(result.some(r=>r.status!=='confirmed'))setCloudBadge('⚠️ 待核对事务 / Pending receipt review','tag-amber');
+    });}catch(e){if(manual&&authorized())alert(e.message);else console.warn('Receipt recovery',e);}finally{if(q)await q.close().catch(()=>{});recoveryRunning=false;}
+  }
+  window.recoverReceipts=()=>recoverReceipts(true);
 
   paintLogin();
   initFirebaseSync();
