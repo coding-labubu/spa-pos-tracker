@@ -1199,10 +1199,38 @@
     }catch(e){lastCloudSaveError=e;alert('修复未完全确认，请保留备份 / Recovery not fully confirmed: '+e.message);}
     finally{if(session===sessionVersion)confirmedStartBusy=false;}
   }
-  function syncEqual(a, b) {
-    if (a === undefined || b === undefined) return a === b;
-    try { return JSON.stringify(a) === JSON.stringify(b); }
-    catch { return false; }
+  // V2.3.5: Firestore map ordering is not semantically significant.
+  function canonicalSync(v){
+    if(Array.isArray(v))return v.map(canonicalSync);
+    if(v && typeof v==='object' && (Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null))return Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonicalSync(v[k])]));
+    return v;
+  }
+  function syncEqual(a,b){
+    if(a===undefined||b===undefined)return a===b;
+    try{return JSON.stringify(canonicalSync(a))===JSON.stringify(canonicalSync(b));}catch{return false;}
+  }
+  async function scanLegacyLedger(){
+    if(!cloudEnabled||!cloudDocRef||!initialCloudLoaded||savePendingCount||confirmedStartBusy||squareBusy||state.paymentPending)throw Error('Finish pending operations first');
+    const target=cloudDocRef,store=activeStoreCode,session=sessionVersion;
+    const first=await getDocFromServer(target);if(!first.exists())throw Error('Ledger missing');const root=first.data();
+    const groups=[...employeeGroups.map(group=>({group,ids:root.employeeIds,employee:true})),...Object.entries(liveGroups).map(([key,group])=>({group,key,ids:root[schemaFor(key)+'Ids']?.[key]}))];
+    const snapshots=await Promise.all(groups.map(g=>getDocsFromServer(collection(db,'businesses',store,g.group))));
+    const last=await getDocFromServer(target);if(session!==sessionVersion||!last.exists()||!syncEqual(root,last.data()))throw Error('Ledger changed during scan; retry when idle');
+    const report={store,revision:root.ledgerRevision,schemas:{employee:root.employeeSchema,operational:root.operationalSchema,financial:root.financialSchema},dirty:cloudDirty,groups:[]};
+    for(let i=0;i<groups.length;i++){
+      const g=groups[i],rows=new Map(snapshots[i].docs.map(d=>[d.id,d.data()])),ids=Array.isArray(g.ids)?g.ids:[],issues=[];
+      if(!Array.isArray(g.ids))issues.push('Missing manifest');
+      if(new Set(ids).size!==ids.length)issues.push('Duplicate manifest IDs');
+      for(const id of ids){const r=rows.get(id);if(!r){issues.push('Missing: '+id);continue;}if(r.id!==id)issues.push('ID mismatch: '+id);
+        if(!g.employee&&(typeof r.key!=='string'||'r_'+encodeURIComponent(r.key)!==id||!r.record||typeof r.record!=='object'))issues.push('Invalid record: '+id);
+        if(g.key==='timers'&&(!validateTimerRecord(r.record)||r.record.id!==r.key))issues.push('Invalid timer: '+id);
+        if(g.key==='dispatchRecords'&&r.key==='undefined')issues.push('Undefined dispatch: '+id);
+        if(g.group==='employees'){const local=state.employees.find(e=>e.id===id);if(local&&!syncEqual(local.schedule,r.schedule))issues.push('Local/server schedule differs: '+id);}
+      }
+      const indexed=new Set(ids);for(const id of rows.keys())if(!indexed.has(id))issues.push('Unindexed: '+id);
+      report.groups.push({group:g.group,indexed:ids.length,documents:rows.size,issues});
+    }
+    return report;
   }
 
   // Three-way merge: preserve independent edits from both devices.
@@ -1227,7 +1255,7 @@
     if (Array.isArray(base) || Array.isArray(local) || Array.isArray(remote)) {
       const b = Array.isArray(base) ? base : [], l = Array.isArray(local) ? local : [], r = Array.isArray(remote) ? remote : [];
       const keyOf = v => v && typeof v === 'object'
-        ? String(v.id ?? v.storageId ?? v.code ?? v.giftCode ?? v.sessionId ?? JSON.stringify(v))
+        ? String(v.id ?? v.storageId ?? v.code ?? v.giftCode ?? v.sessionId ?? JSON.stringify(canonicalSync(v)))
         : JSON.stringify(v);
       const bm = new Map(b.map(v => [keyOf(v), v])), lm = new Map(l.map(v => [keyOf(v), v])), rm = new Map(r.map(v => [keyOf(v), v]));
       const out = [];
@@ -1376,6 +1404,7 @@
     const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=JSON.stringify({online:navigator.onLine,connected:cloudEnabled,pending:savePendingCount,dirty:cloudDirty,revision:ledgerRevision,error:lastCloudSaveError?.code||lastCloudSaveError?.message||null,paymentPending:!!state.paymentPending,remoteRefreshRunning,confirmedStartBusy,refreshMs:syncMetrics.refreshMs,recentOperations:syncMetrics.operations,collectionListeners:hotSync?.metrics||{},integrityIssues:integrityIssues.map(({record,...meta})=>meta)},null,2);d.append(pre);
     const retry=document.createElement('button');retry.textContent='重新同步 / Retry';retry.disabled=!!(savePendingCount||state.paymentPending||squareBusy);retry.onclick=async()=>{retry.disabled=true;if(cloudDirty)await saveState();else await refreshCloudFromServer();d.close();};d.append(retry);
     const repair=document.createElement('button');repair.textContent='备份并核对修复 / Backup & repair';repair.onclick=async()=>{repair.disabled=true;await repairIntegrity();d.close();};d.append(repair);
+    const scan=document.createElement('button');scan.textContent='历史账本扫描（只读） / Legacy scan';scan.onclick=async()=>{scan.disabled=true;pre.textContent='Scanning server ledger…';try{const report=await scanLegacyLedger();pre.textContent=JSON.stringify(report,null,2);const exportBtn=document.createElement('button');exportBtn.textContent='导出扫描报告 / Export report';exportBtn.onclick=()=>downloadIntegrityBackup(report);d.append(exportBtn);}catch(e){pre.textContent='Scan failed: '+e.message;}finally{scan.disabled=false;}};d.append(scan);
     const close=document.createElement('button');close.textContent='关闭 / Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
   });
   function setDashboardLocked(locked) {
