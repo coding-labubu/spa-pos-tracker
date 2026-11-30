@@ -1,3 +1,4 @@
+import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
 import {validateOccupancy,occupancyKeys,readOccupancyMarkers} from './occupancy-engine.mjs';
 import {writeLocks} from './resource-lock.mjs';
@@ -394,7 +395,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(Number(latest.ledgerRevision||0)!==Number(data.ledgerRevision||0)){const error=Error('门店正在被其他设备更新，系统将自动重新同步 / Store is being updated by another device; retrying synchronization.');error.code='ledger-revision-changed';throw error;}
     return data;
   }
-  async function scanResourceIntegrity(){
+  async function scanResourceIntegrity(includeBaseline=false){
     if(!canEditTimer()||cloudDirty||savePendingCount||remoteRefreshRunning)throw Error('Finish pending operations first');
     const target=cloudDocRef,store=activeStoreCode,session=sessionVersion,uid=currentUser.uid;
     const authorized=()=>session===sessionVersion&&store===activeStoreCode&&uid===currentUser?.uid;
@@ -407,7 +408,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(report.keys.length>500)throw Error('Scan exceeds 500 markers; use a scoped maintenance tool');
     const markers=[];for(let i=0;i<report.keys.length;i+=25){if(!authorized())throw Error('Session changed');markers.push(...await Promise.all(report.keys.slice(i,i+25).map(async key=>{const snap=await getDocFromServer(doc(db,'businesses',store,'appointmentLockRevisions',key));return {key,status:markerStatus(key,snap.exists()?snap.data():undefined)};})));}
     const last=await getDocFromServer(target);if(!authorized()||!last.exists()||!syncEqual(root,last.data()))throw Error('Ledger changed during scan; retry');
-    return {store,revision:root.ledgerRevision,mode:'read-only',issues:report.issues,markers:markers.filter(m=>m.status!=='valid'),checked:markers.length};
+    const result={store,revision:root.ledgerRevision,mode:'read-only',issues:report.issues,markers:markers.filter(m=>m.status!=='valid'),checked:markers.length};
+    return includeBaseline?{report:result,baseline:root}:result;
   }
   function getCloudPayload() {
     for(const k of Object.keys(financialGroups)){for(const row of state[k]||[]){if(k==='receipts'){row.storageId??=crypto.randomUUID();}else{row.id??=crypto.randomUUID();}}} return sanitizeStateData(state);
@@ -421,6 +423,21 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const repair=document.createElement('button');repair.textContent='备份并核对修复 / Backup & repair';repair.onclick=async()=>{repair.disabled=true;await repairIntegrity();d.close();};d.append(repair);
     const scan=document.createElement('button');scan.textContent='历史账本扫描（只读） / Legacy scan';scan.onclick=async()=>{scan.disabled=true;pre.textContent='Scanning server ledger…';try{const report=await scanLegacyLedger();pre.textContent=JSON.stringify(report,null,2);const exportBtn=document.createElement('button');exportBtn.textContent='导出扫描报告 / Export report';exportBtn.onclick=()=>downloadIntegrityBackup(report);d.append(exportBtn);}catch(e){pre.textContent='Scan failed: '+e.message;}finally{scan.disabled=false;}};d.append(scan);
     const resourceScan=document.createElement('button');resourceScan.textContent='资源完整性预检（只读） / Resource integrity scan';resourceScan.onclick=async()=>{resourceScan.disabled=true;try{const report=await scanResourceIntegrity();if(d.open){pre.textContent=JSON.stringify(report,null,2);const exportBtn=document.createElement('button');exportBtn.textContent='导出资源报告 / Export resource report';exportBtn.onclick=()=>downloadIntegrityBackup(report);d.append(exportBtn);}}catch(e){if(d.open)pre.textContent='Resource scan failed: '+e.message;}finally{resourceScan.disabled=false;}};d.append(resourceScan);
+    const initMarkers=document.createElement('button');initMarkers.textContent='资源版本初始化预览 / Preview marker initialization';
+    initMarkers.onclick=async()=>{initMarkers.disabled=true;let completed=0;try{
+      const store=activeStoreCode,session=sessionVersion,uid=currentUser?.uid,target=cloudDocRef;
+      const authorized=()=>session===sessionVersion&&store===activeStoreCode&&uid===currentUser?.uid&&canEditTimer()&&!cloudDirty&&!savePendingCount&&!remoteRefreshRunning;
+      const {report,baseline}=await scanResourceIntegrity(true);
+      if(!d.open||!authorized())throw Error('Session changed');
+      pre.textContent=JSON.stringify(report,null,2);
+      if(report.issues.length||report.markers.some(m=>m.status==='invalid'))throw Error('Resolve reported anomalies before initialization');
+      const keys=report.markers.filter(m=>m.status==='missing').map(m=>m.key);
+      if(!keys.length)return;
+      downloadIntegrityBackup(report);
+      if(!confirm('仅初始化 '+keys.length+' 个缺失版本标记，不修改营业记录。请先保存已导出的诊断报告。 / Create missing revision markers only?'))return;
+      for(let i=0;i<keys.length;i+=100){if(!authorized()||!d.open)throw Error('Maintenance interrupted');const result=await initializeMarkers({run:fn=>runTransaction(db,fn),target,baseline,keys:keys.slice(i,i+100),ref:key=>doc(db,'businesses',store,'appointmentLockRevisions',key),equal:syncEqual,authorized,timestamp:serverTimestamp});completed+=result.created;pre.textContent='Initialized / 已初始化: '+completed;}
+      const verified=await scanResourceIntegrity();pre.textContent=JSON.stringify({created:completed,verification:verified},null,2);
+    }catch(e){pre.textContent+='\nInitialization stopped / 初始化停止: '+e.message+'; confirmed created: '+completed+'; rescan before retry.';}finally{initMarkers.disabled=false;}};d.append(initMarkers);
     let shadow=null, shadowClosed=false; const shadowSession=sessionVersion;
     const shadowButton=document.createElement('button');shadowButton.textContent='独立集合监听预检（只读） / Collection observer';
     shadowButton.disabled=!cloudEnabled||!initialCloudLoaded||state.role!=='boss';
