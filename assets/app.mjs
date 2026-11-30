@@ -1,3 +1,4 @@
+import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
 import {validateOccupancy,occupancyKeys,readOccupancyMarkers} from './occupancy-engine.mjs';
 import {writeLocks} from './resource-lock.mjs';
 import { validateReservations } from './appointment-guard.mjs';
@@ -393,6 +394,21 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(Number(latest.ledgerRevision||0)!==Number(data.ledgerRevision||0)){const error=Error('门店正在被其他设备更新，系统将自动重新同步 / Store is being updated by another device; retrying synchronization.');error.code='ledger-revision-changed';throw error;}
     return data;
   }
+  async function scanResourceIntegrity(){
+    if(!canEditTimer()||cloudDirty||savePendingCount||remoteRefreshRunning)throw Error('Finish pending operations first');
+    const target=cloudDocRef,store=activeStoreCode,session=sessionVersion,uid=currentUser.uid;
+    const authorized=()=>session===sessionVersion&&store===activeStoreCode&&uid===currentUser?.uid;
+    const first=await getDocFromServer(target),root=first.data();
+    if(!authorized()||!root||root.operationalSchema!==1||root.paymentPending)throw Error('Schema or session not ready');
+    const load=async key=>{const ids=root.operationalIds?.[key];if(!Array.isArray(ids)||new Set(ids).size!==ids.length)throw Error('Invalid manifest: '+key);const docs=await getDocsFromServer(collection(db,'businesses',store,liveGroups[key]));const map=new Map(docs.docs.map(d=>[d.id,d.data()]));return ids.map(id=>{const row=map.get(id);if(!row?.record||row.id!==id||'r_'+encodeURIComponent(row.record.id)!==id)throw Error('Invalid source: '+key);return row.record;});};
+    const [appointments,timers,resources]=await Promise.all(['appointments','timers','resources'].map(load));
+    if(!authorized()||zone()!==(root.storeZone||'America/Los_Angeles'))throw Error('Session or store timezone changed');
+    const report=inspectOccupancy({appointments,timers,resources,epoch:resEpoch,dayAt,now:Date.now()});
+    if(report.keys.length>500)throw Error('Scan exceeds 500 markers; use a scoped maintenance tool');
+    const markers=[];for(let i=0;i<report.keys.length;i+=25){if(!authorized())throw Error('Session changed');markers.push(...await Promise.all(report.keys.slice(i,i+25).map(async key=>{const snap=await getDocFromServer(doc(db,'businesses',store,'appointmentLockRevisions',key));return {key,status:markerStatus(key,snap.exists()?snap.data():undefined)};})));}
+    const last=await getDocFromServer(target);if(!authorized()||!last.exists()||!syncEqual(root,last.data()))throw Error('Ledger changed during scan; retry');
+    return {store,revision:root.ledgerRevision,mode:'read-only',issues:report.issues,markers:markers.filter(m=>m.status!=='valid'),checked:markers.length};
+  }
   function getCloudPayload() {
     for(const k of Object.keys(financialGroups)){for(const row of state[k]||[]){if(k==='receipts'){row.storageId??=crypto.randomUUID();}else{row.id??=crypto.randomUUID();}}} return sanitizeStateData(state);
   }
@@ -404,6 +420,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const retry=document.createElement('button');retry.textContent='重新同步 / Retry';retry.disabled=!!(savePendingCount||state.paymentPending||squareBusy);retry.onclick=async()=>{retry.disabled=true;if(cloudDirty)await saveState();else await refreshCloudFromServer();d.close();};d.append(retry);
     const repair=document.createElement('button');repair.textContent='备份并核对修复 / Backup & repair';repair.onclick=async()=>{repair.disabled=true;await repairIntegrity();d.close();};d.append(repair);
     const scan=document.createElement('button');scan.textContent='历史账本扫描（只读） / Legacy scan';scan.onclick=async()=>{scan.disabled=true;pre.textContent='Scanning server ledger…';try{const report=await scanLegacyLedger();pre.textContent=JSON.stringify(report,null,2);const exportBtn=document.createElement('button');exportBtn.textContent='导出扫描报告 / Export report';exportBtn.onclick=()=>downloadIntegrityBackup(report);d.append(exportBtn);}catch(e){pre.textContent='Scan failed: '+e.message;}finally{scan.disabled=false;}};d.append(scan);
+    const resourceScan=document.createElement('button');resourceScan.textContent='资源完整性预检（只读） / Resource integrity scan';resourceScan.onclick=async()=>{resourceScan.disabled=true;try{const report=await scanResourceIntegrity();if(d.open){pre.textContent=JSON.stringify(report,null,2);const exportBtn=document.createElement('button');exportBtn.textContent='导出资源报告 / Export resource report';exportBtn.onclick=()=>downloadIntegrityBackup(report);d.append(exportBtn);}}catch(e){if(d.open)pre.textContent='Resource scan failed: '+e.message;}finally{resourceScan.disabled=false;}};d.append(resourceScan);
     let shadow=null, shadowClosed=false; const shadowSession=sessionVersion;
     const shadowButton=document.createElement('button');shadowButton.textContent='独立集合监听预检（只读） / Collection observer';
     shadowButton.disabled=!cloudEnabled||!initialCloudLoaded||state.role!=='boss';
