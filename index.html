@@ -670,41 +670,19 @@
     <div class="grid-2 boss-only">
       <div class="card">
         <div class="card-title">
-          <span>👥 员工管理、排班休息与隐私档案</span><button onclick="syncStaffAccounts()">同步员工账号</button><span class="tag tag-blue">门店代码：<span class="active-store-code"></span></span>
-          <div class="inline-inputs">
-            <button class="btn-warning btn-sm" id="unlockSensitiveBtn" onclick="toggleSensitiveStaffLock()">Show private details / 显示隐私资料</button>
-            
-          </div>
+          <span>👥 员工管理 / Employees</span><button class="btn-primary" onclick="employeeNew()">＋ 添加员工 / Add</button>
         </div>
-        <div class="account-panel"><h3>员工账号与权限管理 / Staff access</h3><p>门店代码：<strong class="active-store-code"></strong> · 为现有员工登记邮箱后，将门店代码告知员工。</p><div id="staffAccountList"></div></div><input type="hidden" id="editEmpId" />
-        <div class="inline-inputs" style="margin-bottom:8px;">
-          <input type="text" id="empName" placeholder="技师姓名 *" style="width:110px;" />
-          <input type="text" id="empRole" placeholder="职级" value="按摩师" style="width:95px;" />
-          <input type="number" id="empBase" step="0.01" placeholder="底薪 ($)" style="width:85px;" />
-          <input type="number" id="empTax" step="0.01" placeholder="税费 ($)" style="width:85px;" />
-          <input type="tel" id="empPhone" placeholder="员工联系手机号" style="width:145px;" />
-        </div>
-        <div class="inline-inputs" id="sensitiveInputRow" style="margin-bottom:10px; display:none; background:#fffbeb; padding:8px; border-radius:8px; border:1px solid #fde68a;">
-          <input type="text" id="empAddress" placeholder="家庭地址" style="flex:1; min-width:140px;" />
-          <input type="hidden" id="empSSN" />
-          <input type="text" id="empEmergency" placeholder="紧急联系人及电话" style="width:165px;" />
-        </div>
-        <div class="inline-inputs" style="margin-bottom:10px;">
-          <button class="btn-primary btn-sm" onclick="saveEmployee()">+ 添加/保存员工</button>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>姓名 / 手机</th>
-                <th>排班休息</th>
-                <th>隐私档案 (需密码)</th>
-                <th>底薪/税费</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="empTableBody"></tbody>
-          </table>
+        <div id="employeeStats" style="margin:12px 0"></div>
+        <div class="inline-inputs"><input id="employeeSearch" placeholder="搜索姓名或电话 / Search" oninput="employeeRender()"><select id="employeeFilter" onchange="employeeRender()"><option value="active">在职 / Active</option><option value="archived">离职 / Archived</option><option value="all">全部 / All</option></select></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>员工 / Employee</th><th>今日班次 / Shift</th><th>账号 / Account</th><th>操作 / Actions</th></tr></thead><tbody id="empTableBody"></tbody></table></div>
+        <details style="margin-top:12px"><summary>员工账号管理 / Staff accounts</summary><p>门店代码：<strong class="active-store-code"></strong></p><button onclick="syncStaffAccounts()">同步账号 / Sync</button><div id="staffAccountList"></div></details>
+        <div id="employeeEditor" hidden style="margin-top:16px;border:1px solid #cbd5e1;border-radius:12px;padding:16px">
+          <div class="card-title"><span id="employeeEditorTitle">员工资料 / Profile</span><button onclick="employeeClose()">关闭 / Close</button></div>
+          <input type="hidden" id="editEmpId"><h4>基本资料 / Profile</h4>
+          <div class="inline-inputs"><label>姓名 *<input id="empName" maxlength="100"></label><label>性别 / Gender *<select id="empGender"><option value="">请选择 / Select</option><option value="female">女 / Female</option><option value="male">男 / Male</option></select></label><label>职位 / Job<input id="empRole" value="按摩师"></label><label>手机 / Phone<input id="empPhone" type="tel"></label><label>入职 / Hire date<input id="empHire" type="date"></label><label><input id="empService" type="checkbox" checked> 可提供服务 / Service provider</label></div>
+          <details><summary>薪资设置 / Compensation</summary><div class="inline-inputs"><label>底薪<input id="empBase" type="number" step="0.01" min="0"></label><label>扣除费用<input id="empTax" type="number" step="0.01" min="0"></label></div></details>
+          <details><summary>私人档案 / Private profile</summary><button id="unlockSensitiveBtn" onclick="toggleSensitiveStaffLock()">验证身份 / Verify identity</button><div id="sensitiveInputRow" style="display:none" class="inline-inputs"><label>地址<input id="empAddress"></label><input type="hidden" id="empSSN"><label>紧急联系人<input id="empEmergency"></label></div></details>
+          <div id="employeeActions" class="inline-inputs"></div><p id="employeeSaveStatus" role="status"></p><button id="employeeSaveButton" class="btn-primary" onclick="saveEmployee()">保存员工 / Save employee</button>
         </div>
       </div>
 
@@ -1024,7 +1002,7 @@
   import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { doc, setDoc, getDocFromServer, collection, getDocsFromServer, writeBatch, runTransaction, onSnapshot, serverTimestamp, initializeFirestore, Bytes } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
   const FIREBASE_CONFIG = {
     apiKey: 'AIzaSyCwcwtECiFjZYiny6RruwV0qt7D6kGPcjU',
@@ -1786,6 +1764,7 @@
     cloudDocRef = null;
     checkoutCart = [];
     sensitiveUnlocked = false;
+    if(el("employeeEditor")){el("employeeEditor").hidden=true;employeeLock();}
     saveQueue = Promise.resolve();
     savePendingCount=0; queuedSaveSnapshot=null; lastSyncedState=null; remoteRefreshRequested=false;
     state = structuredClone(EMPTY_STATE);
@@ -2113,14 +2092,14 @@
   }
 
   async function syncStaffAccounts(){ if(await saveState()) alert('员工账号及个人数据已同步'); }
-  function toggleStaffAccess(id){ const e=state.employees.find(x=>x.id===id); if(!e||currentUser?.uid!==ADMIN_UID)return; e.portalDisabled=!e.portalDisabled; addAudit('员工账号权限',e.name); saveState(); renderAll(); }
+  function toggleStaffAccess(id){ const e=state.employees.find(x=>x.id===id); if(!e||e.archived||currentUser?.uid!==ADMIN_UID)return; e.portalDisabled=!e.portalDisabled; addAudit('员工账号权限',e.name); saveState(); renderAll(); }
   function storeCode(){return loginEl('staffStore').value.trim();}
   function staffEmailKey(v){const e=String(v||'').trim().toLowerCase();return /^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(e)&&e.length<250?e:'';}
   async function staffAuth(event,mode){event.preventDefault();if(!auth||staffBusy)return;const code=storeCode(),email=staffEmailKey(loginEl('staffEmail').value),password=loginEl('staffPassword').value;if(!/^[A-Za-z0-9_-]{3,32}$/.test(code)|| (mode!=='google'&&(!email||!password))){notice('请填写门店代码、邮箱及密码','Enter store code, email and password');return;}staffBusy=true;loginEl('staffSubmit').disabled=true;try{await setPersistence(auth,loginEl('staffRemember').checked?browserLocalPersistence:browserSessionPersistence);sessionStorage.setItem('posLoginMode','staff');sessionStorage.setItem('posStaffStore',code);if(loginEl('staffRemember').checked)localStorage.setItem('posStaffStore',code);else localStorage.removeItem('posStaffStore');if(mode==='google')await signInWithPopup(auth,new GoogleAuthProvider());else if(mode==='activate')await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);loginEl('staffPassword').value='';}catch(e){authNotice(e);}finally{staffBusy=false;loginEl('staffSubmit').disabled=false;}}
   async function staffReset(){const email=staffEmailKey(loginEl('staffEmail').value);if(!email)return notice('请先填写邮箱','Enter your email first');try{await sendPasswordResetEmail(auth,email);notice('如账号存在，将收到重置邮件','If the account exists, a reset email will be sent');}catch(e){authNotice(e);}}
   async function inviteStaff(id){
     if(currentUser?.uid!==ADMIN_UID||state.paymentPending)return;
-    const e=state.employees.find(x=>x.id===id);if(!e)return;
+    const e=state.employees.find(x=>x.id===id);if(!e||e.archived)return;
     const raw=prompt('员工登录邮箱 / Employee email (blank to revoke)',e.loginEmail||'');if(raw===null)return;
     const email=staffEmailKey(raw);if(raw.trim()&&!email)return alert('Invalid email');
     if(email&&state.employees.some(x=>x.id!==id&&staffEmailKey(x.loginEmail)===email))return alert('Email already assigned');
@@ -4039,14 +4018,15 @@
   /* =========================================================
      第11项：员工管理（排班休息 + 密码保护敏感信息：地址/SSN/紧急联系人）
   ========================================================= */
-  function toggleSensitiveStaffLock() {
+  async function toggleSensitiveStaffLock(){
     if(!currentUser||currentUser.uid!==ADMIN_UID||!initialCloudLoaded)return;
-    sensitiveUnlocked=!sensitiveUnlocked;
-    document.getElementById('sensitiveInputRow').style.display=sensitiveUnlocked?'flex':'none';
-    document.getElementById('unlockSensitiveBtn').textContent=sensitiveUnlocked?'Hide private details / 隐藏隐私资料':'Show private details / 显示隐私资料';
-    if(!sensitiveUnlocked)for(const id of ['empAddress','empSSN','empEmergency'])document.getElementById(id).value='';
-    renderAll();
-  }
+    if(sensitiveUnlocked){employeeLock();return;}
+    const version=sessionVersion,id=el('editEmpId').value,user=currentUser;
+    try{if(user.providerData.some(p=>p.providerId==='password')){const password=prompt('请重新输入管理员密码 / Re-enter administrator password');if(password===null)return;await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,password));}else if(user.providerData.some(p=>p.providerId==='google.com'))await reauthenticateWithPopup(user,new GoogleAuthProvider());else throw Error('Unsupported verification provider');
+    if(version!==sessionVersion||id!==el('editEmpId').value||el('employeeEditor').hidden)return;
+    sensitiveUnlocked=true;el('sensitiveInputRow').style.display='flex';el('unlockSensitiveBtn').textContent='隐藏 / Hide';const emp=state.employees.find(e=>e.id===id);el('empAddress').value=emp?.address||'';el('empEmergency').value=emp?.emergency||'';
+    }catch(e){alert('身份验证失败 / Verification failed: '+e.message);}}
+  function employeeLock(){sensitiveUnlocked=false;el('sensitiveInputRow').style.display='none';el('unlockSensitiveBtn').textContent='验证身份 / Verify identity';for(const id of ['empAddress','empSSN','empEmergency'])el(id).value='';}
   function openStaffLeaveModal(empId) {
     const emp = state.employees.find(e => e.id === empId);
     if (!emp) return;
@@ -4092,74 +4072,20 @@
     `).join('') || '<tr><td colspan="4">暂无排班休息记录</td></tr>';
   }
 
-  function saveEmployee() {
-    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded) return alert('Unauthorized');
-    const name = document.getElementById('empName').value.trim();
-    if (!name) return alert('请输入技师姓名');
-    const role = document.getElementById('empRole').value.trim() || '按摩师';
-    const base = parseFloat(document.getElementById('empBase').value) || 0;
-    const tax = parseFloat(document.getElementById('empTax').value) || 0;
-    const phone = document.getElementById('empPhone').value.trim();
-    const address = document.getElementById('empAddress').value.trim();
-    const ssn = legacyOwner() ? document.getElementById('empSSN').value.trim() : ''; 
-    const emergency = document.getElementById('empEmergency').value.trim();
-    const editId = document.getElementById('editEmpId').value;
-    if(phone && (!normalizePhone(phone)||state.employees.some(e=>e.id!==editId&&normalizePhone(e.phone)===normalizePhone(phone)))) return alert("手机号无效或已被其他员工使用");
-
-    if (editId) {
-      const emp = state.employees.find(e => e.id === editId);
-      if (emp) {
-        Object.assign(emp, { name, role, base, tax, phone });
-        if (sensitiveUnlocked) {
-          Object.assign(emp, { address, emergency });
-        }
-        addAudit('修改技师资料', `${name} (${role})`);
-      }
-    } else {
-      const id = 'emp_' + crypto.randomUUID();
-      state.employees.push({
-        id, name, role, base, tax, phone,
-        address: sensitiveUnlocked ? address : '',
-        
-        emergency: sensitiveUnlocked ? emergency : '',
-        leaves: []
-      });
-      if (!state.selectedStaffId) state.selectedStaffId = id;
-      addAudit('新增技师', `${name} (${role})`);
-    }
-    ['empName', 'empBase', 'empTax', 'empPhone', 'empAddress', 'empSSN', 'empEmergency', 'editEmpId'].forEach(id => {
-      document.getElementById(id).value = '';
-    });
-    document.getElementById('empRole').value = '按摩师';
-    saveState();
-    renderAll();
-  }
-
-  function editEmployee(id) {
-    const emp = state.employees.find(e => e.id === id);
-    if (!emp) return;
-    document.getElementById('empName').value = emp.name;
-    document.getElementById('empRole').value = emp.role;
-    document.getElementById('empBase').value = (emp.base) || "";
-    document.getElementById('empTax').value = emp.tax || '';
-    document.getElementById('empPhone').value = emp.phone || '';
-    document.getElementById('editEmpId').value = emp.id;
-    if (sensitiveUnlocked) {
-      document.getElementById('empAddress').value = emp.address || '';
-      
-      document.getElementById('empEmergency').value = emp.emergency || '';
-    }
-  }
-
-  function deleteEmployee(id) {
-    if (state.role !== 'boss') return alert('仅店长可删除');
-    if (!confirm('确定删除该技师？')) return;
-    state.employees = state.employees.filter(e => e.id !== id);
-    if (state.selectedStaffId === id) state.selectedStaffId = state.employees[0]?.id || null;
-    saveState();
-    renderAll();
-  }
-
+  let employeeSaving=false;
+  function employeeActive(e){return !!e&&!e.archived;}
+  function employeeProvider(e){return employeeActive(e)&&e.serviceProvider!==false;}
+  function employeeClose(){if(employeeSaving)return;employeeLock();el('employeeEditor').hidden=true;el('editEmpId').value='';}
+  function employeeNew(){editEmployee('');}
+  function editEmployee(id){if(employeeSaving||currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return;const emp=state.employees.find(e=>e.id===id);employeeLock();el('employeeEditor').hidden=false;el('employeeEditorTitle').textContent=emp?'编辑 '+emp.name:'新增员工 / New employee';el('editEmpId').value=emp?.id||'';for(const [k,v] of Object.entries({empName:emp?.name,empRole:emp?.role||'按摩师',empBase:emp?.base,empTax:emp?.tax,empPhone:emp?.phone,empGender:emp?.gender,empHire:emp?.hireDate}))el(k).value=v??'';el('empService').checked=emp?.serviceProvider!==false;el('employeeSaveStatus').textContent='';el('employeeActions').innerHTML=emp?`<button onclick="openStaffSchedule()">排班 / Schedule</button><button onclick="openStaffLeaveModal('${emp.id}')">临时请假 / Leave</button><button onclick="openStaffDetailModal('${emp.id}')">业绩 / History</button><button onclick="inviteStaff('${emp.id}')">账号 / Account</button><button class="btn-warning" onclick="deleteEmployee('${emp.id}')">${emp.archived?'恢复在职 / Restore':'离职归档 / Archive'}</button>`:'';el('employeeEditor').scrollIntoView({block:'nearest'});}
+  async function saveEmployee(){if(employeeSaving||currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return;const id=el('editEmpId').value,name=el('empName').value.trim(),gender=el('empGender').value,phone=el('empPhone').value.trim(),role=el('empRole').value.trim()||'按摩师',base=Number(el('empBase').value),tax=Number(el('empTax').value),serviceProvider=el('empService').checked,hireDate=el('empHire').value;
+    if(!name||!['male','female'].includes(gender)||!Number.isFinite(base)||!Number.isFinite(tax)||base<0||tax<0)return alert('请填写姓名、性别及有效薪资 / Complete required fields');if(phone&&(!normalizePhone(phone)||state.employees.some(e=>e.id!==id&&normalizePhone(e.phone)===normalizePhone(phone))))return alert('手机号无效或重复');
+    let emp=state.employees.find(e=>e.id===id);if(id&&!emp)return alert('Employee changed; reopen');if(emp&&!serviceProvider&&employeeProvider(emp)&&employeeHasWork(emp.id))return alert('请先处理未完成服务及未来预约 / Resolve outstanding services and appointments');
+    if(!emp){emp={id:'emp_'+crypto.randomUUID(),leaves:[],portalDisabled:true};state.employees.push(emp);el('editEmpId').value=emp.id;}Object.assign(emp,{name,gender,phone,role,base,tax,serviceProvider,hireDate});if(sensitiveUnlocked)Object.assign(emp,{address:el('empAddress').value.trim(),emergency:el('empEmergency').value.trim()});addAudit('员工资料更新',name);employeeSaving=true;el('employeeSaveButton').disabled=true;el('employeeSaveStatus').textContent='正在同步 / Syncing';try{const ok=await saveState();renderAll();el('employeeSaveStatus').textContent=ok?'已保存 / Saved':'云端保存未确认，请检查同步状态 / Not confirmed';if(ok){employeeSaving=false;employeeClose();}}finally{employeeSaving=false;el('employeeSaveButton').disabled=false;}}
+  function employeeHasWork(id){return state.timers.some(t=>t.staffId===id)||state.appointments.some(a=>a.staffId===id&&a.date>=todayStr()&&!['已取消','已完成','cancelled','completed'].includes(a.status));}
+  async function deleteEmployee(id){if(employeeSaving||currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return;const emp=state.employees.find(e=>e.id===id);if(!emp)return;if(!emp.archived&&employeeHasWork(id))return alert('请先处理未结账服务及未来预约');if(!confirm(emp.archived?'恢复在职？账号需单独启用。':'离职归档？历史记录保留，账号停用。'))return;emp.archived=!emp.archived;if(emp.archived){emp.portalDisabled=true;if(state.selectedStaffId===id)state.selectedStaffId=null;}addAudit(emp.archived?'员工离职':'恢复在职',emp.name);employeeSaving=true;try{const ok=await saveState();renderAll();if(!ok)alert('云端保存未确认');else{employeeSaving=false;employeeClose();}}finally{employeeSaving=false;}}
+  function employeeRender(){const q=el('employeeSearch').value.trim().toLowerCase(),f=el('employeeFilter').value,day=todayStr(),e=escapeHTML,active=state.employees.filter(employeeActive);el('employeeStats').textContent=`在职 / Active ${active.length} · 今日服务排班 / Scheduled ${active.filter(x=>apStaffScheduled(x,day)).length} · 离职 / Archived ${state.employees.length-active.length}`;el('empTableBody').innerHTML=state.employees.filter(x=>(f==='all'||(f==='active'?!x.archived:x.archived))&&`${x.name} ${x.phone||''}`.toLowerCase().includes(q)).map(x=>{const r=scheduleInfo(x,day);return `<tr><td><strong>${e(x.name)}</strong><br><small>${e(x.role)} · ${x.gender==='male'?'男 / M':x.gender==='female'?'女 / F':'性别待完善'}${x.serviceProvider===false?' · 非服务人员':''}</small></td><td>${x.archived?'离职':r.kind==='work'?e(r.start+'–'+r.end):'休息 / Off'}</td><td>${x.portalDisabled?'停用':x.loginEmail?'已登记':'未开通'}</td><td><button onclick="editEmployee('${x.id}')">详情 / Edit</button></td></tr>`;}).join('')||'<tr><td colspan="4">暂无员工 / No employees</td></tr>';}
+  Object.assign(window,{employeeNew,employeeClose,employeeRender});
   /* =========================================================
      项目管理、小费、周期筛选与主渲染
   ========================================================= */
@@ -4421,7 +4347,7 @@
     paymentBanner();
     if(el("appointmentModal")?.classList.contains("open"))renderAppointments();
     if(el("serviceHistoryModal")?.classList.contains("open"))renderServiceHistory();
-    document.getElementById("staffAccountList").innerHTML=state.employees.map(e=>`<div class="account-row"><strong>${escapeHTML(e.name)}</strong><span>${escapeHTML(e.loginEmail||'未登记邮箱')}</span><span class="tag ${e.portalDisabled?'tag-red':'tag-blue'}">${e.portalDisabled?'已停用':e.loginEmail?'已授权（待员工验证）':'未邀请'}</span><button class="btn-sm" onclick="inviteStaff('${escapeHTML(e.id)}')">登记/修改邮箱</button><button class="btn-sm" onclick="toggleStaffAccess('${escapeHTML(e.id)}')">${e.portalDisabled?'启用':'停用'}</button></div>`).join("");
+    document.getElementById("staffAccountList").innerHTML=state.employees.filter(employeeActive).map(e=>`<div class="account-row"><strong>${escapeHTML(e.name)}</strong><span>${escapeHTML(e.loginEmail||'未登记邮箱')}</span><span class="tag ${e.portalDisabled?'tag-red':'tag-blue'}">${e.portalDisabled?'已停用':e.loginEmail?'已授权（待员工验证）':'未邀请'}</span><button class="btn-sm" onclick="inviteStaff('${escapeHTML(e.id)}')">登记/修改邮箱</button><button class="btn-sm" onclick="toggleStaffAccess('${escapeHTML(e.id)}')">${e.portalDisabled?'启用':'停用'}</button></div>`).join("");
     renderQuickTips();
     renderTimers(); renderDispatch(); renderResources();
 
@@ -4487,11 +4413,8 @@
       const tax = Number(emp.tax || 0);
       const netPay = base + comm + cardTip + venmoTip + cashTip - tax;
 
-      const isBusy = state.timers.some(t => t.staffId === emp.id && t.endTime > Date.now());
-      const isLeave = (emp.leaves || []).some(l => l.date === today);
-      const statusHtml = isBusy
-        ? '<span class="tag tag-blue">服务中</span>'
-        : (isLeave ? '<span class="tag tag-amber">排班休息</span>' : '<span class="tag tag-green">空闲</span>');
+      const status=emp.archived?'离职':staffStatus(emp);
+      const statusHtml=`<span class="tag ${status==='空闲'?'tag-green':status==='服务中'?'tag-blue':'tag-amber'}">${escapeHTML(status)}</span>`;
 
       return `
         <tr>
@@ -4563,25 +4486,7 @@
       </tr>
     `).join('') || '<tr><td colspan="4">暂无入账或支出记录</td></tr>';
 
-    document.getElementById('empTableBody').innerHTML = state.employees.map(emp => {
-      const leaveCnt = Array.isArray(emp.leaves) ? emp.leaves.length : 0;
-      const sensitiveInfo = sensitiveUnlocked
-        ? `<div style="font-size:0.84em;">📍 ${escapeHTML(emp.address || '未填地址')}<br>🪪 SSN: ${emp.ssn ? 'On file / 已存档' : '—'}<br>🆘 紧急: ${escapeHTML(emp.emergency || '未填')}</div>`
-        : '<span class="tag tag-amber">🔒 已加密隐藏</span>';
-
-      return `
-        <tr>
-          <td><strong>${escapeHTML(emp.name)}</strong> (${escapeHTML(emp.role)})<br><small style="color:var(--muted);">📱 ${escapeHTML(emp.phone || '未设登录手机')}</small></td>
-          <td><button class="btn-outline btn-sm" onclick="openStaffLeaveModal('${emp.id}')">🗓️ 休息排班 (${leaveCnt})</button></td>
-          <td>${sensitiveInfo}</td>
-          <td>底$${Number(emp.base || 0).toFixed(0)} / 税$${Number(emp.tax || 0).toFixed(0)}</td>
-          <td>
-            <button class="btn-outline btn-sm" onclick="editEmployee('${emp.id}')">编辑</button>
-            <button class="btn-danger btn-sm" onclick="deleteEmployee('${emp.id}')">删除</button>
-          </td>
-        </tr>
-      `;
-    }).join('') || '<tr><td colspan="5">暂无员工</td></tr>';
+    employeeRender();
 
     document.getElementById('srvTableBody').innerHTML = state.services.map(srv => {
       const pLabel = srv.pointsMode === 'none' ? '不加积分' : (srv.pointsMode === 'fixed' ? `固定+${srv.fixedPoints || 0}分` : '按消费额积分');
@@ -4721,7 +4626,7 @@
     const now=Date.now(), day=todayStr(), c=state.dispatchControls?.[day]||{resetAt:0,skipped:[]}, ids=dispatchIds();
     const records=Object.values(state.dispatchRecords||{}).filter(r=>r.day===day&&r.start>=(c.resetAt||0));
     const opened=records.length>0||state.timers.some(t=>dayAt(t.startTime)===day);
-    const rows=state.employees.map(e=>{
+    const rows=state.employees.filter(employeeProvider).map(e=>{
       const own=records.filter(r=>r.staffId===e.id), valid=own.filter(r=>!r.cancelled);
       const active=state.timers.filter(t=>t.staffId===e.id&&t.endTime>now);
       const last=Math.max(0,...own.filter(r=>r.end<=now).map(r=>r.end));
@@ -5059,10 +4964,10 @@
     return {...rule,start,end,kind:full?'leave':rule.kind,source:full?'全天请假':special?'指定日期':cfg.days?.[day]?'单日班表':cfg.week?.[dow]?'每周固定':'默认营业时间'};
   }
   function scheduleOrder(day){const ids=state.dispatchDays?.[day]||state.employees.map(e=>e.id);return [...ids,...state.employees.map(e=>e.id).filter(id=>!ids.includes(id))].map(id=>state.employees.find(e=>e.id===id)).filter(Boolean);}
-  function apStaffScheduled(emp,day){return !!emp&&scheduleInfo(emp,day).kind==='work';}
+  function apStaffScheduled(emp,day){return employeeProvider(emp)&&scheduleInfo(emp,day).kind==='work';}
   function apStaffOffAllDay(emp,day){return !apStaffScheduled(emp,day);}
-  function apStaffColumns(day){const all=scheduleOrder(day);return [...all.filter(e=>apStaffScheduled(e,day)),...all.filter(e=>!apStaffScheduled(e,day))];}
-  function dutyInfo(emp,day,time,duration=1){const r=scheduleInfo(emp,day),start=apMin(time),end=start+duration;let status='空闲';if(r.kind==='leave')status='休假';else if(r.kind!=='work')status='休息日';else if(start<apMin(r.start))status='未到班';else if(end>apMin(r.end))status='已下班';else if((emp.leaves||[]).some(l=>l.date===day&&apMin(l.start)<end&&apMin(l.end)>start)||(emp.schedule?.partial||[]).some(l=>l.from<=day&&day<=l.to&&apMin(l.start)<end&&apMin(l.end)>start))status='休息中';return {status,rule:r,reason:({'空闲':'工作时段内','休假':'全天请假','休息日':'班表设为休息','未排工':'今日排工名单未勾选','未到班':'尚未上班','已下班':'超出工作时段','休息中':'部分时间请假'})[status]};}
+  function apStaffColumns(day){const all=scheduleOrder(day).filter(employeeProvider);return [...all.filter(e=>apStaffScheduled(e,day)),...all.filter(e=>!apStaffScheduled(e,day))];}
+  function dutyInfo(emp,day,time,duration=1){if(!employeeProvider(emp))return {status:'休息日',reason:'离职或非服务人员',rule:scheduleInfo(emp,day)};const r=scheduleInfo(emp,day),start=apMin(time),end=start+duration;let status='空闲';if(r.kind==='leave')status='休假';else if(r.kind!=='work')status='休息日';else if(start<apMin(r.start))status='未到班';else if(end>apMin(r.end))status='已下班';else if((emp.leaves||[]).some(l=>l.date===day&&apMin(l.start)<end&&apMin(l.end)>start)||(emp.schedule?.partial||[]).some(l=>l.from<=day&&day<=l.to&&apMin(l.start)<end&&apMin(l.end)>start))status='休息中';return {status,rule:r,reason:({'空闲':'工作时段内','休假':'全天请假','休息日':'班表设为休息','未排工':'今日排工名单未勾选','未到班':'尚未上班','已下班':'超出工作时段','休息中':'部分时间请假'})[status]};}
   function apStaffLeaveAt(emp,day,time,duration){return dutyInfo(emp,day,time,duration).status!=='空闲';}
   function v4Staff(day){return apStaffColumns(day).filter(e=>apStaffScheduled(e,day));}
   function v4Eligible(e,a){return (!a.staffId||a.staffId===e.id)&&(!a.genderPreference||a.genderPreference===e.gender)&&!(a.excludedStaffIds||[]).includes(e.id)&&!apStaffLeaveAt(e,a.date,a.time,apDuration(a));}
@@ -5188,7 +5093,7 @@
   function v4ArrivalCancel(){groupStaffSelection.clear();v4Arrival=null;pendingGroupStart=null;groupDraft=null;renderGroupEntry();renderDispatch();renderResources();goWorkflowPanel('dispatchPanel');}
   function v4GroupCount(){} function v4GroupSelectAll(){}
   Object.assign(window,{groupMode,groupPick,groupResourcePick,v4GroupPrepare,v4GroupCommit,v4GroupCancelPending});
-  function v4Detail(emp){const e=escapeHTML,id=e(emp.id),a=(state.attendance||[]).filter(x=>x.staffId===emp.id&&v41Match(x.date));return `<h4>打卡 / Attendance</h4>${a.map(x=>`<p>${e(storeTime(x.inAt))} – ${x.outAt?e(storeTime(x.outAt)):'在岗'}</p>`).join('')}<button data-id="${id}" onclick="v4Punch(this.dataset.id)">上工 / 下工</button><label>性别 / Gender <select data-id="${id}" onchange="v4Gender(this.dataset.id,this.value)"><option value="">未知</option><option value="male" ${emp.gender==='male'?'selected':''}>男</option><option value="female" ${emp.gender==='female'?'selected':''}>女</option></select></label><h4>待结账 / Unpaid</h4>${state.timers.filter(t=>t.staffId===emp.id&&v41Match(dayAt(t.startTime))).map(t=>`<p>${e(t.serviceName)} · ${e(storeTime(t.startTime))} – ${e(storeTime(t.endTime))} <button data-id="${e(t.id)}" onclick="v4DeleteUnpaid(this.dataset.id)">${t.endTime<=Date.now()?'删除未付款项目':'取消服务'}</button></p>`).join('')}<p>已付款项目保留，避免破坏支付记录。</p>`;}
+  function v4Detail(emp){const e=escapeHTML,id=e(emp.id),a=(state.attendance||[]).filter(x=>x.staffId===emp.id&&v41Match(x.date));return `<h4>打卡 / Attendance</h4>${a.map(x=>`<p>${e(storeTime(x.inAt))} – ${x.outAt?e(storeTime(x.outAt)):'在岗'}</p>`).join('')}<button data-id="${id}" onclick="v4Punch(this.dataset.id)">上工 / 下工</button><p>性别 / Gender: ${emp.gender==='male'?'男':emp.gender==='female'?'女':'待完善'}（在员工管理修改）</p><h4>待结账 / Unpaid</h4>${state.timers.filter(t=>t.staffId===emp.id&&v41Match(dayAt(t.startTime))).map(t=>`<p>${e(t.serviceName)} · ${e(storeTime(t.startTime))} – ${e(storeTime(t.endTime))} <button data-id="${e(t.id)}" onclick="v4DeleteUnpaid(this.dataset.id)">${t.endTime<=Date.now()?'删除未付款项目':'取消服务'}</button></p>`).join('')}<p>已付款项目保留，避免破坏支付记录。</p>`;}
   async function v4Punch(id){if(!canEditTimer())return;state.attendance??=[];const a=state.attendance.find(x=>x.staffId===id&&!x.outAt);if(a)a.outAt=Date.now();else state.attendance.push({id:crypto.randomUUID(),staffId:id,date:todayStr(),inAt:Date.now(),outAt:null});if(await saveState())openStaffDetailModal(id);}
   async function v4Gender(id,value){if(!canEditTimer())return;const e=state.employees.find(x=>x.id===id);if(e&&['','male','female'].includes(value)){e.gender=value;addAudit('修改技师性别',e.name);if(await saveState()){renderAll();openStaffDetailModal(id);}}}
   async function v4DeleteUnpaid(id){if(!canEditTimer()||!confirm('删除未付款项目？'))return;const t=state.timers.find(x=>x.id===id);if(!t)return;if(t.endTime>Date.now())return alert('进行中的服务请使用原取消服务功能 / Use timer cancellation');state.timers=state.timers.filter(x=>x.id!==id);if(state.dispatchRecords?.[id])state.dispatchRecords[id].cancelled=true;addAudit('删除未付款项目',id);if(await saveState()){renderAll();openStaffDetailModal(t.staffId);}}
@@ -5231,14 +5136,14 @@
   async function shiftAdd(){if(shiftLoading||scSaving||shiftSession!==sessionVersion||state.role!=='boss')return;const name=el('shiftName').value.trim(),start=el('shiftStart').value,end=el('shiftEnd').value;if(!name||name.length>80||!start||!end||start>=end)return alert('请输入名称及有效的同日上下班时间 / Invalid shift');shiftLoading=true;const ref=doc(collection(db,'businesses',activeStoreCode,'shiftTemplates'),crypto.randomUUID());try{await runTransaction(db,async tx=>{tx.set(ref,{name,start,end,createdAt:serverTimestamp()});});const snap=await getDocFromServer(ref);if(!snap.exists()||snap.data().name!==name||snap.data().start!==start||snap.data().end!==end)throw Error('Server verification failed');if(shiftSession===sessionVersion){shiftRows.push({id:ref.id,...snap.data()});shiftChoice=ref.id;scStatus('班次已保存并核对 / Shift verified');}}catch(e){scStatus('保存失败 / '+e.message);}finally{shiftLoading=false;shiftRender();}}
   function shiftRule(emp,d){return scDraft.get(scKey(emp.id,d))||scheduleInfo(emp,d);}
   function shiftLabel(r){return r.kind==='work'?(r.shiftName||shiftRows.find(x=>x.start===r.start&&x.end===r.end)?.name||'上班 / Work'):'';}
-  function shiftRender(){const root=el('scGrid');if(!root||shiftSession!==sessionVersion)return;const e=escapeHTML,days=shiftDays(),emps=state.employees;root.innerHTML=`<div class="shift-layout"><aside><h3>班次模板 / Shifts</h3><label>班次名称 / Name<input id="shiftName" maxlength="80"></label><label>上班 / Start<input id="shiftStart" type="time" value="${e(apHours().start)}"></label><label>下班 / End<input id="shiftEnd" type="time" value="${e(apHours().end)}"></label><button class="btn-primary" onclick="shiftAdd()" ${shiftLoading||scSaving?'disabled':''}>保存班次 / Save shift</button><hr>${shiftRows.map(r=>`<button class="${shiftChoice===r.id?'btn-primary':''}" data-id="${e(r.id)}" onclick="shiftPick(this.dataset.id)">${e(r.name)} · ${e(r.start)}–${e(r.end)}</button>`).join('')}<button class="${shiftChoice==='off'?'btn-primary':''}" onclick="shiftPick('off')">清空格子 / Off</button></aside><section><div class="sc-toolbar" style="justify-content:flex-end">${shiftEditing?'<button onclick="shiftCancel()">取消 / Cancel</button><button class="btn-success" onclick="shiftSave()">保存排班 / Save</button>':'<button class="btn-primary" onclick="shiftEdit()">编辑 / Edit</button>'}</div><small>空白 = 休息；选择班次后点击格子。已有班表保留，点击相同班次可清空。 / Blank = off.</small><div style="overflow:auto"><table class="sc-table"><tr><th>员工</th>${days.map((d,i)=>`<th>${['周一','周二','周三','周四','周五','周六','周日'][i]}<br>${d.slice(5)}</th>`).join('')}</tr>${emps.map(emp=>`<tr><th>${e(emp.name)}</th>${days.map(d=>{const r=shiftRule(emp,d);return `<td><button style="min-height:55px;min-width:90px;white-space:normal" class="sc-status ${r.kind==='work'?'sc-work':''}" data-id="${e(emp.id)}" data-day="${d}" onclick="shiftCell(this.dataset.id,this.dataset.day)" ${!shiftEditing||scSaving?'disabled':''}>${r.kind==='work'?e(shiftLabel(r))+'<br><small>'+e(r.start+'–'+r.end)+'</small>':r.kind==='leave'?'请假 / Leave':'&nbsp;'}</button></td>`;}).join('')}</tr>`).join('')}<tr><th>上班人数</th>${days.map(d=>`<td>${emps.filter(emp=>shiftRule(emp,d).kind==='work').length}</td>`).join('')}</tr></table></div><hr><h3>复用本周 / Repeat week</h3><div class="inline-inputs"><label>开始日期<input id="shiftRepeatFrom" type="date" value="${scheduleDate(scheduleDay,7)}"></label><label>结束日期<input id="shiftRepeatTo" type="date" value="${scheduleDate(scheduleDay,34)}"></label><button onclick="shiftRepeat()" ${shiftEditing||scSaving?'disabled':''}>复用并保存 / Repeat & save</button></div><small>按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。</small></section></div>`;}
+  function shiftRender(){const root=el('scGrid');if(!root||shiftSession!==sessionVersion)return;const e=escapeHTML,days=shiftDays(),emps=state.employees.filter(employeeActive);root.innerHTML=`<div class="shift-layout"><aside><h3>班次模板 / Shifts</h3><label>班次名称 / Name<input id="shiftName" maxlength="80"></label><label>上班 / Start<input id="shiftStart" type="time" value="${e(apHours().start)}"></label><label>下班 / End<input id="shiftEnd" type="time" value="${e(apHours().end)}"></label><button class="btn-primary" onclick="shiftAdd()" ${shiftLoading||scSaving?'disabled':''}>保存班次 / Save shift</button><hr>${shiftRows.map(r=>`<button class="${shiftChoice===r.id?'btn-primary':''}" data-id="${e(r.id)}" onclick="shiftPick(this.dataset.id)">${e(r.name)} · ${e(r.start)}–${e(r.end)}</button>`).join('')}<button class="${shiftChoice==='off'?'btn-primary':''}" onclick="shiftPick('off')">清空格子 / Off</button></aside><section><div class="sc-toolbar" style="justify-content:flex-end">${shiftEditing?'<button onclick="shiftCancel()">取消 / Cancel</button><button class="btn-success" onclick="shiftSave()">保存排班 / Save</button>':'<button class="btn-primary" onclick="shiftEdit()">编辑 / Edit</button>'}</div><small>空白 = 休息；选择班次后点击格子。已有班表保留，点击相同班次可清空。 / Blank = off.</small><div style="overflow:auto"><table class="sc-table"><tr><th>员工</th>${days.map((d,i)=>`<th>${['周一','周二','周三','周四','周五','周六','周日'][i]}<br>${d.slice(5)}</th>`).join('')}</tr>${emps.map(emp=>`<tr><th>${e(emp.name)}</th>${days.map(d=>{const r=shiftRule(emp,d);return `<td><button style="min-height:55px;min-width:90px;white-space:normal" class="sc-status ${r.kind==='work'?'sc-work':''}" data-id="${e(emp.id)}" data-day="${d}" onclick="shiftCell(this.dataset.id,this.dataset.day)" ${!shiftEditing||scSaving?'disabled':''}>${r.kind==='work'?e(shiftLabel(r))+'<br><small>'+e(r.start+'–'+r.end)+'</small>':r.kind==='leave'?'请假 / Leave':'&nbsp;'}</button></td>`;}).join('')}</tr>`).join('')}<tr><th>上班人数</th>${days.map(d=>`<td>${emps.filter(emp=>shiftRule(emp,d).kind==='work').length}</td>`).join('')}</tr></table></div><hr><h3>复用本周 / Repeat week</h3><div class="inline-inputs"><label>开始日期<input id="shiftRepeatFrom" type="date" value="${scheduleDate(scheduleDay,7)}"></label><label>结束日期<input id="shiftRepeatTo" type="date" value="${scheduleDate(scheduleDay,34)}"></label><button onclick="shiftRepeat()" ${shiftEditing||scSaving?'disabled':''}>复用并保存 / Repeat & save</button></div><small>按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。</small></section></div>`;}
   function shiftPick(id){shiftChoice=id;shiftRender();}
   function shiftEdit(){if(scSaving||shiftLoading)return;shiftEditing=true;shiftBase=shiftSnapshot();scDraft.clear();shiftRender();}
   function shiftCancel(){if(scSaving)return;shiftEditing=false;scDraft.clear();shiftRender();}
   function shiftCell(id,d){if(!shiftEditing||scSaving)return;const emp=state.employees.find(x=>x.id===id),r=shiftRows.find(x=>x.id===shiftChoice),old=shiftRule(emp,d);if(!r&&shiftChoice!=='off')return alert('请先选择班次 / Select a shift');scDraft.set(scKey(id,d),!r||(old.kind==='work'&&old.shiftId===r.id)?{kind:'off',start:apHours().start,end:apHours().end}:{kind:'work',start:r.start,end:r.end,shiftId:r.id,shiftName:r.name});shiftRender();}
   function shiftApply(emp,d,r){const c=emp.schedule; c.ranges=(c.ranges||[]).flatMap(x=>{if(!(x.from<=d&&d<=x.to))return [x];return [...(x.from<d?[{...x,to:scheduleDate(d,-1)}]:[]),...(d<x.to?[{...x,from:scheduleDate(d,1)}]:[])];});c.ranges.push({...r,from:d,to:d});}
   async function shiftSave(){if(!shiftEditing||scSaving||shiftSession!==sessionVersion)return;if(shiftBase!==shiftSnapshot())return alert('班表已变化，请取消编辑后重新打开 / Schedule changed');const changes=[...scDraft].map(([k,r])=>[...JSON.parse(k),r]);if(!changes.length){shiftCancel();return;}const ok=await scheduleCommit([...new Set(changes.map(x=>x[0]))],emp=>{for(const [id,d,r] of changes)if(id===emp.id)shiftApply(emp,d,r);},'班次排班 '+changes.length);if(ok){shiftEditing=false;shiftRender();}}
-  async function shiftRepeat(){if(shiftEditing||scSaving||shiftSession!==sessionVersion)return;const from=el('shiftRepeatFrom').value,to=el('shiftRepeatTo').value;if(!from||!to||from>to||to>scheduleDate(from,365)||from<=scheduleDate(scheduleDay,6))return alert('请选择本周之后、最多366天的日期范围');if(!confirm('覆盖 '+from+' 至 '+to+' 的班次？ / Replace target shifts?'))return;const source=new Map(state.employees.map(emp=>[emp.id,shiftDays().map(d=>{const r=scheduleInfo(emp,d);return {kind:r.kind==='work'?'work':'off',start:r.start,end:r.end,...(r.shiftId?{shiftId:r.shiftId,shiftName:r.shiftName||''}:{})};})]));await scheduleCommit(state.employees.map(e=>e.id),emp=>{for(let d=from;d<=to;d=scheduleDate(d,1))shiftApply(emp,d,source.get(emp.id)[(new Date(d+'T12:00:00Z').getUTCDay()+6)%7]);},'复用班表 '+from+' – '+to);}
+  async function shiftRepeat(){if(shiftEditing||scSaving||shiftSession!==sessionVersion)return;const from=el('shiftRepeatFrom').value,to=el('shiftRepeatTo').value;if(!from||!to||from>to||to>scheduleDate(from,365)||from<=scheduleDate(scheduleDay,6))return alert('请选择本周之后、最多366天的日期范围');if(!confirm('覆盖 '+from+' 至 '+to+' 的班次？ / Replace target shifts?'))return;const source=new Map(state.employees.filter(employeeActive).map(emp=>[emp.id,shiftDays().map(d=>{const r=scheduleInfo(emp,d);return {kind:r.kind==='work'?'work':'off',start:r.start,end:r.end,...(r.shiftId?{shiftId:r.shiftId,shiftName:r.shiftName||''}:{})};})]));await scheduleCommit(state.employees.filter(employeeActive).map(e=>e.id),emp=>{for(let d=from;d<=to;d=scheduleDate(d,1))shiftApply(emp,d,source.get(emp.id)[(new Date(d+'T12:00:00Z').getUTCDay()+6)%7]);},'复用班表 '+from+' – '+to);}
   Object.assign(window,{shiftAdd,shiftPick,shiftEdit,shiftCancel,shiftCell,shiftSave,shiftRepeat});
 
   paintLogin();
