@@ -1161,11 +1161,11 @@
   function downloadIntegrityBackup(data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='pos-integrity-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   // Explicit, narrowly scoped recovery: no valid service, payment or historical record is deleted.
   async function repairIntegrity(){
-    if(!cloudEnabled||!initialCloudLoaded||savePendingCount||confirmedStartBusy||squareBusy||state.paymentPending||!navigator.onLine)return alert('请等待当前操作完成 / Finish pending operations first');
+    if(!cloudEnabled||!initialCloudLoaded||cloudDirty||savePendingCount||confirmedStartBusy||squareBusy||state.paymentPending||!navigator.onLine)return alert('请等待当前操作完成 / Finish pending operations first');
     const session=sessionVersion,target=cloudDocRef,store=activeStoreCode;
     const local=structuredClone(state),base=structuredClone(lastSyncedState);
     downloadIntegrityBackup({store,local,base,issues:integrityIssues});
-    if(!confirm('已请求导出备份。仅清理云端空白计时占位及 undefined 排工占位；不会删除有效服务。确认已保存备份并核对门店没有正在操作？ / Confirm backup saved and store idle?'))return;
+    if(!confirm('已请求导出备份。仅清理有取消证据且无已索引财务关联的空白计时占位及 undefined 排工占位；不会删除有效服务。确认已保存备份并核对门店没有正在操作？ / Confirm backup saved and store idle?'))return;
     confirmedStartBusy=true;
     try{
       await runTransaction(db,async tx=>{
@@ -1177,6 +1177,16 @@
         const markers=await Promise.all(ids.map(id=>tx.get(doc(db,'businesses',store,'cancelledSessions',id))));
         const ghostRef=doc(db,'businesses',store,'dispatchRecords','r_undefined'),ghost=await tx.get(ghostRef);
         const remove=[];const evidence=[];
+        const candidates=ids.filter((id,i)=>!rows[i].exists()||emptyTimer(rows[i].data().record));
+        const checks=await Promise.all(candidates.map(id=>tx.get(doc(db,'businesses',store,'dispatchRecords',id))));
+        const financialRefs=Object.entries(financialGroups).flatMap(([key,group])=>(d.financialIds?.[key]||[]).map(id=>doc(db,'businesses',store,group,id)));
+        if(d.financialSchema!==1||financialRefs.length>400||Object.keys(financialGroups).some(k=>!Array.isArray(d.financialIds?.[k])))throw Error('Financial manifest requires manual review');
+        const financial=await Promise.all(financialRefs.map(ref=>tx.get(ref)));
+        if(financial.some(row=>!row.exists()))throw Error('Missing financial document');
+        for(let j=0;j<candidates.length;j++){const id=candidates[j],i=ids.indexOf(id),key=decodeURIComponent(id.slice(2));const dispatch=checks[j];
+          if(!(markers[i].exists()||d.cancelledTimerIds?.[id]===true)||!dispatch.exists()||dispatch.data().record?.cancelled!==true)throw integrityError('Cancellation evidence missing: '+id);
+          if(financial.some(row=>JSON.stringify(row.data()).includes(key))||JSON.stringify(d.paymentPending||{}).includes(key))throw integrityError('Financial reference requires manual review: '+id);
+        }
         for(let i=0;i<ids.length;i++){
           const row=rows[i].exists()?rows[i].data():null;
           if(row&&row.id===ids[i]&&typeof row.key==='string'&&'r_'+encodeURIComponent(row.key)===ids[i]&&emptyTimer(row.record)){remove.push(ids[i]);evidence.push({id:ids[i],record:row});}
@@ -1380,7 +1390,7 @@
     const results=tasks.map(t=>{const row=rowsByGroup.get(t.kind==='employee'?t.group:liveGroups[t.key])?.get(t.id);
       if(!row||row.id!==t.id||(t.kind==='live'&&'r_'+encodeURIComponent(row.key)!==t.id)){const e=Error('Manifest changed during collection read');e.code='ledger-revision-changed';throw e;}return row;});
     const employeesById=new Map(),liveRowsByKey=new Map();
-    for(let i=0;i<tasks.length;i++){const t=tasks[i],row=results[i];if(t.kind==='employee'){const current=employeesById.get(t.id)||{};Object.assign(current,row);employeesById.set(t.id,current);}else{if(!liveRowsByKey.has(t.key))liveRowsByKey.set(t.key,new Map());liveRowsByKey.get(t.key).set(t.id,row);}}
+    for(let i=0;i<tasks.length;i++){const t=tasks[i],row=results[i];if(t.kind==='employee'){const current=employeesById.get(t.id)||{};Object.assign(current,t.group==='employees'?row:Object.fromEntries(Object.entries(row).filter(([k])=>k!=='schedule')));employeesById.set(t.id,current);}else{if(!liveRowsByKey.has(t.key))liveRowsByKey.set(t.key,new Map());liveRowsByKey.get(t.key).set(t.id,row);}}
     if(data.employeeSchema===1)data.employees=(data.employeeIds||[]).map(id=>{const e=employeesById.get(id);if(!e||!e.name)throw Error('Incomplete employee record: '+id);return e;});
     for(const key of Object.keys(liveGroups)){
       const schema=schemaFor(key);if(data[schema+'Schema']!==1)continue;
@@ -5044,7 +5054,44 @@
   function scheduleDate(day,n){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
   function scheduleMove(n){openStaffSchedule(scheduleDate(scheduleDay,n));}
   function scheduleCell(id,day){openStaffSchedule(day);if(!el('scEmployees'))return;el('scEmployees').closest('details').open=true;for(const o of el('scEmployees').options)o.selected=o.value===id;const r=scheduleInfo(state.employees.find(e=>e.id===id),day);el('scKind').value=r.kind;el('scStart').value=r.start;el('scEnd').value=r.end;}
-  async function scheduleCommit(ids,apply,detail){if(scSaving)return false;if(!navigator.onLine||!cloudEnabled||!initialCloudLoaded||cloudDirty||savePendingCount||confirmedStartBusy){alert('请先完成云端同步再保存排班 / Sync pending changes first');return false;}const session=sessionVersion;const before=structuredClone(state.employees),beforeDispatch=structuredClone(state.dispatchDays);for(const emp of state.employees.filter(e=>ids.includes(e.id))){emp.schedule??={};apply(emp);}const conflicts=state.appointments.filter(a=>a.status==='已预约'&&a.date>=todayStr()&&v4Capacity(a));if(conflicts.length&&!confirm('以下预约可能受影响，不会自动取消：\n'+conflicts.slice(0,20).map(a=>a.date+' '+a.time+' '+a.custName).join('\n')+'\n共 '+conflicts.length+' 笔。仍保存？')){state.employees=before;state.dispatchDays=beforeDispatch;return Promise.resolve(false);}scDraft.clear();scSelected.clear();addAudit('员工排班',detail);const expected=new Map(state.employees.filter(e=>ids.includes(e.id)).map(e=>[e.id,structuredClone(e.schedule)]));scSaving=true;const btn=el('scAdvancedSave');if(btn)btn.disabled=true;scStatus('正在保存并核对云端 / Saving and verifying…');try{const ok=await saveState();if(session!==sessionVersion)return false;if(!ok)throw Error(lastCloudSaveError?.message||'Cloud save not confirmed');const docs=await Promise.all(ids.map(id=>getDocFromServer(employeeRef('employees',id))));if(session!==sessionVersion)return false;if(docs.some((d,i)=>!d.exists()||!syncEqual(d.data().schedule,expected.get(ids[i]))))throw Error('云端班表与本次设置不一致，请重新核对 / Schedule differs on server');scNavUnsynced=false;renderAll();scRender();scStatus('✓ 云端已保存并核对 / Saved and verified');return true;}catch(err){if(session===sessionVersion){scNavUnsynced=true;scStatus('⚠ '+err.message);alert('排班尚未核对成功，请保留页面并检查云端状态 / Schedule not verified: '+err.message);}return false;}finally{scSaving=false;if(btn)btn.disabled=false;}}
+  async function scheduleCommit(ids,apply,detail){
+    if(scSaving||!canEditTimer())return false;
+    if(!navigator.onLine||!cloudEnabled||!initialCloudLoaded||cloudDirty||savePendingCount||confirmedStartBusy||squareBusy||state.paymentPending||remoteRefreshRunning){alert('请先完成云端同步再保存排班 / Sync pending changes first');return false;}
+    const session=sessionVersion,target=cloudDocRef,store=activeStoreCode;
+    const before=structuredClone(state.employees),beforeDispatch=structuredClone(state.dispatchDays||{});
+    let expected,dispatch;
+    try{
+      for(const emp of state.employees.filter(e=>ids.includes(e.id))){emp.schedule??={};apply(emp);}
+      const conflicts=state.appointments.filter(a=>a.status==='已预约'&&a.date>=todayStr()&&v4Capacity(a));
+      if(conflicts.length&&!confirm('有 '+conflicts.length+' 笔预约可能受影响，不会自动取消。仍保存？ / Existing appointments may be affected. Continue?'))return false;
+      expected=new Map(state.employees.filter(e=>ids.includes(e.id)).map(e=>[e.id,structuredClone(e.schedule)]));dispatch=structuredClone(state.dispatchDays||{});
+    }finally{state.employees=before;state.dispatchDays=beforeDispatch;}
+    const days=Object.keys(dispatch).filter(day=>!syncEqual(dispatch[day],beforeDispatch[day]));
+    scSaving=true;confirmedStartBusy=true;const btn=el('scAdvancedSave');if(btn)btn.disabled=true;scStatus('正在独立保存排班 / Saving schedule…');
+    try{
+      const refs=ids.map(id=>doc(db,'businesses',store,'employees',id));
+      const dayRefs=days.map(day=>doc(db,'businesses',store,'dispatchDays','r_'+encodeURIComponent(day)));
+      const rev=await runTransaction(db,async tx=>{
+        const root=await tx.get(target);if(!root.exists()||session!==sessionVersion)throw Error('Ledger/session changed');const d=root.data();
+        if(d.paymentPending||d.employeeSchema!==1||d.operationalSchema!==1)throw Error('Payment pending or schema not ready');
+        const rows=await Promise.all([...refs,...dayRefs].map(ref=>tx.get(ref)));
+        for(let i=0;i<ids.length;i++){const id=ids[i],row=rows[i],old=before.find(e=>e.id===id);if(!row.exists()||!d.employeeIds.includes(id)||!expected.has(id)||!syncEqual(row.data().schedule??{},old?.schedule??{}))throw Error('员工班表已变化，请刷新后重试 / Schedule conflict: '+id);}
+        for(let i=0;i<days.length;i++){const row=rows[ids.length+i];if(!row.exists()||!syncEqual(row.data().record,beforeDispatch[days[i]]))throw Error('Dispatch changed: '+days[i]);}
+        if(session!==sessionVersion)throw Error('Session changed');
+        refs.forEach((ref,i)=>tx.update(ref,{schedule:expected.get(ids[i])}));
+        dayRefs.forEach((ref,i)=>tx.update(ref,{record:dispatch[days[i]]}));
+        const revision=Number(d.ledgerRevision||0)+1;
+        tx.update(target,{ledgerRevision:revision,updatedAt:serverTimestamp(),auditLogs:[{time:new Date().toISOString(),role:'boss',action:'员工排班',detail},...(d.auditLogs||[])].slice(0,300)});return revision;
+      });
+      if(session!==sessionVersion)return false;
+      const docs=await Promise.all([...refs,...dayRefs].map(ref=>getDocFromServer(ref)));
+      if(session!==sessionVersion)return false;
+      if(docs.some((row,i)=>!row.exists()||!syncEqual(i<ids.length?row.data().schedule:row.data().record,i<ids.length?expected.get(ids[i]):dispatch[days[i-ids.length]])))throw Error('云端班表已变化 / Server verification differs');
+      for(const data of [state,lastSyncedState])if(data){for(const e of data.employees||[])if(expected.has(e.id))e.schedule=structuredClone(expected.get(e.id));for(const day of days)(data.dispatchDays??={})[day]=structuredClone(dispatch[day]);}
+      ledgerRevision=Math.max(ledgerRevision,rev);scDraft.clear();scSelected.clear();scNavUnsynced=false;renderAll();scRender();scStatus('✓ 云端已保存并核对 / Saved and verified · '+new Date().toLocaleString('en-US',{timeZone:state.storeZone||'America/Los_Angeles'}));return true;
+    }catch(err){if(session===sessionVersion){scNavUnsynced=true;scStatus('⚠ '+err.message);alert('排班未确认，请刷新核对后再试 / Schedule not verified: '+err.message);}return false;}
+    finally{scSaving=false;if(btn)btn.disabled=false;if(session===sessionVersion){confirmedStartBusy=false;remoteRefreshRequested=true;refreshCloudFromServer(session);}}
+  }
   function scheduleSave(){if(!canEditTimer()||scSaving)return;const ids=[...el('scEmployees').selectedOptions].map(o=>o.value),from=el('scFrom').value,to=el('scTo').value,kind=el('scKind').value,start=el('scStart').value,end=el('scEnd').value,weekly=el('scWeekly').checked,note=el('scNote').value;if(!ids.length||!from||!to||from>to||!start||!end||start>=end)return alert('请选择员工及有效日期时间');if(weekly&&kind==='partial')return alert('部分请假请使用日期范围');scheduleCommit(ids,emp=>{const c=emp.schedule,r={kind,start,end,note};if(weekly){c.week??={};c.week[new Date(from+'T12:00:00Z').getUTCDay()]=r;}else if(kind==='partial'){(c.partial??=[]).push({...r,from,to});}else{(c.ranges??=[]).push({...r,from,to});}},from+' – '+to+' '+kind);}
   function scheduleCopy(){const ids=[...el('scEmployees').selectedOptions].map(o=>o.value);if(!ids.length)return alert('请选择员工');scheduleCommit(ids,emp=>{const c=emp.schedule;const rules=Array.from({length:7},(_,i)=>({...scheduleInfo(emp,scheduleDate(scheduleDay,i-7)),from:scheduleDate(scheduleDay,i),to:scheduleDate(scheduleDay,i)}));(c.ranges??=[]).push(...rules);},'复制上周班表 '+scheduleDay);}
   function scSetMulti(){scMulti=!scMulti;scSelected.clear();scRender();}
