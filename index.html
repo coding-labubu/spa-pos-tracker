@@ -386,7 +386,7 @@
 .startup-spinner{width:34px;height:34px;border:3px solid #dbeafe;border-top-color:#2563eb;border-radius:50%;animation:startup-spin .8s linear infinite}
 @keyframes startup-spin{to{transform:rotate(360deg)}}
 </style>
-</head>
+<style>.product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0}.product-form label{display:grid;gap:5px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-tile{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.product-tile img,.product-placeholder{width:100%;height:150px;object-fit:cover;background:#f1f5f9}.product-placeholder{display:grid;place-items:center;font-size:42px}.product-content{padding:14px;display:grid;gap:6px;overflow-wrap:anywhere}.product-content h3,.product-content p{margin:0}.product-content strong{font-size:22px}</style></head>
 <body>
 
   <div id="loginScreen" class="login-screen"><div class="login-card">
@@ -441,7 +441,7 @@
         <button class="btn-purple btn-sm" onclick="openMemberModal()">👑 年费会员 & 充值卡</button>
         <button class="btn-outline btn-sm" onclick="resSettings()">房间与设备设置</button><button class="btn-outline btn-sm" onclick="openContracts()">会员合同</button><button class="btn-primary btn-sm boss-only" onclick="openServiceHistory()">📋 服务历史 / History</button>
         <button class="btn-primary btn-sm" onclick="openAppointmentModal()">📅 预约中心 / Appointments</button>
-        <button class="btn-warning btn-sm" onclick="openExpenseModal()">💸 门店支出</button>
+        <button class="btn-primary btn-sm boss-only" onclick="productOpen()">🛍 商品橱窗 / Products</button><button class="btn-warning btn-sm" onclick="openExpenseModal()">💸 门店支出</button>
         <button class="btn-outline btn-sm" onclick="receiptSettings()">小票设置</button><button class="btn-outline btn-sm" onclick="giftStats()">🎁 礼卡销售与管理</button><button class="btn-outline btn-sm boss-only" onclick="openPaymentSettings()">💳 支付设置 / Payments</button>
         <button class="btn-outline btn-sm" onclick="openCardCouponModal()">🎁 礼卡/优惠券设置</button>
         <button class="btn-outline btn-sm" id="soundToggleBtn" onclick="toggleSound()">🔔 铃声:开</button>
@@ -749,6 +749,7 @@
     </div>
   </div>
 
+<div class="modal-backdrop" id="productModal"><div class="modal" style="max-width:1050px"><div class="card-title">🛍 商品橱窗 / Product Showcase <button onclick="productClose()">✕</button></div><p id="productStatus" role="status"></p><div class="inline-inputs"><input id="productSearch" placeholder="搜索名称、分类、SKU / Search" oninput="productRender()"><span id="productCount"></span><button onclick="productNew()">+ 新商品 / New</button></div><form id="productForm" onsubmit="productSave(event)" class="product-form"><label>名称 / Name<input name="name" required maxlength="120"></label><label>SKU<input name="sku" maxlength="80"></label><label>分类 / Category<input name="category" maxlength="80"></label><label>售价 / Price ($)<input name="price" type="number" min="0" max="1000000" step="0.01" required></label><label>库存 / Stock<input name="stock" type="number" min="0" max="1000000" step="1" required></label><label>图片网址 / HTTPS image URL<input name="image" type="url" maxlength="2000"></label><label>描述 / Description<textarea name="description" maxlength="1000"></textarea></label><label><span><input name="active" type="checkbox" checked> 上架 / Active</span></label><button id="productSave" class="btn-primary" disabled>保存至云端 / Save to cloud</button></form><div id="productList" class="product-grid"></div></div></div>
   <!-- 1. 技师详情弹窗 -->
   <div class="modal-backdrop" id="staffDetailModal">
     <div class="modal">
@@ -1770,6 +1771,7 @@
   }
 
   function clearSessionData() {
+    productClose();
     staffView = null; loggedInStaffId = null;
     timerMarkupKey = null;
     document.getElementById('timerGrid').replaceChildren();
@@ -5180,6 +5182,19 @@
   Object.assign(window,{v41DetailApply,v41PayList,v41PrintSelected});
   function v4Print(id){const w=window.open('','_blank');if(!w)return alert('Allow popups');const e=escapeHTML;w.document.write('<html><head><title>Pay statement</title><style>body{font:16px Arial}section{break-after:page;padding:30px}section:last-child{break-after:auto}</style></head><body>'+(state.payrollRecords||[]).filter(d=>Array.isArray(id)?id.includes(d.id):!id||d.id===id).map(d=>`<section><h1>工资发放单 / Pay statement</h1><h2>${e(d.staffName)}</h2><p>${e(d.from)} – ${e(d.to)}</p><p>Paid: ${e(dayAt(d.paidAt))}</p>${[['Base',d.base],['Commission',d.commission],['Bonus',d.bonus],['Cash tips',d.cashTip],['Card tips',d.cardTip],['Other tips',d.otherTip],['Allocated tips',d.tip],['Tax',d.tax],['Room fee',d.room],['Net pay',d.net],['Cash',d.cash],['Check',d.check]].map(([k,v])=>`<p>${k}: $${Number(v).toFixed(2)}</p>`).join('')}<p>Check: ${e(d.checkNo)}</p><p>Employee acknowledgment: ${e(d.signature)}</p><p>Employer signature: __________________</p></section>`).join('')+'</body></html>');w.document.close();w.print();}
   Object.assign(window,{v4Group,v4GroupCommit,v4ArrivalCancel,v4Punch,v4Gender,v4DeleteUnpaid,v4Payroll,v4PayrollRows,v4PayCalc,v4PaySave,v4PayrollHistory,v4Print});
+
+
+  // Independent tenant catalog: never merged into the POS ledger.
+  let productStop=null, productRows=[], productReady=false, productBusy=false, productEdit=null;
+  function productClose(){if(productStop)productStop();productStop=null;productRows=[];productReady=false;productBusy=false;productEdit=null;el('productModal').classList.remove('open');el('productList').replaceChildren();el('productForm').reset();el('productStatus').textContent='';}
+  function productOpen(){productClose();if(!currentUser||!ADMIN_UID||!initialCloudLoaded||state.role!=='boss')return alert('请先登录店长账号并等待云端加载 / Sign in as owner and wait for cloud sync');
+    el('productModal').classList.add('open');el('productStatus').textContent='正在连接云端 / Connecting…';const session=sessionVersion;
+    productStop=onSnapshot(collection(db,'businesses',activeStoreCode,'products'),{includeMetadataChanges:true},snap=>{if(session!==sessionVersion)return;productReady=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;productRows=snap.docs.map(d=>({id:d.id,...d.data()}));el('productStatus').textContent=productReady?'☁ 云端已同步 / Cloud synced':'等待服务器确认 / Awaiting server';productRender();},err=>{productReady=false;el('productStatus').textContent='云端错误 / Cloud error: '+err.message;productRender();});}
+  function productRender(){const e=escapeHTML,q=el('productSearch').value.trim().toLowerCase();const rows=productRows.filter(p=>[p.name,p.category,p.sku].some(v=>String(v||'').toLowerCase().includes(q)));el('productSave').disabled=!productReady||productBusy;el('productCount').textContent=`${productRows.length} 商品 / Products · ${productRows.filter(p=>p.active).length} 上架 / Active`;el('productList').innerHTML=rows.map(p=>`<article class="product-tile">${/^https:\/\//i.test(p.image)?`<img loading="lazy" referrerpolicy="no-referrer" src="${e(p.image)}" alt="">`:'<div class="product-placeholder">📦</div>'}<div class="product-content"><span class="tag ${p.active?'tag-green':'tag-amber'}">${p.active?'上架 / Active':'下架 / Hidden'}</span><h3>${e(p.name)}</h3><small>${e(p.category)} · ${e(p.sku)}</small><strong>$${(p.priceCents/100).toFixed(2)}</strong><div>库存 / Stock: ${p.stock} ${p.stock<=5?' · ⚠ Low':''}</div><p>${e(p.description)}</p><button data-id="${e(p.id)}" onclick="productSelect(this.dataset.id)">编辑 / Edit</button></div></article>`).join('')||'<p>暂无商品 / No products</p>';}
+  function productSelect(id){const p=productRows.find(x=>x.id===id);if(!p)return;productEdit={id,revision:p.revision};for(const k of ['name','sku','category','image','description','stock'])el('productForm').elements[k].value=p[k]??'';el('productForm').elements.price.value=(p.priceCents/100).toFixed(2);el('productForm').elements.active.checked=p.active;el('productForm').scrollIntoView({block:'nearest'});}
+  function productNew(){productEdit=null;el('productForm').reset();}
+  async function productSave(event){event.preventDefault();if(!productReady||productBusy||!currentUser||!ADMIN_UID)return;const f=event.target.elements,price=Number(f.price.value),stock=Number(f.stock.value),image=f.image.value.trim();if(!f.name.value.trim()||!Number.isFinite(price)||price<0||price>1000000||!Number.isInteger(stock)||stock<0||stock>1000000||(image&&!/^https:\/\//i.test(image)))return alert('请检查商品信息 / Invalid product information');const edit=productEdit,session=sessionVersion,ref=doc(collection(db,'businesses',activeStoreCode,'products'),edit?.id||crypto.randomUUID());const data={name:f.name.value.trim(),sku:f.sku.value.trim(),category:f.category.value.trim(),image,description:f.description.value.trim(),priceCents:Math.round(price*100),stock,active:f.active.checked};productBusy=true;productRender();try{await runTransaction(db,async tx=>{const old=await tx.get(ref);if(edit?(!old.exists()||old.data().revision!==edit.revision):old.exists())throw Error('商品已被其他设备修改，请重新选择 / Product changed on another device');tx.set(ref,{...data,revision:(edit?.revision||0)+1,updatedAt:serverTimestamp()});});if(session===sessionVersion){productNew();el('productStatus').textContent='已保存至云端 / Saved to cloud';}}catch(err){if(session===sessionVersion)alert(err.message);}finally{if(session===sessionVersion){productBusy=false;productRender();}}}
+  Object.assign(window,{productOpen,productClose,productRender,productSelect,productNew,productSave});
 
   paintLogin();
   initFirebaseSync();
