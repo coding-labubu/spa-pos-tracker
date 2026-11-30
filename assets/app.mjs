@@ -1,3 +1,5 @@
+import {validateOccupancy,occupancyKeys,readOccupancyMarkers} from './occupancy-engine.mjs';
+import {writeLocks} from './resource-lock.mjs';
 import { validateReservations } from './appointment-guard.mjs';
 import {openQueue,locked,recoverRows} from './persistent-queue.mjs';
 import { commitModule } from './module-transaction.mjs';
@@ -1063,6 +1065,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
         writes.push({item,ref:item.ref,wanted:resolvedWanted});
       }
 
+      // Validate final resolved records, not the stale local proposal. All reads precede writes.
+      const occupancyChanges=writes.filter(w=>w.item.type==='op'&&['timers','appointments'].includes(w.item.key)).map(w=>({kind:w.item.key==='timers'?'timer':'appointment',id:(w.wanted||w.item.base?.record).id,before:snaps[reads.indexOf(w.item)].exists()?snaps[reads.indexOf(w.item)].data().record:undefined,after:w.wanted})).filter(c=>!c.before||!c.after||!syncEqual([c.before.status,c.before.date,c.before.time,c.before.duration,c.before.staffId,c.before.startTime,c.before.endTime,c.before.resourcePlan],[c.after.status,c.after.date,c.after.time,c.after.duration,c.after.staffId,c.after.startTime,c.after.endTime,c.after.resourcePlan]));
+      let occupancyMarkers=[];
+      if(occupancyChanges.length){
+        const load=async key=>{const ids=latest.operationalIds?.[key]||[];const docs=await Promise.all(ids.map(id=>tx.get(opRef(key,id))));if(docs.some(d=>!d.exists()))throw integrityError('Missing occupancy source: '+key);return docs.map(d=>d.data().record);};
+        if(occupancyChanges.some(c=>c.after&&(c.kind==='appointment'?c.after.status==='已预约':c.after.endTime>Date.now()))){
+          const [appointments,timers,resources]=await Promise.all(['appointments','timers','resources'].map(load));
+          validateOccupancy({changes:occupancyChanges,appointments,timers,resources,epoch:resEpoch,now:Date.now()});
+        }
+        occupancyMarkers=await readOccupancyMarkers(tx,occupancyKeys(occupancyChanges,dayAt),key=>doc(db,'businesses',activeStoreCode,'appointmentLockRevisions',key));
+      }
       const rootPatch = {};
       for (const key of changedRoot) {
         const remoteValue=latest[key], baseValue=base[key], wanted=desired[key];
@@ -1086,10 +1099,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
         manifestPatch[schema+'Schema']=1;
       }
       if (changedEmployees.length) { manifestPatch.employeeSchema=1; manifestPatch.employeeIds=[...employeeIds]; }
-      if (writes.length + timerChanges.length + 1 + (finalizingKey?1:0) > 450) throw Error('Concurrent save exceeds Firestore transaction write limit');
+      if (writes.length + timerChanges.length + occupancyMarkers.length + 1 + (finalizingKey?1:0) + (startGuard?1:0) > 450) throw Error('Concurrent save exceeds Firestore transaction write limit');
 
       startGuard?.check();
       if(startGuard) startGuard.commitAttempted=true;
+      writeLocks(tx,occupancyMarkers,serverTimestamp);
       for (const w of writes) {
         if (w.wanted === undefined) tx.delete(w.ref);
         else if (w.item.type==='op') tx.set(w.ref,{id:w.item.id,key:w.item.desired.key,record:w.wanted});
