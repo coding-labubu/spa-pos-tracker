@@ -1,5 +1,5 @@
 // Compatibility pilot: record writes, root revision retained for capacity and legacy safety.
-export async function commitModule({run,target,receipt,operationId,kind,changes,ids,expectedRevision,equal,timestamp,authorized}){
+export async function commitModule({run,target,receipt,operationId,kind,changes,ids,expectedRevision,equal,timestamp,authorized,validateAppointment}){
  if(!['employee','appointment'].includes(kind)||!changes.length||changes.length>440||new Set(ids).size!==ids.length)throw Error('Invalid module transaction');
  return run(async tx=>{
   if(!authorized())throw Error('Session changed');
@@ -15,6 +15,7 @@ export async function commitModule({run,target,receipt,operationId,kind,changes,
   if(d.paymentPending||d.employeeSchema!==1||d.operationalSchema!==1||(!contactOnly&&Number(d.ledgerRevision||0)!==expectedRevision))throw Error('Ledger changed; reload before saving');
   const docs=await Promise.all(changes.map(c=>tx.get(c.ref)));
   for(let i=0;i<changes.length;i++)if(!equal(docs[i].exists()?docs[i].data():undefined,changes[i].before))throw Error('Record conflict');
+  if(kind==='appointment'){if(typeof validateAppointment!=='function')throw Error('Appointment validator missing');validateAppointment();}
   if(!authorized())throw Error('Session changed');
   for(const c of changes)c.after===undefined?tx.delete(c.ref):tx.set(c.ref,c.after);
   const revision=Number(d.ledgerRevision||0)+1;

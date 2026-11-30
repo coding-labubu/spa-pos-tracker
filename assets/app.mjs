@@ -1,3 +1,4 @@
+import { validateReservations } from './appointment-guard.mjs';
 import {openQueue,locked,recoverRows} from './persistent-queue.mjs';
 import { commitModule } from './module-transaction.mjs';
 import { commitSchedule } from './schedule-transaction.mjs';
@@ -3055,6 +3056,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const key=kind==='employee'?'employees':'appointments';
     const before=syncClone(base[key]),after=syncClone(state[key]);
     const audit=syncClone(base.auditLogs||[]); const operationId=crypto.randomUUID();
+    const validationState=kind==='appointment'?syncClone(state):null;
     state[key]=before;state.auditLogs=audit;confirmedStartBusy=true;
     try{
       const rows=list=>kind==='employee'?list.flatMap(e=>splitEmployee(e).map((data,i)=>({group:employeeGroups[i],id:e.id,data}))):opRows('appointments',list).map(data=>({group:'appointments',id:data.id,data}));
@@ -3062,7 +3064,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const changes=[...new Set([...a.keys(),...b.keys()])].filter(k=>!syncEqual(a.get(k)?.data,b.get(k)?.data)).map(k=>{const x=b.get(k)||a.get(k);return {ref:doc(db,'businesses',store,x.group,x.id),before:a.get(k)?.data,after:b.get(k)?.data};});
       if(!changes.length)return true;
       const ids=kind==='employee'?after.map(e=>e.id):next.map(e=>e.id);
-      await trackReceipt(kind,operationId,()=>commitModule({run:fn=>runTransaction(db,fn),target,receipt:doc(db,'businesses',store,'operationReceipts',operationId),operationId,kind,changes,ids,expectedRevision:rev,equal:syncEqual,timestamp:serverTimestamp,authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID}));
+      await trackReceipt(kind,operationId,()=>commitModule({run:fn=>runTransaction(db,fn),target,receipt:doc(db,'businesses',store,'operationReceipts',operationId),operationId,kind,changes,ids,expectedRevision:rev,equal:syncEqual,timestamp:serverTimestamp,validateAppointment:()=>{const previous=state;try{state=validationState;const changed=after.filter(a=>!syncEqual(before.find(b=>b.id===a.id),a));validateReservations({appointments:after,changed,resources:resources(),timers:state.timers,capacity:v4Capacity});}finally{state=previous;}},authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID}));
       if(session!==sessionVersion)return false;
       const latest=await hydrateLedger(target);if(session!==sessionVersion)return false;mergeStateData(latest);renderAll();return true;
     }catch(e){if(session===sessionVersion){alert('保存未确认，请刷新核对后再试 / Save not confirmed: '+e.message);setCloudBadge('⚠️ 保存未确认 / Not confirmed','tag-amber');}return false;}
