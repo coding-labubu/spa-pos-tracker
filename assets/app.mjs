@@ -1,3 +1,4 @@
+import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
 import {validateOccupancy,occupancyKeys,readOccupancyMarkers} from './occupancy-engine.mjs';
@@ -408,7 +409,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(report.keys.length>500)throw Error('Scan exceeds 500 markers; use a scoped maintenance tool');
     const markers=[];for(let i=0;i<report.keys.length;i+=25){if(!authorized())throw Error('Session changed');markers.push(...await Promise.all(report.keys.slice(i,i+25).map(async key=>{const snap=await getDocFromServer(doc(db,'businesses',store,'appointmentLockRevisions',key));return {key,status:markerStatus(key,snap.exists()?snap.data():undefined)};})));}
     const last=await getDocFromServer(target);if(!authorized()||!last.exists()||!syncEqual(root,last.data()))throw Error('Ledger changed during scan; retry');
+    const shadowSlots=buildSlotIndex({appointments,timers,resources,epoch:resEpoch,now:Date.now()});
     const result={store,revision:root.ledgerRevision,mode:'read-only',issues:report.issues,markers:markers.filter(m=>m.status!=='valid'),checked:markers.length};
+    result.slotShadow={...shadowSlots,slots:undefined,slotCount:shadowSlots.slots.length};
     return includeBaseline?{report:result,baseline:root}:result;
   }
   function getCloudPayload() {
