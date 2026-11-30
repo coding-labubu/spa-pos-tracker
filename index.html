@@ -386,7 +386,7 @@
 .startup-spinner{width:34px;height:34px;border:3px solid #dbeafe;border-top-color:#2563eb;border-radius:50%;animation:startup-spin .8s linear infinite}
 @keyframes startup-spin{to{transform:rotate(360deg)}}
 </style>
-<style>.product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0}.product-form label{display:grid;gap:5px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-tile{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.product-tile img,.product-placeholder{width:100%;height:150px;object-fit:cover;background:#f1f5f9}.product-placeholder{display:grid;place-items:center;font-size:42px}.product-content{padding:14px;display:grid;gap:6px;overflow-wrap:anywhere}.product-content h3,.product-content p{margin:0}.product-content strong{font-size:22px}</style><style>.shift-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}.shift-layout aside{display:grid;align-content:start;gap:9px;border-right:1px solid var(--border);padding-right:14px}.shift-layout aside label{display:grid;gap:4px}.shift-layout aside input{width:100%}.shift-layout .sc-table button:disabled{opacity:1;cursor:default}#extraModal .modal:has(.shift-layout){max-width:1350px}@media(max-width:700px){.shift-layout{grid-template-columns:1fr}.shift-layout aside{border:0}}</style><style>.dispatch-new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.dispatch-new-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;margin:7px 0;background:var(--card)}.dispatch-new-row small{display:block;color:var(--success)}.dispatch-rank{background:#e0e7ff;color:#3730a3;padding:6px 10px;border-radius:8px}</style><style>#checkoutModal .pay-btn[data-method="银行卡"]{order:-1}#srvName{box-sizing:border-box}</style><style>#quickStaffBar .staff-off{background:#e5e7eb;color:#64748b;border-color:#cbd5e1;opacity:1;cursor:not-allowed}</style></head>
+<style>.product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0}.product-form label{display:grid;gap:5px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-tile{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.product-tile img,.product-placeholder{width:100%;height:150px;object-fit:cover;background:#f1f5f9}.product-placeholder{display:grid;place-items:center;font-size:42px}.product-content{padding:14px;display:grid;gap:6px;overflow-wrap:anywhere}.product-content h3,.product-content p{margin:0}.product-content strong{font-size:22px}</style><style>.shift-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}.shift-layout aside{display:grid;align-content:start;gap:9px;border-right:1px solid var(--border);padding-right:14px}.shift-layout aside label{display:grid;gap:4px}.shift-layout aside input{width:100%}.shift-layout .sc-table button:disabled{opacity:1;cursor:default}#extraModal .modal:has(.shift-layout){max-width:1350px}@media(max-width:700px){.shift-layout{grid-template-columns:1fr}.shift-layout aside{border:0}}</style><style>.dispatch-new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.dispatch-new-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;margin:7px 0;background:var(--card)}.dispatch-new-row small{display:block;color:var(--success)}.dispatch-rank{background:#e0e7ff;color:#3730a3;padding:6px 10px;border-radius:8px}</style><style>#checkoutModal .pay-btn[data-method="银行卡"]{order:-1}#srvName{box-sizing:border-box}</style><style>#quickStaffBar .staff-off{background:#e5e7eb;color:#64748b;border-color:#cbd5e1;opacity:1;cursor:not-allowed}</style><style>#memberModal.checkout-enroll-mode .member-highlight,#memberModal.checkout-enroll-mode #memInitBalance,#memberModal.checkout-enroll-mode #memPayMethod,#memberModal.checkout-enroll-mode #memberSearchInput,#memberModal.checkout-enroll-mode .modal>div:has(#memberTableBody),#memberModal.checkout-enroll-mode #memTier option[value="prepaid"]{display:none!important} #memberModal.checkout-enroll-mode .modal{max-width:760px}</style></head>
 <body>
 
   <div id="loginScreen" class="login-screen"><div class="login-card">
@@ -774,7 +774,7 @@
             <option value="现金">💵 现金</option>
             <option value="Venmo">📱 Venmo</option>
           </select>
-          <div id="contractSign" style="width:100%"></div><button class="btn-success btn-sm" onclick="createMember()">✅ 立即办卡并打印收据</button>
+          <div id="contractSign" style="width:100%"></div><button class="btn-success btn-sm" id="memberEnrollSubmit" onclick="createMember()">✅ 立即办卡并打印收据</button>
         </div>
       </div>
       <div class="inline-inputs" style="margin-bottom:8px;">
@@ -1413,7 +1413,7 @@
   }
 
   function closeModal(id) {
-    if(id==='memberModal'){enrollmentMode=false;el(id).style.zIndex='';}
+    if(id==='memberModal'){enrollmentMode=false;el(id).style.zIndex='';el(id).classList.remove('checkout-enroll-mode');el('memberEnrollSubmit').textContent='✅ 立即办卡并打印收据';}
     if(id==='extraModal'&&el('scGrid')&&scSaving)return;
     document.getElementById(id).classList.remove('open');
   }
@@ -3002,10 +3002,12 @@
   }
 
   let enrollment=null, enrollmentMode=false;
-  function checkoutEnroll(){enrollmentMode=true;openMemberModal();el('memberModal').style.zIndex='1101';}
+  function checkoutEnroll(){openMemberModal();enrollmentMode=true;el('memberModal').classList.add('checkout-enroll-mode');el('memberModal').style.zIndex='1200';el('memTier').value=enrollment?.member.tier||'single';el('memInitBalance').value='';el('memName').value=enrollment?.member.name||'';el('memPhone').value=enrollment?.member.phone||'';el('memEmail').value=enrollment?.member.email||'';el('memBirthday').value=enrollment?.member.birthday||'';el('memDiscType').value='default';el('memCustomDisc').disabled=true;el('memberEnrollSubmit').textContent='加入本次结账 / Add to checkout';}
+  function removeCheckoutEnrollment(){enrollment=null;renderEnrollment();updateCheckoutTotalDisplay();}
+  Object.assign(window,{checkoutEnroll,removeCheckoutEnrollment});
   function enrollmentRows(e){return e?[{id:e.member.id,amount:e.fee}]:[];}
   function enrollmentTotal(e=enrollment){return e?e.fee:0;}
-  function renderEnrollment(){el('checkoutEnrollment').innerHTML=enrollment?`<p>${escapeHTML(enrollment.member.name)} · ${escapeHTML(enrollment.member.tierLabel)} · $${enrollment.fee.toFixed(2)} <button onclick="enrollment=null;renderEnrollment();updateCheckoutTotalDisplay()">移除 / Remove</button></p>`:'';}
+  function renderEnrollment(){el('checkoutEnrollment').innerHTML=enrollment?`<p>${escapeHTML(enrollment.member.name)} · ${escapeHTML(enrollment.member.tierLabel)} · $${enrollment.fee.toFixed(2)} <button onclick="removeCheckoutEnrollment()">移除 / Remove</button></p>`:'';}
   async function createMember() {
     const name = document.getElementById('memName').value.trim();
     const phone = document.getElementById('memPhone').value.trim();
@@ -3226,7 +3228,7 @@
     const fee = combinedFee(selectedCheckoutMethod==='礼品卡'?[{method:el('giftRemainder').value,amount:remainder}]:[{method:selectedCheckoutMethod,amount:total}]);
     document.querySelectorAll('#checkoutModal .pay-btn').forEach(b=>{const active=b.dataset.method===selectedCheckoutMethod;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
     document.getElementById('coNext').disabled = selectedCheckoutMethod==='会员充值卡' && document.getElementById('payMemberCardBtn').disabled;
-    document.getElementById('checkoutTotalInfo').innerHTML = `<div><span class="co-muted">项目、礼卡及会员 / Subtotal</span><strong>$${total.toFixed(2)}</strong></div><div><span class="co-muted">服务费 / Service Fee（小费 $${tipTotal().toFixed(2)}）</span><strong>$${fee.toFixed(2)}</strong></div><div class="co-total"><span>最终应收 / Total</span><span>$${(total+fee+tipTotal()).toFixed(2)}</span></div>`;
+    document.getElementById('checkoutTotalInfo').innerHTML = `<div><span class="co-muted">项目（折后） / Services</span><strong>$${serviceSubtotal().toFixed(2)}</strong></div><div><span class="co-muted">购买礼卡 / Gift cards</span><strong>$${giftPurchaseTotal().toFixed(2)}</strong></div><div><span class="co-muted">年会员费 / Membership</span><strong>$${enrollmentTotal().toFixed(2)}</strong></div><div><span class="co-muted">小计 / Subtotal</span><strong>$${total.toFixed(2)}</strong></div><div><span class="co-muted">服务费 / Service Fee（小费 $${tipTotal().toFixed(2)}）</span><strong>$${fee.toFixed(2)}</strong></div><div class="co-total"><span>最终应收 / Total</span><span>$${(total+fee+tipTotal()).toFixed(2)}</span></div>`;
   }
   function checkoutMemberMatches(m, query) {
     const q = query.trim().toLowerCase();
