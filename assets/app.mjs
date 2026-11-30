@@ -1,3 +1,4 @@
+import { createCollectionObserver } from './collection-sync.mjs';
 
   import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
@@ -396,7 +397,19 @@
     const retry=document.createElement('button');retry.textContent='重新同步 / Retry';retry.disabled=!!(savePendingCount||state.paymentPending||squareBusy);retry.onclick=async()=>{retry.disabled=true;if(cloudDirty)await saveState();else await refreshCloudFromServer();d.close();};d.append(retry);
     const repair=document.createElement('button');repair.textContent='备份并核对修复 / Backup & repair';repair.onclick=async()=>{repair.disabled=true;await repairIntegrity();d.close();};d.append(repair);
     const scan=document.createElement('button');scan.textContent='历史账本扫描（只读） / Legacy scan';scan.onclick=async()=>{scan.disabled=true;pre.textContent='Scanning server ledger…';try{const report=await scanLegacyLedger();pre.textContent=JSON.stringify(report,null,2);const exportBtn=document.createElement('button');exportBtn.textContent='导出扫描报告 / Export report';exportBtn.onclick=()=>downloadIntegrityBackup(report);d.append(exportBtn);}catch(e){pre.textContent='Scan failed: '+e.message;}finally{scan.disabled=false;}};d.append(scan);
-    const close=document.createElement('button');close.textContent='关闭 / Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();
+    let shadow=null, shadowClosed=false; const shadowSession=sessionVersion;
+    const shadowButton=document.createElement('button');shadowButton.textContent='独立集合监听预检（只读） / Collection observer';
+    shadowButton.disabled=!cloudEnabled||!initialCloudLoaded||state.role!=='boss';
+    shadowButton.onclick=async()=>{shadowButton.disabled=true;try{
+      const target=cloudDocRef,store=activeStoreCode;const root=await getDocFromServer(target);
+      if(shadowClosed||shadowSession!==sessionVersion||!root.exists())return;
+      const data=root.data(), manifests={};for(const g of employeeGroups)manifests[g]=data.employeeIds;
+      for(const [k,g] of Object.entries(liveGroups))manifests[g]=data[schemaFor(k)+'Ids']?.[k];
+      const output=document.createElement('pre');output.style.whiteSpace='pre-wrap';d.append(output);
+      const draw=()=>{if(shadowClosed||shadowSession!==sessionVersion){shadow?.close();return;}if(shadow)output.textContent=JSON.stringify({mode:'read-only shadow',baselineRevision:data.ledgerRevision,note:'Manifest comparison uses initial root; concurrent writes may cause temporary differences.',groups:shadow.report(manifests)},null,2);};
+      shadow=createCollectionObserver({groups:Object.keys(manifests),subscribe:(g,next,error)=>onSnapshot(collection(db,'businesses',store,g),{includeMetadataChanges:true},next,error),onUpdate:draw});draw();
+    }catch(e){if(!shadowClosed)pre.textContent='Observer failed: '+(e.code||e.message);}};d.append(shadowButton);
+    const close=document.createElement('button');close.textContent='关闭 / Close';close.onclick=()=>d.close();d.append(close);d.addEventListener('close',()=>{shadowClosed=true;shadow?.close();d.remove();});document.body.append(d);d.showModal();
   });
   function setDashboardLocked(locked) {
     const dashboard = document.getElementById('appContainer');
