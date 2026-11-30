@@ -1009,7 +1009,9 @@
       </div>
       <p>请选择要重置的范围（操作将记入审计日志）：</p>
       <div class="inline-inputs">
-        <button class="btn-warning btn-sm" onclick="resetData('timers')">🧹 清空未结账服务（保留财务记录）</button>
+        <button class="btn-warning btn-sm" onclick="resetData('timers')">🧹 清空所有未结账服务 / All unpaid</button>
+<button class="btn-warning btn-sm" onclick="resetData('running')">仅进行中 / Running</button>
+<button class="btn-warning btn-sm" onclick="resetData('unpaid')">仅待结账 / Awaiting payment</button>
         
       </div>
     </div>
@@ -2024,19 +2026,22 @@
         }
       }
       if(startGuard?.kind==='cancel'){
-        const id='r_'+encodeURIComponent(startGuard.cancelId);
+        for(const cancelId of [].concat(startGuard.cancelId)){
+        const id='r_'+encodeURIComponent(cancelId);
         const index=reads.findIndex(x=>x.type==='op'&&x.key==='timers'&&x.id===id);
         if(index<0 || !snaps[index].exists() || blocked.has(id)){
           const e=Error('Session already removed or changed');e.code='session-not-active';throw e;
+        }
+        if(Array.isArray(startGuard.cancelId)&&!syncEqual(snaps[index].data().record,reads[index].base?.record))throw Error('Session changed; review selection again');
         }
       }
       for(let i=0;i<reads.length;i++){
         const item=reads[i];if(item.type!=='op'||item.key!=='timers'||item.desired)continue;
         // Cancellation targets a specific existing unpaid session, not a stale field snapshot.
         // Checkout and all other removals retain strict snapshot validation.
-        const explicitCancel=startGuard?.kind==='cancel' && item.id==='r_'+encodeURIComponent(startGuard.cancelId);
+        const explicitCancel=startGuard?.kind==='cancel' && [].concat(startGuard.cancelId).some(id=>item.id==='r_'+encodeURIComponent(id));
         const remoteRecord=snaps[i].exists()?snaps[i].data().record:null;
-        if(!remoteRecord||blocked.has(item.id)||(explicitCancel ? String(remoteRecord.id)!==String(startGuard.cancelId) : !syncEqual(remoteRecord,item.base?.record))){
+        if(!remoteRecord||blocked.has(item.id)||(explicitCancel ? !([].concat(startGuard.cancelId).includes(remoteRecord.id)) : !syncEqual(remoteRecord,item.base?.record))){
           const e=Error('Service changed or already removed; reload before checkout or cancellation');e.code='session-conflict';throw e;
         }
       }
@@ -4674,15 +4679,31 @@
   function openResetModal() { document.getElementById('resetModal').classList.add('open'); }
 
   async function resetData(mode) {
-    if (!canEditTimer() || cloudDirty || savePendingCount) return alert('请先完成云端同步及支付恢复');
-    if(mode !== 'orders' && mode !== 'timers') return alert('为保护财务及会员数据，已停用全部清空。');
-    if(mode==='orders' && (state.orders.length || state.tips.length || state.serviceFees.length || state.expenses.length || state.receipts.length)) return alert('存在财务记录，请使用退款或冲销流程，不允许直接清空。');
-    if(!confirm('确认取消所有未结账服务？保留财务及员工资料。'))return;
-    for(const t of state.timers){trackTimer(t);state.dispatchRecords[t.id].cancelled=true;invalidateTimerCheckout(t.id);}
-    state.timers=[];
-    addAudit('清空未结账服务','保留财务、员工、预约与会员');
-    renderAll();
-    if(await saveState())closeModal('resetModal');else alert('清理尚未获得云端确认，请重试同步，勿刷新。');
+    if(!canEditTimer()||cloudDirty||savePendingCount||remoteRefreshRunning)return alert('请先完成云端同步及支付恢复 / Finish cloud sync first');
+    if(!['timers','running','unpaid'].includes(mode))return;
+    const now=Date.now(), selected=state.timers.filter(t=>mode==='timers'||(mode==='running'?t.endTime>now:t.endTime<=now));
+    if(!selected.length)return alert('没有符合条件的服务 / No matching sessions');
+    if(selected.some(t=>!validateTimerRecord(t)))return alert('请先修复异常记录 / Repair invalid records first');
+    const ids=selected.map(t=>t.id), session=sessionVersion, store=activeStoreCode;
+    if(!state.timerCancelPin)return alert('请先设置取消密码 / Set cancellation PIN first');
+    if(prompt('请输入四位取消密码 / Cancellation PIN')!==state.timerCancelPin)return alert('密码错误或已取消 / Incorrect PIN or cancelled');
+    if(!confirm('确认取消选中的 '+ids.length+' 项服务？保留已付款及财务记录。 / Cancel '+ids.length+' selected sessions?'))return;
+    try{
+      const backup={store,createdAt:new Date().toISOString(),state:sanitizeStateData(state)};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='pos-before-reset-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      if(!confirm('请确认备份文件已保存，再继续。 / Confirm backup downloaded before continuing.'))return;
+      if(session!==sessionVersion||store!==activeStoreCode)return;
+      const ok=await confirmedStart(()=>{
+        for(const id of ids){const t=state.timers.find(x=>x.id===id);if(!t)throw Error('Session changed');trackTimer(t);state.dispatchRecords[id].cancelled=true;}
+        state.timers=state.timers.filter(t=>!ids.includes(t.id));
+        addAudit('安全清空未结账服务',ids.join(', '));
+      },'cancel',ids);
+      if(!ok||session!==sessionVersion)return;
+      ids.forEach(invalidateTimerCheckout);closeModal('resetModal');renderAll();
+      const checks=await Promise.all(ids.map(async id=>{const rid='r_'+encodeURIComponent(id);const [live,marker]=await Promise.all([getDocFromServer(opRef('timers',rid)),getDocFromServer(doc(db,'businesses',store,'cancelledSessions',rid))]);return !live.exists()&&marker.exists();}));
+      if(session===sessionVersion)alert(checks.every(Boolean)?'云端清空已核对 / Reset verified':'事务已提交，二次核对未通过，请检查云端 / Committed; verification incomplete');
+    }catch(e){alert('清空或核对未完成，请检查云端状态，勿重复操作 / Reset or verification incomplete: '+e.message);}
   }
 
 
