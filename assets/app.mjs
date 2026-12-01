@@ -1,3 +1,4 @@
+import {placeholderPair,languageChoice} from './i18n.mjs?v=20261201-global-01';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -310,6 +311,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     state = {
       ...state,
       ...clean,
+      lang: languageChoice(localStorage.getItem('posUILang') || clean.businessProfile?.defaultLanguage || clean.lang || state.lang),
       memberCfg: { ...state.memberCfg, ...(clean.memberCfg || {}) },
       cardFeeConfig: { ...EMPTY_STATE.cardFeeConfig, ...(clean.cardFeeConfig || {}) },
       revenueRules: { ...state.revenueRules, ...(clean.revenueRules || {}) },
@@ -653,7 +655,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if (!loaded) {
         const confirmed = confirm('No cloud ledger was found. Create a new empty store ledger?');
         if (!confirmed) { await signOut(auth); return; }
-        state = structuredClone(EMPTY_STATE);
+        state = structuredClone(EMPTY_STATE); state.lang=languageChoice(localStorage.getItem('posUILang')||state.lang);
         if (!legacyOwner()) { state.paymentConfig.squareEnabled = false; state.resources = []; }
         state.role = 'boss';
         ledgerRevision = 0;
@@ -838,7 +840,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(el("employeeEditor")){el("employeeEditor").hidden=true;employeeLock();}
     saveQueue = Promise.resolve();
     savePendingCount=0; queuedSaveSnapshot=null; lastSyncedState=null; remoteRefreshRequested=false;
-    state = structuredClone(EMPTY_STATE);
+    state = structuredClone(EMPTY_STATE); state.lang=languageChoice(localStorage.getItem('posUILang')||state.lang);
   }
 
   const L=(zh,en)=>loginLang==='zh'?zh:en;
@@ -1256,8 +1258,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function openBusinessSettings(){
     if(currentUser?.uid!==ADMIN_UID)return;
     const p=state.businessProfile||{}, h=escapeHTML;
-    showExtra('商家设置 / Business settings',`<div class="account-panel"><h3><span data-ui-key=0>商家资料</span></h3><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">Time zone / 时区<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">Select time zone / 选择时区<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>UTC offsets shown for today / 显示当前UTC偏移</small><p>Currency / 币种: USD</p><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><h3><span data-ui-key=2>团队与邀请</span></h3><p>Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button></div><div class="account-panel">Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</div><div class="account-panel"><h3><span data-ui-key=4>数据库迁移预览</span></h3><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">Create migration preview / 创建迁移预览</button></div>`);
+    showExtra('商家设置 / Business settings',`<div class="account-panel"><h3><span data-ui-key=0>商家资料</span></h3><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">Time zone / 时区<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">Select time zone / 选择时区<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>UTC offsets shown for today / 显示当前UTC偏移</small><p>Currency / 币种: USD</p><label class="ps-field">${uiText('商家默认语言','Business default language')}<select id="bp_language"><option value="zh" ${p.defaultLanguage!=='en'?'selected':''}>简体中文</option><option value="en" ${p.defaultLanguage==='en'?'selected':''}>English</option></select></label><label class="ps-field">${uiText('本设备语言','This device language')}<select id="bp_ui_language"><option value="zh" ${state.lang==='zh'?'selected':''}>简体中文</option><option value="en" ${state.lang==='en'?'selected':''}>English</option></select></label><button type="button" id="bp_apply_language">${uiText('应用界面语言','Apply interface language')}</button><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><h3><span data-ui-key=2>团队与邀请</span></h3><p>Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button></div><div class="account-panel">Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</div><div class="account-panel"><h3><span data-ui-key=4>数据库迁移预览</span></h3><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">Create migration preview / 创建迁移预览</button></div>`);
     setupBusinessZonePicker();
+    document.getElementById("bp_apply_language").onclick=()=>{setInterfaceLanguage(document.getElementById("bp_ui_language").value);openBusinessSettings();};
     const root=document.getElementById('v21Team');for(const e of state.employees){const row=document.createElement('div');row.className='account-row';const label=document.createElement('span');label.textContent=e.name+' · '+(e.loginEmail||'No email')+' · '+(e.portalDisabled?'Revoked':e.loginEmail?'Invited / assigned':'Not invited');row.append(label);const select=document.createElement('select');select.setAttribute('aria-label','Access role / 权限角色');for(const role of accessRoles){const option=document.createElement('option');option.value=role;option.textContent=roleLabels[role];select.append(option);}select.value=safeRole(e);select.onchange=async()=>{const prior=safeRole(e);if(state.paymentPending||!confirm('Change access role? / 确认修改权限？')){select.value=prior;return;}e.accessRole=select.value;addAudit('Access role changed',e.name+' · '+e.accessRole);if(await saveState())openBusinessSettings();else{e.accessRole=prior;select.value=prior;}};row.append(select);for(const [text,fn] of [['Invite / Renew',()=>inviteStaff(e.id)],['Revoke / 撤销',async()=>{if(!confirm('Revoke access?'))return;e.portalDisabled=true;addAudit('Revoke access',e.name);if(await saveState())openBusinessSettings();}]]){const b=document.createElement('button');b.textContent=text;b.onclick=fn;row.append(b);}root.append(row);}
   }
   let permissionBusy=false;
@@ -1276,7 +1279,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       addAudit('Permission settings changed',JSON.stringify({actor:currentUser.uid,target:individual?e.id:r,before:previous,after:individual?e.permissionOverrides:state.rolePermissions[r]}));const ok=await saveState();permissionBusy=false;if(!ok){if(individual)e.permissionOverrides=previous;else state.rolePermissions=previous;alert('Permissions not confirmed; reload before retrying / 保存未确认，请刷新');return;}alert('Permissions saved / 权限已保存');openPermissionsCenter();};
   }
   window.openPermissionsCenter=openPermissionsCenter;
-  async function saveBusinessProfile(){if(currentUser?.uid!==ADMIN_UID)return;const z=document.getElementById('bp_zone').value.trim();if(!z)return alert('Select a time zone / 请选择时区');try{new Intl.DateTimeFormat('en',{timeZone:z}).format();}catch{return alert('Invalid time zone');}state.businessProfile=Object.fromEntries(['name','address','phone','email'].map(k=>[k,document.getElementById('bp_'+k).value.trim()]));state.storeZone=z;addAudit('Business profile updated','');if(await saveState()){renderAll();openBusinessSettings();}}
+  async function saveBusinessProfile(){if(currentUser?.uid!==ADMIN_UID)return;const z=document.getElementById('bp_zone').value.trim();if(!z)return alert('Select a time zone / 请选择时区');try{new Intl.DateTimeFormat('en',{timeZone:z}).format();}catch{return alert('Invalid time zone');}state.businessProfile=Object.fromEntries(['name','address','phone','email'].map(k=>[k,document.getElementById('bp_'+k).value.trim()]));state.businessProfile.defaultLanguage=languageChoice(document.getElementById("bp_language").value);state.storeZone=z;addAudit('Business profile updated','');if(await saveState()){renderAll();openBusinessSettings();}}
   Object.assign(window,{openBusinessSettings,saveBusinessProfile});
   const invitationParams=new URLSearchParams(location.search);
   if(invitationParams.has('staffStore')){loginEl('staffStore').value=invitationParams.get('staffStore');loginEl('staffEmail').value=invitationParams.get('staffEmail')||'';switchLoginTab('staff');history.replaceState(null,'',location.pathname+location.hash);}
@@ -1475,7 +1478,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }
   };
 
-  function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; localStorage.setItem('posUILang',state.lang); localStorage.setItem('posLoginLang',state.lang); loginLang=state.lang; paintLogin(); saveState(); applyAppearance(); renderAll(); setCloudBadge(cloudDirty ? uiText('☁️ 正在同步 / Syncing...','☁️ Syncing...') : uiText('☁️ 云端已同步 / Cloud synced','☁️ Cloud synced'), cloudDirty ? 'tag-blue' : 'tag-green'); localizeUI(); }
+  function toggleLang(){setInterfaceLanguage(state.lang==='zh'?'en':'zh');}
+  function setInterfaceLanguage(value) { state.lang = languageChoice(value); localStorage.setItem('posUILang',state.lang); localStorage.setItem('posLoginLang',state.lang); loginLang=state.lang; paintLogin(); applyAppearance(); if(!document.getElementById("appContainer").hidden)renderAll(); else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal(); setCloudBadge(cloudDirty ? uiText('☁️ 正在同步 / Syncing...','☁️ Syncing...') : uiText('☁️ 云端已同步 / Cloud synced','☁️ Cloud synced'), cloudDirty ? 'tag-blue' : 'tag-green'); localizeUI(); }
   function applyAppearance() {
     document.body.className = [state.scale, state.eyeCare ? 'eye-care' : '', state.touchMode ? 'touch-mode' : ''].filter(Boolean).join(' ');
     document.getElementById('scaleSelect').value = state.scale || '';
@@ -4366,7 +4370,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function localizeUI(){
     const lang=state.lang==='en'?'en':'zh';
     const roots=['appContainer','staffPortalContainer'].map(id=>document.getElementById(id)).filter(root=>root&&!root.hidden);
-    if(!roots.length)return;
+    
     document.documentElement.lang=lang==='en'?'en':'zh-CN';
     const applyMarked=()=>document.querySelectorAll('[data-ui-zh],[data-ui-key]').forEach(node=>{
       if(node.closest('#loginScreen'))return;
@@ -4401,12 +4405,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const attrPairs={'placeholder':'dataUiPlaceholder','title':'dataUiTitle','aria-label':'dataUiAria'};
     for(const [attr,prefix] of Object.entries(attrPairs)){
       document.querySelectorAll(`[${attr}]`).forEach(node=>{
-        if(node.closest('#loginScreen'))return;
         const key=prefix+'Zh',enKey=prefix+'En';
-        if(!node.dataset[key]){
-          const p=autoUiPair(node.getAttribute(attr)); if(p){node.dataset[key]=p[0];node.dataset[enKey]=p[1];}
+        if(!node.dataset[key] || ![node.dataset[key],node.dataset[enKey]].includes(node.getAttribute(attr))){ delete node.dataset[key]; delete node.dataset[enKey];
+          const p=placeholderPair(node.getAttribute(attr))||autoUiPair(node.getAttribute(attr)); if(p){node.dataset[key]=p[0];node.dataset[enKey]=p[1];}
         }
-        if(node.dataset[key])node.setAttribute(attr,lang==='en'?node.dataset[enKey]:node.dataset[key]);
+        if(node.dataset[key]){const next=(node.closest('#loginScreen')?loginLang:lang)==='en'?node.dataset[enKey]:node.dataset[key];if(node.getAttribute(attr)!==next)node.setAttribute(attr,next);}
       });
     }
   }
@@ -4414,7 +4417,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   let uiPending=false;
   const uiObserver=new MutationObserver(()=>{if(!uiPending){uiPending=true;queueMicrotask(()=>{uiPending=false;localizeUI();});}});
-  uiObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+  uiObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','placeholder','title','aria-label']});
 
+  document.getElementById("staffLanguage").value=state.lang;
+  document.getElementById("staffLanguage").onchange=e=>setInterfaceLanguage(e.target.value);
   paintLogin();
+  localizeUI();
   initFirebaseSync();
