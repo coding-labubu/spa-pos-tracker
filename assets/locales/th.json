@@ -1,0 +1,20 @@
+{
+  "Save": "บันทึก",
+  "Cancel": "ยกเลิก",
+  "Back": "ย้อนกลับ",
+  "Sign out": "ออกจากระบบ",
+  "Employees": "พนักงาน",
+  "Appointments": "การนัดหมาย",
+  "Name": "ชื่อ",
+  "Phone": "โทรศัพท์",
+  "Email": "อีเมล",
+  "Notes": "หมายเหตุ",
+  "Amount": "จำนวนเงิน",
+  "Date": "วันที่",
+  "Service": "บริการ",
+  "Available": "ว่าง",
+  "Revenue": "รายได้",
+  "Net profit": "กำไรสุทธิ",
+  "Settings": "การตั้งค่า",
+  "Search": "ค้นหา"
+}
