@@ -1,4 +1,4 @@
-import {placeholderPair,languageChoice} from './i18n.mjs?v=20261201-global-01';
+import {placeholderPair,languageChoice,loadCatalog,catalogPair} from './i18n.mjs?v=20261202-global-02';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -4359,7 +4359,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function autoUiPair(raw){
     const text=String(raw??'').replace(/\s+/g,' ').trim();
-    const exact=AUTO_UI_MAP.get(text); if(exact)return exact;
+    const exact=catalogPair(text)||AUTO_UI_MAP.get(text); if(exact)return exact;
     let m=text.match(/^(\d+)\s*进行中$/); if(m)return [text,`${m[1]} active`];
     m=text.match(/^已选\s*(\d+)\s*项\s*[·•]\s*合计\s*\$([\d,.]+)$/); if(m)return [text,`Selected ${m[1]} · Total $${m[2]}`];
     m=text.match(/^(\d+)\s*笔$/); if(m)return [text,`${m[1]} records`];
@@ -4407,7 +4407,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       document.querySelectorAll(`[${attr}]`).forEach(node=>{
         const key=prefix+'Zh',enKey=prefix+'En';
         if(!node.dataset[key] || ![node.dataset[key],node.dataset[enKey]].includes(node.getAttribute(attr))){ delete node.dataset[key]; delete node.dataset[enKey];
-          const p=placeholderPair(node.getAttribute(attr))||autoUiPair(node.getAttribute(attr)); if(p){node.dataset[key]=p[0];node.dataset[enKey]=p[1];}
+          const p=catalogPair(node.getAttribute(attr))||placeholderPair(node.getAttribute(attr))||autoUiPair(node.getAttribute(attr)); if(p){node.dataset[key]=p[0];node.dataset[enKey]=p[1];}
         }
         if(node.dataset[key]){const next=(node.closest('#loginScreen')?loginLang:lang)==='en'?node.dataset[enKey]:node.dataset[key];if(node.getAttribute(attr)!==next)node.setAttribute(attr,next);}
       });
@@ -4423,4 +4423,5 @@ import { createCollectionObserver } from './collection-sync.mjs';
   document.getElementById("staffLanguage").onchange=e=>setInterfaceLanguage(e.target.value);
   paintLogin();
   localizeUI();
+  loadCatalog().then(()=>localizeUI());
   initFirebaseSync();

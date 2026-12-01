@@ -34,3 +34,16 @@ export const placeholders = {
 };
 export function placeholderPair(raw){return Object.hasOwn(placeholders,raw)?[raw,placeholders[raw]]:null;}
 export function languageChoice(value){return value==='en'?'en':'zh';}
+
+// Only approved system phrases, never live customer data.
+let catalog = Object.create(null);
+export async function loadCatalog(){
+  try {
+    const response=await fetch(new URL('./locales/en.json?v=20261202-global-02',import.meta.url));
+    if(!response.ok)throw Error(`HTTP ${response.status}`);
+    const data=await response.json();
+    if(!data||Array.isArray(data)||typeof data!=='object')throw Error('Invalid catalog');
+    for(const [k,v] of Object.entries(data))if(typeof v==='string'&&v.trim()&&!/[\u3400-\u9fff]/.test(v))catalog[k]=v;
+  }catch(err){console.warn('Localization catalog unavailable; built-in translations retained',err);}
+}
+export function catalogPair(raw){const key=String(raw??'').replace(/\s+/g,' ').trim();return Object.hasOwn(catalog,key)?[key,catalog[key]]:null;}
