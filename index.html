@@ -1,11 +1,12 @@
 <!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>门店收银与技师提成管理系统 / POS & Commission System</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💆</text></svg>" />
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title data-ui-en="POS &amp; Commission System" data-ui-zh="门店收银与技师提成管理系统">门店收银与技师提成管理系统 / POS &amp; Commission System</title>
+<link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;💆&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
+<style>
     :root {
       --bg: #f4f6f9;
       --card: #ffffff;
@@ -388,619 +389,590 @@
 </style>
 <style>.product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0}.product-form label{display:grid;gap:5px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-tile{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.product-tile img,.product-placeholder{width:100%;height:150px;object-fit:cover;background:#f1f5f9}.product-placeholder{display:grid;place-items:center;font-size:42px}.product-content{padding:14px;display:grid;gap:6px;overflow-wrap:anywhere}.product-content h3,.product-content p{margin:0}.product-content strong{font-size:22px}</style><style>.shift-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}.shift-layout aside{display:grid;align-content:start;gap:9px;border-right:1px solid var(--border);padding-right:14px}.shift-layout aside label{display:grid;gap:4px}.shift-layout aside input{width:100%}.shift-layout .sc-table button:disabled{opacity:1;cursor:default}#extraModal .modal:has(.shift-layout){max-width:1350px}@media(max-width:700px){.shift-layout{grid-template-columns:1fr}.shift-layout aside{border:0}}</style><style>.dispatch-new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.dispatch-new-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;margin:7px 0;background:var(--card)}.dispatch-new-row small{display:block;color:var(--success)}.dispatch-rank{background:#e0e7ff;color:#3730a3;padding:6px 10px;border-radius:8px}</style><style>#checkoutModal .pay-btn[data-method="银行卡"]{order:-1}#srvName{box-sizing:border-box}</style><style>#quickStaffBar .staff-off{background:#e5e7eb;color:#64748b;border-color:#cbd5e1;opacity:1;cursor:not-allowed}</style><style>#memberModal.checkout-enroll-mode .member-highlight,#memberModal.checkout-enroll-mode #memInitBalance,#memberModal.checkout-enroll-mode #memPayMethod,#memberModal.checkout-enroll-mode #memberSearchInput,#memberModal.checkout-enroll-mode .modal>div:has(#memberTableBody),#memberModal.checkout-enroll-mode #memTier option[value="prepaid"]{display:none!important} #memberModal.checkout-enroll-mode .modal{max-width:760px}</style></head>
 <body>
-
-  <div id="loginScreen" class="login-screen"><div class="login-card">
-    <div class="login-languages"><button type="button" data-lang="zh">中文</button><button type="button" data-lang="en">English</button></div>
-    <div class="login-logo">✦</div><h1 class="login-title">Spa POS System</h1>
-    <div class="login-subtitle" data-l="专业门店经营与员工管理平台|Business & Workforce Management">专业门店经营与员工管理平台</div>
-    <div class="login-tabs"><button class="login-tab active" id="tabAdminLogin" onclick="switchLoginTab('admin')" data-l="商家登录|Business">商家登录</button><button class="login-tab" id="tabStaffLogin" onclick="switchLoginTab('staff')" data-l="员工登录|Staff">员工登录</button><button class="login-tab" id="tabRegisterLogin" onclick="switchLoginTab('register')" data-l="注册商家|Register">注册商家</button></div>
-    <form id="loginForm"><h2 data-l="商家管理中心|Business dashboard">商家管理中心</h2>
-      <div class="login-field"><label for="loginEmail" data-l="电子邮箱|Email address">电子邮箱</label><input type="email" id="loginEmail" autocomplete="username" required placeholder="owner@example.com"></div>
-      <div class="login-field"><label for="loginPassword" data-l="密码|Password">密码</label><input type="password" id="loginPassword" autocomplete="current-password" required data-p="请输入密码|Enter password"></div>
-      <div class="login-remember"><label><input type="checkbox" id="ownerRemember"> <span data-l="记住此设备（仅限私人电脑）|Remember this device (private computers only)">记住此设备（仅限私人电脑）</span></label></div>
-      <button id="loginSubmitBtn" class="login-submit" disabled data-l="安全登录|Secure sign in">安全登录</button><button type="button" id="resetPasswordBtn" class="login-reset" disabled data-l="忘记密码？|Forgot password?">忘记密码？</button></form>
-    <form id="staffLoginForm" hidden onsubmit="staffAuth(event,'login')"><h2 data-l="欢迎回来|Welcome back">欢迎回来</h2><p class="login-help" data-l="登录您的员工个人工作台|Sign in to your employee workspace">登录您的员工个人工作台</p>
-      <div class="login-field"><label for="staffStore" data-l="门店代码|Store code">门店代码</label><input id="staffStore" required pattern="[A-Za-z0-9_-]{3,32}" placeholder="Store code"><small data-l="请向店长获取门店代码|Ask your manager for your store code">请向店长获取门店代码</small></div>
-      <div class="login-field"><label for="staffEmail" data-l="电子邮箱|Email address">电子邮箱</label><input id="staffEmail" type="email" autocomplete="username" required placeholder="name@example.com"></div>
-      <div class="login-field"><label for="staffPassword" data-l="密码|Password">密码</label><div class="login-phone"><input id="staffPassword" type="password" autocomplete="current-password" required data-p="请输入密码|Enter password"><button type="button" onclick="const p=document.getElementById('staffPassword');p.type=p.type==='password'?'text':'password'" data-l="显示/隐藏|Show/hide">显示/隐藏</button></div></div>
-      <div class="login-remember" style="justify-content:space-between"><label><input type="checkbox" id="staffRemember" checked> <span data-l="记住此设备|Remember me"></span></label><button type="button" class="login-reset" style="margin:0" onclick="staffReset()" data-l="忘记密码？|Forgot password?"></button></div>
-      <button class="login-submit" id="staffSubmit" disabled data-l="安全登录|Sign in"></button><div class="login-or" data-l="或者|or"></div><button type="button" class="login-google" onclick="staffAuth(event,'google')"><b style="color:#4285f4;font-size:20px">G</b> <span data-l="使用 Google 账号登录|Continue with Google"></span></button><button type="button" class="login-reset" onclick="staffAuth(event,'activate')" data-l="首次登录？激活员工账号|First time? Activate employee account"></button></form>
-    <section id="registerPanel" hidden><h2 data-l="创建商家账号|Create your business account"></h2><form id="businessRegisterForm"><div class="login-field"><label data-l="电子邮箱|Email address"></label><input id="registerEmail" type="email" required autocomplete="email"></div><div class="login-field"><label data-l="密码（至少12位）|Password (at least 12 characters)"></label><input id="registerPassword" type="password" minlength="12" required autocomplete="new-password"></div><button class="login-submit" data-l="注册测试商家|Register pilot business"></button></form><p data-l="测试版本：验证邮箱后使用商家登录。新商家暂不支持 Square 自动收款。|Pilot version: verify your email, then sign in as a business. Square is unavailable for new businesses."></p></section>
-    <div id="loginError" class="login-error" role="status" data-l="正在加载 Firebase…|Loading Firebase…"></div><div class="login-footer" data-l="安全认证 · 独立门店 · 数据隔离|Secure authentication · Private business data"></div>
-  </div></div>
-  <!-- 员工手机号自助看板 (第11项) -->
-  <div class="container" id="staffPortalContainer" hidden>
-    <div class="topbar">
-      <h1>
-        <span>📱 员工个人工作台</span>
-        <span class="tag tag-purple" id="staffPortalBadge">员工账号</span>
-      </h1>
-      <div class="toolbar">
-        <button class="btn-outline btn-sm" onclick="refreshStaffPortal()">🔄 刷新状态</button>
-        <button class="btn-sm logout-btn" onclick="logoutStaffPortal()">🚪 退出账号</button>
-      </div>
-    </div>
-    <div id="staffPortalBody"></div>
-  </div>
-
-  <!-- Main Admin POS Dashboard -->
-  <div class="container" id="appContainer" hidden>
-    <div id="startupLoadingOverlay" class="startup-loading" role="status" aria-live="polite" hidden>
-      <div class="startup-loading-card"><div class="startup-spinner"></div><strong id="startupLoadingTitle">正在安全加载门店数据…</strong><span id="startupLoadingDetail">Connecting securely to your store</span></div>
-    </div>
-    <div class="topbar">
-      <h1>
-        <span id="appTitle">💆 门店收银与技师提成系统</span>
-        <button class="btn-primary btn-sm" id="langBtn" onclick="toggleLang()">🌐 中 / EN</button>
-        <span class="tag tag-purple" id="roleBadge">👑 店长 (Boss)</span>
-        <span class="tag tag-amber" id="cloudStatusBadge">☁️ 未配置 Firebase</span>
-      </h1>
-      <div class="toolbar">
-        <button class="btn-primary btn-sm boss-only" onclick="openBusinessSettings()">商家设置 / Business settings</button><button class="btn-outline btn-sm" onclick="openStoreZone()">⚙️ 门店营业设置</button><span id="storeClock" class="tag tag-blue"></span><span id="currentUserEmail" class="tag tag-blue"></span>
-        <button class="btn-sm logout-btn" onclick="logout()">🚪 退出登录</button>
-        <button class="btn-purple btn-sm" onclick="openMemberModal()">👑 年费会员 & 充值卡</button>
-        <button class="btn-outline btn-sm" onclick="resSettings()">房间与设备设置</button><button class="btn-outline btn-sm" onclick="openContracts()">会员合同</button><button class="btn-primary btn-sm boss-only" onclick="openServiceHistory()">📋 服务历史 / History</button>
-        <button class="btn-primary btn-sm boss-only" onclick="openStaffSchedule()">📅 员工排班 / Staff Schedule</button><button class="btn-primary btn-sm" onclick="openAppointmentModal()">📅 预约中心 / Appointments</button>
-        <button class="btn-primary btn-sm boss-only" onclick="productOpen()">🛍 商品橱窗 / Products</button><button class="btn-warning btn-sm" onclick="openExpenseModal()">💸 门店支出</button>
-        <button class="btn-outline btn-sm" onclick="receiptSettings()">小票设置</button><button class="btn-outline btn-sm boss-only" onclick="careOpen()">客户关怀 / CRM</button><button class="btn-outline btn-sm boss-only" onclick="brandOpen()">门店品牌 / Store profile</button><button class="btn-outline btn-sm" onclick="giftStats()">🎁 礼卡销售与管理</button><button class="btn-outline btn-sm boss-only" onclick="openPaymentSettings()">💳 支付设置 / Payments</button>
-        <button class="btn-outline btn-sm" onclick="openCardCouponModal()">🎁 礼卡/优惠券设置</button>
-        <button class="btn-outline btn-sm" id="soundToggleBtn" onclick="toggleSound()">🔔 铃声:开</button>
-        <button class="btn-outline btn-sm" onclick="playBell()">🔊 试听</button>
-        <button class="btn-outline btn-sm" id="touchBtn" onclick="toggleTouch()">👆 触控</button>
-        <select id="scaleSelect" onchange="changeScale(this.value)">
-          <option value="">标准字号</option>
-          <option value="scale-lg">大字号</option>
-          <option value="scale-xl">超大字号</option>
-        </select>
-        <button class="btn-outline btn-sm" onclick="toggleTheme()">🌿 护眼</button>
-        <button class="btn-purple btn-sm boss-only" onclick="openPayslipModal()">🖨️ 工资条</button>
-        <button class="btn-success btn-sm boss-only" onclick="exportCSV()">📊 导出CSV</button>
-        <button class="btn-outline btn-sm boss-only" onclick="exportJSON()">💾 导出备份</button>
-        <button class="btn-outline btn-sm boss-only" onclick="document.getElementById('importFile').click()">📂 导入恢复</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
-        <button class="btn-outline btn-sm boss-only" onclick="openAuditModal()">📜 审计日志</button>
-        <button class="btn-danger btn-sm boss-only" onclick="openResetModal()">🗑️ 清空</button>
-      </div>
-    </div>
-
-    <!-- 记账日期与当前技师快捷切换 -->
-    <div class="card" id="dispatchPanel">
-      <div class="inline-inputs" style="justify-content:space-between;">
-        <div class="inline-inputs">
-          <strong data-i18n="entryDate">📅 记账日期：</strong>
-          <input type="date" id="entryDate" onchange="renderAll()" />
-          <strong style="margin-left:8px;" data-i18n="curTech">👤 当前技师：</strong>
-          <div class="staff-pills" id="quickStaffBar"></div><button onclick="openDispatch()">设置今日排工</button><div id="dispatchNext" style="color:#166534;font-weight:700"></div>
-          <button class="btn-outline btn-sm" onclick="v4Payroll()">工资发放 / Payroll</button><button class="btn-outline btn-sm" onclick="openStaffDetailModal(state.selectedStaffId)" id="viewCurStaffBtn">📋 查看该技师详情</button>
-        </div>
-        <div class="inline-inputs">
-          <button class="btn-outline btn-sm" onclick="openAppointmentModal('day')">📅 今日预约 (<span id="todayApptBadge">0</span>)</button>
-        </div>
-      </div>
-      <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px"><div class="inline-inputs"><strong class="dispatch-heading">实时排工看板</strong><button class="btn-purple" id="groupStartBtn" onclick="v4Group()">合并开单</button><button onclick="resetDispatch()">重置今日排工</button><button onclick="clearDispatchOverride()">恢复自动推荐</button></div><p style="color:var(--muted)">首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。</p><div style="overflow:auto"><table class="dispatch-table"><thead><tr><th>选择</th><th>技师</th><th>今日单数</th><th>排工顺位</th><th>当前状态</th><th>生效班表 / 原因</th><th>空闲时间</th><th>操作</th></tr></thead><tbody id="dispatchBoard"></tbody></table></div></div>
-    </div>
-
-    <!-- 录入订单 -->
-    <div class="card non-therapist" id="orderEntryPanel">
-      <div class="card-title">
-        <span data-i18n="orderEntryTitle">📋 录入订单（点项目结账 / 点时间开钟）</span>
-        <div class="inline-inputs">
-          <button class="btn-purple btn-sm" onclick="openMemberModal()">👑 办卡/充值/查会员</button>
-          <span class="tag tag-green" id="selectedStaffBadge">未选技师</span>
-        </div>
-      </div>
-      <div id="groupOrderEntry" hidden></div><div class="service-grid" id="serviceGrid"></div>
-    </div>
-
-    <div class="card" id="resourcePanel"><details open><summary style="font-size:20px;font-weight:800;cursor:pointer">实时房间与设备看板 / Resources</summary><div id="resourceBoard" style="margin-top:12px"></div></details></div>
+<div class="login-screen" id="loginScreen"><div class="login-card">
+<div class="login-languages"><button data-lang="zh" type="button">中文</button><button data-lang="en" type="button">English</button></div>
+<div class="login-logo">✦</div><h1 class="login-title">Spa POS System</h1>
+<div class="login-subtitle" data-l="专业门店经营与员工管理平台|Business &amp; Workforce Management">专业门店经营与员工管理平台</div>
+<div class="login-tabs"><button class="login-tab active" data-l="商家登录|Business" id="tabAdminLogin" onclick="switchLoginTab('admin')">商家登录</button><button class="login-tab" data-l="员工登录|Staff" id="tabStaffLogin" onclick="switchLoginTab('staff')">员工登录</button><button class="login-tab" data-l="注册商家|Register" id="tabRegisterLogin" onclick="switchLoginTab('register')">注册商家</button></div>
+<form id="loginForm"><h2 data-l="商家管理中心|Business dashboard">商家管理中心</h2>
+<div class="login-field"><label data-l="电子邮箱|Email address" for="loginEmail">电子邮箱</label><input autocomplete="username" id="loginEmail" placeholder="owner@example.com" required="" type="email"/></div>
+<div class="login-field"><label data-l="密码|Password" for="loginPassword">密码</label><input autocomplete="current-password" data-p="请输入密码|Enter password" id="loginPassword" required="" type="password"/></div>
+<div class="login-remember"><label><input id="ownerRemember" type="checkbox"/> <span data-l="记住此设备（仅限私人电脑）|Remember this device (private computers only)">记住此设备（仅限私人电脑）</span></label></div>
+<button class="login-submit" data-l="安全登录|Secure sign in" disabled="" id="loginSubmitBtn">安全登录</button><button class="login-reset" data-l="忘记密码？|Forgot password?" disabled="" id="resetPasswordBtn" type="button">忘记密码？</button></form>
+<form hidden="" id="staffLoginForm" onsubmit="staffAuth(event,'login')"><h2 data-l="欢迎回来|Welcome back">欢迎回来</h2><p class="login-help" data-l="登录您的员工个人工作台|Sign in to your employee workspace">登录您的员工个人工作台</p>
+<div class="login-field"><label data-l="门店代码|Store code" for="staffStore">门店代码</label><input id="staffStore" pattern="[A-Za-z0-9_-]{3,32}" placeholder="Store code" required=""/><small data-l="请向店长获取门店代码|Ask your manager for your store code">请向店长获取门店代码</small></div>
+<div class="login-field"><label data-l="电子邮箱|Email address" for="staffEmail">电子邮箱</label><input autocomplete="username" id="staffEmail" placeholder="name@example.com" required="" type="email"/></div>
+<div class="login-field"><label data-l="密码|Password" for="staffPassword">密码</label><div class="login-phone"><input autocomplete="current-password" data-p="请输入密码|Enter password" id="staffPassword" required="" type="password"/><button data-l="显示/隐藏|Show/hide" onclick="const p=document.getElementById('staffPassword');p.type=p.type==='password'?'text':'password'" type="button">显示/隐藏</button></div></div>
+<div class="login-remember" style="justify-content:space-between"><label><input checked="" id="staffRemember" type="checkbox"/> <span data-l="记住此设备|Remember me"></span></label><button class="login-reset" data-l="忘记密码？|Forgot password?" onclick="staffReset()" style="margin:0" type="button"></button></div>
+<button class="login-submit" data-l="安全登录|Sign in" disabled="" id="staffSubmit"></button><div class="login-or" data-l="或者|or"></div><button class="login-google" onclick="staffAuth(event,'google')" type="button"><b style="color:#4285f4;font-size:20px">G</b> <span data-l="使用 Google 账号登录|Continue with Google"></span></button><button class="login-reset" data-l="首次登录？激活员工账号|First time? Activate employee account" onclick="staffAuth(event,'activate')" type="button"></button></form>
+<section hidden="" id="registerPanel"><h2 data-l="创建商家账号|Create your business account"></h2><form id="businessRegisterForm"><div class="login-field"><label data-l="电子邮箱|Email address"></label><input autocomplete="email" id="registerEmail" required="" type="email"/></div><div class="login-field"><label data-l="密码（至少12位）|Password (at least 12 characters)"></label><input autocomplete="new-password" id="registerPassword" minlength="12" required="" type="password"/></div><button class="login-submit" data-l="注册测试商家|Register pilot business"></button></form><p data-l="测试版本：验证邮箱后使用商家登录。新商家暂不支持 Square 自动收款。|Pilot version: verify your email, then sign in as a business. Square is unavailable for new businesses."></p></section>
+<div class="login-error" data-l="正在加载 Firebase…|Loading Firebase…" id="loginError" role="status"></div><div class="login-footer" data-l="安全认证 · 独立门店 · 数据隔离|Secure authentication · Private business data"></div>
+</div></div>
+<!-- 员工手机号自助看板 (第11项) -->
+<div class="container" hidden="" id="staffPortalContainer">
+<div class="topbar">
+<h1>
+<span><span data-ui-en="📱 Staff portal" data-ui-zh="📱 员工个人工作台">📱 员工个人工作台</span></span>
+<span class="tag tag-purple" id="staffPortalBadge"><span data-ui-en="Staff account" data-ui-zh="员工账号">员工账号</span></span>
+</h1>
+<div class="toolbar">
+<button class="btn-outline btn-sm" onclick="refreshStaffPortal()"><span data-ui-en="🔄 Refresh status" data-ui-zh="🔄 刷新状态">🔄 刷新状态</span></button>
+<button class="btn-sm logout-btn" onclick="logoutStaffPortal()"><span data-ui-en="🚪 Sign out" data-ui-zh="🚪 退出账号">🚪 退出账号</span></button>
+</div>
+</div>
+<div id="staffPortalBody"></div>
+</div>
+<!-- Main Admin POS Dashboard -->
+<div class="container" hidden="" id="appContainer">
+<div aria-live="polite" class="startup-loading" hidden="" id="startupLoadingOverlay" role="status">
+<div class="startup-loading-card"><div class="startup-spinner"></div><strong id="startupLoadingTitle"><span data-ui-en="Loading store data securely…" data-ui-zh="正在安全加载门店数据…">正在安全加载门店数据…</span></strong><span id="startupLoadingDetail">Connecting securely to your store</span></div>
+</div>
+<div class="topbar">
+<h1>
+<span id="appTitle">💆 门店收银与技师提成系统</span>
+<button class="btn-primary btn-sm" id="langBtn" onclick="toggleLang()"><span data-ui-en="🌐 EN" data-ui-zh="🌐 中">🌐 中</span></button>
+<span class="tag tag-purple" id="roleBadge">👑 店长 (Boss)</span>
+<span class="tag tag-amber" id="cloudStatusBadge"><span data-ui-en="☁️ Firebase not configured" data-ui-zh="☁️ 未配置 Firebase">☁️ 未配置 Firebase</span></span>
+</h1>
+<div class="toolbar">
+<button class="btn-primary btn-sm boss-only" onclick="openBusinessSettings()"><span data-ui-en="Business settings" data-ui-zh="商家设置">商家设置</span></button><button class="btn-outline btn-sm" onclick="openStoreZone()"><span data-ui-en="⚙️ Store hours" data-ui-zh="⚙️ 门店营业设置">⚙️ 门店营业设置</span></button><span class="tag tag-blue" id="storeClock"></span><span class="tag tag-blue" id="currentUserEmail"></span>
+<button class="btn-sm logout-btn" onclick="logout()"><span data-ui-en="🚪 Sign out" data-ui-zh="🚪 退出登录">🚪 退出登录</span></button>
+<button class="btn-purple btn-sm" onclick="openMemberModal()"><span data-ui-en="👑 Annual memberships &amp; prepaid cards" data-ui-zh="👑 年费会员 &amp; 充值卡">👑 年费会员 &amp; 充值卡</span></button>
+<button class="btn-outline btn-sm" onclick="resSettings()"><span data-ui-en="Rooms &amp; equipment" data-ui-zh="房间与设备设置">房间与设备设置</span></button><button class="btn-outline btn-sm" onclick="openContracts()"><span data-ui-en="Membership contracts" data-ui-zh="会员合同">会员合同</span></button><button class="btn-primary btn-sm boss-only" onclick="openServiceHistory()"><span data-ui-en="📋 History" data-ui-zh="📋 服务历史">📋 服务历史</span></button>
+<button class="btn-primary btn-sm boss-only" onclick="openStaffSchedule()"><span data-ui-en="📅 Staff Schedule" data-ui-zh="📅 员工排班">📅 员工排班</span></button><button class="btn-primary btn-sm" onclick="openAppointmentModal()"><span data-ui-en="📅 Appointments" data-ui-zh="📅 预约中心">📅 预约中心</span></button>
+<button class="btn-primary btn-sm boss-only" onclick="productOpen()"><span data-ui-en="🛍 Products" data-ui-zh="🛍 商品橱窗">🛍 商品橱窗</span></button><button class="btn-warning btn-sm" onclick="openExpenseModal()"><span data-ui-en="💸 Store expenses" data-ui-zh="💸 门店支出">💸 门店支出</span></button>
+<button class="btn-outline btn-sm" onclick="receiptSettings()"><span data-ui-en="Receipt settings" data-ui-zh="小票设置">小票设置</span></button><button class="btn-outline btn-sm boss-only" onclick="careOpen()"><span data-ui-en="CRM" data-ui-zh="客户关怀">客户关怀</span></button><button class="btn-outline btn-sm boss-only" onclick="brandOpen()"><span data-ui-en="Store profile" data-ui-zh="门店品牌">门店品牌</span></button><button class="btn-outline btn-sm" onclick="giftStats()"><span data-ui-en="🎁 Gift card sales &amp; management" data-ui-zh="🎁 礼卡销售与管理">🎁 礼卡销售与管理</span></button><button class="btn-outline btn-sm boss-only" onclick="openPaymentSettings()"><span data-ui-en="💳 Payments" data-ui-zh="💳 支付设置">💳 支付设置</span></button>
+<button class="btn-outline btn-sm" onclick="openCardCouponModal()"><span data-ui-en="🎁 Gift card &amp; coupon settings" data-ui-zh="🎁 礼卡/优惠券设置">🎁 礼卡/优惠券设置</span></button>
+<button class="btn-outline btn-sm" id="soundToggleBtn" onclick="toggleSound()"><span data-ui-en="🔔 Sound: On" data-ui-zh="🔔 铃声:开">🔔 铃声:开</span></button>
+<button class="btn-outline btn-sm" onclick="playBell()"><span data-ui-en="🔊 Test sound" data-ui-zh="🔊 试听">🔊 试听</span></button>
+<button class="btn-outline btn-sm" id="touchBtn" onclick="toggleTouch()"><span data-ui-en="👆 Touch mode" data-ui-zh="👆 触控">👆 触控</span></button>
+<select id="scaleSelect" onchange="changeScale(this.value)">
+<option data-ui-en="Standard text" data-ui-zh="标准字号" value="">标准字号</option>
+<option data-ui-en="Large text" data-ui-zh="大字号" value="scale-lg">大字号</option>
+<option data-ui-en="Extra large text" data-ui-zh="超大字号" value="scale-xl">超大字号</option>
+</select>
+<button class="btn-outline btn-sm" onclick="toggleTheme()"><span data-ui-en="🌿 Eye comfort" data-ui-zh="🌿 护眼">🌿 护眼</span></button>
+<button class="btn-purple btn-sm boss-only" onclick="openPayslipModal()"><span data-ui-en="🖨️ Payslips" data-ui-zh="🖨️ 工资条">🖨️ 工资条</span></button>
+<button class="btn-success btn-sm boss-only" onclick="exportCSV()"><span data-ui-en="📊 Export CSV" data-ui-zh="📊 导出CSV">📊 导出CSV</span></button>
+<button class="btn-outline btn-sm boss-only" onclick="exportJSON()"><span data-ui-en="💾 Export backup" data-ui-zh="💾 导出备份">💾 导出备份</span></button>
+<button class="btn-outline btn-sm boss-only" onclick="document.getElementById('importFile').click()"><span data-ui-en="📂 Restore backup" data-ui-zh="📂 导入恢复">📂 导入恢复</span></button>
+<input accept=".json" id="importFile" onchange="importJSON(event)" style="display:none" type="file"/>
+<button class="btn-outline btn-sm boss-only" onclick="openAuditModal()"><span data-ui-en="📜 Audit log" data-ui-zh="📜 审计日志">📜 审计日志</span></button>
+<button class="btn-danger btn-sm boss-only" onclick="openResetModal()"><span data-ui-en="🗑️ Reset" data-ui-zh="🗑️ 清空">🗑️ 清空</span></button>
+</div>
+</div>
+<!-- 记账日期与当前技师快捷切换 -->
+<div class="card" id="dispatchPanel">
+<div class="inline-inputs" style="justify-content:space-between;">
+<div class="inline-inputs">
+<strong data-i18n="entryDate">📅 记账日期：</strong>
+<input id="entryDate" onchange="renderAll()" type="date"/>
+<strong data-i18n="curTech" style="margin-left:8px;">👤 当前技师：</strong>
+<div class="staff-pills" id="quickStaffBar"></div><button onclick="openDispatch()"><span data-ui-en="Set today's dispatch order" data-ui-zh="设置今日排工">设置今日排工</span></button><div id="dispatchNext" style="color:#166534;font-weight:700"></div>
+<button class="btn-outline btn-sm" onclick="v4Payroll()"><span data-ui-en="Payroll" data-ui-zh="工资发放">工资发放</span></button><button class="btn-outline btn-sm" id="viewCurStaffBtn" onclick="openStaffDetailModal(state.selectedStaffId)"><span data-ui-en="📋 View therapist details" data-ui-zh="📋 查看该技师详情">📋 查看该技师详情</span></button>
+</div>
+<div class="inline-inputs">
+<button class="btn-outline btn-sm" onclick="openAppointmentModal('day')"><span data-ui-en="📅 Today's appointments (" data-ui-zh="📅 今日预约 (">📅 今日预约 (</span><span id="todayApptBadge">0</span>)</button>
+</div>
+</div>
+<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px"><div class="inline-inputs"><strong class="dispatch-heading"><span data-ui-en="Live dispatch board" data-ui-zh="实时排工看板">实时排工看板</span></strong><button class="btn-purple" id="groupStartBtn" onclick="v4Group()"><span data-ui-en="Group start" data-ui-zh="合并开单">合并开单</span></button><button onclick="resetDispatch()"><span data-ui-en="Reset today's dispatch" data-ui-zh="重置今日排工">重置今日排工</span></button><button onclick="clearDispatchOverride()"><span data-ui-en="Restore automatic assignment" data-ui-zh="恢复自动推荐">恢复自动推荐</span></button></div><p style="color:var(--muted)"><span data-ui-en="Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count." data-ui-zh="首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。">首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。</span></p><div style="overflow:auto"><table class="dispatch-table"><thead><tr><th><span data-ui-en="Select" data-ui-zh="选择">选择</span></th><th><span data-ui-en="Therapist" data-ui-zh="技师">技师</span></th><th><span data-ui-en="Today's services" data-ui-zh="今日单数">今日单数</span></th><th><span data-ui-en="Queue position" data-ui-zh="排工顺位">排工顺位</span></th><th><span data-ui-en="Status" data-ui-zh="当前状态">当前状态</span></th><th><span data-ui-en="Effective shift / Reason" data-ui-zh="生效班表 / 原因">生效班表 / 原因</span></th><th><span data-ui-en="Idle time" data-ui-zh="空闲时间">空闲时间</span></th><th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th></tr></thead><tbody id="dispatchBoard"></tbody></table></div></div>
+</div>
+<!-- 录入订单 -->
+<div class="card non-therapist" id="orderEntryPanel">
+<div class="card-title">
+<span data-i18n="orderEntryTitle">📋 录入订单（点项目结账 / 点时间开钟）</span>
+<div class="inline-inputs">
+<button class="btn-purple btn-sm" onclick="openMemberModal()"><span data-ui-en="👑 Membership / Top up / Lookup" data-ui-zh="👑 办卡/充值/查会员">👑 办卡/充值/查会员</span></button>
+<span class="tag tag-green" id="selectedStaffBadge"><span data-ui-en="No therapist selected" data-ui-zh="未选技师">未选技师</span></span>
+</div>
+</div>
+<div hidden="" id="groupOrderEntry"></div><div class="service-grid" id="serviceGrid"></div>
+</div>
+<div class="card" id="resourcePanel"><details open=""><summary style="font-size:20px;font-weight:800;cursor:pointer"><span data-ui-en="Resources" data-ui-zh="实时房间与设备看板">实时房间与设备看板</span></summary><div id="resourceBoard" style="margin-top:12px"></div></details></div>
 <!-- 服务计时看板 -->
-    <div class="card non-therapist">
-      <div class="card-title">
-        <span data-i18n="timerBoardTitle">⏱️ 服务计时看板（支持任意分钟加钟 & 任意加钱 & 多选合并结账）</span>
-        <button class="btn-outline btn-sm boss-only" onclick="changeTimerCancelPin()">🔑 设置/修改结束与取消密码</button>
-        <span class="tag tag-blue" id="activeTimerCount">0 进行中</span>
-      </div>
-      <div class="merge-bar">
-        <div class="inline-inputs">
-          <button class="btn-outline btn-sm" onclick="toggleSelectAllTimers(true)">☑️ 全选待结</button>
-          <button class="btn-outline btn-sm" onclick="toggleSelectAllTimers(false)">取消全选</button>
-          <span id="mergeSummary">已选 0 项 · 合计 $0.00</span>
-        </div>
-        <button class="btn-purple btn-sm" id="mergeCheckoutBtn" onclick="openMergedCheckout()" disabled>🧾 合并结账 (已选 0 项)</button>
-      </div>
-      <div class="timer-grid" id="timerGrid"></div>
-    </div>
-
-    <div class="card"><button onclick="squareTransactions()">交易记录 / Transactions</button> <button onclick="squareDiagnostics()">Square 连接诊断 / Diagnostics</button><pre id="sqGlobalTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto" aria-live="polite"></pre><div id="paymentNotice" hidden><strong id="paymentNoticeText"></strong> <button onclick="squareRecover()">查询并恢复</button> <button onclick="squareCancel()">取消支付</button></div></div>
-    <!-- 小费与服务费/礼卡录入 -->
-    <div class="grid-2 non-therapist">
-      <div class="card">
-        <div class="card-title">
-          <span data-i18n="tipEntryTitle">💵 小费录入（卡 / Venmo / 现金）</span>
-          <span class="tag tag-blue" id="tipStaffBadge">未选技师</span>
-        </div>
-        <div class="inline-inputs" style="margin-bottom:8px;">
-          <button class="btn-primary btn-sm tip-type-btn" data-type="银行卡小费" onclick="setTipType('银行卡小费')">💳 银行卡小费</button>
-          <button class="btn-outline btn-sm tip-type-btn" data-type="Venmo小费" onclick="setTipType('Venmo小费')">📱 Venmo小费</button>
-          <button class="btn-outline btn-sm tip-type-btn" data-type="现金小费" onclick="setTipType('现金小费')">💵 现金小费</button>
-          <input type="number" id="tipAmount" step="0.01" placeholder="金额 ($)" style="width:105px;" />
-          <input type="text" id="tipNote" placeholder="备注（可选）" style="flex:1; min-width:100px;" />
-          <button class="btn-success btn-sm" onclick="addTip()">+ 添加小费</button>
-        </div>
-        <div class="inline-inputs">
-          <span style="font-size:0.85em; color:var(--muted);">快捷预设：</span>
-          <div id="quickTipButtons" class="inline-inputs"></div>
-          <input type="number" id="newQuickTip" step="0.01" placeholder="预设$" style="width:85px;" />
-          <button class="btn-outline btn-sm" onclick="addQuickTip()">+ 设为快捷</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span data-i18n="sfEntryTitle">🛎️ 每日收入 - 服务费 / 礼卡 / 优惠券销售</span>
-          <button class="btn-warning btn-sm" onclick="openExpenseModal()">💸 录入支出项</button>
-        </div>
-        <div class="inline-inputs" style="margin-bottom:8px;">
-          <select id="sfCategory">
-            <option value="服务费">🛎️ 服务费</option>
-            <option value="销售礼卡">🎁 销售礼卡</option>
-            <option value="销售优惠券">🎟️ 销售优惠券</option>
-          </select>
-          <button class="btn-outline btn-sm sf-pay-btn" data-pay="现金" onclick="setSfPay('现金')">💵 现金</button>
-          <button class="btn-primary btn-sm sf-pay-btn" data-pay="银行卡" onclick="setSfPay('银行卡')">💳 银行卡</button>
-          <button class="btn-outline btn-sm sf-pay-btn" data-pay="Venmo" onclick="setSfPay('Venmo')">📱 Venmo</button>
-          <input type="number" id="sfAmount" step="0.01" placeholder="金额 ($)" style="width:105px;" />
-          <input type="text" id="sfNote" placeholder="备注" style="flex:1; min-width:100px;" />
-          <button class="btn-success btn-sm" onclick="addServiceFee()">+ 入账</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 营收、项目统计与门店净利润统计看板 (第5、6、7项) -->
-    <div class="card">
-      <div class="card-title">
-        <span>📈 营收、项目与门店净利润看板（点击卡片查看分项明细）</span>
-        <div class="inline-inputs">
-          <button class="btn-primary btn-sm period-btn" data-p="day" onclick="setPeriod('day')">按日</button>
-          <button class="btn-outline btn-sm period-btn" data-p="month" onclick="setPeriod('month')">按月</button>
-          <button class="btn-outline btn-sm period-btn" data-p="year" onclick="setPeriod('year')">按年</button>
-          <button class="btn-outline btn-sm period-btn" data-p="range" onclick="setPeriod('range')">任意时间段</button>
-          <input type="date" id="statDate" onchange="renderAll()" />
-          <input type="date" id="statStart" onchange="renderAll()" style="display:none;" />
-          <input type="date" id="statEnd" onchange="renderAll()" style="display:none;" />
-        </div>
-      </div>
-      <div class="stat-grid" id="statSummaryGrid"></div>
-    </div>
-
-    <!-- 技师业绩与实发汇总 -->
-    <div class="card">
-      <div class="card-title">
-        <span>👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）</span>
-        <button class="btn-outline btn-sm" onclick="clearStaffFilter()">显示全部技师</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>技师姓名</th>
-              <th>职级</th>
-              <th>当前状态</th>
-              <th>单数</th>
-              <th>工时</th>
-              <th>项目营业额</th>
-              <th>底薪</th>
-              <th>项目提成</th>
-              <th>银行卡小费</th>
-              <th>Venmo小费</th>
-              <th>现金小费</th>
-              <th>税费扣除</th>
-              <th>实发总计</th>
-            </tr>
-          </thead>
-          <tbody id="staffSummaryBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 明细区域 -->
-    <div class="grid-2" id="detailSection">
-      <div class="card">
-        <div class="card-title">
-          <span>🧾 项目提成明细 <span class="tag tag-blue" id="filterTag">全部技师</span></span>
-          <span class="tag" id="orderCountTag">0 笔</span>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>当前技师</th>
-                <th>项目名称</th>
-                <th>实收</th>
-                <th>收款方式</th>
-                <th>提成</th>
-                <th>日期</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="orderDetailBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>💰 小费、入账与支出明细</span>
-          <span class="tag tag-green" id="tipTotalTag">卡$0 | V$0 | 现$0</span>
-        </div>
-        <div style="overflow-x:auto; margin-bottom:12px;">
-          <table>
-            <thead>
-              <tr>
-                <th>当前技师</th>
-                <th>小费类型</th>
-                <th>金额</th>
-                <th>日期/备注</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="tipDetailBody"></tbody>
-          </table>
-        </div>
-        <div class="card-title">
-          <span>🛎️ 服务费、会员费、礼卡入账 & 💸 门店支出明细</span>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>类型/渠道</th>
-                <th>金额</th>
-                <th>日期/备注</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="sfDetailBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- 员工与项目管理（仅店长可见） -->
-    <div class="grid-2 boss-only">
-      <div class="card">
-        <div class="card-title">
-          <span>👥 员工管理 / Employees</span><button class="btn-primary" onclick="employeeNew()">＋ 添加员工 / Add</button>
-        </div>
-        <div id="employeeStats" style="margin:12px 0"></div>
-        <div class="inline-inputs"><input id="employeeSearch" placeholder="搜索姓名或电话 / Search" oninput="employeeRender()"><select id="employeeFilter" onchange="employeeRender()"><option value="active">在职 / Active</option><option value="archived">离职 / Archived</option><option value="all">全部 / All</option></select></div>
-        <div style="overflow-x:auto"><table><thead><tr><th>员工 / Employee</th><th>今日班次 / Shift</th><th>账号 / Account</th><th>操作 / Actions</th></tr></thead><tbody id="empTableBody"></tbody></table></div>
-        <details style="margin-top:12px"><summary>员工账号管理 / Staff accounts</summary><p>门店代码：<strong class="active-store-code"></strong></p><button onclick="syncStaffAccounts()">同步账号 / Sync</button><div id="staffAccountList"></div></details>
-        <div id="employeeEditor" hidden style="margin-top:16px;border:1px solid #cbd5e1;border-radius:12px;padding:16px">
-          <div class="card-title"><span id="employeeEditorTitle">员工资料 / Profile</span><button onclick="employeeClose()">关闭 / Close</button></div>
-          <input type="hidden" id="editEmpId"><h4>基本资料 / Profile</h4>
-          <div class="inline-inputs"><label>姓名 *<input id="empName" maxlength="100"></label><label>性别 / Gender *<select id="empGender"><option value="">请选择 / Select</option><option value="female">女 / Female</option><option value="male">男 / Male</option></select></label><label>职位 / Job<input id="empRole" value="按摩师"></label><label>手机 / Phone<input id="empPhone" type="tel"></label><label>入职 / Hire date<input id="empHire" type="date"></label><label><input id="empService" type="checkbox" checked> 可提供服务 / Service provider</label></div>
-          <details><summary>薪资设置 / Compensation</summary><div class="inline-inputs"><label>底薪<input id="empBase" type="number" step="0.01" min="0"></label><label>扣除费用<input id="empTax" type="number" step="0.01" min="0"></label></div></details>
-          <details><summary>私人档案 / Private profile</summary><button id="unlockSensitiveBtn" onclick="toggleSensitiveStaffLock()">验证身份 / Verify identity</button><div id="sensitiveInputRow" style="display:none" class="inline-inputs"><label>地址<input id="empAddress"></label><input type="hidden" id="empSSN"><label>紧急联系人<input id="empEmergency"></label></div></details>
-          <div id="employeeActions" class="inline-inputs"></div><p id="employeeSaveStatus" role="status"></p><button id="employeeSaveButton" class="btn-primary" onclick="saveEmployee()">保存员工 / Save employee</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>🛠️ 新增业务项目与提成/积分规则</span>
-        </div>
-        <input type="hidden" id="editSrvId" />
-        <div class="inline-inputs" style="margin-bottom:10px;">
-          <input type="text" id="srvName" placeholder="项目名称 / Service name" style="width:100%;min-height:44px;font-size:16px;flex:1 0 100%;" />
-          <input type="number" id="srvPrice" step="0.01" placeholder="单价 ($)" style="width:90px;" />
-          <select id="srvCommType" onchange="updateCommLabel()">
-            <option value="fixed">固定提成 ($)</option>
-            <option value="percent">比例提成 (%)</option>
-          </select>
-          <input type="number" id="srvCommVal" step="0.01" placeholder="提成值" style="width:80px;" />
-          <input type="number" id="srvDuration" placeholder="时长(分)" style="width:80px;" />
-          <select id="srvPointsMode">
-            <option value="price">积分:按消费额</option>
-            <option value="fixed">积分:固定分值</option>
-            <option value="none">不加积分</option>
-          </select>
-          <input type="number" id="srvFixedPoints" placeholder="固定积分" style="width:85px;" />
-          <button class="btn-primary btn-sm" onclick="saveService()">+ 添加/保存</button>
-        </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>项目名称</th>
-                <th>单价</th>
-                <th>提成规则</th>
-                <th>时长</th>
-                <th>积分规则</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody id="srvTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-<div class="modal-backdrop" id="productModal"><div class="modal" style="max-width:1050px"><div class="card-title">🛍 商品橱窗 / Product Showcase <button onclick="productClose()">✕</button></div><p id="productStatus" role="status"></p><div class="inline-inputs"><input id="productSearch" placeholder="搜索名称、分类、SKU / Search" oninput="productRender()"><span id="productCount"></span><button onclick="productNew()">+ 新商品 / New</button></div><form id="productForm" class="product-form"><label>名称 / Name<input name="name" required maxlength="120"></label><label>SKU<input name="sku" maxlength="80"></label><label>分类 / Category<input name="category" maxlength="80"></label><label>售价 / Price ($)<input name="price" type="number" min="0" max="1000000" step="0.01" required></label><label>库存 / Stock<input name="stock" type="number" min="0" max="1000000" step="1" required></label><label>图片网址 / HTTPS image URL<input name="image" type="url" maxlength="2000"></label><label>描述 / Description<textarea name="description" maxlength="1000"></textarea></label><label><span><input name="active" type="checkbox" checked> 上架 / Active</span></label><button id="productSaveButton" type="submit" class="btn-primary" disabled>保存至云端 / Save to cloud</button></form><div id="productList" class="product-grid"></div></div></div>
-  <!-- 1. 技师详情弹窗 -->
-  <div class="modal-backdrop" id="staffDetailModal">
-    <div class="modal">
-      <div class="card-title">
-        <span id="staffDetailTitle">👩‍⚕️ 技师业绩与明细详情</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('staffDetailModal')">✕</button>
-      </div>
-      <div id="staffDetailContent"></div>
-    </div>
-  </div>
-
-  <!-- 4. 年费会员 & 充值卡 & 积分模态框 -->
-  <div class="modal-backdrop" id="memberModal">
-    <div class="modal" style="max-width:860px;">
-      <div class="card-title">
-        <span>👑 年费会员 & 充值卡 & 积分中心</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('memberModal')">✕</button>
-      </div>
-      <div class="member-highlight">
-        <div style="font-weight:700; margin-bottom:6px;">⚙️ 年费价格、优惠幅度与积分规则设置</div>
-        <div class="inline-inputs">
-          <label>单人年费($): <input type="number" id="cfgSinglePrice" style="width:75px;" /></label>
-          <label>单人优惠: <select id="cfgSingleDiscType"><option value="percent">百分比 (%)</option><option value="fixed">固定金额 ($)</option></select> <input min="0" step="0.01" type="number" id="cfgSingleDisc" style="width:70px;" /></label>
-          <label>双人年费($): <input type="number" id="cfgDoublePrice" style="width:75px;" /></label>
-          <label>双人优惠: <select id="cfgDoubleDiscType"><option value="percent">百分比 (%)</option><option value="fixed">固定金额 ($)</option></select> <input min="0" step="0.01" type="number" id="cfgDoubleDisc" style="width:70px;" /></label>
-          <label>每消费$1得积分: <input type="number" id="cfgPointsPerDollar" step="0.1" value="1" style="width:65px;" /></label>
-          <label><input type="checkbox" id="pointsEnabled" checked /> 启用积分</label><label>每 $1 兑换所需积分 <input type="number" id="pointsRate" min="1" value="100" style="width:85px" /></label><button onclick="editTier()">添加/修改会员等级</button><button class="btn-primary btn-sm" onclick="saveMemberConfig()">💾 保存规则</button>
-        </div>
-      </div>
-      <div class="card" style="padding:10px; margin-bottom:10px;">
-        <div style="font-weight:700; margin-bottom:6px;">➕ 开通新会员 / 年费办卡（自动生成可打印收据）</div>
-        <div class="inline-inputs">
-          <input type="text" id="memName" placeholder="会员姓名" style="width:115px;" />
-          <input type="email" id="memEmail" placeholder="邮箱" /><label>生日 <input type="date" id="memBirthday" /></label><input type="text" id="memPhone" placeholder="手机号/卡号" style="width:125px;" />
-          <select id="memTier">
-            <option value="single">单人年费会员</option>
-            <option value="double">双人年费会员</option>
-            <option value="prepaid">普通充值储值卡</option>
-          </select>
-          <select id="memDiscType" onchange="document.getElementById('memCustomDisc').disabled=this.value==='default';document.getElementById('memCustomDisc').placeholder=this.value==='fixed'?'减免金额 ($)':'优惠百分比 (%)'"><option value="default">使用默认优惠</option><option value="percent">百分比优惠 (%)</option><option value="fixed">固定金额优惠 ($)</option></select><input type="number" id="memCustomDisc" min="0" step="0.01" disabled placeholder="使用默认优惠" style="width:130px;" />
-          <input type="number" id="memInitBalance" step="0.01" placeholder="初始充值($)" style="width:110px;" />
-          <select id="memPayMethod">
-            <option value="银行卡">💳 银行卡</option>
-            <option value="现金">💵 现金</option>
-            <option value="Venmo">📱 Venmo</option>
-          </select>
-          <div id="contractSign" style="width:100%"></div><button class="btn-success btn-sm" id="memberEnrollSubmit" onclick="createMember()">✅ 立即办卡并打印收据</button>
-        </div>
-      </div>
-      <div class="inline-inputs" style="margin-bottom:8px;">
-        <input type="text" id="memberSearchInput" placeholder="搜索会员姓名或手机号..." oninput="renderMembers()" style="flex:1;" />
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>会员姓名</th>
-              <th>卡号/手机</th>
-              <th>类型</th>
-              <th>到期日期</th><th>优惠幅度</th>
-              <th>充值卡余额</th>
-              <th>当前积分</th>
-              <th>操作（充值 / 扣小费 / 调优惠）</th>
-            </tr>
-          </thead>
-          <tbody id="memberTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. 门店总营收分项明细弹窗 -->
-  <div class="modal-backdrop" id="revenueBreakdownModal">
-    <div class="modal">
-      <div class="card-title">
-        <span>💰 门店总营收分项统计（当前筛选周期）</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('revenueBreakdownModal')">✕</button>
-      </div>
-      <div id="revenueBreakdownBody"></div>
-    </div>
-  </div>
-
-  <!-- 5. 礼卡与优惠券收入计入设置弹窗 -->
-  <div class="modal-backdrop" id="cardCouponModal">
-    <div class="modal">
-      <div class="card-title">
-        <span>🎁 礼卡与优惠券营收计入设置</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('cardCouponModal')">✕</button>
-      </div>
-      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
-        <label><input type="checkbox" id="cfgCountGiftCardSale" /> 🎁 <strong>销售礼卡</strong> 计入门店总营收</label>
-        <label><input type="checkbox" id="cfgCountGiftCardUse" /> 🛍️ <strong>使用礼卡消费</strong> 计入门店总营收</label>
-        <label><input type="checkbox" id="cfgCountCouponSale" /> 🎟️ <strong>销售优惠券</strong> 计入门店总营收</label>
-        <label><input type="checkbox" id="cfgCountCouponUse" /> 🏷️ <strong>使用优惠券消费</strong> 计入门店总营收</label>
-      </div>
-      <button class="btn-primary btn-sm" onclick="saveRevenueRuleConfig()">💾 保存设置</button>
-    </div>
-  </div>
-
-  <!-- 6. 项目统计明细弹窗 -->
-  <div class="modal-backdrop" id="projectStatsModal">
-    <div class="modal">
-      <div class="card-title">
-        <span>📊 项目统计明细（各项目成交数量与营收）</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('projectStatsModal')">✕</button>
-      </div>
-      <div id="projectStatsBody"></div>
-    </div>
-  </div>
-
-  <!-- 7. 门店净利润明细弹窗 -->
-  <div class="modal-backdrop" id="netProfitModal">
-    <div class="modal">
-      <div class="card-title">
-        <span>🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('netProfitModal')">✕</button>
-      </div>
-      <div id="netProfitBody"></div>
-    </div>
-  </div>
-
-  <!-- 8. 任意支出录入弹窗 -->
-  <div class="modal-backdrop" id="expenseModal">
-    <div class="modal">
-      <div class="card-title">
-        <span>💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('expenseModal')">✕</button>
-      </div>
-      <div class="inline-inputs" style="margin-bottom:12px;">
-        <input type="text" id="expCategoryInput" list="expCategoryPresets" placeholder="支出项目名称（可自定义）" style="width:185px;" />
-        <datalist id="expCategoryPresets">
-          <option value="水电燃气费"></option>
-          <option value="门店购物/耗材精油"></option>
-          <option value="房租物业费"></option>
-          <option value="洗衣/布草费"></option>
-          <option value="广告推广费"></option>
-          <option value="设备维修费"></option>
-        </datalist>
-        <input type="number" id="expAmountInput" step="0.01" placeholder="支出金额 ($)" style="width:120px;" />
-        <select id="expPayMethod">
-          <option value="银行卡">💳 银行卡</option>
-          <option value="现金">💵 现金</option>
-          <option value="Venmo">📱 Venmo</option>
-        </select>
-        <input type="text" id="expNoteInput" placeholder="备注说明" style="flex:1; min-width:120px;" />
-        <button class="btn-danger btn-sm" onclick="addExpense()">+ 记录支出</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>日期</th><th>支出项目</th><th>金额</th><th>支付方式</th><th>备注</th><th>操作</th></tr></thead>
-          <tbody id="expenseTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- 9. 预约排班弹窗 -->
-<div class="modal-backdrop" id="appointmentModal"><div class="modal ap-modal"><div class="card-title"><span>预约中心 / Appointments</span><button onclick="closeModal('appointmentModal')">返回收银 / POS ✕</button></div><div class="ap-toolbar"><button onclick="apMode('resources')">设备日历</button><button onclick="resSettings()">设备设置</button><button onclick="resManualCurrent()">为当前编辑预约指定设备</button><button onclick="apMove(-1)">‹</button><button onclick="apToday()">今天 / Today</button><button onclick="apMove(1)">›</button><input type="date" id="apDay" onchange="apSetDate(this.value)"><strong id="apHeading"></strong><button onclick="apMode('month')">月历 / Month</button><button onclick="apMode('day')">日历 / Day</button><button class="btn-primary" onclick="apEdit()">＋ 预约</button><button onclick="apSettings()">营业时间 / Hours</button></div><div id="apSettings" hidden></div><div id="apRoster"></div><div id="apCalendar"></div><div id="apEditor" hidden></div></div></div>
-  <!-- 11. 员工排班休息设置弹窗 -->
-  <div class="modal-backdrop" id="staffLeaveModal">
-    <div class="modal">
-      <div class="card-title">
-        <span id="staffLeaveTitle">🗓️ 员工排班休息设置</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('staffLeaveModal')">✕</button>
-      </div>
-      <input type="hidden" id="leaveEmpId" />
-      <div class="inline-inputs" style="margin-bottom:12px;">
-        <input type="date" id="leaveDate" />
-        <input type="time" id="leaveStart" value="09:00" />
-        <span>至</span>
-        <input type="time" id="leaveEnd" value="21:00" />
-        <input type="text" id="leaveReason" placeholder="休息原因（如轮休/请假）" style="flex:1;" />
-        <button class="btn-primary btn-sm" onclick="addStaffLeave()">+ 添加休息排班</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>休息日期</th><th>时间段</th><th>原因</th><th>操作</th></tr></thead>
-          <tbody id="staffLeaveTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-<div class="modal-backdrop" id="serviceHistoryModal"><div class="modal" style="max-width:1400px;width:98%;padding:22px"><div class="card-title"><span style="font-size:1.3em">📋 服务历史 / Service History</span><button onclick="closeModal('serviceHistoryModal')">✕</button></div><div class="inline-inputs" style="margin-bottom:14px"><label>开始 / From <input type="date" id="histFrom" onchange="renderServiceHistory()"></label><label>结束 / To <input type="date" id="histTo" onchange="renderServiceHistory()"></label><button onclick="historyToday()">今日 / Today</button><button onclick="historyAll()">全部 / All</button><select id="histStaff" aria-label="选择技师 / Select staff" onchange="renderServiceHistory()" style="flex:1;min-width:180px"><option value="">全部技师 / All staff</option></select><select id="histPay" onchange="renderServiceHistory()"><option value="">全部付款方式 / All payments</option><option>现金</option><option>银行卡</option><option>Venmo</option><option>会员充值卡</option><option>礼品卡</option><option>优惠券</option></select></div><div id="histSummary" class="stat-grid"></div><div style="overflow:auto"><table style="font-size:16px;white-space:nowrap"><thead><tr><th>记账日期 / Date</th><th>技师 / Staff</th><th>项目 / Service</th><th>上钟 / Start</th><th>下钟 / End</th><th>结账 / Paid at</th><th>分钟 / Min</th><th>付款方式 / Payment</th><th>会员 / Member</th><th>金额 / Amount</th></tr></thead><tbody id="histRows"></tbody></table></div><p class="co-muted">时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。</p></div></div>
-  <!-- 10. 结账模态框（含合并结账、会员卡扣款、拆分结账、打印收据） -->
-  <div class="modal-backdrop" id="checkoutModal">
-    <div class="modal">
-      <div class="card-title">
-        <span>收款结账 / Checkout</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('checkoutModal')">✕</button>
-      </div>
-      <div id="checkoutItemsList" style="margin-bottom:10px;"></div><div class="split-box"><button onclick="addPurchaseGift()" class="btn-purple">＋购买礼卡 / Add gift card</button> <button class="btn-purple" onclick="checkoutEnroll()">＋购买年会员 / Add annual membership</button><div id="checkoutEnrollment"></div><div id="purchaseGiftRows"></div></div>
-
-      <div class="member-highlight">
-        <label for="checkoutMemberSearch" style="font-weight:700">👑 关联会员（可选） / Member</label>
-        <div class="inline-inputs" style="margin-top:8px">
-          <input id="checkoutMemberSearch" type="search" autocomplete="off" placeholder="搜索手机号、姓名、Email 或卡号" style="flex:1;min-width:0;min-height:42px" oninput="searchCheckoutMembers()" />
-          <button type="button" onclick="clearCheckoutMember()">取消关联</button>
-        </div>
-        <select id="checkoutMemberSelect" hidden aria-hidden="true"></select>
-        <div id="checkoutMemberResults" style="display:grid;gap:6px;max-height:220px;overflow:auto;margin-top:8px" aria-label="会员搜索结果"></div>
-        <div id="checkoutMemberHint" style="font-size:0.86em; color:#166534; margin-top:4px;"></div>
-      </div>
-
-<strong>选择支付方式 / Payment Method</strong><div class="pay-grid"><button class="pay-btn" data-method="现金"  onclick="selectCheckoutMethod('现金')" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>现金</button><button class="pay-btn" data-method="银行卡"  onclick="selectCheckoutMethod('银行卡')" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>银行卡</button><button class="pay-btn" data-method="Venmo"  onclick="selectCheckoutMethod('Venmo')" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Venmo</button><button class="pay-btn" data-method="会员充值卡" id="payMemberCardBtn" onclick="selectCheckoutMethod('会员充值卡')" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 12h6"/></svg>会员充值卡</button><button class="pay-btn" data-method="礼品卡"  onclick="selectCheckoutMethod('礼品卡')" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="13" rx="1"/><path d="M2 8h20M12 8v13M12 8C3 8 5 0 12 8C19 0 21 8 12 8"/></svg>礼品卡</button><button class="pay-btn" data-method="优惠券"  onclick="selectCheckoutMethod('优惠券')" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v12"/></svg>优惠券</button></div><div class="split-box"><strong>添加小费（任意支付方式）</strong><div id="checkoutTips"></div><label>小费支付方式 <select id="coTipMethod" onchange="updateCheckoutTotalDisplay()"><option value="现金">现金</option><option value="银行卡">银行卡</option><option value="Venmo">Venmo</option><option value="会员充值卡">会员充值卡</option><option value="礼品卡">礼品卡</option><option value="优惠券">优惠券</option></select></label></div><div class="split-box" id="giftCheckoutPanel" hidden><strong>礼卡查询 / Gift Card Lookup</strong><div class="inline-inputs"><input id="giftLookup" placeholder="输入或扫描礼卡编号" oninput="giftLookupChanged()" onkeydown="if(event.key==='Enter'){event.preventDefault();giftLookupChanged()}"><button onclick="giftLookupChanged()">查询</button></div><div id="giftLookupResult" aria-live="polite"></div><label>礼卡扣款金额 <input id="giftDebitInput" type="number" min="0.01" step="0.01" oninput="clearCheckoutConfirmation();renderCheckoutSummary()"></label><label id="giftRemainderRow" hidden>差额支付 <select id="giftRemainder" onchange="clearCheckoutConfirmation();renderCheckoutSummary()"><option>现金</option><option>银行卡</option><option>Venmo</option></select></label></div><div id="checkoutTotalInfo" class="co-summary"></div><p id="squareModeHint" class="co-muted"></p><button id="squareSetupCheckout" onclick="squareSetup()">Square 设置 / Setup</button> <button onclick="squareRecover()">核对未完成 Square 支付</button><button id="coNext" class="btn-primary co-next" onclick="beginSelectedCheckout()">下一步：确认收款</button>
-      <!-- 第10项：拆分结账 -->
-      <div class="split-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <strong>🔀 方式二：拆分结账（多种支付方式组合收款）</strong>
-          <button class="btn-outline btn-sm" onclick="addSplitRow()">+ 增加一笔支付</button>
-        </div>
-        <div id="splitRowsContainer"></div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-          <span id="splitRemainHint" style="font-size:0.88em; font-weight:700;"></span>
-          <button class="btn-success btn-sm" onclick="completeSplitCheckout()">下一步：确认拆分收款</button>
-        </div>
-      </div><div id="coConfirm" hidden><strong>确认收款 / Confirm Payment</strong><p id="squareStatus" aria-live="polite"></p><button type="button" onclick="squareDiagnostics()">连接诊断 / Diagnostics</button><pre id="sqCheckoutTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto" aria-live="polite"></pre><button onclick="squareRecover()">Square 状态 / Status</button> <button onclick="squareCancel()">取消 Square 请求 / Cancel</button><div id="coConfirmDetails" class="co-summary"></div><div class="inline-inputs"><button class="btn-outline" onclick="clearCheckoutConfirmation()">返回修改</button><button class="btn-primary" id="coCommitPayment" onclick="commitCheckoutConfirmation()">确认收款并入账</button></div></div>
-    </div>
-  </div>
-
-  <!-- 12. 通用打印收据模态框 -->
-  <div class="modal-backdrop" id="receiptModal">
-    <div class="modal" style="max-width:440px;">
-      <div class="card-title">
-        <span>🧾 消费与充值收据预览</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('receiptModal')">✕</button>
-      </div>
-      <div id="receiptPrintArea" class="receipt-paper"></div>
-      <div class="inline-inputs" style="justify-content:center; margin-top:14px;">
-        <button class="btn-primary" onclick="window.print()">🖨️ 立即打印收据</button>
-        <button class="btn-outline" onclick="closeModal('receiptModal')">关闭</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 审计日志模态框 -->
-  <div class="modal-backdrop" id="auditModal">
-    <div class="modal">
-      <div class="card-title">
-        <span>📜 敏感操作审计日志 (Audit Log)</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('auditModal')">✕</button>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>操作时间</th><th>操作角色</th><th>操作类型</th><th>详细内容</th></tr></thead>
-          <tbody id="auditTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- 清空确认模态框 -->
-  <div class="modal-backdrop" id="resetModal">
-    <div class="modal">
-      <div class="card-title">
-        <span>⚠️ 二次确认：清空账本数据</span>
-        <button class="btn-outline btn-sm" onclick="closeModal('resetModal')">✕</button>
-      </div>
-      <p>请选择要重置的范围（操作将记入审计日志）：</p>
-      <div class="inline-inputs">
-        <button class="btn-warning btn-sm" onclick="resetData('timers')">🧹 清空所有未结账服务 / All unpaid</button>
-<button class="btn-warning btn-sm" onclick="resetData('running')">仅进行中 / Running</button>
-<button class="btn-warning btn-sm" onclick="resetData('unpaid')">仅待结账 / Awaiting payment</button>
-        
-      </div>
-    </div>
-  </div>
-
-<div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')">关闭</button></div><div id="extraBody"></div></div></div>
+<div class="card non-therapist">
+<div class="card-title">
+<span data-i18n="timerBoardTitle">⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）</span>
+<button class="btn-outline btn-sm boss-only" onclick="changeTimerCancelPin()"><span data-ui-en="🔑 Set/change end and cancellation PIN" data-ui-zh="🔑 设置/修改结束与取消密码">🔑 设置/修改结束与取消密码</span></button>
+<span class="tag tag-blue" id="activeTimerCount">0 进行中</span>
+</div>
+<div class="merge-bar">
+<div class="inline-inputs">
+<button class="btn-outline btn-sm" onclick="toggleSelectAllTimers(true)"><span data-ui-en="☑️ Select all unpaid" data-ui-zh="☑️ 全选待结">☑️ 全选待结</span></button>
+<button class="btn-outline btn-sm" onclick="toggleSelectAllTimers(false)"><span data-ui-en="Deselect all" data-ui-zh="取消全选">取消全选</span></button>
+<span id="mergeSummary">已选 0 项 · 合计 $0.00</span>
+</div>
+<button class="btn-purple btn-sm" disabled="" id="mergeCheckoutBtn" onclick="openMergedCheckout()">🧾 合并结账 (已选 0 项)</button>
+</div>
+<div class="timer-grid" id="timerGrid"></div>
+</div>
+<div class="card"><button onclick="squareTransactions()"><span data-ui-en="Transactions" data-ui-zh="交易记录">交易记录</span></button> <button onclick="squareDiagnostics()"><span data-ui-en="Diagnostics" data-ui-zh="Square 连接诊断">Square 连接诊断</span></button><pre aria-live="polite" id="sqGlobalTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto"></pre><div hidden="" id="paymentNotice"><strong id="paymentNoticeText"></strong> <button onclick="squareRecover()"><span data-ui-en="Check and recover" data-ui-zh="查询并恢复">查询并恢复</span></button> <button onclick="squareCancel()"><span data-ui-en="Cancel payment" data-ui-zh="取消支付">取消支付</span></button></div></div>
+<!-- 小费与服务费/礼卡录入 -->
+<div class="grid-2 non-therapist">
+<div class="card">
+<div class="card-title">
+<span data-i18n="tipEntryTitle">💵 小费录入（卡 / Venmo / 现金）</span>
+<span class="tag tag-blue" id="tipStaffBadge"><span data-ui-en="No therapist selected" data-ui-zh="未选技师">未选技师</span></span>
+</div>
+<div class="inline-inputs" style="margin-bottom:8px;">
+<button class="btn-primary btn-sm tip-type-btn" data-type="银行卡小费" onclick="setTipType('银行卡小费')"><span data-ui-en="💳 Card tips" data-ui-zh="💳 银行卡小费">💳 银行卡小费</span></button>
+<button class="btn-outline btn-sm tip-type-btn" data-type="Venmo小费" onclick="setTipType('Venmo小费')"><span data-ui-en="📱 Venmo tips" data-ui-zh="📱 Venmo小费">📱 Venmo小费</span></button>
+<button class="btn-outline btn-sm tip-type-btn" data-type="现金小费" onclick="setTipType('现金小费')"><span data-ui-en="💵 Cash tips" data-ui-zh="💵 现金小费">💵 现金小费</span></button>
+<input id="tipAmount" placeholder="金额 ($)" step="0.01" style="width:105px;" type="number"/>
+<input id="tipNote" placeholder="备注（可选）" style="flex:1; min-width:100px;" type="text"/>
+<button class="btn-success btn-sm" onclick="addTip()"><span data-ui-en="+ Add tip" data-ui-zh="+ 添加小费">+ 添加小费</span></button>
+</div>
+<div class="inline-inputs">
+<span style="font-size:0.85em; color:var(--muted);"><span data-ui-en="Quick presets:" data-ui-zh="快捷预设：">快捷预设：</span></span>
+<div class="inline-inputs" id="quickTipButtons"></div>
+<input id="newQuickTip" placeholder="预设$" step="0.01" style="width:85px;" type="number"/>
+<button class="btn-outline btn-sm" onclick="addQuickTip()"><span data-ui-en="+ Save preset" data-ui-zh="+ 设为快捷">+ 设为快捷</span></button>
+</div>
+</div>
+<div class="card">
+<div class="card-title">
+<span data-i18n="sfEntryTitle">🛎️ 每日收入 - 服务费 / 礼卡 / 优惠券销售</span>
+<button class="btn-warning btn-sm" onclick="openExpenseModal()"><span data-ui-en="💸 Add expense" data-ui-zh="💸 录入支出项">💸 录入支出项</span></button>
+</div>
+<div class="inline-inputs" style="margin-bottom:8px;">
+<select id="sfCategory">
+<option data-ui-en="🛎️ Service fee" data-ui-zh="🛎️ 服务费" value="服务费">🛎️ 服务费</option>
+<option data-ui-en="🎁 Sell gift card" data-ui-zh="🎁 销售礼卡" value="销售礼卡">🎁 销售礼卡</option>
+<option data-ui-en="🎟️ Sell coupon" data-ui-zh="🎟️ 销售优惠券" value="销售优惠券">🎟️ 销售优惠券</option>
+</select>
+<button class="btn-outline btn-sm sf-pay-btn" data-pay="现金" onclick="setSfPay('现金')"><span data-ui-en="💵 Cash" data-ui-zh="💵 现金">💵 现金</span></button>
+<button class="btn-primary btn-sm sf-pay-btn" data-pay="银行卡" onclick="setSfPay('银行卡')"><span data-ui-en="💳 Card" data-ui-zh="💳 银行卡">💳 银行卡</span></button>
+<button class="btn-outline btn-sm sf-pay-btn" data-pay="Venmo" onclick="setSfPay('Venmo')">📱 Venmo</button>
+<input id="sfAmount" placeholder="金额 ($)" step="0.01" style="width:105px;" type="number"/>
+<input id="sfNote" placeholder="备注" style="flex:1; min-width:100px;" type="text"/>
+<button class="btn-success btn-sm" onclick="addServiceFee()"><span data-ui-en="+ Record payment" data-ui-zh="+ 入账">+ 入账</span></button>
+</div>
+</div>
+</div>
+<!-- 营收、项目统计与门店净利润统计看板 (第5、6、7项) -->
+<div class="card">
+<div class="card-title">
+<span><span data-ui-en="📈 Revenue, services and net profit (click cards for details)" data-ui-zh="📈 营收、项目与门店净利润看板（点击卡片查看分项明细）">📈 营收、项目与门店净利润看板（点击卡片查看分项明细）</span></span>
+<div class="inline-inputs">
+<button class="btn-primary btn-sm period-btn" data-p="day" onclick="setPeriod('day')"><span data-ui-en="Daily" data-ui-zh="按日">按日</span></button>
+<button class="btn-outline btn-sm period-btn" data-p="month" onclick="setPeriod('month')"><span data-ui-en="Monthly" data-ui-zh="按月">按月</span></button>
+<button class="btn-outline btn-sm period-btn" data-p="year" onclick="setPeriod('year')"><span data-ui-en="Yearly" data-ui-zh="按年">按年</span></button>
+<button class="btn-outline btn-sm period-btn" data-p="range" onclick="setPeriod('range')"><span data-ui-en="Custom date range" data-ui-zh="任意时间段">任意时间段</span></button>
+<input id="statDate" onchange="renderAll()" type="date"/>
+<input id="statStart" onchange="renderAll()" style="display:none;" type="date"/>
+<input id="statEnd" onchange="renderAll()" style="display:none;" type="date">
+</input></div>
+</div>
+<div class="stat-grid" id="statSummaryGrid"></div>
+</div>
+<!-- 技师业绩与实发汇总 -->
+<div class="card">
+<div class="card-title">
+<span><span data-ui-en="👩‍⚕️ Therapist performance and net pay (click a name for details)" data-ui-zh="👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）">👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）</span></span>
+<button class="btn-outline btn-sm" onclick="clearStaffFilter()"><span data-ui-en="Show all therapists" data-ui-zh="显示全部技师">显示全部技师</span></button>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Therapist name" data-ui-zh="技师姓名">技师姓名</span></th>
+<th><span data-ui-en="Role" data-ui-zh="职级">职级</span></th>
+<th><span data-ui-en="Status" data-ui-zh="当前状态">当前状态</span></th>
+<th><span data-ui-en="Services" data-ui-zh="单数">单数</span></th>
+<th><span data-ui-en="Hours" data-ui-zh="工时">工时</span></th>
+<th><span data-ui-en="Service revenue" data-ui-zh="项目营业额">项目营业额</span></th>
+<th><span data-ui-en="Base pay" data-ui-zh="底薪">底薪</span></th>
+<th><span data-ui-en="Commission" data-ui-zh="项目提成">项目提成</span></th>
+<th><span data-ui-en="Card tips" data-ui-zh="银行卡小费">银行卡小费</span></th>
+<th><span data-ui-en="Venmo tips" data-ui-zh="Venmo小费">Venmo小费</span></th>
+<th><span data-ui-en="Cash tips" data-ui-zh="现金小费">现金小费</span></th>
+<th><span data-ui-en="Deductions" data-ui-zh="税费扣除">税费扣除</span></th>
+<th><span data-ui-en="Net pay" data-ui-zh="实发总计">实发总计</span></th>
+</tr>
+</thead>
+<tbody id="staffSummaryBody"></tbody>
+</table>
+</div>
+</div>
+<!-- 明细区域 -->
+<div class="grid-2" id="detailSection">
+<div class="card">
+<div class="card-title">
+<span><span data-ui-en="🧾 Commission details" data-ui-zh="🧾 项目提成明细">🧾 项目提成明细</span><span class="tag tag-blue" id="filterTag"><span data-ui-en="All therapists" data-ui-zh="全部技师">全部技师</span></span></span>
+<span class="tag" id="orderCountTag">0 笔</span>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Current therapist" data-ui-zh="当前技师">当前技师</span></th>
+<th><span data-ui-en="Service name" data-ui-zh="项目名称">项目名称</span></th>
+<th><span data-ui-en="Amount received" data-ui-zh="实收">实收</span></th>
+<th><span data-ui-en="Payment method" data-ui-zh="收款方式">收款方式</span></th>
+<th><span data-ui-en="Commission" data-ui-zh="提成">提成</span></th>
+<th><span data-ui-en="Date" data-ui-zh="日期">日期</span></th>
+<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
+</tr>
+</thead>
+<tbody id="orderDetailBody"></tbody>
+</table>
+</div>
+</div>
+<div class="card">
+<div class="card-title">
+<span><span data-ui-en="💰 Tips, payments and expenses" data-ui-zh="💰 小费、入账与支出明细">💰 小费、入账与支出明细</span></span>
+<span class="tag tag-green" id="tipTotalTag">卡$0 | V$0 | 现$0</span>
+</div>
+<div style="overflow-x:auto; margin-bottom:12px;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Current therapist" data-ui-zh="当前技师">当前技师</span></th>
+<th><span data-ui-en="Tip type" data-ui-zh="小费类型">小费类型</span></th>
+<th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th>
+<th><span data-ui-en="Date / Notes" data-ui-zh="日期/备注">日期/备注</span></th>
+<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
+</tr>
+</thead>
+<tbody id="tipDetailBody"></tbody>
+</table>
+</div>
+<div class="card-title">
+<span><span data-ui-en="🛎️ Fees, memberships, gift card revenue and expenses" data-ui-zh="🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细">🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细</span></span>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Type / Channel" data-ui-zh="类型/渠道">类型/渠道</span></th>
+<th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th>
+<th><span data-ui-en="Date / Notes" data-ui-zh="日期/备注">日期/备注</span></th>
+<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
+</tr>
+</thead>
+<tbody id="sfDetailBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- 员工与项目管理（仅店长可见） -->
+<div class="grid-2 boss-only">
+<div class="card">
+<div class="card-title">
+<span><span data-ui-en="👥 Employees" data-ui-zh="👥 员工管理">👥 员工管理</span></span><button class="btn-primary" onclick="employeeNew()"><span data-ui-en="＋ Add" data-ui-zh="＋ 添加员工">＋ 添加员工</span></button>
+</div>
+<div id="employeeStats" style="margin:12px 0"></div>
+<div class="inline-inputs"><input id="employeeSearch" oninput="employeeRender()" placeholder="搜索姓名或电话 / Search"/><select id="employeeFilter" onchange="employeeRender()"><option data-ui-en="Active" data-ui-zh="在职" value="active">在职 / Active</option><option data-ui-en="Archived" data-ui-zh="离职" value="archived">离职 / Archived</option><option data-ui-en="All" data-ui-zh="全部" value="all">全部 / All</option></select></div>
+<div style="overflow-x:auto"><table><thead><tr><th><span data-ui-en="Employee" data-ui-zh="员工">员工</span></th><th><span data-ui-en="Shift" data-ui-zh="今日班次">今日班次</span></th><th><span data-ui-en="Account" data-ui-zh="账号">账号</span></th><th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th></tr></thead><tbody id="empTableBody"></tbody></table></div>
+<details style="margin-top:12px"><summary><span data-ui-en="Staff accounts" data-ui-zh="员工账号管理">员工账号管理</span></summary><p><span data-ui-en="Store code:" data-ui-zh="门店代码：">门店代码：</span><strong class="active-store-code"></strong></p><button onclick="syncStaffAccounts()"><span data-ui-en="Sync" data-ui-zh="同步账号">同步账号</span></button><div id="staffAccountList"></div></details>
+<div hidden="" id="employeeEditor" style="margin-top:16px;border:1px solid #cbd5e1;border-radius:12px;padding:16px">
+<div class="card-title"><span id="employeeEditorTitle"><span data-ui-en="Profile" data-ui-zh="员工资料">员工资料</span></span><button onclick="employeeClose()"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div>
+<input id="editEmpId" type="hidden"/><h4><span data-ui-en="Profile" data-ui-zh="基本资料">基本资料</span></h4>
+<div class="inline-inputs"><label><span data-ui-en="Name *" data-ui-zh="姓名 *">姓名 *</span><input id="empName" maxlength="100"/></label><label><span data-ui-en="Gender *" data-ui-zh="性别">性别</span><select id="empGender"><option data-ui-en="Select" data-ui-zh="请选择" value="">请选择 / Select</option><option data-ui-en="Female" data-ui-zh="女" value="female">女 / Female</option><option data-ui-en="Male" data-ui-zh="男" value="male">男 / Male</option></select></label><label><span data-ui-en="Job" data-ui-zh="职位">职位</span><input id="empRole" value="按摩师"/></label><label><span data-ui-en="Phone" data-ui-zh="手机">手机</span><input id="empPhone" type="tel"/></label><label><span data-ui-en="Hire date" data-ui-zh="入职">入职</span><input id="empHire" type="date"/></label><label><input checked="" id="empService" type="checkbox"/><span data-ui-en="Service provider" data-ui-zh="可提供服务">可提供服务</span></label></div>
+<details><summary><span data-ui-en="Compensation" data-ui-zh="薪资设置">薪资设置</span></summary><div class="inline-inputs"><label><span data-ui-en="Base pay" data-ui-zh="底薪">底薪</span><input id="empBase" min="0" step="0.01" type="number"/></label><label><span data-ui-en="Deductions" data-ui-zh="扣除费用">扣除费用</span><input id="empTax" min="0" step="0.01" type="number"/></label></div></details>
+<details><summary><span data-ui-en="Private profile" data-ui-zh="私人档案">私人档案</span></summary><button id="unlockSensitiveBtn" onclick="toggleSensitiveStaffLock()"><span data-ui-en="Verify identity" data-ui-zh="验证身份">验证身份</span></button><div class="inline-inputs" id="sensitiveInputRow" style="display:none"><label><span data-ui-en="Address" data-ui-zh="地址">地址</span><input id="empAddress"/></label><input id="empSSN" type="hidden"/><label><span data-ui-en="Emergency contact" data-ui-zh="紧急联系人">紧急联系人</span><input id="empEmergency"/></label></div></details>
+<div class="inline-inputs" id="employeeActions"></div><p id="employeeSaveStatus" role="status"></p><button class="btn-primary" id="employeeSaveButton" onclick="saveEmployee()"><span data-ui-en="Save employee" data-ui-zh="保存员工">保存员工</span></button>
+</div>
+</div>
+<div class="card">
+<div class="card-title">
+<span><span data-ui-en="🛠️ Services, commission and points rules" data-ui-zh="🛠️ 新增业务项目与提成/积分规则">🛠️ 新增业务项目与提成/积分规则</span></span>
+</div>
+<input id="editSrvId" type="hidden"/>
+<div class="inline-inputs" style="margin-bottom:10px;">
+<input id="srvName" placeholder="项目名称 / Service name" style="width:100%;min-height:44px;font-size:16px;flex:1 0 100%;" type="text"/>
+<input id="srvPrice" placeholder="单价 ($)" step="0.01" style="width:90px;" type="number"/>
+<select id="srvCommType" onchange="updateCommLabel()">
+<option data-ui-en="Fixed commission ($)" data-ui-zh="固定提成 ($)" value="fixed">固定提成 ($)</option>
+<option data-ui-en="Percentage commission (%)" data-ui-zh="比例提成 (%)" value="percent">比例提成 (%)</option>
+</select>
+<input id="srvCommVal" placeholder="提成值" step="0.01" style="width:80px;" type="number"/>
+<input id="srvDuration" placeholder="时长(分)" style="width:80px;" type="number"/>
+<select id="srvPointsMode">
+<option data-ui-en="Points by spend" data-ui-zh="积分:按消费额" value="price">积分:按消费额</option>
+<option data-ui-en="Fixed points" data-ui-zh="积分:固定分值" value="fixed">积分:固定分值</option>
+<option data-ui-en="No points" data-ui-zh="不加积分" value="none">不加积分</option>
+</select>
+<input id="srvFixedPoints" placeholder="固定积分" style="width:85px;" type="number"/>
+<button class="btn-primary btn-sm" onclick="saveService()"><span data-ui-en="+ Add / Save" data-ui-zh="+ 添加/保存">+ 添加/保存</span></button>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Service name" data-ui-zh="项目名称">项目名称</span></th>
+<th><span data-ui-en="Price" data-ui-zh="单价">单价</span></th>
+<th><span data-ui-en="Commission rule" data-ui-zh="提成规则">提成规则</span></th>
+<th><span data-ui-en="Duration" data-ui-zh="时长">时长</span></th>
+<th><span data-ui-en="Points rule" data-ui-zh="积分规则">积分规则</span></th>
+<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
+</tr>
+</thead>
+<tbody id="srvTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="modal-backdrop" id="productModal"><div class="modal" style="max-width:1050px"><div class="card-title"><span data-ui-en="🛍 Product Showcase" data-ui-zh="🛍 商品橱窗">🛍 商品橱窗</span><button onclick="productClose()">✕</button></div><p id="productStatus" role="status"></p><div class="inline-inputs"><input id="productSearch" oninput="productRender()" placeholder="搜索名称、分类、SKU / Search"/><span id="productCount"></span><button onclick="productNew()"><span data-ui-en="+ New" data-ui-zh="+ 新商品">+ 新商品</span></button></div><form class="product-form" id="productForm"><label><span data-ui-en="Name" data-ui-zh="名称">名称</span><input maxlength="120" name="name" required=""/></label><label>SKU<input maxlength="80" name="sku"/></label><label><span data-ui-en="Category" data-ui-zh="分类">分类</span><input maxlength="80" name="category"/></label><label><span data-ui-en="Price ($)" data-ui-zh="售价">售价</span><input max="1000000" min="0" name="price" required="" step="0.01" type="number"/></label><label><span data-ui-en="Stock" data-ui-zh="库存">库存</span><input max="1000000" min="0" name="stock" required="" step="1" type="number"/></label><label><span data-ui-en="HTTPS image URL" data-ui-zh="图片网址">图片网址</span><input maxlength="2000" name="image" type="url"/></label><label><span data-ui-en="Description" data-ui-zh="描述">描述</span><textarea maxlength="1000" name="description"></textarea></label><label><span><input checked="" name="active" type="checkbox"/><span data-ui-en="Active" data-ui-zh="上架">上架</span></span></label><button class="btn-primary" disabled="" id="productSaveButton" type="submit"><span data-ui-en="Save to cloud" data-ui-zh="保存至云端">保存至云端</span></button></form><div class="product-grid" id="productList"></div></div></div>
+<!-- 1. 技师详情弹窗 -->
+<div class="modal-backdrop" id="staffDetailModal">
+<div class="modal">
+<div class="card-title">
+<span id="staffDetailTitle"><span data-ui-en="👩‍⚕️ Therapist performance details" data-ui-zh="👩‍⚕️ 技师业绩与明细详情">👩‍⚕️ 技师业绩与明细详情</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('staffDetailModal')">✕</button>
+</div>
+<div id="staffDetailContent"></div>
+</div>
+</div>
+<!-- 4. 年费会员 & 充值卡 & 积分模态框 -->
+<div class="modal-backdrop" id="memberModal">
+<div class="modal" style="max-width:860px;">
+<div class="card-title">
+<span><span data-ui-en="👑 Annual memberships, prepaid cards and rewards" data-ui-zh="👑 年费会员 &amp; 充值卡 &amp; 积分中心">👑 年费会员 &amp; 充值卡 &amp; 积分中心</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('memberModal')">✕</button>
+</div>
+<div class="member-highlight">
+<div style="font-weight:700; margin-bottom:6px;"><span data-ui-en="⚙️ Membership pricing, discounts and points rules" data-ui-zh="⚙️ 年费价格、优惠幅度与积分规则设置">⚙️ 年费价格、优惠幅度与积分规则设置</span></div>
+<div class="inline-inputs">
+<label><span data-ui-en="Individual annual fee ($):" data-ui-zh="单人年费($):">单人年费($):</span><input id="cfgSinglePrice" style="width:75px;" type="number"/></label>
+<label><span data-ui-en="Individual discount:" data-ui-zh="单人优惠:">单人优惠:</span><select id="cfgSingleDiscType"><option data-ui-en="Percentage (%)" data-ui-zh="百分比 (%)" value="percent">百分比 (%)</option><option data-ui-en="Fixed amount ($)" data-ui-zh="固定金额 ($)" value="fixed">固定金额 ($)</option></select> <input id="cfgSingleDisc" min="0" step="0.01" style="width:70px;" type="number"/></label>
+<label><span data-ui-en="Couple annual fee ($):" data-ui-zh="双人年费($):">双人年费($):</span><input id="cfgDoublePrice" style="width:75px;" type="number"/></label>
+<label><span data-ui-en="Couple discount:" data-ui-zh="双人优惠:">双人优惠:</span><select id="cfgDoubleDiscType"><option data-ui-en="Percentage (%)" data-ui-zh="百分比 (%)" value="percent">百分比 (%)</option><option data-ui-en="Fixed amount ($)" data-ui-zh="固定金额 ($)" value="fixed">固定金额 ($)</option></select> <input id="cfgDoubleDisc" min="0" step="0.01" style="width:70px;" type="number"/></label>
+<label><span data-ui-en="Points earned per $1:" data-ui-zh="每消费$1得积分:">每消费$1得积分:</span><input id="cfgPointsPerDollar" step="0.1" style="width:65px;" type="number" value="1"/></label>
+<label><input checked="" id="pointsEnabled" type="checkbox"/><span data-ui-en="Enable points" data-ui-zh="启用积分">启用积分</span></label><label><span data-ui-en="Points required to redeem $1" data-ui-zh="每 $1 兑换所需积分">每 $1 兑换所需积分</span><input id="pointsRate" min="1" style="width:85px" type="number" value="100"/></label><button onclick="editTier()"><span data-ui-en="Add/edit membership tier" data-ui-zh="添加/修改会员等级">添加/修改会员等级</span></button><button class="btn-primary btn-sm" onclick="saveMemberConfig()"><span data-ui-en="💾 Save rules" data-ui-zh="💾 保存规则">💾 保存规则</span></button>
+</div>
+</div>
+<div class="card" style="padding:10px; margin-bottom:10px;">
+<div style="font-weight:700; margin-bottom:6px;"><span data-ui-en="➕ Create membership (printable receipt)" data-ui-zh="➕ 开通新会员 / 年费办卡（自动生成可打印收据）">➕ 开通新会员 / 年费办卡（自动生成可打印收据）</span></div>
+<div class="inline-inputs">
+<input id="memName" placeholder="会员姓名" style="width:115px;" type="text"/>
+<input id="memEmail" placeholder="邮箱" type="email"/><label><span data-ui-en="Birthday" data-ui-zh="生日">生日</span><input id="memBirthday" type="date"/></label><input id="memPhone" placeholder="手机号/卡号" style="width:125px;" type="text"/>
+<select id="memTier">
+<option data-ui-en="Individual annual membership" data-ui-zh="单人年费会员" value="single">单人年费会员</option>
+<option data-ui-en="Couple annual membership" data-ui-zh="双人年费会员" value="double">双人年费会员</option>
+<option data-ui-en="Prepaid card" data-ui-zh="普通充值储值卡" value="prepaid">普通充值储值卡</option>
+</select>
+<select id="memDiscType" onchange="document.getElementById('memCustomDisc').disabled=this.value==='default';document.getElementById('memCustomDisc').placeholder=this.value==='fixed'?'减免金额 ($)':'优惠百分比 (%)'"><option data-ui-en="Use default discount" data-ui-zh="使用默认优惠" value="default">使用默认优惠</option><option data-ui-en="Percentage discount (%)" data-ui-zh="百分比优惠 (%)" value="percent">百分比优惠 (%)</option><option data-ui-en="Fixed discount ($)" data-ui-zh="固定金额优惠 ($)" value="fixed">固定金额优惠 ($)</option></select><input disabled="" id="memCustomDisc" min="0" placeholder="使用默认优惠" step="0.01" style="width:130px;" type="number"/>
+<input id="memInitBalance" placeholder="初始充值($)" step="0.01" style="width:110px;" type="number"/>
+<select id="memPayMethod">
+<option data-ui-en="💳 Card" data-ui-zh="💳 银行卡" value="银行卡">💳 银行卡</option>
+<option data-ui-en="💵 Cash" data-ui-zh="💵 现金" value="现金">💵 现金</option>
+<option value="Venmo">📱 Venmo</option>
+</select>
+<div id="contractSign" style="width:100%"></div><button class="btn-success btn-sm" id="memberEnrollSubmit" onclick="createMember()"><span data-ui-en="✅ Create membership and print receipt" data-ui-zh="✅ 立即办卡并打印收据">✅ 立即办卡并打印收据</span></button>
+</div>
+</div>
+<div class="inline-inputs" style="margin-bottom:8px;">
+<input id="memberSearchInput" oninput="renderMembers()" placeholder="搜索会员姓名或手机号..." style="flex:1;" type="text"/>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Member name" data-ui-zh="会员姓名">会员姓名</span></th>
+<th><span data-ui-en="Card number / Phone" data-ui-zh="卡号/手机">卡号/手机</span></th>
+<th><span data-ui-en="Type" data-ui-zh="类型">类型</span></th>
+<th><span data-ui-en="Expiration date" data-ui-zh="到期日期">到期日期</span></th><th><span data-ui-en="Discount" data-ui-zh="优惠幅度">优惠幅度</span></th>
+<th><span data-ui-en="Prepaid balance" data-ui-zh="充值卡余额">充值卡余额</span></th>
+<th><span data-ui-en="Points balance" data-ui-zh="当前积分">当前积分</span></th>
+<th><span data-ui-en="Actions (top up / deduct tip / adjust discount)" data-ui-zh="操作（充值 / 扣小费 / 调优惠）">操作（充值 / 扣小费 / 调优惠）</span></th>
+</tr>
+</thead>
+<tbody id="memberTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- 5. 门店总营收分项明细弹窗 -->
+<div class="modal-backdrop" id="revenueBreakdownModal">
+<div class="modal">
+<div class="card-title">
+<span><span data-ui-en="💰 Store revenue breakdown (selected period)" data-ui-zh="💰 门店总营收分项统计（当前筛选周期）">💰 门店总营收分项统计（当前筛选周期）</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('revenueBreakdownModal')">✕</button>
+</div>
+<div id="revenueBreakdownBody"></div>
+</div>
+</div>
+<!-- 5. 礼卡与优惠券收入计入设置弹窗 -->
+<div class="modal-backdrop" id="cardCouponModal">
+<div class="modal">
+<div class="card-title">
+<span><span data-ui-en="🎁 Gift card and coupon revenue settings" data-ui-zh="🎁 礼卡与优惠券营收计入设置">🎁 礼卡与优惠券营收计入设置</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('cardCouponModal')">✕</button>
+</div>
+<div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+<label><input id="cfgCountGiftCardSale" type="checkbox"/> 🎁 <strong><span data-ui-en="Sell gift card" data-ui-zh="销售礼卡">销售礼卡</span></strong><span data-ui-en="Include in total revenue" data-ui-zh="计入门店总营收">计入门店总营收</span></label>
+<label><input id="cfgCountGiftCardUse" type="checkbox"/> 🛍️ <strong><span data-ui-en="Gift card redemption" data-ui-zh="使用礼卡消费">使用礼卡消费</span></strong><span data-ui-en="Include in total revenue" data-ui-zh="计入门店总营收">计入门店总营收</span></label>
+<label><input id="cfgCountCouponSale" type="checkbox"/> 🎟️ <strong><span data-ui-en="Sell coupon" data-ui-zh="销售优惠券">销售优惠券</span></strong><span data-ui-en="Include in total revenue" data-ui-zh="计入门店总营收">计入门店总营收</span></label>
+<label><input id="cfgCountCouponUse" type="checkbox"/> 🏷️ <strong><span data-ui-en="Coupon redemption" data-ui-zh="使用优惠券消费">使用优惠券消费</span></strong><span data-ui-en="Include in total revenue" data-ui-zh="计入门店总营收">计入门店总营收</span></label>
+</div>
+<button class="btn-primary btn-sm" onclick="saveRevenueRuleConfig()"><span data-ui-en="💾 Save settings" data-ui-zh="💾 保存设置">💾 保存设置</span></button>
+</div>
+</div>
+<!-- 6. 项目统计明细弹窗 -->
+<div class="modal-backdrop" id="projectStatsModal">
+<div class="modal">
+<div class="card-title">
+<span><span data-ui-en="📊 Service sales and revenue details" data-ui-zh="📊 项目统计明细（各项目成交数量与营收）">📊 项目统计明细（各项目成交数量与营收）</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('projectStatsModal')">✕</button>
+</div>
+<div id="projectStatsBody"></div>
+</div>
+</div>
+<!-- 7. 门店净利润明细弹窗 -->
+<div class="modal-backdrop" id="netProfitModal">
+<div class="modal">
+<div class="card-title">
+<span><span data-ui-en="🏦 Net profit (revenue minus payroll, tips and all expenses)" data-ui-zh="🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）">🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('netProfitModal')">✕</button>
+</div>
+<div id="netProfitBody"></div>
+</div>
+</div>
+<!-- 8. 任意支出录入弹窗 -->
+<div class="modal-backdrop" id="expenseModal">
+<div class="modal">
+<div class="card-title">
+<span><span data-ui-en="💸 Store expenses (utilities, supplies, rent and other costs)" data-ui-zh="💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）">💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('expenseModal')">✕</button>
+</div>
+<div class="inline-inputs" style="margin-bottom:12px;">
+<input id="expCategoryInput" list="expCategoryPresets" placeholder="支出项目名称（可自定义）" style="width:185px;" type="text"/>
+<datalist id="expCategoryPresets">
+<option value="水电燃气费"></option>
+<option value="门店购物/耗材精油"></option>
+<option value="房租物业费"></option>
+<option value="洗衣/布草费"></option>
+<option value="广告推广费"></option>
+<option value="设备维修费"></option>
+</datalist>
+<input id="expAmountInput" placeholder="支出金额 ($)" step="0.01" style="width:120px;" type="number"/>
+<select id="expPayMethod">
+<option data-ui-en="💳 Card" data-ui-zh="💳 银行卡" value="银行卡">💳 银行卡</option>
+<option data-ui-en="💵 Cash" data-ui-zh="💵 现金" value="现金">💵 现金</option>
+<option value="Venmo">📱 Venmo</option>
+</select>
+<input id="expNoteInput" placeholder="备注说明" style="flex:1; min-width:120px;" type="text"/>
+<button class="btn-danger btn-sm" onclick="addExpense()"><span data-ui-en="+ Record expense" data-ui-zh="+ 记录支出">+ 记录支出</span></button>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead><tr><th><span data-ui-en="Date" data-ui-zh="日期">日期</span></th><th><span data-ui-en="Expense item" data-ui-zh="支出项目">支出项目</span></th><th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th><th><span data-ui-en="Payment method" data-ui-zh="支付方式">支付方式</span></th><th><span data-ui-en="Notes" data-ui-zh="备注">备注</span></th><th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th></tr></thead>
+<tbody id="expenseTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- 9. 预约排班弹窗 -->
+<div class="modal-backdrop" id="appointmentModal"><div class="modal ap-modal"><div class="card-title"><span><span data-ui-en="Appointments" data-ui-zh="预约中心">预约中心</span></span><button onclick="closeModal('appointmentModal')"><span data-ui-en="POS ✕" data-ui-zh="返回收银">返回收银</span></button></div><div class="ap-toolbar"><button onclick="apMode('resources')"><span data-ui-en="Equipment calendar" data-ui-zh="设备日历">设备日历</span></button><button onclick="resSettings()"><span data-ui-en="Equipment settings" data-ui-zh="设备设置">设备设置</span></button><button onclick="resManualCurrent()"><span data-ui-en="Assign equipment to current appointment" data-ui-zh="为当前编辑预约指定设备">为当前编辑预约指定设备</span></button><button onclick="apMove(-1)">‹</button><button onclick="apToday()"><span data-ui-en="Today" data-ui-zh="今天">今天</span></button><button onclick="apMove(1)">›</button><input id="apDay" onchange="apSetDate(this.value)" type="date"/><strong id="apHeading"></strong><button onclick="apMode('month')"><span data-ui-en="Month" data-ui-zh="月历">月历</span></button><button onclick="apMode('day')"><span data-ui-en="Day" data-ui-zh="日历">日历</span></button><button class="btn-primary" onclick="apEdit()"><span data-ui-en="＋ Appointment" data-ui-zh="＋ 预约">＋ 预约</span></button><button onclick="apSettings()"><span data-ui-en="Hours" data-ui-zh="营业时间">营业时间</span></button></div><div hidden="" id="apSettings"></div><div id="apRoster"></div><div id="apCalendar"></div><div hidden="" id="apEditor"></div></div></div>
+<!-- 11. 员工排班休息设置弹窗 -->
+<div class="modal-backdrop" id="staffLeaveModal">
+<div class="modal">
+<div class="card-title">
+<span id="staffLeaveTitle"><span data-ui-en="🗓️ Staff schedule and leave" data-ui-zh="🗓️ 员工排班休息设置">🗓️ 员工排班休息设置</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('staffLeaveModal')">✕</button>
+</div>
+<input id="leaveEmpId" type="hidden"/>
+<div class="inline-inputs" style="margin-bottom:12px;">
+<input id="leaveDate" type="date">
+<input id="leaveStart" type="time" value="09:00"/>
+<span><span data-ui-en="To" data-ui-zh="至">至</span></span>
+<input id="leaveEnd" type="time" value="21:00"/>
+<input id="leaveReason" placeholder="休息原因（如轮休/请假）" style="flex:1;" type="text"/>
+<button class="btn-primary btn-sm" onclick="addStaffLeave()"><span data-ui-en="+ Add leave" data-ui-zh="+ 添加休息排班">+ 添加休息排班</span></button>
+</input></div>
+<div style="overflow-x:auto;">
+<table>
+<thead><tr><th><span data-ui-en="Leave date" data-ui-zh="休息日期">休息日期</span></th><th><span data-ui-en="Time range" data-ui-zh="时间段">时间段</span></th><th><span data-ui-en="Reason" data-ui-zh="原因">原因</span></th><th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th></tr></thead>
+<tbody id="staffLeaveTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="modal-backdrop" id="serviceHistoryModal"><div class="modal" style="max-width:1400px;width:98%;padding:22px"><div class="card-title"><span style="font-size:1.3em"><span data-ui-en="📋 Service History" data-ui-zh="📋 服务历史">📋 服务历史</span></span><button onclick="closeModal('serviceHistoryModal')">✕</button></div><div class="inline-inputs" style="margin-bottom:14px"><label><span data-ui-en="From" data-ui-zh="开始">开始</span><input id="histFrom" onchange="renderServiceHistory()" type="date"/></label><label><span data-ui-en="To" data-ui-zh="结束">结束</span><input id="histTo" onchange="renderServiceHistory()" type="date"/></label><button onclick="historyToday()"><span data-ui-en="Today" data-ui-zh="今日">今日</span></button><button onclick="historyAll()"><span data-ui-en="All" data-ui-zh="全部">全部</span></button><select aria-label="选择技师 / Select staff" id="histStaff" onchange="renderServiceHistory()" style="flex:1;min-width:180px"><option data-ui-en="All staff" data-ui-zh="全部技师" value="">全部技师 / All staff</option></select><select id="histPay" onchange="renderServiceHistory()"><option data-ui-en="All payments" data-ui-zh="全部付款方式" value="">全部付款方式 / All payments</option><option data-ui-en="Cash" data-ui-zh="现金" value="现金">现金</option><option data-ui-en="Card" data-ui-zh="银行卡" value="银行卡">银行卡</option><option>Venmo</option><option data-ui-en="Prepaid membership card" data-ui-zh="会员充值卡" value="会员充值卡">会员充值卡</option><option data-ui-en="Gift card" data-ui-zh="礼品卡" value="礼品卡">礼品卡</option><option data-ui-en="Coupon" data-ui-zh="优惠券" value="优惠券">优惠券</option></select></div><div class="stat-grid" id="histSummary"></div><div style="overflow:auto"><table style="font-size:16px;white-space:nowrap"><thead><tr><th><span data-ui-en="Date" data-ui-zh="记账日期">记账日期</span></th><th><span data-ui-en="Staff" data-ui-zh="技师">技师</span></th><th><span data-ui-en="Service" data-ui-zh="项目">项目</span></th><th><span data-ui-en="Start" data-ui-zh="上钟">上钟</span></th><th><span data-ui-en="End" data-ui-zh="下钟">下钟</span></th><th><span data-ui-en="Paid at" data-ui-zh="结账">结账</span></th><th><span data-ui-en="Min" data-ui-zh="分钟">分钟</span></th><th><span data-ui-en="Payment" data-ui-zh="付款方式">付款方式</span></th><th><span data-ui-en="Member" data-ui-zh="会员">会员</span></th><th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th></tr></thead><tbody id="histRows"></tbody></table></div><p class="co-muted"><span data-ui-en="Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees." data-ui-zh="时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。">时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。</span></p></div></div>
+<!-- 10. 结账模态框（含合并结账、会员卡扣款、拆分结账、打印收据） -->
+<div class="modal-backdrop" id="checkoutModal">
+<div class="modal">
+<div class="card-title">
+<span><span data-ui-en="Checkout" data-ui-zh="收款结账">收款结账</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('checkoutModal')">✕</button>
+</div>
+<div id="checkoutItemsList" style="margin-bottom:10px;"></div><div class="split-box"><button class="btn-purple" onclick="addPurchaseGift()"><span data-ui-en="＋Add gift card" data-ui-zh="＋购买礼卡">＋购买礼卡</span></button> <button class="btn-purple" onclick="checkoutEnroll()"><span data-ui-en="＋Add annual membership" data-ui-zh="＋购买年会员">＋购买年会员</span></button><div id="checkoutEnrollment"></div><div id="purchaseGiftRows"></div></div>
+<div class="member-highlight">
+<label for="checkoutMemberSearch" style="font-weight:700"><span data-ui-en="👑 Member" data-ui-zh="👑 关联会员（可选）">👑 关联会员（可选）</span></label>
+<div class="inline-inputs" style="margin-top:8px">
+<input autocomplete="off" id="checkoutMemberSearch" oninput="searchCheckoutMembers()" placeholder="搜索手机号、姓名、Email 或卡号" style="flex:1;min-width:0;min-height:42px" type="search"/>
+<button onclick="clearCheckoutMember()" type="button"><span data-ui-en="Unlink" data-ui-zh="取消关联">取消关联</span></button>
+</div>
+<select aria-hidden="true" hidden="" id="checkoutMemberSelect"></select>
+<div aria-label="会员搜索结果" id="checkoutMemberResults" style="display:grid;gap:6px;max-height:220px;overflow:auto;margin-top:8px"></div>
+<div id="checkoutMemberHint" style="font-size:0.86em; color:#166534; margin-top:4px;"></div>
+</div>
+<strong><span data-ui-en="Payment Method" data-ui-zh="选择支付方式">选择支付方式</span></strong><div class="pay-grid"><button aria-pressed="false" class="pay-btn" data-method="现金" onclick="selectCheckoutMethod('现金')"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="12" rx="2" width="18" x="3" y="6"></rect><circle cx="12" cy="12" r="2"></circle></svg><span data-ui-en="Cash" data-ui-zh="现金">现金</span></button><button aria-pressed="false" class="pay-btn" data-method="银行卡" onclick="selectCheckoutMethod('银行卡')"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="M3 10h18"></path></svg><span data-ui-en="Card" data-ui-zh="银行卡">银行卡</span></button><button aria-pressed="false" class="pay-btn" data-method="Venmo" onclick="selectCheckoutMethod('Venmo')"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="20" rx="2" width="10" x="7" y="2"></rect><path d="M11 18h2"></path></svg>Venmo</button><button aria-pressed="false" class="pay-btn" data-method="会员充值卡" id="payMemberCardBtn" onclick="selectCheckoutMethod('会员充值卡')"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="14" rx="2" width="18" x="3" y="5"></rect><path d="M15 12h6"></path></svg><span data-ui-en="Prepaid membership card" data-ui-zh="会员充值卡">会员充值卡</span></button><button aria-pressed="false" class="pay-btn" data-method="礼品卡" onclick="selectCheckoutMethod('礼品卡')"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="13" rx="1" width="16" x="4" y="8"></rect><path d="M2 8h20M12 8v13M12 8C3 8 5 0 12 8C19 0 21 8 12 8"></path></svg><span data-ui-en="Gift card" data-ui-zh="礼品卡">礼品卡</span></button><button aria-pressed="false" class="pay-btn" data-method="优惠券" onclick="selectCheckoutMethod('优惠券')"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v12"></path></svg><span data-ui-en="Coupon" data-ui-zh="优惠券">优惠券</span></button></div><div class="split-box"><strong><span data-ui-en="Add tip (any payment method)" data-ui-zh="添加小费（任意支付方式）">添加小费（任意支付方式）</span></strong><div id="checkoutTips"></div><label><span data-ui-en="Tip payment method" data-ui-zh="小费支付方式">小费支付方式</span><select id="coTipMethod" onchange="updateCheckoutTotalDisplay()"><option data-ui-en="Cash" data-ui-zh="现金" value="现金">现金</option><option data-ui-en="Card" data-ui-zh="银行卡" value="银行卡">银行卡</option><option value="Venmo">Venmo</option><option data-ui-en="Prepaid membership card" data-ui-zh="会员充值卡" value="会员充值卡">会员充值卡</option><option data-ui-en="Gift card" data-ui-zh="礼品卡" value="礼品卡">礼品卡</option><option data-ui-en="Coupon" data-ui-zh="优惠券" value="优惠券">优惠券</option></select></label></div><div class="split-box" hidden="" id="giftCheckoutPanel"><strong><span data-ui-en="Gift Card Lookup" data-ui-zh="礼卡查询">礼卡查询</span></strong><div class="inline-inputs"><input id="giftLookup" oninput="giftLookupChanged()" onkeydown="if(event.key==='Enter'){event.preventDefault();giftLookupChanged()}" placeholder="输入或扫描礼卡编号"/><button onclick="giftLookupChanged()"><span data-ui-en="Search" data-ui-zh="查询">查询</span></button></div><div aria-live="polite" id="giftLookupResult"></div><label><span data-ui-en="Gift card redemption amount" data-ui-zh="礼卡扣款金额">礼卡扣款金额</span><input id="giftDebitInput" min="0.01" oninput="clearCheckoutConfirmation();renderCheckoutSummary()" step="0.01" type="number"/></label><label hidden="" id="giftRemainderRow"><span data-ui-en="Remaining balance payment" data-ui-zh="差额支付">差额支付</span><select id="giftRemainder" onchange="clearCheckoutConfirmation();renderCheckoutSummary()"><option data-ui-en="Cash" data-ui-zh="现金" value="现金">现金</option><option data-ui-en="Card" data-ui-zh="银行卡" value="银行卡">银行卡</option><option>Venmo</option></select></label></div><div class="co-summary" id="checkoutTotalInfo"></div><p class="co-muted" id="squareModeHint"></p><button id="squareSetupCheckout" onclick="squareSetup()"><span data-ui-en="Setup" data-ui-zh="Square 设置">Square 设置</span></button> <button onclick="squareRecover()"><span data-ui-en="Review incomplete Square payments" data-ui-zh="核对未完成 Square 支付">核对未完成 Square 支付</span></button><button class="btn-primary co-next" id="coNext" onclick="beginSelectedCheckout()"><span data-ui-en="Next: Confirm payment" data-ui-zh="下一步：确认收款">下一步：确认收款</span></button>
+<!-- 第10项：拆分结账 -->
+<div class="split-box">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+<strong><span data-ui-en="🔀 Option 2: Split payment (multiple payment methods)" data-ui-zh="🔀 方式二：拆分结账（多种支付方式组合收款）">🔀 方式二：拆分结账（多种支付方式组合收款）</span></strong>
+<button class="btn-outline btn-sm" onclick="addSplitRow()"><span data-ui-en="+ Add payment" data-ui-zh="+ 增加一笔支付">+ 增加一笔支付</span></button>
+</div>
+<div id="splitRowsContainer"></div>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+<span id="splitRemainHint" style="font-size:0.88em; font-weight:700;"></span>
+<button class="btn-success btn-sm" onclick="completeSplitCheckout()"><span data-ui-en="Next: Confirm split payment" data-ui-zh="下一步：确认拆分收款">下一步：确认拆分收款</span></button>
+</div>
+</div><div hidden="" id="coConfirm"><strong><span data-ui-en="Confirm Payment" data-ui-zh="确认收款">确认收款</span></strong><p aria-live="polite" id="squareStatus"></p><button onclick="squareDiagnostics()" type="button"><span data-ui-en="Diagnostics" data-ui-zh="连接诊断">连接诊断</span></button><pre aria-live="polite" id="sqCheckoutTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto"></pre><button onclick="squareRecover()"><span data-ui-en="Status" data-ui-zh="Square 状态">Square 状态</span></button> <button onclick="squareCancel()"><span data-ui-en="Cancel" data-ui-zh="取消 Square 请求">取消 Square 请求</span></button><div class="co-summary" id="coConfirmDetails"></div><div class="inline-inputs"><button class="btn-outline" onclick="clearCheckoutConfirmation()"><span data-ui-en="Back to edit" data-ui-zh="返回修改">返回修改</span></button><button class="btn-primary" id="coCommitPayment" onclick="commitCheckoutConfirmation()"><span data-ui-en="Confirm and record payment" data-ui-zh="确认收款并入账">确认收款并入账</span></button></div></div>
+</div>
+</div>
+<!-- 12. 通用打印收据模态框 -->
+<div class="modal-backdrop" id="receiptModal">
+<div class="modal" style="max-width:440px;">
+<div class="card-title">
+<span><span data-ui-en="🧾 Receipt preview" data-ui-zh="🧾 消费与充值收据预览">🧾 消费与充值收据预览</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('receiptModal')">✕</button>
+</div>
+<div class="receipt-paper" id="receiptPrintArea"></div>
+<div class="inline-inputs" style="justify-content:center; margin-top:14px;">
+<button class="btn-primary" onclick="window.print()"><span data-ui-en="🖨️ Print receipt" data-ui-zh="🖨️ 立即打印收据">🖨️ 立即打印收据</span></button>
+<button class="btn-outline" onclick="closeModal('receiptModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button>
+</div>
+</div>
+</div>
+<!-- 审计日志模态框 -->
+<div class="modal-backdrop" id="auditModal">
+<div class="modal">
+<div class="card-title">
+<span><span data-ui-en="📜 Sensitive action audit log" data-ui-zh="📜 敏感操作审计日志 (Audit Log)">📜 敏感操作审计日志 (Audit Log)</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('auditModal')">✕</button>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead><tr><th><span data-ui-en="Time" data-ui-zh="操作时间">操作时间</span></th><th><span data-ui-en="Role" data-ui-zh="操作角色">操作角色</span></th><th><span data-ui-en="Action type" data-ui-zh="操作类型">操作类型</span></th><th><span data-ui-en="Details" data-ui-zh="详细内容">详细内容</span></th></tr></thead>
+<tbody id="auditTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- 清空确认模态框 -->
+<div class="modal-backdrop" id="resetModal">
+<div class="modal">
+<div class="card-title">
+<span><span data-ui-en="⚠️ Confirm ledger reset" data-ui-zh="⚠️ 二次确认：清空账本数据">⚠️ 二次确认：清空账本数据</span></span>
+<button class="btn-outline btn-sm" onclick="closeModal('resetModal')">✕</button>
+</div>
+<p><span data-ui-en="Select reset scope (recorded in audit log):" data-ui-zh="请选择要重置的范围（操作将记入审计日志）：">请选择要重置的范围（操作将记入审计日志）：</span></p>
+<div class="inline-inputs">
+<button class="btn-warning btn-sm" onclick="resetData('timers')"><span data-ui-en="🧹 All unpaid" data-ui-zh="🧹 清空所有未结账服务">🧹 清空所有未结账服务</span></button>
+<button class="btn-warning btn-sm" onclick="resetData('running')"><span data-ui-en="Running" data-ui-zh="仅进行中">仅进行中</span></button>
+<button class="btn-warning btn-sm" onclick="resetData('unpaid')"><span data-ui-en="Awaiting payment" data-ui-zh="仅待结账">仅待结账</span></button>
+</div>
+</div>
+</div>
+<div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261201-block-details-01').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261201-i18n-01').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261201-block-details-01 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261201-i18n-01 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
