@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {resolveLocale,localeOptions,displayPair,loadPreview} from '../assets/i18n.mjs';
+assert.equal(resolveLocale(null,'vi'),'vi');
+assert.equal(resolveLocale('ja','vi'),'ja');
+assert.equal(resolveLocale(null,null,'en'),'en');
+assert.equal(resolveLocale('invalid','vi'),'zh');
+assert.equal((localeOptions('ja').match(/<option/g)||[]).length,8);
+assert.match(localeOptions('ja'),/value="ja" selected/);
+assert.equal(displayPair('保存','Save','zh'),'保存');
+globalThis.fetch=async()=>({ok:true,json:async()=>({Save:'Guardar'})});
+await loadPreview('es');assert.equal(displayPair('保存','Save','es'),'Guardar');assert.equal(displayPair('未知','Unknown','es'),'Unknown');
+await loadPreview('en');assert.equal(displayPair('保存','Save','en'),'Save');
+console.log('10 locale assertions passed');

@@ -1,4 +1,4 @@
-import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText} from './i18n.mjs?v=20261202-global-04b5';
+import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair} from './i18n.mjs?v=20261202-global-04c1';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -311,7 +311,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     state = {
       ...state,
       ...clean,
-      lang: languageChoice(localStorage.getItem('posUILang') || clean.businessProfile?.defaultLanguage || clean.lang || state.lang),
+      lang: resolveLocale(localStorage.getItem('posPreviewLocale')||localStorage.getItem('posUILang'),clean.businessProfile?.defaultLanguage,clean.lang||state.lang)==='zh'?'zh':'en',
       memberCfg: { ...state.memberCfg, ...(clean.memberCfg || {}) },
       cardFeeConfig: { ...EMPTY_STATE.cardFeeConfig, ...(clean.cardFeeConfig || {}) },
       revenueRules: { ...state.revenueRules, ...(clean.revenueRules || {}) },
@@ -321,6 +321,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
       quickTips: Array.isArray(clean.quickTips) ? clean.quickTips : state.quickTips,
       role: currentUser?.uid === ADMIN_UID ? 'boss' : null
     };
+    const inherited=resolveLocale(localStorage.getItem('posPreviewLocale')||localStorage.getItem('posUILang'),clean.businessProfile?.defaultLanguage,clean.lang||state.lang);
+    if(inherited!==activeLocale){activeLocale=inherited;loadPreview(inherited).then(()=>{if(activeLocale!==inherited)return;applyAppearance();if(!document.getElementById("appContainer").hidden)renderAll();else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal();localizeUI();});}
     ledgerRevision = Number(incoming.ledgerRevision || ledgerRevision || 0);
     lastHydratedRevision = ledgerRevision;
     lastSyncedState = syncClone(state);
@@ -843,26 +845,28 @@ import { createCollectionObserver } from './collection-sync.mjs';
     state = structuredClone(EMPTY_STATE); state.lang=languageChoice(localStorage.getItem('posUILang')||state.lang);
   }
 
-  const L=(zh,en)=>loginLang==='zh'?zh:en;
-  let loginLang=localStorage.getItem('posLoginLang')==='en'?'en':'zh', loginNotice=null, staffBusy=false;
+  let activeLocale=resolveLocale(localStorage.getItem('posPreviewLocale')||localStorage.getItem('posUILang'),null,state.lang);
+  const L=(zh,en)=>displayPair(zh,en,loginLang);
+  let loginLang=resolveLocale(localStorage.getItem('posLoginLang'),null,activeLocale), loginNotice=null, staffBusy=false;
   const loginEl=id=>document.getElementById(id);
   function notice(zh,en){loginNotice=[zh,en];loginEl('loginError').textContent=L(zh,en);}
   function paintLogin(){
     const langIndex = loginLang === 'zh' ? 0 : 1;
-    document.documentElement.lang = L('zh-CN','en');
+    document.documentElement.lang = loginLang==='zh'?'zh-CN':loginLang;
+    document.getElementById('loginLocale').value=loginLang;
     document.querySelectorAll('#loginScreen [data-l]').forEach(node => {
       const choices = (node.getAttribute('data-l') || '').split('|');
       const label = choices[langIndex] || choices[0] || '';
       // Update only the label element's text; do not replace nested controls/icons.
-      node.textContent = label;
+      node.textContent = loginLang==='zh'?label:previewText(label,loginLang);
     });
     document.querySelectorAll('#loginScreen [data-p]').forEach(node => {
       const choices = (node.getAttribute('data-p') || '').split('|');
-      node.placeholder = choices[langIndex] || choices[0] || '';
+      node.placeholder = L(choices[0]||'',choices[1]||choices[0]||'');
     });
     document.querySelectorAll('[data-lang]').forEach(node => node.classList.toggle('active', node.dataset.lang === loginLang));
     if (loginNotice) notice(...loginNotice);
-    if (auth) auth.languageCode = L('zh-CN','en');
+    if (auth) auth.languageCode = loginLang==='zh'?'zh-CN':loginLang;
   }
   function switchLoginTab(tab){for(const [id,t] of [['tabAdminLogin','admin'],['tabStaffLogin','staff'],['tabRegisterLogin','register']])loginEl(id).classList.toggle('active',tab===t);loginEl('loginForm').hidden=tab!=='admin';loginEl('staffLoginForm').hidden=tab!=='staff';loginEl('registerPanel').hidden=tab!=='register';notice('','');}
   function authNotice(e){const map={'auth/invalid-phone-number':['手机号格式不正确','Invalid phone number'],'auth/invalid-verification-code':['验证码错误','Incorrect verification code'],'auth/code-expired':['验证码已过期，请重新发送','Code expired. Resend it.'],'auth/too-many-requests':['请求过多，请稍后再试','Too many requests. Try again later.'],'auth/quota-exceeded':['短信额度不足，请检查 Firebase 计费','SMS quota exceeded. Check Firebase billing.'],'auth/operation-not-allowed':['请启用邮箱或 Google 登录','Enable Email or Google sign-in.'],'auth/unauthorized-domain':['请在 Firebase 添加网站授权域名','Add this website to Firebase authorized domains.'],'auth/captcha-check-failed':['人机验证失败，请刷新页面','CAPTCHA failed. Refresh the page.'],'auth/billing-not-enabled':['请启用 Firebase 计费','Enable Firebase billing.'],'auth/invalid-credential':['邮箱或密码错误','Incorrect email or password.'],'auth/network-request-failed':['网络连接失败','Network connection failed.']};const m=map[e.code]||['认证失败','Authentication failed'];notice(m[0]+' ('+(e.code||e.message)+')',m[1]+' ('+(e.code||e.message)+')');}
@@ -1258,7 +1262,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function openBusinessSettings(){
     if(currentUser?.uid!==ADMIN_UID)return;
     const p=state.businessProfile||{}, h=escapeHTML;
-    showExtra('商家设置 / Business settings',`<div class="account-panel"><h3><span data-ui-key=0>商家资料</span></h3><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">Time zone / 时区<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">Select time zone / 选择时区<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>UTC offsets shown for today / 显示当前UTC偏移</small><p>Currency / 币种: USD</p><label class="ps-field">${uiText('商家默认语言','Business default language')}<select id="bp_language"><option value="zh" ${p.defaultLanguage!=='en'?'selected':''}>简体中文</option><option value="en" ${p.defaultLanguage==='en'?'selected':''}>English</option></select></label><label class="ps-field">${uiText('本设备语言','This device language')}<select id="bp_ui_language"><option value="zh" ${state.lang==='zh'?'selected':''}>简体中文</option><option value="en" ${state.lang==='en'?'selected':''}>English</option><option value="es" ${localStorage.getItem("posPreviewLocale")==="es"?"selected":""}>Español (Preview / English fallback)</option><option value="vi" ${localStorage.getItem("posPreviewLocale")==="vi"?"selected":""}>Tiếng Việt (Preview / English fallback)</option><option value="ja" ${localStorage.getItem("posPreviewLocale")==="ja"?"selected":""}>日本語 (Preview / English fallback)</option><option value="ko" ${localStorage.getItem("posPreviewLocale")==="ko"?"selected":""}>한국어 (Preview / English fallback)</option><option value="th" ${localStorage.getItem("posPreviewLocale")==="th"?"selected":""}>ภาษาไทย (Preview / English fallback)</option><option value="zh-TW" ${localStorage.getItem("posPreviewLocale")==="zh-TW"?"selected":""}>繁體中文 (Preview / English fallback)</option></select></label><button type="button" id="bp_apply_language">${uiText('应用界面语言','Apply interface language')}</button><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><h3><span data-ui-key=2>团队与邀请</span></h3><p>Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button></div><div class="account-panel">Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</div><div class="account-panel"><h3><span data-ui-key=4>数据库迁移预览</span></h3><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">Create migration preview / 创建迁移预览</button></div>`);
+    showExtra('商家设置 / Business settings',`<div class="account-panel"><h3><span data-ui-key=0>商家资料</span></h3><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">Time zone / 时区<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">Select time zone / 选择时区<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>UTC offsets shown for today / 显示当前UTC偏移</small><p>Currency / 币种: USD</p><label class="ps-field">${uiText('商家默认语言','Business default language')}<select id="bp_language">${localeOptions(p.defaultLanguage||"zh")}</select></label><label class="ps-field">${uiText('本设备语言','This device language')}<select id="bp_ui_language">${localeOptions(activeLocale)}</select></label><button type="button" id="bp_apply_language">${uiText('应用界面语言','Apply interface language')}</button><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><h3><span data-ui-key=2>团队与邀请</span></h3><p>Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button></div><div class="account-panel">Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</div><div class="account-panel"><h3><span data-ui-key=4>数据库迁移预览</span></h3><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">Create migration preview / 创建迁移预览</button></div>`);
     setupBusinessZonePicker();
     document.getElementById("bp_apply_language").onclick=()=>{setInterfaceLanguage(document.getElementById("bp_ui_language").value);openBusinessSettings();};
     const root=document.getElementById('v21Team');for(const e of state.employees){const row=document.createElement('div');row.className='account-row';const label=document.createElement('span');label.textContent=e.name+' · '+(e.loginEmail||'No email')+' · '+(e.portalDisabled?'Revoked':e.loginEmail?'Invited / assigned':'Not invited');row.append(label);const select=document.createElement('select');select.setAttribute('aria-label','Access role / 权限角色');for(const role of accessRoles){const option=document.createElement('option');option.value=role;option.textContent=roleLabels[role];select.append(option);}select.value=safeRole(e);select.onchange=async()=>{const prior=safeRole(e);if(state.paymentPending||!confirm(uiText("确认修改权限？","Change access role?"))){select.value=prior;return;}e.accessRole=select.value;addAudit('Access role changed',e.name+' · '+e.accessRole);if(await saveState())openBusinessSettings();else{e.accessRole=prior;select.value=prior;}};row.append(select);for(const [text,fn] of [['Invite / Renew',()=>inviteStaff(e.id)],['Revoke / 撤销',async()=>{if(!confirm('Revoke access?'))return;e.portalDisabled=true;addAudit('Revoke access',e.name);if(await saveState())openBusinessSettings();}]]){const b=document.createElement('button');b.textContent=text;b.onclick=fn;row.append(b);}root.append(row);}
@@ -1279,7 +1283,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       addAudit('Permission settings changed',JSON.stringify({actor:currentUser.uid,target:individual?e.id:r,before:previous,after:individual?e.permissionOverrides:state.rolePermissions[r]}));const ok=await saveState();permissionBusy=false;if(!ok){if(individual)e.permissionOverrides=previous;else state.rolePermissions=previous;alert(uiText("保存未确认，请刷新","Permissions not confirmed; reload before retrying"));return;}alert(uiText("权限已保存","Permissions saved"));openPermissionsCenter();};
   }
   window.openPermissionsCenter=openPermissionsCenter;
-  async function saveBusinessProfile(){if(currentUser?.uid!==ADMIN_UID)return;const z=document.getElementById('bp_zone').value.trim();if(!z)return alert(uiText("请选择时区","Select a time zone"));try{new Intl.DateTimeFormat('en',{timeZone:z}).format();}catch{return alert('Invalid time zone');}state.businessProfile=Object.fromEntries(['name','address','phone','email'].map(k=>[k,document.getElementById('bp_'+k).value.trim()]));state.businessProfile.defaultLanguage=languageChoice(document.getElementById("bp_language").value);state.storeZone=z;addAudit('Business profile updated','');if(await saveState()){renderAll();openBusinessSettings();}}
+  async function saveBusinessProfile(){if(currentUser?.uid!==ADMIN_UID)return;const z=document.getElementById('bp_zone').value.trim();if(!z)return alert(uiText("请选择时区","Select a time zone"));try{new Intl.DateTimeFormat('en',{timeZone:z}).format();}catch{return alert('Invalid time zone');}state.businessProfile=Object.fromEntries(['name','address','phone','email'].map(k=>[k,document.getElementById('bp_'+k).value.trim()]));state.businessProfile.defaultLanguage=previewChoice(document.getElementById("bp_language").value);state.storeZone=z;addAudit('Business profile updated','');if(await saveState()){renderAll();openBusinessSettings();}}
   Object.assign(window,{openBusinessSettings,saveBusinessProfile});
   const invitationParams=new URLSearchParams(location.search);
   if(invitationParams.has('staffStore')){loginEl('staffStore').value=invitationParams.get('staffStore');loginEl('staffEmail').value=invitationParams.get('staffEmail')||'';switchLoginTab('staff');history.replaceState(null,'',location.pathname+location.hash);}
@@ -1335,7 +1339,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   function setStaffTab(t){staffTab=t;renderStaffPortal();}
   function setStaffPeriod(t){staffPeriod=t;renderStaffPortal();}
-  function staffStatusLabel(v){const labels={"已预约":"Booked","已取消":"Cancelled","已完成":"Completed","已开钟":"Started","已到店":"Arrived","等待服务":"Waiting","服务中":"In service","待结账":"Awaiting payment"};return state.lang==='en'?(labels[v]||v):v;}
+  function staffStatusLabel(v){const labels={"已预约":"Booked","已取消":"Cancelled","已完成":"Completed","已开钟":"Started","已到店":"Arrived","等待服务":"Waiting","服务中":"In service","待结账":"Awaiting payment"};return Object.hasOwn(labels,v)?displayPair(v,labels[v],activeLocale):v;}
   function renderStaffPortal(){
     const root=document.getElementById('staffPortalBody'); if(!staffView){root.textContent=uiText("正在连接云端，暂时无法显示个人数据","Connecting to cloud; personal data unavailable");return;}
     const role=safeRole(staffView);
@@ -1480,17 +1484,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
   };
 
   function toggleLang(){setInterfaceLanguage(state.lang==='zh'?'en':'zh');}
-  function setInterfaceLanguage(value) { const locale=previewChoice(value); localStorage.setItem("posPreviewLocale",locale); state.lang = languageChoice(locale=== "zh"?"zh":"en"); loadPreview(locale).then(()=>localizeUI()); localStorage.setItem('posUILang',state.lang); localStorage.setItem('posLoginLang',state.lang); loginLang=state.lang; paintLogin(); applyAppearance(); if(!document.getElementById("appContainer").hidden)renderAll(); else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal(); setCloudBadge(cloudDirty ? uiText('☁️ 正在同步 / Syncing...','☁️ Syncing...') : uiText('☁️ 云端已同步 / Cloud synced','☁️ Cloud synced'), cloudDirty ? 'tag-blue' : 'tag-green'); localizeUI(); }
+  function setInterfaceLanguage(value) { const locale=previewChoice(value); activeLocale=locale; localStorage.setItem("posPreviewLocale",locale); state.lang = languageChoice(locale=== "zh"?"zh":"en"); loadPreview(locale).then(()=>{paintLogin();if(!document.getElementById("appContainer").hidden)renderAll();else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal();localizeUI();}); localStorage.setItem('posUILang',state.lang); localStorage.setItem('posLoginLang',locale); loginLang=locale; document.getElementById('staffLanguage').value=locale; paintLogin(); applyAppearance(); if(!document.getElementById("appContainer").hidden)renderAll(); else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal(); setCloudBadge(cloudDirty ? uiText('☁️ 正在同步 / Syncing...','☁️ Syncing...') : uiText('☁️ 云端已同步 / Cloud synced','☁️ Cloud synced'), cloudDirty ? 'tag-blue' : 'tag-green'); localizeUI(); }
   function applyAppearance() {
     document.body.className = [state.scale, state.eyeCare ? 'eye-care' : '', state.touchMode ? 'touch-mode' : ''].filter(Boolean).join(' ');
     document.getElementById('scaleSelect').value = state.scale || '';
     document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? uiText('🔔 铃声:开','🔔 Sound: On') : uiText('🔕 铃声:关','🔕 Sound: Off');
     document.getElementById('touchBtn').classList.toggle('active-pill', !!state.touchMode);
     const dict = I18N[state.lang] || I18N.zh;
-    document.getElementById('appTitle').textContent = dict.appTitle;
+    document.getElementById('appTitle').textContent = activeLocale==='zh'?dict.appTitle:previewText(dict.appTitle,activeLocale);
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const k = el.getAttribute('data-i18n');
-      if (dict[k]) el.textContent = dict[k];
+      if (dict[k]) el.textContent = activeLocale==='zh'?dict[k]:previewText(dict[k],activeLocale);
     });
   }
   function toggleSound() { state.soundEnabled = !state.soundEnabled; saveState(); applyAppearance(); }
@@ -3417,7 +3421,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }).join('');
 
     const grid = document.getElementById('timerGrid');
-    const key = state.lang + ':' + JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',(t.serviceChangeHistory||[]).length,(t.resourceHistory||[]).length,pendingTimerIds.has(String(t.id))]));
+    const key = activeLocale + ':' + JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',(t.serviceChangeHistory||[]).length,(t.resourceHistory||[]).length,pendingTimerIds.has(String(t.id))]));
     if (timerMarkupKey !== key || !grid.children.length) {
       const drafts = new Map([...grid.querySelectorAll('input[id]')].map(el => [el.id, el.value]));
       const focused = grid.contains(document.activeElement) ? document.activeElement.id : '';
@@ -4079,7 +4083,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   Object.assign(window,{squareRecover,squareCancel,squareSetup,squareTransactions});
 
   document.addEventListener('click',e=>{if(!state.paymentPending&&!squareBusy)return;const b=e.target.closest('button,input,select,textarea,[onclick]');if(!b||!b.closest('#appContainer,.modal-backdrop'))return;const action=b.getAttribute('onclick')||'';if(/^(squareRecover|squareCancel|squareTransactions|logout|closeModal)\(/.test(action))return;e.preventDefault();e.stopImmediatePropagation();},true);
-  document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{loginLang=b.dataset.lang;state.lang=loginLang;localStorage.setItem('posLoginLang',loginLang);localStorage.setItem('posUILang',loginLang);paintLogin();}));
+  document.getElementById('loginLocale').onchange=e=>{setInterfaceLanguage(e.target.value);};
   loginEl('staffStore').value=localStorage.getItem('posStaffStore')||'';
   let v4Arrival=null;
   function scheduleInfo(emp,day){
@@ -4340,7 +4344,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   window.recoverReceipts=()=>recoverReceipts(true);
 
 
-  function uiText(zh,en){return state.lang==='en'?en:zh;}
+  function uiText(zh,en){return displayPair(zh,en,activeLocale);}
   const UI_TERM_EN = {
     '空闲':'Available','服务中':'In service','休息中':'On break','休息日':'Day off','休假':'On leave','未到班':'Before shift','已下班':'Off shift','未排工':'Not scheduled','待结账':'Awaiting checkout','已预约':'Booked','已取消':'Cancelled','已开钟':'Started','已完成':'Completed','未开工':'Not started','离职':'Archived','停用':'Disabled','已登记':'Registered','未开通':'Not activated','性别待完善':'Gender not set','非服务人员':'Non-service staff',
     '全天请假':'Full-day leave','指定日期':'Date-specific schedule','单日班表':'Daily schedule','每周固定':'Weekly schedule','默认营业时间':'Default business hours','离职或非服务人员':'Inactive or non-service staff','工作时段内':'Within scheduled shift','班表设为休息':'Scheduled day off','今日排工名单未勾选':"Not included in today's dispatch order",'尚未上班':'Before shift starts','超出工作时段':'After shift ends','部分时间请假':'Partial-day leave',
@@ -4351,7 +4355,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     '基本工资':'Base pay','提成':'Commission','奖励':'Bonus','现金小费':'Cash tips','银行卡小费':'Card tips','其他小费':'Other tips','税费':'Tax','房费':'Room fee','现金发放':'Cash payout','支票发放':'Check payout','参与发放':'Include in payout','计入现金小费':'Include cash tips','计入卡小费':'Include card tips','计入其他小费':'Include other tips','应发 / Net':'Net pay','签字 / Typed acknowledgment':'Signature / Typed acknowledgment','支票号':'Check number','集体平分 / Pool selected tips':'Pool selected tips','工资发放单':'Payroll statement','工资发放':'Payroll payout','工资历史':'Payroll history','银行卡':'Card','现金':'Cash','礼品卡':'Gift card','会员充值卡':'Prepaid membership card','优惠券':'Coupon','银行卡小费':'Card tips','现金小费':'Cash tips','Venmo小费':'Venmo tips','服务费':'Service fee','会员费':'Membership fee','会员充值':'Membership top-up','销售礼卡':'Gift card sale','销售优惠券':'Coupon sale',
     '资源':'Resources','设备':'Equipment','停用':'Disabled','空闲':'Available','正在服务':'In service','正在计时':'Timer running','选择按摩床':'Select massage bed','选择沙发':'Select sofa','选择并开钟':'Select & start','不可选':'Unavailable','确认设备并开钟':'Confirm equipment & start','自动分配并开钟':'Auto-assign & start','全程沙发':'Sofa for full session','全程床':'Bed for full session','分阶段沙发 + 按摩床':'Sofa + bed by phase','沙发':'Sofa','按摩床':'Massage bed','首阶段分钟':'First phase (min)','设备仍有预留或服务，不能停用':'This resource has reservations or an active service and cannot be disabled','计入':'Included','未登记邮箱':'Email not registered','已授权（待员工验证）':'Authorized (awaiting staff verification)','未邀请':'Not invited','请先在下方添加技师':'Add a therapist below to get started','请先在下方添加服务项目':'Add services below to get started','服务':'Service','计入':'Included','预约 / 服务时间':'Appointment / Service time','休息 / Off':'Off','暂无可排工员工':'No available therapist','暂无订单记录':'No order records','暂无入账或支出记录':'No income or expense records','全部技师':'All therapists','当前技师':'Current therapist','项目名称':'Service name','项目营业额':'Service revenue','服务费收入':'Service fee income','会员费':'Membership fee','会员充值':'Membership top-up','销售礼卡':'Gift card sale','销售优惠券':'Coupon sale'
   };
-  function uiTerm(value){const raw=String(value??'');return state.lang==='en'?(UI_TERM_EN[raw]||raw):raw;}
+  function uiTerm(value){const raw=String(value??'');return Object.hasOwn(UI_TERM_EN,raw)?displayPair(raw,UI_TERM_EN[raw],activeLocale):raw;}
   const UI_PAIRS = [[
 "商家资料", "Profile"], ["保存", "Save"], ["团队与邀请", "Team & invitations"], ["权限管理中心", "Permissions Center"], ["数据库迁移预览", "Database migration preview"], ["保存权限", "Save permissions"], ["恢复默认", "Reset"], ["返回", "Back"], ["退出登录", "Sign out"], ["项目提成", "Commission"], ["日期", "Date"], ["项目", "Service"], ["实收", "Amount received"], ["提成", "Commission"], ["日期", "Date"], ["类型", "Type"], ["金额", "Amount"], ["备注", "Notes"], ["当前服务", "CURRENT SERVICE"], ["取消", "Cancel"], ["移除", "Remove"], ["项目（折后）", "Services"], ["购买礼卡", "Gift cards"], ["年会员费", "Membership"], ["小计", "Subtotal"], ["最终应收", "Total"], ["删除", "Remove"], ["查询", "Lookup"], ["自动收款开关即时保存", "Auto-save switch"], ["设备管理", "Device Management"], ["正在读取配置", "Loading…"], ["刷新", "Refresh"], ["全面诊断", "Full diagnostics"], ["已配对设备", "Paired terminals"], ["查询已配对设备", "Find paired devices"], ["点击查询，无需手动填写 ID。", "Find devices without entering IDs."], ["配对不代表在线。仅显示当前门店的 Terminal API 配对记录。", "Pairing is not proof of online status."], ["手动配对与高级操作", "Manual pairing & advanced"], ["生成配对码", "Pair or replace device"], ["查询配对", "Check pairing"], ["绑定此设备", "Use device"], ["迁移旧版配置", "Migrate legacy binding"], ["迁移需要原配对记录 ID；不是 Device ID。无需重新配对。", "Original paired code ID required."], ["解除网站绑定", "Unbind"], ["支付方式", "Payment Methods"], ["服务费", "Service Fee"], ["保存设置", "Save settings"], ["服务费", "Service Fee"], ["实付合计", "TOTAL"], ["金额", "Amount"], ["项目名称", "Service name"], ["金额", "Amount"], ["保存", "Save"], ["关闭", "Close"], ["门店列为未分配预约；员工列为已分配预约。灰色时段不可预约。", "Store lane: unassigned; staff lanes: assigned."], ["立即开单（可提前）", "Start now"], ["排班", "Schedule"], ["临时请假", "Leave"], ["业绩", "History"], ["账号", "Account"], ["详情", "Edit"], ["暂无员工", "No employees"], ["支付处理中", "Payment pending"], ["提前结束", "End early"], ["登记/修改邮箱", "Register/edit email"], ["编辑", "Edit"], ["删除", "Delete"], ["待结账", "Checkout"], ["保存", "Save"], ["昨日休息", "Returning"], ["无上班员工", "No staff"], ["仅调整初始顺序；上下班由排班管理决定。", "Initial order only."], ["保存至云端", "Save"], ["打开 PDF", "Open PDF"], ["保存", "Save"], ["保存", "Save"], ["＋购买礼卡", "Purchase Gift Cards"], ["核对销售金额", "Review"], ["全部礼卡", "All cards"], ["日期", "Date"], ["类型", "Type"], ["实收", "Amount received"], ["备注", "Notes"], ["服务费", "Service fee"], ["实收", "Amount received"], ["返回", "Back"], ["服务单数", "Services"], ["项目金额", "Service total"], ["没有匹配记录", "No records"], ["每位顾客预留房间", "Room per guest"], ["设备", "Equipment"], ["类型", "Type"], ["房间编号", "Room"], ["启用", "Enable"], ["保存设置", "Save settings"], ["请选择设备", "Select equipment"], ["取消选择", "Cancel"], ["设备", "Equipment"], ["每位顾客的技师性别偏好", "Gender preference per guest"], ["排班尚未保存", "Unsaved schedule"], ["保存并切换", "Save & switch"], ["取消", "Cancel"], ["时间", "Time"], ["取消", "Cancel"], ["打卡", "Attendance"], ["待结账", "Unpaid"], ["计算", "Calculate"], ["历史", "History"], ["确认已发放", "Record payment"], ["查询", "Filter"], ["筛选", "Filter"], ["合并打印", "Print selected"], ["单独打印", "Print"], ["工资发放单", "Pay statement"], ["编辑", "Edit"], ["暂无商品", "No products"], ["恢复待同步商品", "Retry pending product"], ["核对待处理事务", "Verify pending operations"], ["移除本地待处理", "Discard local pending"], ["‹ 上周", "Previous"], ["下周", "Next ›"], ["正在读取云端班次", "Loading shifts…"], ["班次模板", "Shifts"], ["保存班次", "Save shift"], ["清空格子", "Off"], ["取消", "Cancel"], ["保存排班", "Save"], ["编辑", "Edit"], ["空白 = 休息；选择班次后点击格子。已有班表保留，点击相同班次可清空。", "Blank = off."], ["员工", "Employee"], ["复用本周", "Repeat week"], ["复用并保存", "Repeat & save"], ["图片使用 HTTPS 图片地址", "HTTPS image URLs"], ["保存", "Save"], ["房间与设备", "Resources"], ["基本资料", "Business details"], ["提醒设置", "Reminders"], ["保存设置", "Save"], ["客勤任务", "Tasks"], ["邮件或短信由员工确认发送；系统不自动群发。", "Confirm delivery manually."]];
 
@@ -4369,14 +4373,15 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   const AUTO_UI_MAP = new Map([...UI_PAIRS,...AUTO_UI_PAIRS].map(([zh,en])=>[String(zh).replace(/\s+/g,' ').trim(),[zh,en]]));
   function localizeUI(){
-    const lang=state.lang==='en'?'en':'zh';
+    const lang=activeLocale==='zh'?'zh':'en';
     const roots=['appContainer','staffPortalContainer'].map(id=>document.getElementById(id)).filter(root=>root&&!root.hidden);
     
-    document.documentElement.lang=lang==='en'?'en':'zh-CN';
+    if(roots.length){document.getElementById("staffLanguage").value=activeLocale;}
+    if(roots.length)document.documentElement.lang=activeLocale==='zh'?'zh-CN':activeLocale;
     const applyMarked=()=>document.querySelectorAll('[data-ui-zh],[data-ui-key]').forEach(node=>{
       if(node.closest('#loginScreen'))return;
       const pair=node.hasAttribute('data-ui-key')?UI_PAIRS[Number(node.dataset.uiKey)]:[node.dataset.uiZh,node.dataset.uiEn];
-      const text=lang==='en'&&pair?previewText(pair[1],localStorage.getItem('posPreviewLocale')):pair?.[0]; if(text!=null&&node.textContent!==text)node.textContent=text;
+      const text=lang==='en'&&pair?previewText(pair[1],activeLocale):pair?.[0]; if(text!=null&&node.textContent!==text)node.textContent=text;
     });
     applyMarked();
     // Translate only exact, allow-listed UI phrases. User-entered names, notes,
@@ -4407,10 +4412,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
     for(const [attr,prefix] of Object.entries(attrPairs)){
       document.querySelectorAll(`[${attr}]`).forEach(node=>{
         const key=prefix+'Zh',enKey=prefix+'En';
-        if(!node.dataset[key] || ![node.dataset[key],node.dataset[enKey]].includes(node.getAttribute(attr))){ delete node.dataset[key]; delete node.dataset[enKey];
+        if(!node.dataset[key] || ![node.dataset[key],node.dataset[enKey],node.dataset[prefix+'Last']].includes(node.getAttribute(attr))){ delete node.dataset[key]; delete node.dataset[enKey];
           const p=catalogPair(node.getAttribute(attr))||placeholderPair(node.getAttribute(attr))||autoUiPair(node.getAttribute(attr)); if(p){node.dataset[key]=p[0];node.dataset[enKey]=p[1];}
         }
-        if(node.dataset[key]){const next=(node.closest('#loginScreen')?loginLang:lang)==='en'?node.dataset[enKey]:node.dataset[key];if(node.getAttribute(attr)!==next)node.setAttribute(attr,next);}
+        if(node.dataset[key]){const next=displayPair(node.dataset[key],node.dataset[enKey],node.closest('#loginScreen')?loginLang:activeLocale);node.dataset[prefix+'Last']=next;if(node.getAttribute(attr)!==next)node.setAttribute(attr,next);}
       });
     }
   }
@@ -4420,9 +4425,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const uiObserver=new MutationObserver(()=>{if(!uiPending){uiPending=true;queueMicrotask(()=>{uiPending=false;localizeUI();});}});
   uiObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','placeholder','title','aria-label']});
 
-  document.getElementById("staffLanguage").value=state.lang;
+  document.getElementById("staffLanguage").innerHTML=localeOptions(activeLocale);
+  document.getElementById("loginLocale").innerHTML=localeOptions(loginLang);
   document.getElementById("staffLanguage").onchange=e=>setInterfaceLanguage(e.target.value);
   paintLogin();
   localizeUI();
-  Promise.all([loadCatalog(),loadPreview(previewChoice(localStorage.getItem('posPreviewLocale')||state.lang))]).then(()=>localizeUI());
+  Promise.all([loadCatalog(),loadPreview(activeLocale)]).then(()=>{paintLogin();applyAppearance();localizeUI();});
   initFirebaseSync();
