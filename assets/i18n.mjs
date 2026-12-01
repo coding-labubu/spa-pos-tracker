@@ -39,7 +39,7 @@ export function languageChoice(value){return value==='en'?'en':'zh';}
 let catalog = Object.create(null);
 export async function loadCatalog(){
   try {
-    const response=await fetch(new URL('./locales/en.json?v=20261202-global-04a',import.meta.url));
+    const response=await fetch(new URL('./locales/en.json?v=20261202-global-04b',import.meta.url));
     if(!response.ok)throw Error(`HTTP ${response.status}`);
     const data=await response.json();
     if(!data||Array.isArray(data)||typeof data!=='object')throw Error('Invalid catalog');
@@ -51,5 +51,5 @@ export function catalogPair(raw){const key=String(raw??'').replace(/\s+/g,' ').t
 export const previewLocales = ["es", "vi", "ja", "ko", "th", "zh-TW"];
 export function previewChoice(v){return previewLocales.includes(v)?v:languageChoice(v);}
 let previewCatalog=Object.create(null), previewActive='en', requestId=0;
-export async function loadPreview(locale){const id=++requestId;previewCatalog=Object.create(null);previewActive='en';if(!previewLocales.includes(locale))return;try{const r=await fetch(new URL('./locales/'+locale+'.json?v=04',import.meta.url));if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(id!==requestId)return;previewCatalog=Object.fromEntries(Object.entries(data).filter(([k,v])=>typeof v==='string'&&v.trim()));previewActive=locale;}catch(e){console.warn('Preview language unavailable',e);}}
+export async function loadPreview(locale){const id=++requestId;previewCatalog=Object.create(null);previewActive='en';if(!previewLocales.includes(locale))return;try{const r=await fetch(new URL('./locales/'+locale+'.json?v=04b',import.meta.url));if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(id!==requestId)return;previewCatalog=Object.fromEntries(Object.entries(data).filter(([k,v])=>typeof v==='string'&&v.trim()));previewActive=locale;}catch(e){console.warn('Preview language unavailable',e);}}
 export function previewText(en,locale){return locale===previewActive&&Object.hasOwn(previewCatalog,en)?previewCatalog[en]:en;}
