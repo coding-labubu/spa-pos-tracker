@@ -39,7 +39,7 @@ export function languageChoice(value){return value==='en'?'en':'zh';}
 let catalog = Object.create(null);
 export async function loadCatalog(){
   try {
-    const response=await fetch(new URL('./locales/en.json?v=20261202-global-03b',import.meta.url));
+    const response=await fetch(new URL('./locales/en.json?v=20261202-global-03c',import.meta.url));
     if(!response.ok)throw Error(`HTTP ${response.status}`);
     const data=await response.json();
     if(!data||Array.isArray(data)||typeof data!=='object')throw Error('Invalid catalog');
