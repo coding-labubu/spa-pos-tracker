@@ -1,4 +1,4 @@
-import {placeholderPair,languageChoice,loadCatalog,catalogPair} from './i18n.mjs?v=20261202-global-02';
+import {placeholderPair,languageChoice,loadCatalog,catalogPair} from './i18n.mjs?v=20261202-global-03';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -1176,7 +1176,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     lastSyncedState=syncClone({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1});
   }
 
-  async function syncStaffAccounts(){ if(await saveState()) alert('员工账号及个人数据已同步'); }
+  async function syncStaffAccounts(){ if(await saveState()) alert(uiText("员工账号及个人数据已同步","Staff accounts and personal data synced.")); }
   function toggleStaffAccess(id){ const e=state.employees.find(x=>x.id===id); if(!e||e.archived||currentUser?.uid!==ADMIN_UID)return; e.portalDisabled=!e.portalDisabled; addAudit('员工账号权限',e.name); saveState(); renderAll(); }
   function storeCode(){return loginEl('staffStore').value.trim();}
   function staffEmailKey(v){const e=String(v||'').trim().toLowerCase();return /^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(e)&&e.length<250?e:'';}
@@ -1541,7 +1541,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function openStaffDetailModal(staffId) {
     const emp = state.employees.find(e => e.id === staffId);
-    if (!emp) return alert('请先选择技师');
+    if (!emp) return alert(uiText("请先选择技师","Select a therapist first."));
 
     const periodOrders = state.orders.filter(o => o.staffId === emp.id && v41Match(o.date));
     const periodTips = state.tips.filter(t => t.staffId === emp.id && v41Match(t.date));
@@ -1590,14 +1590,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function chooseResourceStart(id){
     const p=pendingResourceStart;if(!p)return;
     const a=p.appointmentId?state.appointments.find(x=>x.id===p.appointmentId):null;
-    if(p.appointmentId&&(!a||a.status!=='已预约')){cancelResourceStart();return alert('预约状态已变化');}
+    if(p.appointmentId&&(!a||a.status!=='已预约')){cancelResourceStart();return alert(uiText("预约状态已变化","Appointment status has changed."));}
     if(isComboPick(p)){const r=resources().find(x=>x.id===id);if(r?.type==='chair')p.chair=id;else if(r?.type==='bed')p.bed=id;renderResources();return;}
     startServiceTimer(p.serviceId,p.staffId,a,id,p.group);
   }
   Object.assign(window,{cancelResourceStart,chooseResourceStart});
   function isComboPick(p){const srv=state.services.find(x=>x.id===p.serviceId),a=state.appointments.find(x=>x.id===p.appointmentId);return resRule(srv)==='combo'&&(a?apDuration(a):srv.duration)>resFirst(srv);}
   function comboMode(mode){const p=pendingResourceStart;if(!p)return;p.mode=mode;p.chair='';p.bed='';renderResources();}
-  function comboConfirm(auto=false){const p=pendingResourceStart;if(!p||!isComboPick(p))return;const a=state.appointments.find(x=>x.id===p.appointmentId);if(p.appointmentId&&(!a||a.status!=='已预约')){cancelResourceStart();return alert('预约状态已变化');}if(!auto&&((p.mode!=='bed'&&!p.chair)||(p.mode!=='chair'&&!p.bed)))return alert('请选择完整设备');startServiceTimer(p.serviceId,p.staffId,a,auto?'':(p.mode==='bed'?p.bed:p.chair),p.group,{mode:p.mode||'split',bed:auto?'':p.bed});}
+  function comboConfirm(auto=false){const p=pendingResourceStart;if(!p||!isComboPick(p))return;const a=state.appointments.find(x=>x.id===p.appointmentId);if(p.appointmentId&&(!a||a.status!=='已预约')){cancelResourceStart();return alert(uiText("预约状态已变化","Appointment status has changed."));}if(!auto&&((p.mode!=='bed'&&!p.chair)||(p.mode!=='chair'&&!p.bed)))return alert(uiText("请选择完整设备","Select all required equipment."));startServiceTimer(p.serviceId,p.staffId,a,auto?'':(p.mode==='bed'?p.bed:p.chair),p.group,{mode:p.mode||'split',bed:auto?'':p.bed});}
   Object.assign(window,{comboMode,comboConfirm});
   const syncMetrics={refreshMs:null,operations:[]};
   function logCritical(kind,status,started,error){
@@ -1662,7 +1662,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function startServiceTimer(serviceId, overrideStaffId = null, appointment = null, selectedResource = null, pendingGroup = null, comboOptions = {}) {
     if(!navigator.onLine)return alert("网络已断开，请恢复网络后重新开钟 / Offline. Reconnect before starting.");
     const targetStaff = overrideStaffId || state.selectedStaffId;
-    if (!targetStaff) return alert('请先选择「当前技师」');
+    if (!targetStaff) return alert(uiText("请先选择「当前技师」","Select the current therapist first"));
     const srv = state.services.find(s => s.id === serviceId);
     const emp = state.employees.find(e => e.id === targetStaff);
     if (!srv || !emp) return;
@@ -1705,7 +1705,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function openChangeTimerService(timerId) {
-    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    if (!canEditTimer()) return alert(uiText("请先连接云端并登录店长账号","Connect to the cloud and sign in as owner."));
     const t = state.timers.find(x => String(x.id) === String(timerId));
     if (!t) return alert('找不到这笔服务计时');
     if (t.earlyEndedAt) return alert('服务已提前结束，不能更改项目');
@@ -1717,7 +1717,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const selected = String(srv.id) === String(t.serviceId) ? 'selected' : '';
       return `<option value="${escapeHTML(srv.id)}" ${selected}>${escapeHTML(srv.name)} · ${Number(srv.duration || 60)}分钟 · $${Number(srv.price || 0).toFixed(2)}</option>`;
     }).join('');
-    if (!options) return alert('请先在项目设置中添加服务项目');
+    if (!options) return alert(uiText("请先在项目设置中添加服务项目","Add services in Service Settings first"));
 
     showExtra('更改服务项目 / Change Service', `
       <div style="display:grid;gap:12px">
@@ -1768,7 +1768,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   async function applyTimerServiceChange(timerId) {
-    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    if (!canEditTimer()) return alert(uiText("请先连接云端并登录店长账号","Connect to the cloud and sign in as owner."));
     const t = state.timers.find(x => String(x.id) === String(timerId));
     const srv = state.services.find(x => String(x.id) === String(el('changeTimerServiceSelect')?.value));
     if (!t || !srv) return alert('服务或新项目不存在，请重新打开更改项目');
@@ -1859,16 +1859,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function extendTimerCustom(timerId) {
-    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    if (!canEditTimer()) return alert(uiText("请先连接云端并登录店长账号","Connect to the cloud and sign in as owner."));
     const input = document.getElementById(`extMins_${timerId}`);
     const addMins = Number(input?.value);
-    if (!Number.isSafeInteger(addMins) || addMins <= 0) return alert('请输入有效的加钟分钟数');
+    if (!Number.isSafeInteger(addMins) || addMins <= 0) return alert(uiText("请输入有效的加钟分钟数","Enter a valid extension duration."));
     const t = state.timers.find(item => item.id === timerId);
     if (!t) return;
-    if (t.earlyEndedAt) return alert('服务已提前结束，请结账');
+    if (t.earlyEndedAt) return alert(uiText("服务已提前结束，请结账","Service ended early. Please check out"));
     const newEnd=Math.max(Date.now(),t.endTime)+addMins*60000;
     if(!Array.isArray(t.resourcePlan))return alert('旧服务未分配设备，不能安全加钟');
-    const last=t.resourcePlan.at(-1);if(last){const candidate={...last,end:newEnd};const others=resExisting([t.id]);const r=resources().find(x=>x.id===last.resourceId);if(!r||r.enabled===false||others.unknown.some(p=>resOverlap(p,candidate))||others.rows.some(p=>resOverlap(p,candidate)&&(p.resourceId===last.resourceId||(r.room==='couple'&&resources().find(z=>z.id===p.resourceId)?.room==='couple'&&p.group!==last.group))))return alert('加钟将与后续设备预约冲突');last.end=newEnd;}
+    const last=t.resourcePlan.at(-1);if(last){const candidate={...last,end:newEnd};const others=resExisting([t.id]);const r=resources().find(x=>x.id===last.resourceId);if(!r||r.enabled===false||others.unknown.some(p=>resOverlap(p,candidate))||others.rows.some(p=>resOverlap(p,candidate)&&(p.resourceId===last.resourceId||(r.room==='couple'&&resources().find(z=>z.id===p.resourceId)?.room==='couple'&&p.group!==last.group))))return alert(uiText("加钟将与后续设备预约冲突","The extension conflicts with a later equipment reservation"));last.end=newEnd;}
     t.durationMins = Math.max(1, (t.durationMins || 0) + addMins);
     t.endTime = Math.max(Date.now(), t.endTime) + addMins * 60000;
     trackTimer(t);
@@ -1882,11 +1882,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function addTimerExtraCharge(timerId) {
-    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    if (!canEditTimer()) return alert(uiText("请先连接云端并登录店长账号","Connect to the cloud and sign in as owner."));
     const amtInput = document.getElementById(`extraAmt_${timerId}`);
     const noteInput = document.getElementById(`extraNote_${timerId}`);
     const addAmt = Number(amtInput?.value);
-    if (!Number.isFinite(addAmt) || addAmt < 0.01) return alert('请输入有效的加钱金额');
+    if (!Number.isFinite(addAmt) || addAmt < 0.01) return alert(uiText("请输入有效的加钱金额","Enter a valid extra charge."));
     const t = state.timers.find(item => item.id === timerId);
     if (!t) return;
     t.extraCharge = +((Number(t.extraCharge || 0) + addAmt).toFixed(2));
@@ -1913,29 +1913,29 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function changeTimerCancelPin() {
-    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    if (!canEditTimer()) return alert(uiText("请先连接云端并登录店长账号","Connect to the cloud and sign in as owner."));
     if (state.timerCancelPin) {
       const old = prompt('请输入原四位取消密码');
       if (old === null) return;
-      if (old !== state.timerCancelPin) return alert('原密码错误');
+      if (old !== state.timerCancelPin) return alert(uiText("原密码错误","Incorrect current PIN."));
     }
     const pin = prompt('请设置四位数字取消密码（可包含前导0）');
     if (pin === null) return;
-    if (!/^\d{4}$/.test(pin)) return alert('必须是四位数字');
-    if (prompt('请再次输入新密码') !== pin) return alert('两次密码不一致');
+    if (!/^\d{4}$/.test(pin)) return alert(uiText("必须是四位数字","Enter four digits."));
+    if (prompt('请再次输入新密码') !== pin) return alert(uiText("两次密码不一致","PINs do not match."));
     state.timerCancelPin = pin;
     addAudit('设置取消服务密码', '店长更新取消密码');
-    saveState().then(ok => { if (ok) alert('取消密码已保存'); });
+    saveState().then(ok => { if (ok) alert(uiText("取消密码已保存","Cancellation PIN saved.")); });
   }
 
   async function cancelServiceTimer(timerId) {
-    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    if (!canEditTimer()) return alert(uiText("请先连接云端并登录店长账号","Connect to the cloud and sign in as owner."));
     const t = state.timers.find(item => item.id === timerId);
     if (!t) return;
     if (!state.timerCancelPin) return alert('请先点击看板上的设置/修改结束与取消密码');
     const pin = prompt(`取消 ${t.staffName} · ${t.serviceName}？请输入四位取消密码。取消后不生成订单。`);
     if (pin === null) return;
-    if (pin !== state.timerCancelPin) return alert('密码错误，服务未取消');
+    if (pin !== state.timerCancelPin) return alert(uiText("密码错误，服务未取消","Incorrect PIN. Service was not cancelled"));
     const ok=await confirmedStart(()=>{
       const current=state.timers.find(item=>item.id===timerId);
       if(!current)throw Error('Service no longer exists');
@@ -1947,15 +1947,15 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function endServiceTimerEarly(timerId) {
-    if (!canEditTimer()) return alert('请先连接云端并登录店长账号');
+    if (!canEditTimer()) return alert(uiText("请先连接云端并登录店长账号","Connect to the cloud and sign in as owner."));
     const t = state.timers.find(item => item.id === timerId);
-    if (!t || t.earlyEndedAt || t.endTime <= Date.now()) return alert('服务已结束，请直接结账');
-    if (!state.timerCancelPin) return alert('请先设置结束与取消密码');
+    if (!t || t.earlyEndedAt || t.endTime <= Date.now()) return alert(uiText("服务已结束，请直接结账","Service has ended. Proceed to checkout"));
+    if (!state.timerCancelPin) return alert(uiText("请先设置结束与取消密码","Set the end/cancel PIN first"));
     const pin = prompt(`提前结束 ${t.staffName} · ${t.serviceName}？请输入四位密码。将保留订单及费用，按实际分钟记录。`);
     if (pin === null) return;
     if (pin !== state.timerCancelPin) return alert('密码错误，服务继续计时');
     const now = Date.now();
-    if (t.endTime <= now) return alert('服务已到点，请直接结账');
+    if (t.endTime <= now) return alert(uiText("服务已到点，请直接结账","Service time is up. Proceed to checkout"));
     const planned = t.durationMins;
     t.durationMins = Math.max(0, Math.floor((now - t.startTime) / 60000));
     t.earlyEndedAt = now;
@@ -2023,7 +2023,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   window.openGroupCheckout = openGroupCheckout;
 
   function openDirectServiceCheckout(serviceId) {
-    if (!state.selectedStaffId) return alert('请先选择「当前技师」');
+    if (!state.selectedStaffId) return alert(uiText("请先选择「当前技师」","Select the current therapist first"));
     const srv = state.services.find(s => s.id === serviceId);
     const emp = state.employees.find(e => e.id === state.selectedStaffId);
     if (!srv || !emp) return;
@@ -2050,7 +2050,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function openMergedCheckout() {
     const selected = state.timers.filter(t => t.checked);
-    if (!selected.length) return alert('请先勾选需要合并结账的计时订单');
+    if (!selected.length) return alert(uiText("请先勾选需要合并结账的计时订单","Select the timer orders to combine at checkout"));
     checkoutCart = selected.map(t => buildCartItemFromTimer(t));
     showCheckoutModal();
   }
@@ -2085,7 +2085,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     state.memberCfg.pointsPerDollar = Math.max(0, Number(document.getElementById('cfgPointsPerDollar').value)||0);
     state.memberCfg.pointsEnabled = el("pointsEnabled").checked; state.memberCfg.pointsRate = Math.max(1, Number(el("pointsRate").value)||100);
     saveState();
-    alert('会员与积分规则已保存');
+    alert(uiText("会员与积分规则已保存","Membership and points rules saved"));
   }
 
   let enrollment=null, enrollmentMode=false;
@@ -2098,14 +2098,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function createMember() {
     const name = document.getElementById('memName').value.trim();
     const phone = document.getElementById('memPhone').value.trim();
-    if (!name || !phone) return alert('请输入会员姓名和手机号/卡号');
+    if (!name || !phone) return alert(uiText("请输入会员姓名和手机号/卡号","Enter member name and phone or card number."));
 
     const email = el("memEmail").value.trim(), birthday = el("memBirthday").value;
-    if (!email || !el("memEmail").checkValidity() || !birthday || birthday > todayStr()) return alert("请输入有效邮箱和生日");
-    if (state.members.some(m=>m.phone===phone)) return alert("该手机号/卡号已注册");
+    if (!email || !el("memEmail").checkValidity() || !birthday || birthday > todayStr()) return alert(uiText("请输入有效邮箱和生日","Enter a valid email and birthday."));
+    if (state.members.some(m=>m.phone===phone)) return alert(uiText("该手机号/卡号已注册","This phone or card number is already registered."));
     const template=state.contractTemplate;
-    if(template?.format==='pdf' && el('contractPreview')?.dataset.ready!==template.version) return alert('请先打开 PDF 合同 / Open PDF first');
-    if(template && (!el("contractAgree")?.checked || !el("contractSignature")?.value.trim() || !signatureInk)) return alert("请阅读合同并签字确认");
+    if(template?.format==='pdf' && el('contractPreview')?.dataset.ready!==template.version) return alert(uiText("请先打开 PDF 合同 / Open PDF first","Open the PDF contract first"));
+    if(template && (!el("contractAgree")?.checked || !el("contractSignature")?.value.trim() || !signatureInk)) return alert(uiText("请阅读合同并签字确认","Read and sign the contract to confirm"));
     const tier = document.getElementById('memTier').value;
     const customDiscRaw = document.getElementById('memCustomDisc').value;
     const initBalance = parseFloat(document.getElementById('memInitBalance').value) || 0;
@@ -2116,7 +2116,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     else if (tier === 'double') { fee = Number(state.memberCfg.doublePrice || 0); defaultDisc = Number(state.memberCfg.doubleDisc || 0); tierLabel = '双人年费会员'; }
 
     const customTier=(state.memberCfg.extraTiers||[]).find(t=>t.id===tier); if(customTier){fee=customTier.fee;defaultDisc=customTier.discount;tierLabel=customTier.name;}
-    if(initBalance<0 || fee<0) return alert('金额不能为负');
+    if(initBalance<0 || fee<0) return alert(uiText("金额不能为负","Amount cannot be negative."));
     const choice = document.getElementById('memDiscType').value;
     const discountType = choice === 'default' ? (tier === 'single' ? state.memberCfg.singleDiscType : tier === 'double' ? state.memberCfg.doubleDiscType : customTier?.type || 'percent') || 'percent' : choice;
     const discountInput = choice === 'default' ? defaultDisc : customDiscRaw;
@@ -2135,7 +2135,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       points: initPoints,
       createdAt: dateVal, expiresAt: tier==='prepaid'?'':annualExpiry(dateVal)
     };
-    if(enrollmentMode){if(tier==='prepaid'||initBalance!==0)return alert('合并购买仅支持年会员，不含充值 / Annual membership only');enrollment={member:newMem,fee:totalCollected};enrollmentMode=false;closeModal('memberModal');el('memberModal').style.zIndex='';clearCheckoutMember();renderEnrollment();updateCheckoutTotalDisplay();return;}
+    if(enrollmentMode){if(tier==='prepaid'||initBalance!==0)return alert(uiText("合并购买仅支持年会员，不含充值 / Annual membership only","Combined purchase supports annual memberships only, not top-ups"));enrollment={member:newMem,fee:totalCollected};enrollmentMode=false;closeModal('memberModal');el('memberModal').style.zIndex='';clearCheckoutMember();renderEnrollment();updateCheckoutTotalDisplay();return;}
     state.members.unshift(newMem);
     el("memEmail").value="";el("memBirthday").value="";refreshMemberExtras();
 
@@ -2182,7 +2182,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const amtStr = prompt(`为会员【${m.name}】充值金额 ($)：`, '100');
     if (amtStr === null) return;
     const amt = parseFloat(amtStr);
-    if (!amt || amt <= 0) return alert('请输入有效充值金额');
+    if (!amt || amt <= 0) return alert(uiText("请输入有效充值金额","Enter a valid top-up amount"));
 
     const method = prompt('请输入收款方式（银行卡 / 现金 / Venmo）：', '银行卡') || '银行卡';
     const serviceFee=confirmManualFee(method,amt);if(serviceFee===null)return;recordManualFee(serviceFee,el('entryDate').value||todayStr(),'会员充值 '+m.name);
@@ -2221,8 +2221,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const tipStr = prompt(`从会员【${m.name}】充值卡余额 ($${Number(m.balance).toFixed(2)}) 扣除小费给技师【${emp.name}】：`, '20');
     if (tipStr === null) return;
     const tipAmt = parseFloat(tipStr);
-    if (!tipAmt || tipAmt <= 0) return alert('请输入有效金额');
-    if (Number(m.balance) < tipAmt) return alert('会员充值卡余额不足！');
+    if (!tipAmt || tipAmt <= 0) return alert(uiText("请输入有效金额","Enter a valid amount."));
+    if (Number(m.balance) < tipAmt) return alert(uiText("会员充值卡余额不足！","Insufficient member balance."));
 
     m.balance = +((Number(m.balance) - tipAmt).toFixed(2));
     state.tips.push({
@@ -2244,11 +2244,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (!m) return;
     const typeInput = prompt(`调整会员【${m.name}】优惠类型：输入 1 = 百分比，2 = 固定金额（每项目）`, m.discountType === 'fixed' ? '2' : '1');
     if (typeInput === null) return;
-    if (!['1','2'].includes(typeInput.trim())) return alert('请输入 1 或 2');
+    if (!['1','2'].includes(typeInput.trim())) return alert(uiText("请输入 1 或 2","Enter 1 or 2"));
     const type = typeInput.trim() === '2' ? 'fixed' : 'percent';
     const newDisc = prompt(type === 'fixed' ? '每个服务项目减免金额 ($)' : '优惠百分比 (%)', m.discount ?? 0);
     if (newDisc === null) return;
-    if (!validMemberDiscount(newDisc, type)) return alert('优惠数值无效');
+    if (!validMemberDiscount(newDisc, type)) return alert(uiText("优惠数值无效","Invalid discount value"));
     m.discountType = type;
     m.discount = Number(newDisc);
     saveState();
@@ -2467,7 +2467,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function toggleCustomCheckout(idx, enabled) { const item=checkoutCart[idx]; if(!item?.earlyEnded)return; if(enabled)item.customPrice=Number(item.price);else delete item.customPrice;updateCheckoutTotalDisplay(); }
-  function setInlineCheckoutAmount(idx,value) { const item=checkoutCart[idx]; if(!item?.earlyEnded)return; if(!/^\d+(\.\d{1,2})?$/.test(value)||!Number.isFinite(Number(value))){alert('请输入有效金额');updateCheckoutTotalDisplay();return;} item.customPrice=Number(value);updateCheckoutTotalDisplay(); }
+  function setInlineCheckoutAmount(idx,value) { const item=checkoutCart[idx]; if(!item?.earlyEnded)return; if(!/^\d+(\.\d{1,2})?$/.test(value)||!Number.isFinite(Number(value))){alert(uiText("请输入有效金额","Enter a valid amount."));updateCheckoutTotalDisplay();return;} item.customPrice=Number(value);updateCheckoutTotalDisplay(); }
   function customCheckoutAmount(idx, reset = false) {
     const item = checkoutCart[idx];
     if (!item?.earlyEnded) return;
@@ -2475,7 +2475,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     else {
       const input = prompt('自定义项目金额（会员折扣前，不含手续费） / Custom Amount', Number(item.customPrice ?? item.price).toFixed(2));
       if (input === null) return;
-      if (!/^\d+(\.\d{1,2})?$/.test(input.trim()) || !Number.isFinite(Number(input))) return alert('请输入有效金额（最多两位小数）');
+      if (!/^\d+(\.\d{1,2})?$/.test(input.trim()) || !Number.isFinite(Number(input))) return alert(uiText("请输入有效金额（最多两位小数）","Enter a valid amount (up to two decimal places)"));
       item.customPrice = Number(input);
     }
     updateCheckoutTotalDisplay();
@@ -2487,7 +2487,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function methodEnabled(m){return state.paymentConfig?.methods?.[m]!==false;}
   function openPaymentSettings(){
     if(squareSettingsSaving)return alert("正在保存 Square 设置，请稍候 / Saving Square settings");
-    if(currentUser?.uid!==ADMIN_UID||state.paymentPending||squareBusy)return alert('请先完成待处理交易');
+    if(currentUser?.uid!==ADMIN_UID||state.paymentPending||squareBusy)return alert(uiText("请先完成待处理交易","Complete pending transactions first."));
     const cfg=state.cardFeeConfig;
     showExtra('支付设置 / Payment Settings',`<div class="ps-panel"><div class="ps-head"><div><strong>Square Terminal 自动收款</strong><small>Square Integration</small></div><label class="ps-switch"><input id="psSquare" type="checkbox" ${squareEnabled()?'checked':''} onchange="saveSquareToggle(this)"><span></span></label></div><small id="psModeHint"></small><p id="psSaveStatus" role="status" aria-live="polite"><span data-ui-key=28>自动收款开关即时保存</span></p>
     <section class="ps-device"><div class="ps-head"><div class="ps-terminal" aria-hidden="true"><svg viewBox="0 0 60 90" width="54" height="78"><rect x="8" y="3" width="44" height="84" rx="8" fill="#fff" stroke="#94a3b8"/><rect x="13" y="12" width="34" height="49" rx="3" fill="#172554"/><rect x="19" y="30" width="22" height="4" rx="2" fill="#93c5fd"/><rect x="21" y="71" width="18" height="4" rx="2" fill="#cbd5e1"/></svg></div><div style="flex:1"><strong>Square Terminal</strong><small><span data-ui-key=29>设备管理</span></small></div></div><div id="sqCloudInfo" class="ps-info" aria-live="polite">Firebase: Loading…</div><div id="sqDeviceInfo" class="ps-info"><span data-ui-key=30>正在读取配置</span></div><div class="ps-actions"><button onclick="sqDeviceAction('refresh')"><span data-ui-key=31>刷新</span></button><button onclick="squareDiagnostics()"><span data-ui-key=32>全面诊断</span></button><pre id="sqDiagnosticTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto" aria-live="polite"></pre></div><div style="border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:10px"><strong><span data-ui-key=33>已配对设备</span></strong><button class="btn-primary ps-wide" onclick="sqDeviceAction('list')"><span data-ui-key=34>查询已配对设备</span></button><div id="sqDeviceList" aria-live="polite"><span data-ui-key=35>点击查询，无需手动填写 ID。</span></div><small><span data-ui-key=36>配对不代表在线。仅显示当前门店的 Terminal API 配对记录。</span></small></div><details><summary><span data-ui-key=37>手动配对与高级操作</span></summary><button class="btn-primary ps-wide" onclick="sqDeviceAction('pair')"><span data-ui-key=38>生成配对码</span></button><div id="sqPairInfo" class="ps-pair" aria-live="polite"></div><label class="ps-field">设备配对记录 ID / Device code ID <input id="sqPairId" autocomplete="off"></label><div class="ps-actions"><button onclick="sqDeviceAction('status')"><span data-ui-key=39>查询配对</span></button><button class="btn-primary" onclick="sqDeviceAction('bind')"><span data-ui-key=40>绑定此设备</span></button></div><button class="ps-wide" onclick="sqDeviceAction('migrate')"><span data-ui-key=41>迁移旧版配置</span></button><small><span data-ui-key=42>迁移需要原配对记录 ID；不是 Device ID。无需重新配对。</span></small><button class="ps-wide btn-outline" style="color:#dc2626" onclick="sqDeviceAction('unbind')"><span data-ui-key=43>解除网站绑定</span></button><small>绑定立即保存，不代表设备在线，也不会退出实体设备。</small></details></section>
@@ -2595,11 +2595,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(squareSettingsSaving)return alert("正在保存 Square 设置，请稍候 / Saving Square settings");
     if(currentUser?.uid!==ADMIN_UID||state.paymentPending||squareBusy||!initialCloudLoaded)return alert('当前无法修改支付设置');
     const methods=Object.fromEntries(paymentMethods.map((m,i)=>[m,el('psM'+i).checked]));
-    if(!Object.values(methods).some(Boolean))return alert('至少启用一种支付方式');
+    if(!Object.values(methods).some(Boolean))return alert(uiText("至少启用一种支付方式","Enable at least one payment method."));
     const enabled=squareEnabled();
-    if(enabled&&!methods['银行卡'])return alert('开启 Square 需要启用银行卡');
+    if(enabled&&!methods['银行卡'])return alert(uiText("开启 Square 需要启用银行卡","Card payments must be enabled to turn on Square"));
     if(enabled&&!squareEnabled()){try{await squareCall('/locations');}catch(e){return alert('连接失败：'+e.message);}}
-    const mode=el('psFeeMode').value,value=Number(el('psFeeValue').value);if(!['off','fixed','percent'].includes(mode)||!Number.isFinite(value)||value<0||(mode==='percent'&&value>100))return alert('服务费数值无效');if(mode!=='off'&&value>0&&!confirm('请确认收费符合当地法律及卡组织规定；借记卡和预付卡不得按信用卡附加费处理。'))return;state.paymentConfig={squareEnabled:enabled,methods};state.cardFeeConfig={mode,value:mode==='off'?0:value};
+    const mode=el('psFeeMode').value,value=Number(el('psFeeValue').value);if(!['off','fixed','percent'].includes(mode)||!Number.isFinite(value)||value<0||(mode==='percent'&&value>100))return alert(uiText("服务费数值无效","Invalid service fee."));if(mode!=='off'&&value>0&&!confirm(uiText("请确认收费符合当地法律及卡组织规定；借记卡和预付卡不得按信用卡附加费处理。","Ensure fees comply with local laws and card-network rules. Debit and prepaid cards must not be treated as credit-card surcharges.")))return;state.paymentConfig={squareEnabled:enabled,methods};state.cardFeeConfig={mode,value:mode==='off'?0:value};
     clearCheckoutConfirmation();addAudit('支付设置',JSON.stringify(state.paymentConfig));
     if(await saveState()){closeModal('extraModal');renderAll();}else alert('设置未确认保存，请刷新核对');
   }
@@ -2637,11 +2637,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function confirmCheckoutPayments(payments) {
     if(squareSettingsSaving)return alert("正在保存 Square 设置，请稍候 / Saving Square settings");
-    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || !cloudEnabled) return alert('云端不可用，无法结账');
+    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || !cloudEnabled) return alert(uiText("云端不可用，无法结账","Cloud unavailable; checkout cannot proceed."));
     if (!(checkoutCart.length||purchaseGifts.length||enrollment) || checkoutCart.some(it => it.timerId && !state.timers.some(t => t.id === it.timerId))) return alert('服务已变更，请重新打开结账');
-    if(payments.some(p=>!methodEnabled(p.method))||(tipTotal()>0&&!methodEnabled(el("coTipMethod").value)))return alert("支付方式已停用");
-    if(enrollment && (payments.some(p=>p.method==='会员充值卡')||el('coTipMethod').value==='会员充值卡'&&tipTotal()>0))return alert("新会员不可使用储值余额支付");
-    if(!validTips())return alert("小费金额无效"); const gifts=payments.filter(p=>p.method==='礼品卡');
+    if(payments.some(p=>!methodEnabled(p.method))||(tipTotal()>0&&!methodEnabled(el("coTipMethod").value)))return alert(uiText("支付方式已停用","Payment method disabled."));
+    if(enrollment && (payments.some(p=>p.method==='会员充值卡')||el('coTipMethod').value==='会员充值卡'&&tipTotal()>0))return alert(uiText("新会员不可使用储值余额支付","New members cannot pay using stored balance"));
+    if(!validTips())return alert(uiText("小费金额无效","Invalid tip amount.")); const gifts=payments.filter(p=>p.method==='礼品卡');
     if(el('coTipMethod').value==='礼品卡'&&tipTotal()>0&&gifts.length!==1)return alert('礼卡小费须指定唯一一张礼卡；多张礼卡时请选择其他小费方式');
     for(const p of gifts){p.giftDebit=+(p.amount+(el('coTipMethod').value==='礼品卡'?tipTotal():0)).toFixed(2);}
     if(!validateGiftPayments(payments,checkoutCart,el('coTipMethod').value,tipTotal()))return alert('礼卡编号重复、无效、余额不足或项目不符');
@@ -2661,7 +2661,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const p=pendingCheckout;if(!p)return;
     if(!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded || !cloudEnabled || p.signature!==checkoutSignature()){clearCheckoutConfirmation();return alert('结账信息或云端状态已变化，请重新核对');}
     if (squareBusy || state.paymentPending || localStorage.getItem(squarePendingKey)) return alert('存在未核对 Square 支付，请先查状态 / Reconcile pending payment');
-    if(p.payments.some(x=>!methodEnabled(x.method))||(tipTotal()>0&&!methodEnabled(el('coTipMethod').value)))return alert('支付方式已停用');
+    if(p.payments.some(x=>!methodEnabled(x.method))||(tipTotal()>0&&!methodEnabled(el('coTipMethod').value)))return alert(uiText("支付方式已停用","Payment method disabled."));
     try{
       const ids=[...new Set(checkoutCart.map(x=>x.timerId).filter(Boolean))];
       await Promise.all(ids.map(async id=>{const rid='r_'+encodeURIComponent(id);const [live,marker]=await Promise.all([getDocFromServer(opRef('timers',rid)),getDocFromServer(doc(db,'businesses',activeStoreCode,'cancelledSessions',rid))]);if(!live.exists()||marker.exists())throw Error('服务已取消或结账 / Service already removed');}));
@@ -2688,9 +2688,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(!validateGiftPayments(payments,cart,tipMethod,tipsTotal))return alert('礼卡余额或状态已变化');
     const memberCardCharge = payments.filter(p => p.method === '会员充值卡').reduce((s, p) => s + p.amount, 0)+(tipMethod==='会员充值卡'?tipsTotal:0);
     if (memberCardCharge > 0) {
-      if(enrolled)return alert("新会员不可使用储值余额支付");
+      if(enrolled)return alert(uiText("新会员不可使用储值余额支付","New members cannot pay using stored balance"));
       if (!member) return alert('使用会员充值卡扣款前，请先选择关联会员！');
-      if (Number(member.balance) < memberCardCharge) return alert('会员充值卡余额不足！');
+      if (Number(member.balance) < memberCardCharge) return alert(uiText("会员充值卡余额不足！","Insufficient member balance."));
       member.balance = +((Number(member.balance) - memberCardCharge).toFixed(2));
     }
 
@@ -2804,7 +2804,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function completeCheckout(payMethod) {
     if (!(checkoutCart.length||purchaseGifts.length||enrollment)) return;
     const total = getCurrentCheckoutPayable();
-    if(payMethod==='礼品卡'){const amount=Number(el('giftDebitInput').value);if(!Number.isFinite(amount)||amount<=0||amount>total||Math.abs(amount*100-Math.round(amount*100))>1e-6)return alert('请输入有效礼卡扣款金额');const rest=+(total-amount).toFixed(2);return confirmCheckoutPayments([{method:payMethod,amount,giftId:findGift()?.id||''},...(rest?[{method:el('giftRemainder').value,amount:rest}]:[])]);} confirmCheckoutPayments([{ method: payMethod, amount: +total.toFixed(2) }]);
+    if(payMethod==='礼品卡'){const amount=Number(el('giftDebitInput').value);if(!Number.isFinite(amount)||amount<=0||amount>total||Math.abs(amount*100-Math.round(amount*100))>1e-6)return alert(uiText("请输入有效礼卡扣款金额","Enter a valid gift card redemption amount"));const rest=+(total-amount).toFixed(2);return confirmCheckoutPayments([{method:payMethod,amount,giftId:findGift()?.id||''},...(rest?[{method:el('giftRemainder').value,amount:rest}]:[])]);} confirmCheckoutPayments([{ method: payMethod, amount: +total.toFixed(2) }]);
   }
 
   function completeSplitCheckout() {
@@ -2814,11 +2814,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     for(const row of document.querySelectorAll('.split-row')) {
       const method = row.querySelector('.split-method').value;
       const amount = Number(row.querySelector('.split-amount').value);
-      if(!Number.isFinite(amount)||amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)return alert('请输入有效拆分金额');
+      if(!Number.isFinite(amount)||amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-6)return alert(uiText("请输入有效拆分金额","Enter a valid split payment amount"));
       if(method==='礼品卡'&&amount<=0)return alert('请输入礼卡扣款金额');
       if (amount > 0) payments.push({ method, amount: +amount.toFixed(2), ...(method==='礼品卡'?{giftId:giftByCode(row.querySelector('.split-gift-code').value)?.id||''}:{}) });
     }
-    if (!payments.length) return alert('请填写拆分支付金额');
+    if (!payments.length) return alert(uiText("请填写拆分支付金额","Enter the split payment amount"));
     const sum = payments.reduce((s, p) => s + p.amount, 0);
     if (Math.round(sum * 100) !== Math.round(target * 100)) {
       return alert(`拆分金额合计 ($${sum.toFixed(2)}) 与应收总额 ($${target.toFixed(2)}) 不一致！`);
@@ -3013,8 +3013,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function addExpense() {
     const category = document.getElementById('expCategoryInput').value.trim();
     const amount = parseFloat(document.getElementById('expAmountInput').value);
-    if (!category) return alert('请输入或选择支出项目名称');
-    if (!amount || amount <= 0) return alert('请输入有效的支出金额');
+    if (!category) return alert(uiText("请输入或选择支出项目名称","Enter or select an expense name."));
+    if (!amount || amount <= 0) return alert(uiText("请输入有效的支出金额","Enter a valid expense amount."));
     const payMethod = document.getElementById('expPayMethod').value;
     const note = document.getElementById('expNoteInput').value.trim();
 
@@ -3077,7 +3077,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function apMove(n){let d=apDateObj(apDate);if(apView==='month'){d.setDate(1);d.setMonth(d.getMonth()+n);}else d.setDate(d.getDate()+n);apDate=apISO(d);renderAppointments();}
   function apSelect(d){apDate=d;apView='day';renderAppointments();}
   function apSettings(){const h=apHours();el('apSettings').hidden=false;el('apSettings').className='ap-settings';el('apSettings').innerHTML=`<label>店名 <input id="apStore" value="${escapeHTML(h.name)}"></label> <label>开始 <input type="time" step="900" id="apOpen" value="${h.start}"></label> <label>结束 <input type="time" step="900" id="apClose" value="${h.end}"></label> <button onclick="apSaveHours()"><span data-ui-key=52>保存</span></button> <button onclick="document.getElementById('apSettings').hidden=true"><span data-ui-key=53>关闭</span></button>`;}
-  function apSaveHours(){if(!canEditTimer())return;const start=el('apOpen').value,end=el('apClose').value;if(!start||!end||apMin(start)%15||apMin(end)%15||apMin(end)<=apMin(start))return alert('请选择同一天内有效的15分钟营业时段');state.appointmentHours={start,end,name:el('apStore').value.trim()||'门店 / Store'};saveState();el('apSettings').hidden=true;renderAppointments();}
+  function apSaveHours(){if(!canEditTimer())return;const start=el('apOpen').value,end=el('apClose').value;if(!start||!end||apMin(start)%15||apMin(end)%15||apMin(end)<=apMin(start))return alert(uiText("请选择同一天内有效的15分钟营业时段","Select a valid 15-minute slot within the same business day"));state.appointmentHours={start,end,name:el('apStore').value.trim()||'门店 / Store'};saveState();el('apSettings').hidden=true;renderAppointments();}
   let apOffExpanded=false;
   function apRenderRoster(){const root=el('apRoster');if(!root)return;const e=escapeHTML,day=apDate||todayStr(),all=apStaffColumns(day),counts=new Map(),hoursKey=r=>r.start+'–'+r.end;for(const emp of all.filter(emp=>apStaffScheduled(emp,day))){const k=hoursKey(scheduleInfo(emp,day));counts.set(k,(counts.get(k)||0)+1);}const ranked=[...counts].sort((a,b)=>b[1]-a[1]),common=ranked.length&&(!ranked[1]||ranked[0][1]>ranked[1][1])?ranked[0][0]:null;root.innerHTML=`<div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin:8px 0"><strong>${e(day)} · 上班 ${v4Staff(day).length} 人</strong> <div class="inline-inputs" style="margin-top:8px">${all.map(emp=>{const r=scheduleInfo(emp,day),on=apStaffScheduled(emp,day),label=on&&hoursKey(r)!==common?hoursKey(r):'',status=on?'上班 / Working':r.kind==='leave'?'假期 / Leave':'休息 / Off';return `<button data-staff="${e(emp.id)}" title="${e(status+(on?' · '+hoursKey(r):''))}" aria-label="${e(emp.name+' · '+status+(on?' · '+hoursKey(r):''))}" style="background:${on?'#dcfce7':r.kind==='leave'?'#dbeafe':'#ffedd5'};color:${on?'#166534':r.kind==='leave'?'#1d4ed8':'#9a3412'}" ${on?'onclick="apStaffBooking(this.dataset.staff)"':'disabled'}>${e(emp.name)}${label?` <small>${e(label)}</small>`:''}</button>`;}).join('')}</div><small><span data-ui-key=54>门店列为未分配预约；员工列为已分配预约。灰色时段不可预约。</span></small></div>`;}
   window.apDateValue=()=>apDate||todayStr();
@@ -3101,11 +3101,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
       return `<option value="${e(emp.id)}" ${String(emp.id)===String(selected)?'selected':''} ${(!scheduled||off||leave)?'disabled':''}>${e(emp.name)}${suffix}</option>`;
     }).join('');
   }
-  function resManualCurrent(){if(apEditing)resManual(apEditing,'appointment');else alert('请先保存预约，再指定设备');} Object.assign(window,{resManualCurrent});
+  function resManualCurrent(){if(apEditing)resManual(apEditing,'appointment');else alert(uiText("请先保存预约，再指定设备","Save the appointment before assigning equipment"));} Object.assign(window,{resManualCurrent});
   function apCloseEditor(){el('apEditor').hidden=true;apEditing=null;}function apServiceChanged(){const s=state.services.find(x=>x.id===el('aeService').value);if(s)el('aeDuration').value=s.duration||60;apRefreshStaffOptions();}function apMemberChanged(){const m=state.members.find(x=>x.id===el('aeMember').value);if(m){el('aeName').value=m.name||'';el('aePhone').value=m.phone||'';}}
 
   let moduleEmployeeEditBase=null,moduleAppointmentEditBase=null;
-  function moduleReady(){if(!canEditTimer()||!navigator.onLine||cloudDirty||savePendingCount||confirmedStartBusy||squareBusy||state.paymentPending||remoteRefreshRunning||!lastSyncedState||state.employeeSchema!==1||state.operationalSchema!==1){alert('请先完成云端同步 / Finish cloud sync first');return false;}return true;}
+  function moduleReady(){if(!canEditTimer()||!navigator.onLine||cloudDirty||savePendingCount||confirmedStartBusy||squareBusy||state.paymentPending||remoteRefreshRunning||!lastSyncedState||state.employeeSchema!==1||state.operationalSchema!==1){alert(uiText("请先完成云端同步 / Finish cloud sync first","Wait for cloud sync to finish first"));return false;}return true;}
   async function saveModule(kind){
     const session=sessionVersion,store=activeStoreCode,target=cloudDocRef,base=lastSyncedState,rev=ledgerRevision;
     const key=kind==='employee'?'employees':'appointments';
@@ -3125,10 +3125,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }catch(e){if(session===sessionVersion){alert('保存未确认，请刷新核对后再试 / Save not confirmed: '+e.message);setCloudBadge('⚠️ 保存未确认 / Not confirmed','tag-amber');}return false;}
     finally{if(session===sessionVersion){confirmedStartBusy=false;remoteRefreshRequested=true;refreshCloudFromServer(session);}}
   }
-  async function addAppointment(){if(!moduleReady())return;if(!canEditTimer())return;const old=state.appointments.find(x=>x.id===apEditing);if(old?.status==='已开钟')return;if(apEditing&&(!old||!syncEqual(old,moduleAppointmentEditBase)))return alert('预约已变化，请重新打开 / Reopen changed appointment');const v=id=>el(id).value,staffId=v('aeStaff'),serviceId=v('aeService'),count=Number(v('aeCount')),duration=Number(v('aeDuration'));if(!Number.isInteger(count)||count<1||count>30||!Number.isInteger(duration)||duration<15||duration>720)return alert('请填写姓名、有效人数和时长');const a={...old,id:old?.id||'appt_'+crypto.randomUUID(),date:v('aeDate'),time:v('aeTime'),custName:v('aeName').trim()||'未知 / Unknown',genderPreference:count===1?el('aeGenderRows').querySelector('select').value:'',genderPreferences:[...el('aeGenderRows').querySelectorAll('select')].map(x=>x.value),excludedStaffIds:[...el('aeExclude').selectedOptions].map(x=>x.value),custPhone:v('aePhone').trim(),staffId,staffName:state.employees.find(x=>x.id===staffId)?.name||'待分配',serviceId,serviceName:state.services.find(x=>x.id===serviceId)?.name||'待定',memberId:v('aeMember'),clientCount:count,duration,color:v('aeColor'),note:v('aeNote'),showNoteOnBlock:true,status:'已预约'};a.resourcePreferences=[...el('aeRoomRows').querySelectorAll('select')].map(x=>x.value);a.resourcePreferred=a.resourcePreferences[0]||'';const err=apValidate(a);if(err)return alert(err);if(!apRoomPrefs(a).some(Boolean))a.resourcePlan=[];if(old)Object.assign(old,a);else state.appointments.push(a);apDate=a.date;apView='day';apCloseEditor();await saveModule('appointment');renderAll();}
-  async function apSplit(){if(!moduleReady())return;if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)<2||!confirm('按已保存的预约拆分为单人预约？未保存的修改不会应用。'))return;const n=apCount(a),group=a.groupId||a.id;state.appointments=state.appointments.filter(x=>x.id!==a.id);for(let i=0;i<n;i++)state.appointments.push({...a,id:'appt_'+crypto.randomUUID(),groupId:group,groupIndex:i+1,clientCount:1,genderPreference:apGenderSlots(a)[i].genderPreference,genderPreferences:[apGenderSlots(a)[i].genderPreference],resourcePreferred:apRoomPrefs(a)[i]||'',resourcePreferences:[apRoomPrefs(a)[i]||''],resourcePlan:Array.isArray(a.resourcePlan)?a.resourcePlan.filter(p=>p.person===i).map(p=>({...p,person:0})):null,staffId:'',staffName:'待分配'});apCloseEditor();await saveModule('appointment');renderAll();}
-  async function deleteAppointment(id){if(!moduleReady())return;if(!canEditTimer())return alert('请先连接云端并登录店长账号 / Connect to cloud and sign in as admin');const a=state.appointments.find(x=>x.id===id);if(!a)return alert('预约不存在 / Appointment not found');if(a.status==='已开钟')return alert('已开钟的预约不可取消');if(a.status==='已取消')return alert('预约已取消');if(!confirm('确认取消预约？ / Cancel this appointment?'))return;a.status='已取消';apCloseEditor();renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert('取消状态尚未同步到云端，请检查连接及保存状态。 / Cancellation not synced. Check cloud status.');}
-  function oldStartApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!a||a.status!=='已预约'||!canEditTimer())return;if(a.date!==todayStr()||apCount(a)!==1||!a.staffId||!a.serviceId)return alert('仅当天已分配员工及项目的单人预约可以开钟');const before=state.timers.length;startServiceTimer(a.serviceId,a.staffId,a);if(state.timers.length===before)return;const t=state.timers.at(-1);t.appointmentId=a.id;t.durationMins=apDuration(a);t.endTime=t.startTime+t.durationMins*60000;trackTimer(t);a.status='已开钟';saveState();apCloseEditor();closeModal('appointmentModal');renderAll();}
+  async function addAppointment(){if(!moduleReady())return;if(!canEditTimer())return;const old=state.appointments.find(x=>x.id===apEditing);if(old?.status==='已开钟')return;if(apEditing&&(!old||!syncEqual(old,moduleAppointmentEditBase)))return alert(uiText("预约已变化，请重新打开 / Reopen changed appointment","Appointment changed. Reopen it."));const v=id=>el(id).value,staffId=v('aeStaff'),serviceId=v('aeService'),count=Number(v('aeCount')),duration=Number(v('aeDuration'));if(!Number.isInteger(count)||count<1||count>30||!Number.isInteger(duration)||duration<15||duration>720)return alert(uiText("请填写姓名、有效人数和时长","Enter a name, valid guest count and duration"));const a={...old,id:old?.id||'appt_'+crypto.randomUUID(),date:v('aeDate'),time:v('aeTime'),custName:v('aeName').trim()||'未知 / Unknown',genderPreference:count===1?el('aeGenderRows').querySelector('select').value:'',genderPreferences:[...el('aeGenderRows').querySelectorAll('select')].map(x=>x.value),excludedStaffIds:[...el('aeExclude').selectedOptions].map(x=>x.value),custPhone:v('aePhone').trim(),staffId,staffName:state.employees.find(x=>x.id===staffId)?.name||'待分配',serviceId,serviceName:state.services.find(x=>x.id===serviceId)?.name||'待定',memberId:v('aeMember'),clientCount:count,duration,color:v('aeColor'),note:v('aeNote'),showNoteOnBlock:true,status:'已预约'};a.resourcePreferences=[...el('aeRoomRows').querySelectorAll('select')].map(x=>x.value);a.resourcePreferred=a.resourcePreferences[0]||'';const err=apValidate(a);if(err)return alert(err);if(!apRoomPrefs(a).some(Boolean))a.resourcePlan=[];if(old)Object.assign(old,a);else state.appointments.push(a);apDate=a.date;apView='day';apCloseEditor();await saveModule('appointment');renderAll();}
+  async function apSplit(){if(!moduleReady())return;if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)<2||!confirm(uiText("按已保存的预约拆分为单人预约？未保存的修改不会应用。","Split this saved appointment into individual appointments? Unsaved changes will be discarded.")))return;const n=apCount(a),group=a.groupId||a.id;state.appointments=state.appointments.filter(x=>x.id!==a.id);for(let i=0;i<n;i++)state.appointments.push({...a,id:'appt_'+crypto.randomUUID(),groupId:group,groupIndex:i+1,clientCount:1,genderPreference:apGenderSlots(a)[i].genderPreference,genderPreferences:[apGenderSlots(a)[i].genderPreference],resourcePreferred:apRoomPrefs(a)[i]||'',resourcePreferences:[apRoomPrefs(a)[i]||''],resourcePlan:Array.isArray(a.resourcePlan)?a.resourcePlan.filter(p=>p.person===i).map(p=>({...p,person:0})):null,staffId:'',staffName:'待分配'});apCloseEditor();await saveModule('appointment');renderAll();}
+  async function deleteAppointment(id){if(!moduleReady())return;if(!canEditTimer())return alert(uiText("请先连接云端并登录店长账号 / Connect to cloud and sign in as admin","Connect to the cloud and sign in as the owner first."));const a=state.appointments.find(x=>x.id===id);if(!a)return alert(uiText("预约不存在 / Appointment not found","Appointment not found"));if(a.status==='已开钟')return alert(uiText("已开钟的预约不可取消","Started appointments cannot be cancelled."));if(a.status==='已取消')return alert(uiText("预约已取消","Appointment cancelled."));if(!confirm(uiText("确认取消预约？ / Cancel this appointment?","Cancel this appointment?")))return;a.status='已取消';apCloseEditor();renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert(uiText("取消状态尚未同步到云端，请检查连接及保存状态。 / Cancellation not synced. Check cloud status.","Cancellation has not synced to the cloud. Check connection and save status."));}
+  function oldStartApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!a||a.status!=='已预约'||!canEditTimer())return;if(a.date!==todayStr()||apCount(a)!==1||!a.staffId||!a.serviceId)return alert(uiText("仅当天已分配员工及项目的单人预约可以开钟","Only today's single-guest appointments with an assigned employee and service can be started"));const before=state.timers.length;startServiceTimer(a.serviceId,a.staffId,a);if(state.timers.length===before)return;const t=state.timers.at(-1);t.appointmentId=a.id;t.durationMins=apDuration(a);t.endTime=t.startTime+t.durationMins*60000;trackTimer(t);a.status='已开钟';saveState();apCloseEditor();closeModal('appointmentModal');renderAll();}
   Object.assign(window,{apCancelCurrent:()=>deleteAppointment(apEditing),apStartCurrent:()=>startApptTimer(apEditing),apMode,apToday,apMove,apSelect,apSettings,apSaveHours,apLaneClick,apDragStart,apDrop,apEdit,apCloseEditor,apServiceChanged,apMemberChanged,apRefreshStaffOptions,apSplit,apSetDate:v=>{apDate=v;renderAppointments();}});
   /* =========================================================
      第11项：员工管理（排班休息 + 密码保护敏感信息：地址/SSN/紧急联系人）
@@ -3194,11 +3194,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function employeeNew(){editEmployee('');}
   function editEmployee(id){if(employeeSaving||currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return;const emp=state.employees.find(e=>e.id===id);moduleEmployeeEditBase=emp?structuredClone(emp):null;employeeLock();el('employeeEditor').hidden=false;el('employeeEditorTitle').textContent=emp?'编辑 '+emp.name:'新增员工 / New employee';el('editEmpId').value=emp?.id||'';for(const [k,v] of Object.entries({empName:emp?.name,empRole:emp?.role||'按摩师',empBase:emp?.base,empTax:emp?.tax,empPhone:emp?.phone,empGender:emp?.gender,empHire:emp?.hireDate}))el(k).value=v??'';el('empService').checked=emp?.serviceProvider!==false;el('employeeSaveStatus').textContent='';el('employeeActions').innerHTML=emp?`<button onclick="openStaffSchedule()"><span data-ui-key=56>排班</span></button><button onclick="openStaffLeaveModal('${emp.id}')"><span data-ui-key=57>临时请假</span></button><button onclick="openStaffDetailModal('${emp.id}')"><span data-ui-key=58>业绩</span></button><button onclick="inviteStaff('${emp.id}')"><span data-ui-key=59>账号</span></button><button class="btn-warning" onclick="deleteEmployee('${emp.id}')">${emp.archived?'恢复在职 / Restore':'离职归档 / Archive'}</button>`:'';el('employeeEditor').scrollIntoView({block:'nearest'});}
   async function saveEmployee(){if(!moduleReady())return;if(employeeSaving||currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return;const id=el('editEmpId').value,name=el('empName').value.trim(),gender=el('empGender').value,phone=el('empPhone').value.trim(),role=el('empRole').value.trim()||'按摩师',base=Number(el('empBase').value),tax=Number(el('empTax').value),serviceProvider=el('empService').checked,hireDate=el('empHire').value;
-    if(!name||!['male','female'].includes(gender)||!Number.isFinite(base)||!Number.isFinite(tax)||base<0||tax<0)return alert('请填写姓名、性别及有效薪资 / Complete required fields');if(phone&&(!normalizePhone(phone)||state.employees.some(e=>e.id!==id&&normalizePhone(e.phone)===normalizePhone(phone))))return alert('手机号无效或重复');
+    if(!name||!['male','female'].includes(gender)||!Number.isFinite(base)||!Number.isFinite(tax)||base<0||tax<0)return alert(uiText("请填写姓名、性别及有效薪资 / Complete required fields","Enter a name, gender and valid pay details"));if(phone&&(!normalizePhone(phone)||state.employees.some(e=>e.id!==id&&normalizePhone(e.phone)===normalizePhone(phone))))return alert(uiText("手机号无效或重复","Phone number is invalid or already in use"));
     let emp=state.employees.find(e=>e.id===id);if(id&&(!emp||!syncEqual(emp,moduleEmployeeEditBase)))return alert('Employee changed; reopen');if(emp&&!serviceProvider&&employeeProvider(emp)&&employeeHasWork(emp.id))return alert('请先处理未完成服务及未来预约 / Resolve outstanding services and appointments');
     if(!emp){emp={id:'emp_'+crypto.randomUUID(),leaves:[],portalDisabled:true};state.employees.push(emp);el('editEmpId').value=emp.id;}Object.assign(emp,{name,gender,phone,role,base,tax,serviceProvider,hireDate});if(sensitiveUnlocked)Object.assign(emp,{address:el('empAddress').value.trim(),emergency:el('empEmergency').value.trim()});addAudit('员工资料更新',name);employeeSaving=true;el('employeeSaveButton').disabled=true;el('employeeSaveStatus').textContent='正在同步 / Syncing';try{const ok=await saveModule('employee');renderAll();el('employeeSaveStatus').textContent=ok?'已保存 / Saved':'云端保存未确认，请检查同步状态 / Not confirmed';if(ok){employeeSaving=false;employeeClose();}}finally{employeeSaving=false;el('employeeSaveButton').disabled=false;}}
   function employeeHasWork(id){return state.timers.some(t=>t.staffId===id)||state.appointments.some(a=>a.staffId===id&&a.date>=todayStr()&&!['已取消','已完成','cancelled','completed'].includes(a.status));}
-  async function deleteEmployee(id){if(!moduleReady())return;if(employeeSaving||currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return;const emp=state.employees.find(e=>e.id===id);if(!emp)return;if(!emp.archived&&employeeHasWork(id))return alert('请先处理未结账服务及未来预约');if(!confirm(emp.archived?'恢复在职？账号需单独启用。':'离职归档？历史记录保留，账号停用。'))return;emp.archived=!emp.archived;if(emp.archived){emp.portalDisabled=true;if(state.selectedStaffId===id)state.selectedStaffId=null;}addAudit(emp.archived?'员工离职':'恢复在职',emp.name);employeeSaving=true;try{const ok=await saveModule('employee');renderAll();if(!ok)alert('云端保存未确认');else{employeeSaving=false;employeeClose();}}finally{employeeSaving=false;}}
+  async function deleteEmployee(id){if(!moduleReady())return;if(employeeSaving||currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return;const emp=state.employees.find(e=>e.id===id);if(!emp)return;if(!emp.archived&&employeeHasWork(id))return alert('请先处理未结账服务及未来预约');if(!confirm(emp.archived?'恢复在职？账号需单独启用。':'离职归档？历史记录保留，账号停用。'))return;emp.archived=!emp.archived;if(emp.archived){emp.portalDisabled=true;if(state.selectedStaffId===id)state.selectedStaffId=null;}addAudit(emp.archived?'员工离职':'恢复在职',emp.name);employeeSaving=true;try{const ok=await saveModule('employee');renderAll();if(!ok)alert(uiText("云端保存未确认","Cloud save not confirmed."));else{employeeSaving=false;employeeClose();}}finally{employeeSaving=false;}}
   function employeeRender(){const q=el('employeeSearch').value.trim().toLowerCase(),f=el('employeeFilter').value,day=todayStr(),e=escapeHTML,active=state.employees.filter(employeeActive);el('employeeStats').textContent=`${uiText('在职','Active')} ${active.length} · ${uiText('今日服务排班','Scheduled today')} ${active.filter(x=>apStaffScheduled(x,day)).length} · ${uiText('离职','Archived')} ${state.employees.length-active.length}`;el('empTableBody').innerHTML=state.employees.filter(x=>(f==='all'||(f==='active'?!x.archived:x.archived))&&`${x.name} ${x.phone||''}`.toLowerCase().includes(q)).map(x=>{const r=scheduleInfo(x,day);return `<tr><td><strong>${e(x.name)}</strong><br><small>${e(x.role)} · ${x.gender==='male'?uiText('男 / M','Male'):x.gender==='female'?uiText('女 / F','Female'):uiText('性别待完善','Gender not set')}${x.serviceProvider===false?' · '+uiText('非服务人员','Non-service staff'):''}</small></td><td>${x.archived?uiText('离职','Archived'):r.kind==='work'?e(r.start+'–'+r.end):uiText('休息 / Off','Off')}</td><td>${x.portalDisabled?uiText('停用','Disabled'):x.loginEmail?uiText('已登记','Registered'):uiText('未开通','Not activated')}</td><td><button onclick="editEmployee('${x.id}')"><span data-ui-key=60>详情</span></button></td></tr>`;}).join('')||'<tr><td colspan="4"><span data-ui-key=61>暂无员工</span></td></tr>';}
   Object.assign(window,{employeeNew,employeeClose,employeeRender});
   /* =========================================================
@@ -3218,7 +3218,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function saveService() {
     if (state.role !== 'boss') return alert('仅店长可设置项目');
     const name = document.getElementById('srvName').value.trim();
-    if (!name) return alert('请输入项目名称');
+    if (!name) return alert(uiText("请输入项目名称","Enter a service name."));
     const price = parseFloat(document.getElementById('srvPrice').value) || 0;
     const commType = document.getElementById('srvCommType').value;
     const commVal = parseFloat(document.getElementById('srvCommVal').value) || 0;
@@ -3254,7 +3254,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function deleteService(id) {
     if (state.role !== 'boss') return alert('仅店长可删除项目');
-    if (!confirm('确定删除该项目？')) return;
+    if (!confirm(uiText("确定删除该项目？","Delete this service?"))) return;
     state.services = state.services.filter(s => s.id !== id);
     saveState();
     renderAll();
@@ -3277,11 +3277,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function addTip(presetAmount = null) {
-    if (!state.selectedStaffId) return alert('请先选择「当前技师」');
+    if (!state.selectedStaffId) return alert(uiText("请先选择「当前技师」","Select the current therapist first"));
     const emp = state.employees.find(e => e.id === state.selectedStaffId);
     if (!emp) return;
     const amount = presetAmount !== null ? presetAmount : parseFloat(document.getElementById('tipAmount').value);
-    if (!amount || amount <= 0) return alert('请输入有效小费金额');
+    if (!amount || amount <= 0) return alert(uiText("请输入有效小费金额","Enter a valid tip amount."));
     const note = document.getElementById('tipNote').value.trim();
     const method=state.tipType==='银行卡小费'?'银行卡':state.tipType.replace(/小费$/,'');const serviceFee=confirmManualFee(method,amount);if(serviceFee===null)return;recordManualFee(serviceFee,el('entryDate').value||todayStr(),'独立小费');
 
@@ -3309,7 +3309,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function addServiceFee() {
     const amount = parseFloat(document.getElementById('sfAmount').value);
-    if (!amount || amount <= 0) return alert('请输入有效金额');
+    if (!amount || amount <= 0) return alert(uiText("请输入有效金额","Enter a valid amount."));
     const category = document.getElementById('sfCategory').value || '服务费';
     if(category==='销售礼卡') return giftStats();
     const note = document.getElementById('sfNote').value.trim();
@@ -3777,7 +3777,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function skipDispatch(id){if(!canEditTimer())return;const c=control();if(!c.skipped.includes(id))c.skipped.push(id);if(c.override===id)c.override=null;saveState();renderDispatch();}
   function clearDispatchOverride(){if(!canEditTimer())return;Object.assign(control(),{override:null,skipped:[]});saveState();renderDispatch();}
   function openStoreZone(){showExtra('门店营业设置',`<p>时区（IANA 名称，自动适应夏令时）</p><input id="zoneInput" value="${escapeHTML(zone())}" list="zoneOptions"><datalist id="zoneOptions">${['America/Los_Angeles','America/New_York','America/Chicago','America/Denver','Asia/Shanghai','Asia/Tokyo','Pacific/Honolulu'].map(z=>`<option value="${z}">`).join('')}</datalist><p>营业日期切换：当地 00:00；排工依据：门店时间。</p><button onclick="saveStoreZone()"><span data-ui-key=68>保存</span></button>`);}
-  function saveStoreZone(){if(!canEditTimer())return;const z=el('zoneInput').value.trim();try{new Intl.DateTimeFormat('en-US',{timeZone:z});}catch{return alert('无效时区');}if(!confirm('修改时区仅影响后续日期及显示，历史账目不迁移。继续？'))return;state.storeZone=z;for(const id of ['entryDate','statDate','apptDate','leaveDate'])if(el(id))el(id).value=todayStr();saveState();closeModal('extraModal');renderAll();}
+  function saveStoreZone(){if(!canEditTimer())return;const z=el('zoneInput').value.trim();try{new Intl.DateTimeFormat('en-US',{timeZone:z});}catch{return alert(uiText("无效时区","Invalid time zone."));}if(!confirm('修改时区仅影响后续日期及显示，历史账目不迁移。继续？'))return;state.storeZone=z;for(const id of ['entryDate','statDate','apptDate','leaveDate'])if(el(id))el(id).value=todayStr();saveState();closeModal('extraModal');renderAll();}
   Object.assign(window,{resetDispatch,overrideDispatch,skipDispatch,clearDispatchOverride,openStoreZone,saveStoreZone});
   let dispatchDraft=[],dispatchViewDay='',dispatchBase='',dispatchSession=0,dispatchSaving=false,dispatchDirty=false;
   function dispatchForDay(day){return scheduleOrder(day).filter(e=>apStaffScheduled(e,day)).map(e=>e.id);}
@@ -3800,7 +3800,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function quickStartService(sid,id){const n=state.timers.length;await startServiceTimer(sid,id);if(state.timers.length>n||pendingResourceStart?.serviceId===sid&&pendingResourceStart?.staffId===id)closeModal('extraModal');}
 
   function refreshMemberExtras(){el('pointsEnabled').checked=state.memberCfg.pointsEnabled!==false;el('pointsRate').value=state.memberCfg.pointsRate||100;const select=el('memTier'),old=select.value;select.querySelectorAll('[data-custom]').forEach(x=>x.remove());for(const t of state.memberCfg.extraTiers||[]){const o=new Option(t.name,t.id);o.dataset.custom='1';select.add(o);}if([...select.options].some(o=>o.value===old))select.value=old;const t=state.contractTemplate;el('contractSign').innerHTML=t?`<details open><summary>会员合同：${escapeHTML(t.name)}</summary><pre style="white-space:pre-wrap;max-height:240px;overflow:auto">${t.format==='pdf'?'':escapeHTML(t.text)}</pre>${t.format==='pdf'?`<button id="contractPreview" onclick="previewContract()"><span data-ui-key=73>打开 PDF</span></button><div id="pdfPreviewArea"></div>`:''}</details><label><input id="contractAgree" type="checkbox">我已阅读并同意合同，接受电子签名</label><input id="contractSignature" placeholder="会员本人输入完整姓名"><p>请在下方手写签名</p><canvas id="signaturePad" width="420" height="140"></canvas><button onclick="clearSignature()">清除重签</button>`:'本店尚未设置合同';setupSignature();}
-  function editTier(){const list=state.memberCfg.extraTiers??=[];const key=prompt('输入新增等级名称，或输入现有等级名称进行修改：\n'+list.map(t=>t.name).join(' / '));if(!key?.trim())return;const old=list.find(t=>t.name===key.trim());const f=prompt('年费 ($)',old?.fee??99),d=prompt('优惠百分比 (0–100)',old?.discount??10);if(f===null||d===null||!validMemberDiscount(d,'percent')||!validMemberDiscount(f,'fixed'))return alert('金额无效');const t={id:old?.id||crypto.randomUUID(),name:key.trim(),fee:Number(f),discount:Number(d),type:'percent'};if(old)Object.assign(old,t);else list.push(t);saveState();refreshMemberExtras();}
+  function editTier(){const list=state.memberCfg.extraTiers??=[];const key=prompt('输入新增等级名称，或输入现有等级名称进行修改：\n'+list.map(t=>t.name).join(' / '));if(!key?.trim())return;const old=list.find(t=>t.name===key.trim());const f=prompt('年费 ($)',old?.fee??99),d=prompt('优惠百分比 (0–100)',old?.discount??10);if(f===null||d===null||!validMemberDiscount(d,'percent')||!validMemberDiscount(f,'fixed'))return alert(uiText("金额无效","Invalid amount."));const t={id:old?.id||crypto.randomUUID(),name:key.trim(),fee:Number(f),discount:Number(d),type:'percent'};if(old)Object.assign(old,t);else list.push(t);saveState();refreshMemberExtras();}
   function openContracts(){showExtra('会员合同管理',`<p>上传 PDF (10 MiB) 或 UTF-8 TXT (20 KB) 合同；保留历史版本。可生成签署版 PDF、下载或打开邮件草稿。支持自动邮件发送、状态查询及失败重试。</p><input type="file" accept=".pdf,application/pdf,.txt,text/plain" onchange="uploadContract(this)"><button onclick="removeContract()">停用新合同</button><p>当前：${escapeHTML(state.contractTemplate?.name||'未设置')}</p>`+state.members.filter(m=>m.contract).map(m=>`<div class="staff-line">${escapeHTML(m.name)} · ${escapeHTML(maskEmail(m.email))} · ${escapeHTML(storeTime(Date.parse(m.contract.signedAt)))} <button onclick="downloadContract('${m.id}')">查看/下载/发送签署合同</button> <button onclick="showMailStatus('${m.id}')">邮件状态</button> <button onclick="sendContractMail('${m.id}')">发送/重试</button></div>`).join(''));}
   const pdfCache=new Map();
   const templateRef=id=>doc(db,...FIRESTORE_DOC_PATH,'contractTemplates',id);
@@ -3870,10 +3870,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const back=document.createElement('button');back.textContent='返回合同列表';back.onclick=openContracts;target.append(back);
     }catch(e){target.textContent='PDF 生成失败 / PDF generation failed: '+e.message;const back=document.createElement('button');back.textContent='返回合同列表';back.onclick=openContracts;target.append(back);}
   }
-  function redeemPoints(id){if(state.memberCfg.pointsEnabled===false)return alert('积分已关闭');const m=state.members.find(x=>x.id===id);if(!m)return;const rate=state.memberCfg.pointsRate||100;const raw=prompt(`余额 ${m.points||0} 分，每 ${rate} 分兑换 $1。输入兑换美元金额`,'5');if(raw===null)return;const dollars=Number(raw),cost=Math.ceil(dollars*rate);if(!Number.isFinite(dollars)||dollars<=0||cost>m.points)return alert('积分不足或金额无效');const type=prompt('输入 1 礼卡 / 2 优惠券','2');if(!['1','2'].includes(type))return;const code=crypto.randomUUID();m.points-=cost;state.rewardCodes??=[];state.rewardCodes.push({code,memberId:id,type:type==='1'?'礼品卡':'优惠券',amount:dollars,used:false});addAudit('积分兑换',`${cost}分 → $${dollars}`);saveState();renderMembers();alert('兑换码：'+code+'（目前需人工核销）');}
+  function redeemPoints(id){if(state.memberCfg.pointsEnabled===false)return alert(uiText("积分已关闭","Points are disabled."));const m=state.members.find(x=>x.id===id);if(!m)return;const rate=state.memberCfg.pointsRate||100;const raw=prompt(`余额 ${m.points||0} 分，每 ${rate} 分兑换 $1。输入兑换美元金额`,'5');if(raw===null)return;const dollars=Number(raw),cost=Math.ceil(dollars*rate);if(!Number.isFinite(dollars)||dollars<=0||cost>m.points)return alert(uiText("积分不足或金额无效","Insufficient points or invalid amount."));const type=prompt('输入 1 礼卡 / 2 优惠券','2');if(!['1','2'].includes(type))return;const code=crypto.randomUUID();m.points-=cost;state.rewardCodes??=[];state.rewardCodes.push({code,memberId:id,type:type==='1'?'礼品卡':'优惠券',amount:dollars,used:false});addAudit('积分兑换',`${cost}分 → $${dollars}`);saveState();renderMembers();alert('兑换码：'+code+'（目前需人工核销）');}
   function annualExpiry(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return '';const [y,m,day]=d.split('-').map(Number);return `${y+1}-${String(m).padStart(2,'0')}-${String(Math.min(day,new Date(Date.UTC(y+1,m,0)).getUTCDate())).padStart(2,'0')}`;}
   function memberExpiry(m){return m.tier==='prepaid'?'':m.expiresAt||annualExpiry(m.createdAt);}
-  function editMemberProfile(id){const m=state.members.find(x=>x.id===id);if(!m)return;const tiers=[{id:'single',name:'单人年费会员'},{id:'double',name:'双人年费会员'},{id:'prepaid',name:'储值卡'},...(state.memberCfg.extraTiers||[])];showExtra('编辑会员',`<p>姓名 <input id="editMN" value="${escapeHTML(m.name)}"></p><p>邮箱 <input id="editME" type="email" value="${escapeHTML(m.email||'')}"></p><p>生日 <input id="editMB" type="date" value="${escapeHTML(m.birthday||'')}"></p><p>等级 <select id="editMT">${tiers.map(t=>`<option value="${escapeHTML(t.id)}" ${m.tier===t.id?'selected':''}>${escapeHTML(t.name)}</option>`).join('')}</select></p><p>到期 <input id="editMX" type="date" value="${memberExpiry(m)}"></p><button onclick="saveMemberProfile('${id}')"><span data-ui-key=74>保存</span></button><p>修改等级不自动收取年费或更改余额、优惠。</p>`);}
+  function editMemberProfile(id){const m=state.members.find(x=>x.id===id);if(!m)return;const tiers=[{id:'single',name:'单人年费会员'},{id:'double',name:'双人年费会员'},{id:'prepaid',name:'储值卡'},...(state.memberCfg.extraTiers||[])];showExtra(uiText("编辑会员","Edit member"),`<p>姓名 <input id="editMN" value="${escapeHTML(m.name)}"></p><p>邮箱 <input id="editME" type="email" value="${escapeHTML(m.email||'')}"></p><p>生日 <input id="editMB" type="date" value="${escapeHTML(m.birthday||'')}"></p><p>等级 <select id="editMT">${tiers.map(t=>`<option value="${escapeHTML(t.id)}" ${m.tier===t.id?'selected':''}>${escapeHTML(t.name)}</option>`).join('')}</select></p><p>到期 <input id="editMX" type="date" value="${memberExpiry(m)}"></p><button onclick="saveMemberProfile('${id}')"><span data-ui-key=74>保存</span></button><p>修改等级不自动收取年费或更改余额、优惠。</p>`);}
   function saveMemberProfile(id){const m=state.members.find(x=>x.id===id),t=el('editMT');if(!m||!el('editMN').value.trim()||!el('editME').checkValidity()||(t.value!=='prepaid'&&!el('editMX').value))return alert('请检查资料及到期日');Object.assign(m,{name:el('editMN').value.trim(),email:el('editME').value,birthday:el('editMB').value,tier:t.value,tierLabel:t.selectedOptions[0].text,expiresAt:t.value==='prepaid'?'':el('editMX').value});saveState();renderMembers();closeModal('extraModal');}
   let signatureInk=false;function clearSignature(){const c=el('signaturePad');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);signatureInk=false;}
   function setupSignature(){signatureInk=false;const c=el('signaturePad');if(!c)return;const ctx=c.getContext('2d');ctx.lineWidth=2;ctx.lineCap='round';let down=false;const point=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...point(e));};c.onpointermove=e=>{if(down){ctx.lineTo(...point(e));ctx.stroke();signatureInk=true;}};c.onpointerup=c.onpointercancel=()=>down=false;}
@@ -3898,8 +3898,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     <strong><span data-ui-key=78>全部礼卡</span></strong><div class="inline-inputs"><input placeholder="搜索编号" oninput="filterGiftRows()" id="gsSearch"><select id="gsFilter" onchange="filterGiftRows()"><option value="">全部类型</option><option value="paper">纸质</option><option value="digital">电子</option></select></div><div style="overflow:auto"><table><thead><tr><th><span data-ui-key=79>日期</span></th><th><span data-ui-key=80>类型</span></th><th>编号</th><th>面值</th><th>余额 / 状态</th><th><span data-ui-key=81>实收</span></th><th>支付</th><th><span data-ui-key=82>备注</span></th></tr></thead><tbody>${rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr class="gift-record" data-code="${e(x.giftCode||'')}" data-type="${e(x.giftType||'')}"><td>${e(x.date)}</td><td>${x.giftType==='paper'?'纸质':x.giftType==='digital'?'电子':'未分类'}</td><td>${e(x.giftCode||'—')}</td><td>${x.giftFace==null?'—':'$'+Number(x.giftFace).toFixed(2)}</td><td>${x.giftFace==null?'未核实':giftBalance(x)>0?'$'+giftBalance(x).toFixed(2):'已核销'}</td><td>$${Number(x.amount).toFixed(2)}</td><td>${e(x.payMethod)}</td><td>${e(x.note||'')} ${x.giftCode?`<button onclick="giftHistory('${e(x.id)}')">核销记录</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">暂无记录</td></tr>'}</tbody></table></div>`);
     el('gsFace').addEventListener('input',()=>{el('gsAmount').value=el('gsFace').value;});
   }
-  async function recordGiftSale(event){event.preventDefault();if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return alert('请先确认管理员登录及云端同步状态');const historical=el('gsHistorical').checked,kind=el('gsKind').value,service=el('gsService').value,remaining=Number(el('gsBalance').value);const code=el('gsCode').value.trim(),face=Number(el('gsFace').value),amount=historical?0:Number(el('gsAmount').value),date=el('gsDate').value;if(kind==='service'&&!service)return alert('请选择项目');if(historical&&(!el('gsBalance').value||remaining<0||remaining>face))return alert('请核实历史余额');if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face<=0||(!historical&&amount<=0))return alert('请输入有效信息');if(state.serviceFees.some(x=>x.giftCode&&x.giftCode.toLowerCase()===code.toLowerCase()))return alert('编号已存在，请勿重复登记');const method=el('gsPay').value;if(!methodEnabled(method)||state.paymentPending||squareBusy)return alert('当前无法收款');const serviceFee=cardFeeFor({method,amount});const signature=JSON.stringify([code,face,amount,date,method,serviceFee,el('gsType').value,el('gsNote').value,historical,remaining,kind,service,el('gsBuyer').value,el('gsPhone').value,el('gsEmail').value]);const form=event.target;if(form.dataset.confirm!==signature){form.dataset.confirm=signature;el('gsReview').innerHTML=`<div class="co-summary"><div><span>礼卡面值</span><b>$${face.toFixed(2)}</b></div><div><span>销售金额</span><b>$${amount.toFixed(2)}</b></div><div><span><span data-ui-key=83>服务费</span></span><b>$${serviceFee.toFixed(2)}</b></div><div class="co-total"><span><span data-ui-key=84>实收</span></span><span>$${(amount+serviceFee).toFixed(2)}</span></div></div><p>请确认已实际收款；银行卡为独立终端收款，不会自动扣款。</p>`;form.querySelector('button').textContent='确认已收款并发行礼卡';return;}if(!historical)recordManualFee(serviceFee,date,'礼卡 '+code);const btn=event.target.querySelector('button');btn.disabled=true;state.serviceFees.push({id:'sf_gift_'+crypto.randomUUID(),category:historical?'历史礼卡补录':'销售礼卡',date,payMethod:historical?'历史补录':el('gsPay').value,giftKind:kind,giftServiceId:service,giftBuyer:el('gsBuyer').value,giftPhone:el('gsPhone').value,giftEmail:el('gsEmail').value,giftRedemptions:historical&&remaining<face?[{amount:+(face-remaining).toFixed(2),date,note:'历史已使用金额'}]:[],amount:+amount.toFixed(2),giftFace:+face.toFixed(2),giftType:el('gsType').value,giftCode:code,note:el('gsNote').value.trim()});addAudit('登记礼卡销售',code);const ok=await saveState();renderAll();giftStats();if(!ok)alert('云端保存未确认，请检查同步状态，勿重复登记');}
-  function saveGiftURL(){const v=el('giftURL').value.trim();if(v&&!/^https:\/\//i.test(v))return alert('请输入 HTTPS 链接');state.giftURL=v;saveState();giftStats();}
+  async function recordGiftSale(event){event.preventDefault();if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return alert('请先确认管理员登录及云端同步状态');const historical=el('gsHistorical').checked,kind=el('gsKind').value,service=el('gsService').value,remaining=Number(el('gsBalance').value);const code=el('gsCode').value.trim(),face=Number(el('gsFace').value),amount=historical?0:Number(el('gsAmount').value),date=el('gsDate').value;if(kind==='service'&&!service)return alert(uiText("请选择项目","Select a service."));if(historical&&(!el('gsBalance').value||remaining<0||remaining>face))return alert('请核实历史余额');if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face<=0||(!historical&&amount<=0))return alert(uiText("请输入有效信息","Enter valid information."));if(state.serviceFees.some(x=>x.giftCode&&x.giftCode.toLowerCase()===code.toLowerCase()))return alert('编号已存在，请勿重复登记');const method=el('gsPay').value;if(!methodEnabled(method)||state.paymentPending||squareBusy)return alert(uiText("当前无法收款","Payment unavailable."));const serviceFee=cardFeeFor({method,amount});const signature=JSON.stringify([code,face,amount,date,method,serviceFee,el('gsType').value,el('gsNote').value,historical,remaining,kind,service,el('gsBuyer').value,el('gsPhone').value,el('gsEmail').value]);const form=event.target;if(form.dataset.confirm!==signature){form.dataset.confirm=signature;el('gsReview').innerHTML=`<div class="co-summary"><div><span>礼卡面值</span><b>$${face.toFixed(2)}</b></div><div><span>销售金额</span><b>$${amount.toFixed(2)}</b></div><div><span><span data-ui-key=83>服务费</span></span><b>$${serviceFee.toFixed(2)}</b></div><div class="co-total"><span><span data-ui-key=84>实收</span></span><span>$${(amount+serviceFee).toFixed(2)}</span></div></div><p>请确认已实际收款；银行卡为独立终端收款，不会自动扣款。</p>`;form.querySelector('button').textContent='确认已收款并发行礼卡';return;}if(!historical)recordManualFee(serviceFee,date,'礼卡 '+code);const btn=event.target.querySelector('button');btn.disabled=true;state.serviceFees.push({id:'sf_gift_'+crypto.randomUUID(),category:historical?'历史礼卡补录':'销售礼卡',date,payMethod:historical?'历史补录':el('gsPay').value,giftKind:kind,giftServiceId:service,giftBuyer:el('gsBuyer').value,giftPhone:el('gsPhone').value,giftEmail:el('gsEmail').value,giftRedemptions:historical&&remaining<face?[{amount:+(face-remaining).toFixed(2),date,note:'历史已使用金额'}]:[],amount:+amount.toFixed(2),giftFace:+face.toFixed(2),giftType:el('gsType').value,giftCode:code,note:el('gsNote').value.trim()});addAudit('登记礼卡销售',code);const ok=await saveState();renderAll();giftStats();if(!ok)alert('云端保存未确认，请检查同步状态，勿重复登记');}
+  function saveGiftURL(){const v=el('giftURL').value.trim();if(v&&!/^https:\/\//i.test(v))return alert(uiText("请输入 HTTPS 链接","Enter an HTTPS link."));state.giftURL=v;saveState();giftStats();}
   window.filterGiftRows=()=>{const q=el('gsSearch').value.toLowerCase(),t=el('gsFilter').value;document.querySelectorAll('.gift-record').forEach(r=>r.hidden=!r.dataset.code.toLowerCase().includes(q)||(!!t&&r.dataset.type!==t));};
   window.giftHistory=id=>{const g=state.serviceFees.find(x=>x.id===id);if(!g)return;showExtra('礼卡核销记录',`<p>${escapeHTML(g.giftCode)} · $${giftBalance(g).toFixed(2)}</p>${(g.giftRedemptions||[]).map(r=>`<p>${escapeHTML(r.date||'')} · $${Number(r.amount).toFixed(2)} · ${escapeHTML((r.items||[]).map(i=>i.serviceName+' / '+i.staffName).join(', ')||r.note||'')}</p>`).join('')||'暂无核销'}<button onclick="giftStats()"><span data-ui-key=85>返回</span></button>`);};
   window.recordGiftSale=recordGiftSale;
@@ -4029,8 +4029,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     mergeStateData(d);ledgerRevision=d.ledgerRevision;finalizingKey=a.key;finalizingRecord={...a,status:'recorded',squareCheckoutId:c.id,squarePaymentIds:c.payment_ids};
     try{const ok=await finalizeOrderCheckout(a.payments,a.cardFee||0,c,a);if(!ok)throw Error('已收款，入账未确认；刷新后核对');}finally{finalizingKey=null;finalizingRecord=null;}
   }
-  async function squareRecover(){if(squareBusy)return alert('正在查询');if(localStorage.getItem(squarePendingKey))return alert('旧版浏览器有待核对交易，请先在 Square Dashboard 人工核对，不要重新收费');squareBusy=true;try{const snap=await getDocFromServer(cloudDocRef);const hydrated=await hydrateLedger(cloudDocRef);mergeStateData(hydrated);ledgerRevision=Number(hydrated.ledgerRevision||0);if(!state.paymentPending)return alert('没有待核对交易');await squareResume(state.paymentPending);}catch(e){alert(e.message);}finally{squareBusy=false;paymentBanner();}}
-  async function squareCancel(){if(squareBusy)return alert('正在查询，请等待或刷新后取消');const a=state.paymentPending;if(!a?.id)return alert('请先查询原交易');squareBusy=true;try{const j=await squareCall('/cancel',{id:a.id,key:a.key});if(j.checkout.status==='CANCELED')await squareRelease(a);else alert('取消未确认，请继续查询');}catch(e){alert(e.message);}finally{squareBusy=false;paymentBanner();}}
+  async function squareRecover(){if(squareBusy)return alert(uiText("正在查询","Searching"));if(localStorage.getItem(squarePendingKey))return alert('旧版浏览器有待核对交易，请先在 Square Dashboard 人工核对，不要重新收费');squareBusy=true;try{const snap=await getDocFromServer(cloudDocRef);const hydrated=await hydrateLedger(cloudDocRef);mergeStateData(hydrated);ledgerRevision=Number(hydrated.ledgerRevision||0);if(!state.paymentPending)return alert(uiText("没有待核对交易","No payment pending reconciliation."));await squareResume(state.paymentPending);}catch(e){alert(e.message);}finally{squareBusy=false;paymentBanner();}}
+  async function squareCancel(){if(squareBusy)return alert('正在查询，请等待或刷新后取消');const a=state.paymentPending;if(!a?.id)return alert(uiText("请先查询原交易","Check the original transaction first."));squareBusy=true;try{const j=await squareCall('/cancel',{id:a.id,key:a.key});if(j.checkout.status==='CANCELED')await squareRelease(a);else alert('取消未确认，请继续查询');}catch(e){alert(e.message);}finally{squareBusy=false;paymentBanner();}}
   async function squareTransactions(){try{const docs=await getDocsFromServer(collection(cloudDocRef,'checkoutOrders'));alert(docs.docs.map(x=>{const a=x.data();return x.id+' | $'+(a.cents/100).toFixed(2)+' | '+a.status;}).join('\n')||'暂无交易');}catch(e){alert(e.message);}}
   function sqRenderDeviceList(result,node,input){
     if(!node)return;
@@ -4162,7 +4162,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function scheduleSave(){if(!canEditTimer()||scSaving)return;const ids=[...el('scEmployees').selectedOptions].map(o=>o.value),from=el('scFrom').value,to=el('scTo').value,kind=el('scKind').value,start=el('scStart').value,end=el('scEnd').value,weekly=el('scWeekly').checked,note=el('scNote').value;if(!ids.length||!from||!to||from>to||!start||!end||start>=end)return alert('请选择员工及有效日期时间');if(weekly&&kind==='partial')return alert('部分请假请使用日期范围');scheduleCommit(ids,emp=>{const c=emp.schedule,r={kind,start,end,note};if(weekly){c.week??={};c.week[new Date(from+'T12:00:00Z').getUTCDay()]=r;}else if(kind==='partial'){(c.partial??=[]).push({...r,from,to});}else{(c.ranges??=[]).push({...r,from,to});}},from+' – '+to+' '+kind);}
   function scheduleClearDay(partial){const ids=[...el('scEmployees').selectedOptions].map(o=>o.value),day=el('scFrom').value;if(!ids.length||!day||!confirm('仅清除所选员工 '+day+' 的'+(partial?'高级部分请假':'特殊班表')+'？其他日期不变。'))return;scheduleCommit(ids,emp=>{const key=partial?'partial':'ranges';emp.schedule[key]=(emp.schedule[key]||[]).flatMap(r=>{if(!(r.from<=day&&day<=r.to))return [r];const out=[];if(r.from<day)out.push({...r,to:scheduleDate(day,-1)});if(day<r.to)out.push({...r,from:scheduleDate(day,1)});return out;});if(!partial&&emp.schedule.days)delete emp.schedule.days[day];},'清除排班规则 '+day);}
   window.scheduleClearDay=scheduleClearDay;
-  function scheduleCopy(){const ids=[...el('scEmployees').selectedOptions].map(o=>o.value);if(!ids.length)return alert('请选择员工');scheduleCommit(ids,emp=>{const c=emp.schedule;const rules=Array.from({length:7},(_,i)=>(()=>{const {source,...rule}=scheduleInfo(emp,scheduleDate(scheduleDay,i-7));return {...rule,from:scheduleDate(scheduleDay,i),to:scheduleDate(scheduleDay,i)};})());(c.ranges??=[]).push(...rules);},'复制上周班表 '+scheduleDay);}
+  function scheduleCopy(){const ids=[...el('scEmployees').selectedOptions].map(o=>o.value);if(!ids.length)return alert(uiText("请选择员工","Select an employee."));scheduleCommit(ids,emp=>{const c=emp.schedule;const rules=Array.from({length:7},(_,i)=>(()=>{const {source,...rule}=scheduleInfo(emp,scheduleDate(scheduleDay,i-7));return {...rule,from:scheduleDate(scheduleDay,i),to:scheduleDate(scheduleDay,i)};})());(c.ranges??=[]).push(...rules);},'复制上周班表 '+scheduleDay);}
   function scSetMulti(){scMulti=!scMulti;scSelected.clear();scRender();}
   function scClearSelection(){scSelected.clear();scRender();}
   function scSetAllWork(){scKeys().forEach(k=>scDraft.set(k,'work'));scRender();}
@@ -4189,14 +4189,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function apNamedDrop(ev){if(!moduleReady())return;ev.preventDefault();if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===ev.dataTransfer.getData('text/plain'));if(!a||a.status==='已开钟')return;const staffId=ev.currentTarget.dataset.staff,emp=state.employees.find(x=>x.id===staffId),time=apTime(apMin(apHours().start)+Math.max(0,Math.round((ev.clientY-ev.currentTarget.getBoundingClientRect().top-(apDrag?.offset||0))/28))*15);apDrag=null;const next={...a,date:apDate,time,staffId,staffName:emp?.name||'待分配'};if(staffId&&(!emp||!v4Eligible(emp,next)))return alert('员工不符合预约要求或该时段未上班 / Staff unavailable or ineligible');const err=apValidate(next);if(err)return alert(err);Object.assign(a,next);renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert('预约尚未确认云端保存 / Cloud save not confirmed');}
   Object.assign(window,{apNamedClick,apNamedDrop});
 
-  function startApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!canEditTimer()||!a||a.status!=='已预约'||a.date!==todayStr())return alert('仅当天预约可开钟');v4Arrival=null;groupStaffSelection.clear();groupDraft=null;pendingGroupStart=null;pendingResourceStart=null;renderGroupEntry();if(apCount(a)===1&&a.staffId&&a.serviceId){const emp=state.employees.find(e=>e.id===a.staffId);if(!emp||!v4Eligible(emp,{...a,time:storeHour()})||!staffAvailable(emp))return alert('指定技师当前不可用 / Assigned therapist unavailable');startServiceTimer(a.serviceId,a.staffId,a);return;}v4Arrival=id;renderDispatch();apCloseEditor();closeModal('appointmentModal');goWorkflowPanel('dispatchPanel');}
+  function startApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!canEditTimer()||!a||a.status!=='已预约'||a.date!==todayStr())return alert(uiText("仅当天预约可开钟","Only today’s appointments can be started."));v4Arrival=null;groupStaffSelection.clear();groupDraft=null;pendingGroupStart=null;pendingResourceStart=null;renderGroupEntry();if(apCount(a)===1&&a.staffId&&a.serviceId){const emp=state.employees.find(e=>e.id===a.staffId);if(!emp||!v4Eligible(emp,{...a,time:storeHour()})||!staffAvailable(emp))return alert('指定技师当前不可用 / Assigned therapist unavailable');startServiceTimer(a.serviceId,a.staffId,a);return;}v4Arrival=id;renderDispatch();apCloseEditor();closeModal('appointmentModal');goWorkflowPanel('dispatchPanel');}
   let pendingGroupStart=null, groupDraft=null, groupStarting=false;
   function v4Group(first){
     if(!canEditTimer()||groupStarting)return;
     const a=state.appointments.find(x=>x.id===v4Arrival);
     if(first)groupStaffSelection.add(String(first));
     const ids=dispatchList().filter(x=>groupStaffSelection.has(String(x.e.id))&&staffAvailable(x.e)&&(!a||apGenderSlots(a).some(g=>v4Eligible(x.e,{...g,time:storeHour()})))).map(x=>x.e.id);
-    if(!ids.length){if(a){goWorkflowPanel('dispatchPanel');return;}return alert('请先勾选空闲技师');}
+    if(!ids.length){if(a){goWorkflowPanel('dispatchPanel');return;}return alert(uiText("请先勾选空闲技师","Select available therapists first."));}
     if(a&&(ids.length!==apCount(a)||!apMatchGuests({...a,time:storeHour()},state.employees.filter(e=>ids.includes(e.id))))){goWorkflowPanel('dispatchPanel');return alert('请选择 '+apCount(a)+' 位符合预约要求的技师');}
     pendingResourceStart=null;pendingGroupStart=null;
     groupDraft={appointmentId:a?.id||null,mode:'same',items:ids.map(id=>({staffId:id,serviceId:a?.serviceId||'',chair:'',bed:''}))};
@@ -4208,7 +4208,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   function groupMode(mode){if(!groupDraft)return;groupDraft.mode=mode;if(mode==='same')groupDraft.items.forEach(i=>i.serviceId=groupDraft.items[0].serviceId);renderGroupEntry();}
   function groupPick(i,j){if(!groupDraft||!state.services[j])return;const id=state.services[j].id;for(const x of groupDraft.mode==='same'?groupDraft.items:[groupDraft.items[i]]){x.serviceId=id;x.chair='';x.bed='';}renderGroupEntry();}
-  function v4GroupPrepare(){if(!groupDraft)return;if(!canEditTimer())return alert("当前无法开钟，请检查登录及云端连接 / Check login and cloud connection");if(groupDraft.items.some(i=>!state.services.some(s=>s.id===i.serviceId)))return alert('请为每位技师选择项目');pendingGroupStart=groupDraft;el('resourcePanel').querySelector('details').open=true;renderResources();goWorkflowPanel('resourcePanel');}
+  function v4GroupPrepare(){if(!groupDraft)return;if(!canEditTimer())return alert("当前无法开钟，请检查登录及云端连接 / Check login and cloud connection");if(groupDraft.items.some(i=>!state.services.some(s=>s.id===i.serviceId)))return alert(uiText("请为每位技师选择项目","Select a service for each therapist."));pendingGroupStart=groupDraft;el('resourcePanel').querySelector('details').open=true;renderResources();goWorkflowPanel('resourcePanel');}
   function groupSlots(i){const srv=state.services.find(s=>s.id===i.serviceId),rule=resRule(srv),mins=Number(srv?.duration)||60;return rule==='combo'&&mins>resFirst(srv)?[['chair','chair'],['bed','bed']]:rule==='combo'||rule==='chair'?[['chair','chair']]:rule==='bed'?[['bed','bed']]:rule==='either'?[['chair','either']]:[];}
   function groupTarget(d){const slots=d.items.flatMap((i,n)=>groupSlots(i).map(([k,type])=>({n,k,type})));return slots.find(x=>x.n===d.focus?.n&&x.k===d.focus?.k)||slots.find(x=>!d.items[x.n][x.k])||slots[0];}
   function groupResourceMarkup(d){const e=escapeHTML,t=groupTarget(d);return `<div style="padding:14px;border:2px solid #c4b5fd;border-radius:12px;margin-bottom:12px"><strong>合并开单 · ${d.items.length}人 · 点击下方设备色块</strong><p>选择技师及阶段，再点击设备；未指定的设备自动分配。</p>${d.items.map((i,n)=>{const srv=state.services.find(s=>s.id===i.serviceId);return `<div style="margin:8px 0"><b>${e(state.employees.find(x=>x.id===i.staffId)?.name||'')}</b> · ${e(srv?.name||'')} · ${Number(srv?.duration)||60}分 ${groupSlots(i).map(([k,type])=>`<button class="${t?.n===n&&t.k===k?'btn-primary':'btn-outline'}" onclick="groupFocus(${n},'${k}')">${type==='either'?'沙发或床':type==='chair'?'沙发':'床'}：${e(resources().find(r=>r.id===i[k])?.name||'待分配')}</button> ${i[k]?`<button onclick="groupResourcePick(${n},'${k}','')">清除</button>`:''}`).join('')||' · 无需设备'}</div>`;}).join('')}<button class="btn-success" onclick="v4GroupCommit(true)" ${groupStarting?'disabled':''}>自由分配并开钟</button> <button class="btn-primary" onclick="v4GroupCommit(false)" ${groupStarting?'disabled':''}>确认并开钟</button> <button onclick="v4GroupCancelPending()">返回修改项目</button><p id="groupResourceError" style="color:var(--danger)"></p></div>`;}
@@ -4217,7 +4217,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function groupTilePick(rid){const d=pendingGroupStart,r=resources().find(x=>x.id===rid),t=d&&groupTarget(d);if(!d||!r||!t||!groupTileCheck(d,r))return;d.items[t.n][t.k]=rid;d.focus=null;renderResources();}
   function groupResourcePick(n,k,v){if(pendingGroupStart){pendingGroupStart.items[n][k]=v;pendingGroupStart.focus={n,k};renderResources();}}
   Object.assign(window,{groupFocus,groupTilePick});
-  async function v4GroupCommit(auto=false){if(!canEditTimer()||!pendingGroupStart||groupStarting)return;const d=pendingGroupStart,a=state.appointments.find(x=>x.id===d.appointmentId),now=Date.now(),group=crypto.randomUUID(),plans=[];if(d.appointmentId&&(!a||a.status!=='已预约'||a.date!==todayStr()||apCount(a)!==d.items.length))return alert('预约状态已变化');
+  async function v4GroupCommit(auto=false){if(!canEditTimer()||!pendingGroupStart||groupStarting)return;const d=pendingGroupStart,a=state.appointments.find(x=>x.id===d.appointmentId),now=Date.now(),group=crypto.randomUUID(),plans=[];if(d.appointmentId&&(!a||a.status!=='已预约'||a.date!==todayStr()||apCount(a)!==d.items.length))return alert(uiText("预约状态已变化","Appointment status has changed."));
     if(a&&!apMatchGuests({...a,time:storeHour()},state.employees.filter(e=>d.items.some(i=>i.staffId===e.id))))return alert('技师组合不符合顾客偏好 / Staff selection does not match guest preferences');
     try{for(const i of [...d.items].sort((x,y)=>Number(!auto&&!!(y.chair||y.bed))-Number(!auto&&!!(x.chair||x.bed))||Number(resRule(state.services.find(s=>s.id===x.serviceId))==='either')-Number(resRule(state.services.find(s=>s.id===y.serviceId))==='either'))){const emp=state.employees.find(x=>x.id===i.staffId),srv=state.services.find(x=>x.id===i.serviceId);if(!emp||!srv||!staffAvailable(emp)||(a&&!apGenderSlots(a).some(g=>v4Eligible(emp,{...g,time:storeHour()}))))throw Error('技师或项目状态已变化，请重新选择');const mins=Number(srv.duration)||60,rule=resRule(srv),allocation=resAllocate({serviceId:srv.id,start:now,end:now+mins*60000,group,exclude:a?[a.id]:[],additional:plans.flatMap(x=>x.plan),preferred:auto?'':rule==='bed'?i.bed:i.chair,preferredBed:auto?'':i.bed,comboMode:rule==='combo'?'split':''});if(allocation.error)throw Error(emp.name+'：'+allocation.error);plans.push({emp,srv,mins,plan:allocation.plan});}}catch(err){return alert(err.message);}
     groupStarting=true;renderResources();try{const ok=await confirmedStart(()=>{const a=state.appointments.find(x=>x.id===d.appointmentId);if(a){a.status='已开钟';a.arrivedAt??=now;a.actualStartAt=now;}for(const {emp,srv,mins,plan} of plans){const t={id:'tm_'+crypto.randomUUID(),staffId:emp.id,staffName:emp.name,serviceId:srv.id,serviceName:srv.name,price:Number(srv.price||0),extraCharge:0,extraNote:'',durationMins:mins,startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:plan,resourceGroup:group,appointmentId:a?.id||null,bellPlayed:false,checked:false};state.timers.push(t);trackTimer(t);}const c=control();c.override=null;c.skipped=[];addAudit('合并开单',group);});if(!ok)return;pendingGroupStart=null;groupDraft=null;v4Arrival=null;groupStaffSelection.clear();renderGroupEntry();renderAll();goWorkflowPanel('dispatchPanel');}finally{groupStarting=false;renderResources();}}
@@ -4228,19 +4228,19 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function v4Detail(emp){const e=escapeHTML,id=e(emp.id),a=(state.attendance||[]).filter(x=>x.staffId===emp.id&&v41Match(x.date));return `<h4><span data-ui-key=104>打卡</span></h4>${a.map(x=>`<p>${e(storeTime(x.inAt))} – ${x.outAt?e(storeTime(x.outAt)):'在岗'}</p>`).join('')}<button data-id="${id}" onclick="v4Punch(this.dataset.id)">上工 / 下工</button><p>性别 / Gender: ${emp.gender==='male'?'男':emp.gender==='female'?'女':'待完善'}（在员工管理修改）</p><h4><span data-ui-key=105>待结账</span></h4>${state.timers.filter(t=>t.staffId===emp.id&&v41Match(dayAt(t.startTime))).map(t=>`<p>${e(t.serviceName)} · ${e(storeTime(t.startTime))} – ${e(storeTime(t.endTime))} <button data-id="${e(t.id)}" onclick="v4DeleteUnpaid(this.dataset.id)">${t.endTime<=Date.now()?'删除未付款项目':'取消服务'}</button></p>`).join('')}<p>已付款项目保留，避免破坏支付记录。</p>`;}
   async function v4Punch(id){if(!canEditTimer())return;state.attendance??=[];const a=state.attendance.find(x=>x.staffId===id&&!x.outAt);if(a)a.outAt=Date.now();else state.attendance.push({id:crypto.randomUUID(),staffId:id,date:todayStr(),inAt:Date.now(),outAt:null});if(await saveState())openStaffDetailModal(id);}
   async function v4Gender(id,value){if(!canEditTimer())return;const e=state.employees.find(x=>x.id===id);if(e&&['','male','female'].includes(value)){e.gender=value;addAudit('修改技师性别',e.name);if(await saveState()){renderAll();openStaffDetailModal(id);}}}
-  async function v4DeleteUnpaid(id){if(!canEditTimer()||!confirm('删除未付款项目？'))return;const t=state.timers.find(x=>x.id===id);if(!t)return;if(t.endTime>Date.now())return alert('进行中的服务请使用原取消服务功能 / Use timer cancellation');state.timers=state.timers.filter(x=>x.id!==id);if(state.dispatchRecords?.[id])state.dispatchRecords[id].cancelled=true;addAudit('删除未付款项目',id);if(await saveState()){renderAll();openStaffDetailModal(t.staffId);}}
+  async function v4DeleteUnpaid(id){if(!canEditTimer()||!confirm(uiText("删除未付款项目？","Delete unpaid item?")))return;const t=state.timers.find(x=>x.id===id);if(!t)return;if(t.endTime>Date.now())return alert('进行中的服务请使用原取消服务功能 / Use timer cancellation');state.timers=state.timers.filter(x=>x.id!==id);if(state.dispatchRecords?.[id])state.dispatchRecords[id].cancelled=true;addAudit('删除未付款项目',id);if(await saveState()){renderAll();openStaffDetailModal(t.staffId);}}
   function v4Payroll(){if(!canEditTimer())return;showExtra(uiText('工资发放','Payroll'),`<label>${uiText('开始日期','From')} <input type="date" id="v4From" value="${todayStr()}"></label><label>${uiText('结束日期','To')} <input type="date" id="v4To" value="${todayStr()}"></label><button onclick="v4PayrollRows()"><span data-ui-key=106>计算</span></button><div id="v4PayRows"></div><button onclick="v4PayrollHistory()"><span data-ui-key=107>历史</span></button>`);v4PayrollRows();}
-  function v4PayrollRows(){const from=el('v4From').value,to=el('v4To').value;if(!from||!to||from>to)return alert('日期无效');const e=escapeHTML;el('v4PayRows').innerHTML=`<p>${uiText('基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。','Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.')}</p><label><input type="checkbox" id="v4Pool" onchange="v4PayCalc()">${uiText('集体平分','Pool selected tips')}</label>${state.employees.map(x=>{const orders=state.orders.filter(o=>o.staffId===x.id&&o.date>=from&&o.date<=to),tips=state.tips.filter(t=>t.staffId===x.id&&t.date>=from&&t.date<=to),sum=(arr,k)=>arr.reduce((n,o)=>n+Number(o[k]||0),0);return `<fieldset data-id="${e(x.id)}" onchange="v4PayCalc()"><legend>${e(x.name)}</legend><label><input class="include" type="checkbox" checked>${uiText('参与发放','Include in payout')}</label><div class="ap-fields">${[['base','基本工资',x.base||0],['commission','提成',sum(orders,'commission')],['bonus','奖励',0],['cashTip','现金小费',sum(tips.filter(t=>t.type==='现金小费'),'amount')],['cardTip','银行卡小费',sum(tips.filter(t=>t.type==='银行卡小费'),'amount')],['otherTip','其他小费',sum(tips.filter(t=>!['现金小费','银行卡小费'].includes(t.type)),'amount')],['tax','税费',0],['room','房费',0],['cash','现金发放',0],['check','支票发放',0]].map(([k,n,v])=>`<label>${uiText(n,n==='基本工资'?'Base pay':n==='提成'?'Commission':n==='奖励'?'Bonus':n==='现金小费'?'Cash tips':n==='银行卡小费'?'Card tips':n==='其他小费'?'Other tips':n==='税费'?'Tax':n==='房费'?'Room fee':n==='现金发放'?'Cash payout':'Check payout')}<input class="${k}" type="number" min="0" step=".01" value="${Number(v).toFixed(2)}"></label>`).join('')}</div><label><input class="useCash" type="checkbox">${uiText('计入现金小费','Include cash tips')}</label><label><input class="useCard" type="checkbox" checked>${uiText('计入卡小费','Include card tips')}</label><label><input class="useOther" type="checkbox" checked>${uiText('计入其他小费','Include other tips')}</label><p>${uiText('应发 / Net','Net pay')}: <b class="net"></b></p><label>${uiText('签字 / Typed acknowledgment','Signature / Typed acknowledgment')} <input class="signature"></label><label>${uiText('支票号','Check number')} <input class="checkNo"></label></fieldset>`;}).join('')}<button onclick="v4PaySave()"><span data-ui-key=108>确认已发放</span></button>`;v4PayCalc();}
+  function v4PayrollRows(){const from=el('v4From').value,to=el('v4To').value;if(!from||!to||from>to)return alert(uiText("日期无效","Invalid date."));const e=escapeHTML;el('v4PayRows').innerHTML=`<p>${uiText('基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。','Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.')}</p><label><input type="checkbox" id="v4Pool" onchange="v4PayCalc()">${uiText('集体平分','Pool selected tips')}</label>${state.employees.map(x=>{const orders=state.orders.filter(o=>o.staffId===x.id&&o.date>=from&&o.date<=to),tips=state.tips.filter(t=>t.staffId===x.id&&t.date>=from&&t.date<=to),sum=(arr,k)=>arr.reduce((n,o)=>n+Number(o[k]||0),0);return `<fieldset data-id="${e(x.id)}" onchange="v4PayCalc()"><legend>${e(x.name)}</legend><label><input class="include" type="checkbox" checked>${uiText('参与发放','Include in payout')}</label><div class="ap-fields">${[['base','基本工资',x.base||0],['commission','提成',sum(orders,'commission')],['bonus','奖励',0],['cashTip','现金小费',sum(tips.filter(t=>t.type==='现金小费'),'amount')],['cardTip','银行卡小费',sum(tips.filter(t=>t.type==='银行卡小费'),'amount')],['otherTip','其他小费',sum(tips.filter(t=>!['现金小费','银行卡小费'].includes(t.type)),'amount')],['tax','税费',0],['room','房费',0],['cash','现金发放',0],['check','支票发放',0]].map(([k,n,v])=>`<label>${uiText(n,n==='基本工资'?'Base pay':n==='提成'?'Commission':n==='奖励'?'Bonus':n==='现金小费'?'Cash tips':n==='银行卡小费'?'Card tips':n==='其他小费'?'Other tips':n==='税费'?'Tax':n==='房费'?'Room fee':n==='现金发放'?'Cash payout':'Check payout')}<input class="${k}" type="number" min="0" step=".01" value="${Number(v).toFixed(2)}"></label>`).join('')}</div><label><input class="useCash" type="checkbox">${uiText('计入现金小费','Include cash tips')}</label><label><input class="useCard" type="checkbox" checked>${uiText('计入卡小费','Include card tips')}</label><label><input class="useOther" type="checkbox" checked>${uiText('计入其他小费','Include other tips')}</label><p>${uiText('应发 / Net','Net pay')}: <b class="net"></b></p><label>${uiText('签字 / Typed acknowledgment','Signature / Typed acknowledgment')} <input class="signature"></label><label>${uiText('支票号','Check number')} <input class="checkNo"></label></fieldset>`;}).join('')}<button onclick="v4PaySave()"><span data-ui-key=108>确认已发放</span></button>`;v4PayCalc();}
   function v4PayData(){const rows=[...el('v4PayRows').querySelectorAll('fieldset')].filter(r=>r.querySelector('.include').checked),data=rows.map(r=>{const n=k=>Number(r.querySelector('.'+k).value),c=k=>r.querySelector('.'+k).checked;const d={staffId:r.dataset.id,staffName:state.employees.find(x=>x.id===r.dataset.id)?.name||'',from:el('v4From').value,to:el('v4To').value,base:n('base'),commission:n('commission'),bonus:n('bonus'),cashTip:c('useCash')?n('cashTip'):0,cardTip:c('useCard')?n('cardTip'):0,otherTip:c('useOther')?n('otherTip'):0,tax:n('tax'),room:n('room'),cash:n('cash'),check:n('check'),signature:r.querySelector('.signature').value.trim(),checkNo:r.querySelector('.checkNo').value.trim()};return d;});const pool=el('v4Pool').checked,total=Math.round(data.reduce((n,d)=>n+d.cashTip+d.cardTip+d.otherTip,0)*100);data.forEach((d,i)=>{d.tip=pool?(Math.floor(total/data.length)+(i<total%data.length?1:0))/100:d.cashTip+d.cardTip+d.otherTip;d.pool=pool;d.net=Math.round((d.base+d.commission+d.bonus+d.tip-d.tax-d.room)*100)/100;rows[i].querySelector('.net').textContent='$'+d.net.toFixed(2);});return data;}
   function v4PayCalc(){v4PayData();}
-  async function v4PaySave(){if(!canEditTimer())return;const data=v4PayData();if(!data.length||data.some(d=>!d.signature||d.net<0||Object.values(d).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v<0))||Math.round((d.cash+d.check-d.net)*100)!==0||d.check>0&&!d.checkNo))return alert('请核对金额、签字及支票号码');state.payrollRecords??=[];if(data.some(d=>state.payrollRecords.some(x=>x.staffId===d.staffId&&x.from<=d.to&&x.to>=d.from)))return alert('已有重叠工资周期，避免重复发放');if(!confirm('确认实际已发放工资？'))return;const batch=crypto.randomUUID();state.payrollRecords.push(...data.map(d=>({...d,id:crypto.randomUUID(),batch,paidAt:Date.now()})));addAudit('工资发放',batch);if(await saveState())v4PayrollHistory();}
+  async function v4PaySave(){if(!canEditTimer())return;const data=v4PayData();if(!data.length||data.some(d=>!d.signature||d.net<0||Object.values(d).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v<0))||Math.round((d.cash+d.check-d.net)*100)!==0||d.check>0&&!d.checkNo))return alert('请核对金额、签字及支票号码');state.payrollRecords??=[];if(data.some(d=>state.payrollRecords.some(x=>x.staffId===d.staffId&&x.from<=d.to&&x.to>=d.from)))return alert(uiText("已有重叠工资周期，避免重复发放","An overlapping payroll period exists; avoid duplicate payouts."));if(!confirm(uiText("确认实际已发放工资？","Confirm payroll has actually been paid?")))return;const batch=crypto.randomUUID();state.payrollRecords.push(...data.map(d=>({...d,id:crypto.randomUUID(),batch,paidAt:Date.now()})));addAudit('工资发放',batch);if(await saveState())v4PayrollHistory();}
   let v41From='',v41To='';
   function v41Match(d){return !!d&&(!v41From||d>=v41From)&&(!v41To||d<=v41To);}
   function v41Filter(id){const e=escapeHTML;return `<div class="inline-inputs"><label>From <input id="v41DetailFrom" type="date" value="${e(v41From)}"></label><label>To <input id="v41DetailTo" type="date" value="${e(v41To)}"></label><button data-id="${e(id)}" onclick="v41DetailApply(this.dataset.id)"><span data-ui-key=109>查询</span></button></div>`;}
-  function v41DetailApply(id){const f=el('v41DetailFrom').value,t=el('v41DetailTo').value;if(f&&t&&f>t)return alert('日期无效');v41From=f;v41To=t;openStaffDetailModal(id);}
+  function v41DetailApply(id){const f=el('v41DetailFrom').value,t=el('v41DetailTo').value;if(f&&t&&f>t)return alert(uiText("日期无效","Invalid date."));v41From=f;v41To=t;openStaffDetailModal(id);}
   function v4PayrollHistory(){const e=escapeHTML;showExtra(uiText('工资历史','Payroll history'),`<div class="inline-inputs"><label>From <input type="date" id="v41PayFrom"></label><label>To <input type="date" id="v41PayTo"></label><button onclick="v41PayList()"><span data-ui-key=110>筛选</span></button></div><label><input type="checkbox" onchange="document.querySelectorAll('#v41PayList input').forEach(x=>x.checked=this.checked)">全选 / Select all</label><div id="v41PayList"></div><button onclick="v41PrintSelected()"><span data-ui-key=111>合并打印</span></button>`);v41PayList();}
-  function v41PayList(){const f=el('v41PayFrom').value,t=el('v41PayTo').value,e=escapeHTML;if(f&&t&&f>t)return alert('日期无效');el('v41PayList').innerHTML=(state.payrollRecords||[]).filter(d=>(!f||d.from>=f)&&(!t||d.to<=t)).map(d=>`<p><label><input type="checkbox" value="${e(d.id)}">${e(d.staffName)} ${e(d.from)} – ${e(d.to)} · $${Number(d.net).toFixed(2)}</label> <button data-id="${e(d.id)}" onclick="v4Print(this.dataset.id)"><span data-ui-key=112>单独打印</span></button></p>`).join('')||'暂无记录 / No records';}
-  function v41PrintSelected(){const ids=[...el('v41PayList').querySelectorAll('input:checked')].map(x=>x.value);if(!ids.length)return alert('请选择工资条');v4Print(ids);}
+  function v41PayList(){const f=el('v41PayFrom').value,t=el('v41PayTo').value,e=escapeHTML;if(f&&t&&f>t)return alert(uiText("日期无效","Invalid date."));el('v41PayList').innerHTML=(state.payrollRecords||[]).filter(d=>(!f||d.from>=f)&&(!t||d.to<=t)).map(d=>`<p><label><input type="checkbox" value="${e(d.id)}">${e(d.staffName)} ${e(d.from)} – ${e(d.to)} · $${Number(d.net).toFixed(2)}</label> <button data-id="${e(d.id)}" onclick="v4Print(this.dataset.id)"><span data-ui-key=112>单独打印</span></button></p>`).join('')||'暂无记录 / No records';}
+  function v41PrintSelected(){const ids=[...el('v41PayList').querySelectorAll('input:checked')].map(x=>x.value);if(!ids.length)return alert(uiText("请选择工资条","Select a payslip."));v4Print(ids);}
   Object.assign(window,{v41DetailApply,v41PayList,v41PrintSelected});
   function v4Print(id){const w=window.open('','_blank');if(!w)return alert('Allow popups');const e=escapeHTML;w.document.write('<html><head><title>Pay statement</title><style>body{font:16px Arial}section{break-after:page;padding:30px}section:last-child{break-after:auto}</style></head><body>'+(state.payrollRecords||[]).filter(d=>Array.isArray(id)?id.includes(d.id):!id||d.id===id).map(d=>`<section><h1><span data-ui-key=113>工资发放单</span></h1><h2>${e(d.staffName)}</h2><p>${e(d.from)} – ${e(d.to)}</p><p>Paid: ${e(dayAt(d.paidAt))}</p>${[['Base',d.base],['Commission',d.commission],['Bonus',d.bonus],['Cash tips',d.cashTip],['Card tips',d.cardTip],['Other tips',d.otherTip],['Allocated tips',d.tip],['Tax',d.tax],['Room fee',d.room],['Net pay',d.net],['Cash',d.cash],['Check',d.check]].map(([k,v])=>`<p>${k}: $${Number(v).toFixed(2)}</p>`).join('')}<p>Check: ${e(d.checkNo)}</p><p>Employee acknowledgment: ${e(d.signature)}</p><p>Employer signature: __________________</p></section>`).join('')+'</body></html>');w.document.close();w.print();}
   Object.assign(window,{v4Group,v4GroupCommit,v4ArrivalCancel,v4Punch,v4Gender,v4DeleteUnpaid,v4Payroll,v4PayrollRows,v4PayCalc,v4PaySave,v4PayrollHistory,v4Print});
@@ -4305,9 +4305,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const careDefaults={birthday:7,expiry:14,birthdayText:'Hi {name}, happy birthday from {store}! Wishing you a wonderful day.',expiryText:'Hi {name}, your membership at {store} expires on {date}. Please contact us for renewal options.'};
   function careCandidates(){const cfg={...careDefaults,...state.careConfig},today=todayStr(),out=[];for(const m of state.members||[]){const md=String(m.birthday||'').slice(-5);if(/^\d{2}-\d{2}$/.test(md)){let year=Number(today.slice(0,4));const birthday=y=>{const d=y+'-'+md;return md==='02-29'&&new Date(d+'T12:00:00Z').getUTCMonth()!==1?y+'-02-28':d;};let due=birthday(year);if(due<today)due=birthday(year+1);if(due<=scheduleDate(today,cfg.birthday))out.push({id:m.id+'|birthday|'+due,memberId:m.id,kind:'birthday',due});}const due=memberExpiry(m);if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due>=today&&due<=scheduleDate(today,cfg.expiry))out.push({id:m.id+'|expiry|'+due,memberId:m.id,kind:'expiry',due});}return out;}
   function careOpen(){if(!canEditTimer())return;const c={...careDefaults,...state.careConfig},rows=Object.values(state.careTasks||{}).sort((a,b)=>a.due.localeCompare(b.due)),e=escapeHTML;showExtra('客户关怀 / Customer care',`<div class="account-panel"><h3><span data-ui-key=136>提醒设置</span></h3><label class="ps-field">生日提前天数 / Birthday days<input id="careBD" type="number" min="0" max="365" value="${c.birthday}"></label><label class="ps-field">会员到期提前天数 / Expiry days<input id="careED" type="number" min="0" max="365" value="${c.expiry}"></label><label class="ps-field">生日模板 / Birthday message<textarea id="careBT" maxlength="1000">${e(c.birthdayText)}</textarea></label><label class="ps-field">到期模板 / Expiry message<textarea id="careET" maxlength="1000">${e(c.expiryText)}</textarea></label><small>{name} · {store} · {date}</small><p><button onclick="careSave()"><span data-ui-key=137>保存设置</span></button> <button onclick="careGenerate()">生成任务 / Generate (${careCandidates().filter(t=>!state.careTasks?.[t.id]).length})</button></p></div><h3><span data-ui-key=138>客勤任务</span></h3><p><span data-ui-key=139>邮件或短信由员工确认发送；系统不自动群发。</span></p><div id="careRows"></div>`);const root=el('careRows');for(const t of rows){const m=state.members.find(x=>x.id===t.memberId);if(!m)continue;const row=document.createElement('div');row.className='account-panel';const label=document.createElement('p');label.textContent=m.name+' · '+(t.kind==='birthday'?'生日 / Birthday':'会员到期 / Expiry')+' · '+t.due+' · '+(t.status||'pending');row.append(label);for(const [n,fn] of [['邮件 / Email',()=>careMessage(t,m,'email')],['短信 / SMS',()=>careMessage(t,m,'sms')],['已联系 / Contacted',()=>careStatus(t.id,'contacted')],['完成 / Done',()=>careStatus(t.id,'done')],['失败 / Failed',()=>careStatus(t.id,'failed')]]){const b=document.createElement('button');b.textContent=n;b.onclick=fn;row.append(b);}root.append(row);}}
-  async function careSave(){if(!canEditTimer())return;const birthday=Number(el('careBD').value),expiry=Number(el('careED').value);if(![birthday,expiry].every(n=>Number.isInteger(n)&&n>=0&&n<=365))return alert('0–365 days');state.careConfig={birthday,expiry,birthdayText:el('careBT').value,expiryText:el('careET').value};if(await saveState())careOpen();else alert('云端保存未确认');}
-  async function careGenerate(){if(!canEditTimer())return;state.careTasks??={};for(const t of careCandidates())if(!state.careTasks[t.id])state.careTasks[t.id]={...t,status:'pending',created:todayStr()};if(await saveState())careOpen();else alert('云端保存未确认');}
-  async function careStatus(id,status){if(!canEditTimer()||!state.careTasks?.[id])return;state.careTasks[id]={...state.careTasks[id],status,updated:todayStr()};if(await saveState())careOpen();else alert('云端保存未确认');}
+  async function careSave(){if(!canEditTimer())return;const birthday=Number(el('careBD').value),expiry=Number(el('careED').value);if(![birthday,expiry].every(n=>Number.isInteger(n)&&n>=0&&n<=365))return alert('0–365 days');state.careConfig={birthday,expiry,birthdayText:el('careBT').value,expiryText:el('careET').value};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
+  async function careGenerate(){if(!canEditTimer())return;state.careTasks??={};for(const t of careCandidates())if(!state.careTasks[t.id])state.careTasks[t.id]={...t,status:'pending',created:todayStr()};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
+  async function careStatus(id,status){if(!canEditTimer()||!state.careTasks?.[id])return;state.careTasks[id]={...state.careTasks[id],status,updated:todayStr()};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
   function careMessage(t,m,channel){const c={...careDefaults,...state.careConfig},body=(t.kind==='birthday'?c.birthdayText:c.expiryText).replace(/\{(name|store|date)\}/g,(_,k)=>({name:m.name,store:state.businessProfile?.name||'SPA & WELLNESS',date:t.due}[k]));if(!confirm('确认客户允许接收此类消息？ / Confirm customer consent?'))return;const target=channel==='email'?String(m.email||''):String(m.phone||'').replace(/[^+\d]/g,'');if(!target||(channel==='email'&&!/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(target)))return alert('缺少有效联系方式 / Missing contact');location.href=channel==='email'?'mailto:'+encodeURIComponent(target)+'?subject='+encodeURIComponent(t.kind==='birthday'?'Birthday wishes':'Membership reminder')+'&body='+encodeURIComponent(body):'sms:'+target+'?body='+encodeURIComponent(body);}
   Object.assign(window,{brandOpen,brandSave,careOpen,careSave,careGenerate});
 
