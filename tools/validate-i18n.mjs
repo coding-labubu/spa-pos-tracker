@@ -1,0 +1,2 @@
+import fs from 'node:fs';import {placeholders} from '../assets/i18n.mjs';
+const en=JSON.parse(fs.readFileSync('assets/locales/en.json'));const zh=JSON.parse(fs.readFileSync('assets/locales/zh.json'));for(const key of Object.keys(zh)){if(!en[key]||/[\u3400-\u9fff]/.test(en[key])||en[key]!==placeholders[key])throw Error('Invalid translation: '+key);}console.log('Validated '+Object.keys(zh).length+' placeholder entries; not full UI coverage.');
