@@ -1,4 +1,4 @@
-import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText} from './i18n.mjs?v=20261202-global-04b4';
+import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText} from './i18n.mjs?v=20261202-global-04b5';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
