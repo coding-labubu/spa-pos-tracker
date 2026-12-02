@@ -1102,5 +1102,12 @@
   "Name (optional)": "Tên (không bắt buộc)",
   "All payments": "Tất cả phương thức thanh toán",
   "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "Thời lượng dịch vụ mới phải dài hơn thời gian đã thực hiện. Chọn dịch vụ dài hơn hoặc kết thúc sớm.",
-  "Recovery not fully confirmed; keep the backup": "Chưa xác nhận khôi phục hoàn toàn; hãy giữ bản sao lưu"
+  "Recovery not fully confirmed; keep the backup": "Chưa xác nhận khôi phục hoàn toàn; hãy giữ bản sao lưu",
+  "Reset or verification incomplete. Check cloud status before retrying.": "Chưa hoàn tất đặt lại hoặc xác minh. Kiểm tra trạng thái đám mây trước khi thử lại.",
+  "Schedule not verified. Refresh and check before retrying.": "Lịch chưa được xác minh. Làm mới và kiểm tra trước khi thử lại.",
+  "Operation retained. Check before retrying.": "Đã lưu thao tác. Kiểm tra trước khi thử lại.",
+  "Enter a new tier name or an existing tier name to edit:": "Nhập tên hạng mới hoặc hạng hiện có để sửa:",
+  "Enter first-stage equipment ID (blank for automatic)": "Nhập mã thiết bị giai đoạn đầu (để trống để tự động)",
+  "Gift card redemption history": "Lịch sử đổi thẻ quà tặng",
+  "Dispatch order": "Thứ tự phân công"
 }

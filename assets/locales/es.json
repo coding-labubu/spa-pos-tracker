@@ -1102,5 +1102,12 @@
   "Name (optional)": "Nombre (opcional)",
   "All payments": "Todos los pagos",
   "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "La duración del nuevo servicio debe superar el tiempo transcurrido. Elija un servicio más largo o termine antes.",
-  "Recovery not fully confirmed; keep the backup": "Recuperación no confirmada; conserve la copia de seguridad"
+  "Recovery not fully confirmed; keep the backup": "Recuperación no confirmada; conserve la copia de seguridad",
+  "Reset or verification incomplete. Check cloud status before retrying.": "Restablecimiento o verificación incompletos. Revise la nube antes de reintentar.",
+  "Schedule not verified. Refresh and check before retrying.": "Horario sin verificar. Actualice y compruebe antes de reintentar.",
+  "Operation retained. Check before retrying.": "Operación conservada. Compruebe antes de reintentar.",
+  "Enter a new tier name or an existing tier name to edit:": "Introduzca un nivel nuevo o uno existente para editar:",
+  "Enter first-stage equipment ID (blank for automatic)": "Introduzca el ID del equipo de primera etapa (vacío para automático)",
+  "Gift card redemption history": "Historial de canjes",
+  "Dispatch order": "Orden de asignación"
 }

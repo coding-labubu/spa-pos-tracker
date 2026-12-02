@@ -1102,5 +1102,12 @@
   "Name (optional)": "氏名（任意）",
   "All payments": "すべての支払い方法",
   "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "新しい施術時間は経過時間より長くしてください。長い施術を選ぶか早期終了してください。",
-  "Recovery not fully confirmed; keep the backup": "復旧は未確認です。バックアップを保持してください"
+  "Recovery not fully confirmed; keep the backup": "復旧は未確認です。バックアップを保持してください",
+  "Reset or verification incomplete. Check cloud status before retrying.": "リセットまたは確認が未完了です。再試行前にクラウド状態を確認してください。",
+  "Schedule not verified. Refresh and check before retrying.": "シフト未確認です。更新して確認後に再試行してください。",
+  "Operation retained. Check before retrying.": "操作は保持されています。確認後に再試行してください。",
+  "Enter a new tier name or an existing tier name to edit:": "新規または編集する既存ランク名を入力：",
+  "Enter first-stage equipment ID (blank for automatic)": "最初の設備IDを入力（空欄で自動）",
+  "Gift card redemption history": "ギフトカード利用履歴",
+  "Dispatch order": "配車順序管理"
 }

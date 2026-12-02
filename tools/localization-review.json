@@ -4,7 +4,7 @@
       "runtime-covered": 179
     },
     "candidates": {
-      "needs-ui-review": 18,
+      "needs-ui-review": 13,
       "possible-code-fragment": 2
     },
     "errors": 0,
@@ -1303,24 +1303,10 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3745,
-      "kind": "dialog",
-      "text": "清空或核对未完成，请检查云端状态，勿重复操作 / Reset or verification incomplete:",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3801,
       "kind": "markup",
-      "text": "';showExtra('排工顺序管理 / Dispatch order',`",
+      "text": "';showExtra(uiText(\"排工顺序管理\",\"Dispatch order\"),`",
       "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3818,
-      "kind": "dialog",
-      "text": "输入新增等级名称，或输入现有等级名称进行修改：\\n",
-      "status": "needs-ui-review"
     },
     {
       "file": "assets/app.mjs",
@@ -1340,28 +1326,14 @@
       "file": "assets/app.mjs",
       "line": 3919,
       "kind": "markup",
-      "text": "x.id===id);if(!g)return;showExtra('礼卡核销记录',`",
+      "text": "x.id===id);if(!g)return;showExtra(uiText(\"礼卡核销记录\",\"Gift card redemption history\"),`",
       "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3976,
-      "kind": "dialog",
-      "text": "输入首阶段设备编号（留空自动）\\n",
-      "status": "needs-ui-review"
     },
     {
       "file": "assets/app.mjs",
       "line": 4157,
       "kind": "dialog",
       "text": "有",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4174,
-      "kind": "dialog",
-      "text": "排班未确认，请刷新核对后再试 / Schedule not verified:",
       "status": "needs-ui-review"
     },
     {
@@ -1376,13 +1348,6 @@
       "line": 4248,
       "kind": "markup",
       "text": "to)return alert(uiText(\"日期无效\",\"Invalid date.\"));const e=escapeHTML;el('v4PayRows').innerHTML=`",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4283,
-      "kind": "dialog",
-      "text": "操作已保留，请核对后重试 / Operation retained:",
       "status": "needs-ui-review"
     },
     {

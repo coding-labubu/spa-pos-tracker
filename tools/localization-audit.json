@@ -1,12 +1,12 @@
 {
   "baseline": {
-    "chineseKeys": 1040,
-    "uniqueEnglish": 948
+    "chineseKeys": 1047,
+    "uniqueEnglish": 955
   },
   "locales": {
     "zh-TW": {
-      "total": 948,
-      "present": 948,
+      "total": 955,
+      "present": 955,
       "missing": [],
       "extra": [
         "Employees",
@@ -169,8 +169,8 @@
       "unchanged": []
     },
     "es": {
-      "total": 948,
-      "present": 948,
+      "total": 955,
+      "present": 955,
       "missing": [],
       "extra": [
         "Employees",
@@ -341,8 +341,8 @@
       ]
     },
     "vi": {
-      "total": 948,
-      "present": 948,
+      "total": 955,
+      "present": 955,
       "missing": [],
       "extra": [
         "Employees",
@@ -507,8 +507,8 @@
       ]
     },
     "ja": {
-      "total": 948,
-      "present": 948,
+      "total": 955,
+      "present": 955,
       "missing": [],
       "extra": [
         "Employees",
@@ -671,8 +671,8 @@
       "unchanged": []
     },
     "ko": {
-      "total": 948,
-      "present": 948,
+      "total": 955,
+      "present": 955,
       "missing": [],
       "extra": [
         "Employees",
@@ -835,8 +835,8 @@
       "unchanged": []
     },
     "th": {
-      "total": 948,
-      "present": 948,
+      "total": 955,
+      "present": 955,
       "missing": [],
       "extra": [
         "Employees",
@@ -1123,12 +1123,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3745,
-      "kind": "dialog",
-      "text": "清空或核对未完成，请检查云端状态，勿重复操作 / Reset or verification incomplete:"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3787,
       "kind": "markup",
       "text": "`:x.status==='待结账'?`"
@@ -1137,13 +1131,7 @@
       "file": "assets/app.mjs",
       "line": 3801,
       "kind": "markup",
-      "text": "';showExtra('排工顺序管理 / Dispatch order',`"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3818,
-      "kind": "dialog",
-      "text": "输入新增等级名称，或输入现有等级名称进行修改：\\n"
+      "text": "';showExtra(uiText(\"排工顺序管理\",\"Dispatch order\"),`"
     },
     {
       "file": "assets/app.mjs",
@@ -1167,13 +1155,7 @@
       "file": "assets/app.mjs",
       "line": 3919,
       "kind": "markup",
-      "text": "x.id===id);if(!g)return;showExtra('礼卡核销记录',`"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3976,
-      "kind": "dialog",
-      "text": "输入首阶段设备编号（留空自动）\\n"
+      "text": "x.id===id);if(!g)return;showExtra(uiText(\"礼卡核销记录\",\"Gift card redemption history\"),`"
     },
     {
       "file": "assets/app.mjs",
@@ -1186,12 +1168,6 @@
       "line": 4157,
       "kind": "dialog",
       "text": "有"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4174,
-      "kind": "dialog",
-      "text": "排班未确认，请刷新核对后再试 / Schedule not verified:"
     },
     {
       "file": "assets/app.mjs",
@@ -1216,12 +1192,6 @@
       "line": 4260,
       "kind": "markup",
       "text": "'+uiText(\"工资发放单\",\"Pay statement\")+'"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4283,
-      "kind": "dialog",
-      "text": "操作已保留，请核对后重试 / Operation retained:"
     },
     {
       "file": "assets/app.mjs",

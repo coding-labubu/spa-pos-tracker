@@ -1102,5 +1102,12 @@
   "Name (optional)": "姓名（選填）",
   "All payments": "全部付款方式",
   "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "新項目時長必須大於已服務時間。請選較長項目或提前結束。",
-  "Recovery not fully confirmed; keep the backup": "修復未完全確認，請保留備份"
+  "Recovery not fully confirmed; keep the backup": "修復未完全確認，請保留備份",
+  "Reset or verification incomplete. Check cloud status before retrying.": "清空或核對未完成，請檢查雲端狀態，勿重複操作",
+  "Schedule not verified. Refresh and check before retrying.": "排班未確認，請重新整理核對後再試",
+  "Operation retained. Check before retrying.": "操作已保留，請核對後重試",
+  "Enter a new tier name or an existing tier name to edit:": "輸入新增等級名稱，或輸入現有等級名稱進行修改：",
+  "Enter first-stage equipment ID (blank for automatic)": "輸入首階段設備編號（留空自動）",
+  "Gift card redemption history": "禮卡核銷記錄",
+  "Dispatch order": "排工順序管理"
 }

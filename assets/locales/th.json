@@ -1102,5 +1102,12 @@
   "Name (optional)": "ชื่อ (ไม่บังคับ)",
   "All payments": "ทุกวิธีการชำระเงิน",
   "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "ระยะเวลาบริการใหม่ต้องมากกว่าเวลาที่ผ่านไป เลือกบริการที่นานขึ้นหรือจบก่อนเวลา",
-  "Recovery not fully confirmed; keep the backup": "ยังยืนยันการกู้คืนไม่ครบถ้วน โปรดเก็บข้อมูลสำรอง"
+  "Recovery not fully confirmed; keep the backup": "ยังยืนยันการกู้คืนไม่ครบถ้วน โปรดเก็บข้อมูลสำรอง",
+  "Reset or verification incomplete. Check cloud status before retrying.": "รีเซ็ตหรือยืนยันไม่เสร็จ ตรวจสอบสถานะคลาวด์ก่อนลองใหม่",
+  "Schedule not verified. Refresh and check before retrying.": "ยังไม่ยืนยันตารางงาน รีเฟรชและตรวจสอบก่อนลองใหม่",
+  "Operation retained. Check before retrying.": "เก็บการดำเนินการไว้แล้ว ตรวจสอบก่อนลองใหม่",
+  "Enter a new tier name or an existing tier name to edit:": "กรอกชื่อระดับใหม่หรือระดับเดิมที่จะแก้ไข:",
+  "Enter first-stage equipment ID (blank for automatic)": "กรอกรหัสอุปกรณ์ขั้นแรก (เว้นว่างเพื่ออัตโนมัติ)",
+  "Gift card redemption history": "ประวัติการใช้บัตรของขวัญ",
+  "Dispatch order": "ลำดับการจัดงาน"
 }

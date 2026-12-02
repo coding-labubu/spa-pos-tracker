@@ -1102,5 +1102,12 @@
   "Name (optional)": "이름 (선택)",
   "All payments": "모든 결제 수단",
   "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "새 서비스 시간은 경과 시간보다 길어야 합니다. 더 긴 서비스를 선택하거나 조기 종료하세요.",
-  "Recovery not fully confirmed; keep the backup": "복구가 완전히 확인되지 않았습니다. 백업을 보관하세요"
+  "Recovery not fully confirmed; keep the backup": "복구가 완전히 확인되지 않았습니다. 백업을 보관하세요",
+  "Reset or verification incomplete. Check cloud status before retrying.": "초기화 또는 확인이 완료되지 않았습니다. 재시도 전에 클라우드 상태를 확인하세요.",
+  "Schedule not verified. Refresh and check before retrying.": "근무표가 확인되지 않았습니다. 새로 고침 후 확인하고 다시 시도하세요.",
+  "Operation retained. Check before retrying.": "작업이 보존되었습니다. 확인 후 다시 시도하세요.",
+  "Enter a new tier name or an existing tier name to edit:": "새 등급 이름 또는 수정할 기존 등급 이름 입력:",
+  "Enter first-stage equipment ID (blank for automatic)": "첫 단계 장비 ID 입력(비워 두면 자동)",
+  "Gift card redemption history": "기프트 카드 사용 내역",
+  "Dispatch order": "배정 순서 관리"
 }

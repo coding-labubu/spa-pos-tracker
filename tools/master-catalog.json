@@ -3682,6 +3682,16 @@
       ]
     },
     {
+      "id": "ui.4b1167f625b2b2cffaf2e3b3",
+      "zh": "礼卡核销记录",
+      "en": "Gift card redemption history",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.4b96a6e9e056e71c7bbd7d3a",
       "zh": "请选择 0、1 或 2",
       "en": "Select 0, 1 or 2.",
@@ -3917,6 +3927,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 3787
+        }
+      ]
+    },
+    {
+      "id": "ui.505afb08d48656fa3e853fa4",
+      "zh": "排班未确认，请刷新核对后再试",
+      "en": "Schedule not verified. Refresh and check before retrying.",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -5727,6 +5747,16 @@
       "id": "ui.7a5523411016b9745c5a86e3",
       "zh": "👤 当前技师：",
       "en": "👤 Current therapist:",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.7a63d146064f28a8295713c7",
+      "zh": "输入首阶段设备编号（留空自动）",
+      "en": "Enter first-stage equipment ID (blank for automatic)",
       "sources": [
         {
           "kind": "legacy"
@@ -8228,6 +8258,16 @@
       ]
     },
     {
+      "id": "ui.addd6800839b1196ca99d6fb",
+      "zh": "操作已保留，请核对后重试",
+      "en": "Operation retained. Check before retrying.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.adfe53d15f3a37503bb53098",
       "zh": "收入",
       "en": "Earnings",
@@ -8345,6 +8385,16 @@
       "id": "ui.b05e28d9a018a736543e7c46",
       "zh": "🎁 礼卡销售与管理",
       "en": "🎁 Gift card sales & management",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.b0a3f936307a9c18ec0678d1",
+      "zh": "排工顺序管理",
+      "en": "Dispatch order",
       "sources": [
         {
           "kind": "legacy"
@@ -9160,6 +9210,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 1581
+        }
+      ]
+    },
+    {
+      "id": "ui.c0debc6ec2661220afe09de9",
+      "zh": "清空或核对未完成，请检查云端状态，勿重复操作",
+      "en": "Reset or verification incomplete. Check cloud status before retrying.",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -10919,6 +10979,16 @@
       ]
     },
     {
+      "id": "ui.e0ac6ec04fb8df1cd5155849",
+      "zh": "输入新增等级名称，或输入现有等级名称进行修改：",
+      "en": "Enter a new tier name or an existing tier name to edit:",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.e10978ea81d71e5ba447d868",
       "zh": "删",
       "en": "Remove",
@@ -12612,17 +12682,6 @@
       ]
     },
     {
-      "kind": "dialog",
-      "text": "清空或核对未完成，请检查云端状态，勿重复操作 / Reset or verification incomplete:",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3745
-        }
-      ]
-    },
-    {
       "kind": "markup",
       "text": "`:x.status==='待结账'?`",
       "status": "needs-review",
@@ -12635,23 +12694,12 @@
     },
     {
       "kind": "markup",
-      "text": "';showExtra('排工顺序管理 / Dispatch order',`",
+      "text": "';showExtra(uiText(\"排工顺序管理\",\"Dispatch order\"),`",
       "status": "needs-review",
       "locations": [
         {
           "file": "assets/app.mjs",
           "line": 3801
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "输入新增等级名称，或输入现有等级名称进行修改：\\n",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3818
         }
       ]
     },
@@ -12690,23 +12738,12 @@
     },
     {
       "kind": "markup",
-      "text": "x.id===id);if(!g)return;showExtra('礼卡核销记录',`",
+      "text": "x.id===id);if(!g)return;showExtra(uiText(\"礼卡核销记录\",\"Gift card redemption history\"),`",
       "status": "needs-review",
       "locations": [
         {
           "file": "assets/app.mjs",
           "line": 3919
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "输入首阶段设备编号（留空自动）\\n",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3976
         }
       ]
     },
@@ -12729,17 +12766,6 @@
         {
           "file": "assets/app.mjs",
           "line": 4157
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "排班未确认，请刷新核对后再试 / Schedule not verified:",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4174
         }
       ]
     },
@@ -12784,17 +12810,6 @@
         {
           "file": "assets/app.mjs",
           "line": 4260
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "操作已保留，请核对后重试 / Operation retained:",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4283
         }
       ]
     },
