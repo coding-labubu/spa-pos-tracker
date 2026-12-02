@@ -1,7 +1,7 @@
-# Global Localization Phase 5B.3.3H
-Build: 20261202-global-05b33h
+# Global Localization Phase 5B.3.3I
+Build: 20261202-global-05b33i
 
-Based on Phase 5B.3.3G. Added 45 missing master keys each to Japanese, Korean and Thai, preserving existing translations and fallback. Coverage: 611/978 each; 135 additions. Selected first 45 missing English keys in sorted order.
+Based on Phase 5B.3.3H. Added 35 missing master keys each to Japanese, Korean and Thai, preserving existing translations and fallback. Coverage: 646/978 each; 105 additions. Selected first 35 missing English keys in sorted order.
 
 ## Deployment
 Extract ZIP into repository root and replace the matching paths. Keep all other files. No Firebase rules, Square worker or database changes. Commit and deploy GitHub Pages; refresh browser after deployment.
