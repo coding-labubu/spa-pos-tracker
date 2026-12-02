@@ -383,6 +383,54 @@
 #apCalendar .ap-group-booking.ap-block{border-left-color:#a5b4fc}
 #reportsPanel .report-section{border-top:1px solid var(--border);margin-top:16px;padding-top:16px}
 #empTableBody td:last-child .inline-inputs{gap:6px}
+
+/* Wide dashboard */
+.wide-only{display:none}
+#appContainer[data-layout="wide"]{--nav-width:100px;max-width:none;margin:0;padding:18px 20px 26px calc(var(--nav-width) + 24px)}
+#appContainer[data-layout="wide"] .wide-only{display:revert}
+#appContainer[data-layout="wide"] .dashboard-topbar #appTitle{display:none}
+#appContainer[data-layout="wide"] .dashboard-topbar{padding:12px 16px}
+#appContainer[data-layout="wide"] #dashboardTools:not(.tools-open){display:none}
+#appContainer[data-layout="wide"] #dashboardTools{flex-basis:100%}
+#appContainer[data-layout="wide"] .wide-nav{position:fixed;inset:12px auto 12px 12px;width:var(--nav-width);display:flex;flex-direction:column;gap:5px;overflow:auto;padding:16px 8px;background:#182b56;border-radius:16px;z-index:20}
+.wide-nav button{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:#eff6ff;min-height:56px;padding:8px 4px}
+.wide-nav button:hover,.wide-nav button:focus-visible{background:#314e83;color:white}
+.layout-icon{font-size:21px;line-height:1}
+.wide-overview{margin:22px 0 18px}
+.wide-overview-heading,.wide-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wide-overview-heading{margin-bottom:12px}
+.wide-overview-heading h2,.wide-columns h3{margin:0}
+.wide-overview-heading time,.wide-stat>span{color:var(--muted)}
+.wide-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.wide-stat{display:grid;gap:8px;background:var(--card);border:1px solid var(--border);border-left:4px solid #5479bf;border-radius:12px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.wide-stat strong{font-size:clamp(18px,3vw,28px)}
+.wide-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.wide-columns .card{margin:0}
+.wide-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(91px,1fr));gap:8px;margin-top:14px}
+.wide-actions button{display:grid;justify-items:center;align-content:center;gap:8px;padding:10px 6px;min-height:70px;background:var(--bg);color:var(--text);border:1px solid var(--border)}
+.wide-actions button:hover,.wide-actions button:focus-visible{border-color:var(--primary);color:var(--primary)}
+.wide-actions .layout-icon{color:var(--primary)}
+#wideTodayList{display:grid;gap:6px;margin-top:10px;max-height:300px;overflow:auto}
+.wide-booking{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--border);overflow-wrap:anywhere}
+.wide-booking small{grid-column:2}
+.wide-booking.ap-group-booking{background:#312e81;color:#fff}
+.wide-booking:not(.ap-group-booking):hover{border-color:var(--primary)}
+.wide-empty{color:var(--muted);margin:12px 0}
+@media(max-width:900px){
+  .wide-columns{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  #appContainer[data-layout="wide"]{padding:10px}
+  #appContainer[data-layout="wide"] .wide-nav{position:sticky;top:0;width:auto;flex-direction:row;margin-bottom:10px;padding:5px;border-radius:10px}
+  .wide-nav button{min-height:44px;min-width:66px}
+  .wide-nav .layout-icon{display:none}
+  .wide-metrics{gap:6px}
+  .wide-stat{padding:8px}
+  #appContainer[data-layout="wide"] :is(#wideOverview,#dispatchPanel,#timerPanel,#employeePanel,#reportsPanel,#orderEntryPanel,#serviceSettingsPanel){scroll-margin-top:66px}
+}
+@media print{
+  #appContainer[data-layout="wide"] .wide-only{display:none}
+}
 </style>
 <style>.ps-panel{display:grid;gap:14px;color:var(--text)}.ps-panel h3{margin:4px 0 0;font-size:16px}.ps-panel small{display:block;color:var(--muted);font-size:12px;font-weight:400}.ps-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.ps-head strong{font-size:17px}.ps-switch{position:relative;display:inline-block;width:48px;height:28px;flex:none}.ps-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.ps-switch span{display:block;background:#94a3b8;border-radius:20px;height:28px;pointer-events:none}.ps-switch span:after{content:'';display:block;background:white;width:22px;height:22px;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .15s}.ps-switch input:checked+span{background:#16a34a}.ps-switch input:checked+span:after{transform:translateX(20px)}.ps-switch input:focus-visible+span{outline:2px solid #2563eb}.ps-device,.ps-fees{border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:12px}.ps-terminal{background:#f1f5f9;border-radius:12px;padding:5px 12px}.ps-info{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--border);padding-top:12px;line-height:1.8}.ps-pair{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border-radius:12px;padding:14px;text-align:center;font-size:16px;font-weight:600}.ps-pair:empty{display:none}.ps-actions,.ps-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ps-actions button,.ps-wide{min-height:42px;width:100%;white-space:normal}.ps-field{display:grid;gap:6px;font-weight:600}.ps-field input,.ps-field select{width:100%;min-height:40px}.ps-methods label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;border:1px solid var(--border);padding:10px;border-radius:10px}.ps-example{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px}.ps-example strong{font-size:20px;color:#166534}@media(max-width:420px){.ps-actions,.ps-methods{grid-template-columns:1fr}}</style>
 <style>.login-screen{background:radial-gradient(ellipse at top,#e0eaff,#f5f7fb 65%);align-items:safe center}.login-card{max-width:470px;padding:30px;box-shadow:0 20px 65px #233d7020}.login-languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:18px}.login-languages button{border:0;background:#f1f5f9}.login-languages .active{background:#dbeafe;color:#1d4ed8}.login-tabs{grid-template-columns:repeat(3,1fr)}.login-card h2{font-size:20px;margin:18px 0 8px}.login-help,.login-field small{color:#64748b}.login-phone{display:flex;gap:8px}.login-phone input{min-width:0;flex:1}.login-phone button,.login-phone select{flex:none}.login-remember{display:flex;gap:8px;align-items:center;margin:18px 0}.login-submit{min-height:48px}.login-logo{background:#e8efff;color:#2563eb;font-size:36px}.login-error{white-space:pre-wrap}.login-card input:focus{outline:2px solid #93c5fd}@media(max-width:480px){.login-screen{padding:12px}.login-card{padding:20px}.login-phone button{padding:6px}}</style><style>.login-card{max-width:460px;padding:32px}.login-or{display:flex;align-items:center;gap:12px;color:#64748b;margin:18px 0}.login-or:before,.login-or:after{content:"";height:1px;background:#e2e8f0;flex:1}.login-google{width:100%;min-height:46px;border:1px solid #cbd5e1;background:white}.login-card h2{font-size:24px}.account-panel{padding:16px;border:1px solid #dbe3ee;border-radius:14px;margin:12px 0;background:#f8fafc}.account-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e2e8f0}</style>
@@ -433,14 +481,25 @@
 <div aria-live="polite" class="startup-loading" hidden="" id="startupLoadingOverlay" role="status">
 <div class="startup-loading-card"><div class="startup-spinner"></div><strong id="startupLoadingTitle"><span data-ui-en="Loading store data securely…" data-ui-zh="正在安全加载门店数据…">正在安全加载门店数据…</span></strong><span id="startupLoadingDetail">Connecting securely to your store</span></div>
 </div>
-<div class="topbar">
+<nav class="wide-only wide-nav boss-only" aria-label="门店导航 / Store navigation">
+<button type="button" onclick="dashboardNavigate('wideOverview')"><span aria-hidden="true" class="layout-icon">⌂</span><span data-ui-zh="总览" data-ui-en="Overview">总览</span></button>
+<button type="button" onclick="dashboardNavigate('dispatchPanel')"><span aria-hidden="true" class="layout-icon">⇄</span><span data-ui-zh="排工" data-ui-en="Dispatch">排工</span></button>
+<button type="button" onclick="dashboardNavigate('appointmentView')"><span aria-hidden="true" class="layout-icon">▦</span><span data-ui-zh="预约" data-ui-en="Appointments">预约</span></button>
+<button type="button" onclick="dashboardNavigate('timerPanel')"><span aria-hidden="true" class="layout-icon">＄</span><span data-ui-zh="收银" data-ui-en="Checkout">收银</span></button>
+<button type="button" onclick="dashboardNavigate('employeePanel')"><span aria-hidden="true" class="layout-icon">♙</span><span data-ui-zh="员工" data-ui-en="Team">员工</span></button>
+<button type="button" onclick="dashboardNavigate('reportsPanel')"><span aria-hidden="true" class="layout-icon">▥</span><span data-ui-zh="报表" data-ui-en="Reports">报表</span></button>
+<button type="button" onclick="openBusinessSettings()"><span aria-hidden="true" class="layout-icon">⚙</span><span data-ui-zh="设置" data-ui-en="Settings">设置</span></button>
+</nav>
+<div class="topbar dashboard-topbar">
 <h1>
 <span id="appTitle">💆 门店收银与技师提成系统</span>
 <button class="btn-primary btn-sm" id="langBtn" hidden style="display:none" onclick="toggleLang()"><span data-ui-en="🌐 EN" data-ui-zh="🌐 中">🌐 中</span></button>
+<span class="wide-only" id="wideStoreName"></span>
 <span class="tag tag-purple" id="roleBadge"><span data-ui-zh="👑 店长 (Boss)" data-ui-en="👑 Owner">👑 店长 (Boss)</span></span>
 <span class="tag tag-amber" id="cloudStatusBadge"><span data-ui-en="☁️ Firebase not configured" data-ui-zh="☁️ 未配置 Firebase">☁️ 未配置 Firebase</span></span>
 </h1>
-<div class="toolbar">
+<button type="button" class="wide-only btn-outline btn-sm" id="wideToolsButton" aria-controls="dashboardTools" aria-expanded="false" onclick="toggleDashboardTools()"><span data-ui-zh="门店工具" data-ui-en="Store tools">门店工具</span></button>
+<div class="toolbar" id="dashboardTools">
 <button class="btn-primary btn-sm boss-only" onclick="openBusinessSettings()"><span data-ui-en="Business settings" data-ui-zh="商家设置">商家设置</span></button><button class="btn-outline btn-sm" onclick="openStoreZone()"><span data-ui-en="⚙️ Store hours" data-ui-zh="⚙️ 门店营业设置">⚙️ 门店营业设置</span></button><span class="tag tag-blue" id="storeClock"></span><span class="tag tag-blue" id="currentUserEmail"></span>
 <button class="btn-sm logout-btn" onclick="logout()"><span data-ui-en="🚪 Sign out" data-ui-zh="🚪 退出登录">🚪 退出登录</span></button>
 <button class="btn-purple btn-sm" onclick="openMemberModal()"><span data-ui-en="👑 Annual memberships &amp; prepaid cards" data-ui-zh="👑 年费会员 &amp; 充值卡">👑 年费会员 &amp; 充值卡</span></button>
@@ -467,6 +526,12 @@
 <button class="btn-danger btn-sm boss-only" onclick="openResetModal()"><span data-ui-en="🗑️ Reset" data-ui-zh="🗑️ 清空">🗑️ 清空</span></button>
 </div>
 </div>
+<section class="wide-only wide-overview boss-only" id="wideOverview">
+<div class="wide-overview-heading"><h2><span data-ui-zh="门店总览" data-ui-en="Store overview">门店总览</span></h2><time id="wideBusinessDate"></time></div>
+<div class="wide-metrics"><div class="wide-stat"><span data-ui-zh="现金项目收入" data-ui-en="Cash service sales">现金项目收入</span><strong id="wideCash"></strong></div><div class="wide-stat"><span data-ui-zh="门店营收" data-ui-en="Store revenue">门店营收</span><strong id="wideRevenue"></strong></div><div class="wide-stat"><span data-ui-zh="预约人数" data-ui-en="Booked guests">预约人数</span><strong id="wideGuests"></strong></div></div>
+<div class="wide-columns"><section class="card wide-shortcuts"><h3><span data-ui-zh="快捷入口" data-ui-en="Quick actions">快捷入口</span></h3><div class="wide-actions"><button type="button" onclick="dashboardNavigate('orderEntryPanel')"><span aria-hidden="true" class="layout-icon">＋</span><span data-ui-zh="录入订单" data-ui-en="Order entry">录入订单</span></button><button type="button" onclick="dashboardNavigate('appointmentView', null, true)"><span aria-hidden="true" class="layout-icon">▦</span><span data-ui-zh="新增预约" data-ui-en="New appointment">新增预约</span></button><button type="button" onclick="openMemberModal()"><span aria-hidden="true" class="layout-icon">◇</span><span data-ui-zh="会员" data-ui-en="Members">会员</span></button><button type="button" onclick="dashboardNavigate('serviceSettingsPanel')"><span aria-hidden="true" class="layout-icon">≡</span><span data-ui-zh="项目管理" data-ui-en="Services">项目管理</span></button><button type="button" onclick="productOpen()"><span aria-hidden="true" class="layout-icon">□</span><span data-ui-zh="商品橱窗" data-ui-en="Products">商品橱窗</span></button><button type="button" onclick="careOpen()"><span aria-hidden="true" class="layout-icon">♡</span><span data-ui-zh="客户关怀" data-ui-en="Customer care">客户关怀</span></button></div></section>
+<section class="card wide-today"><div class="wide-card-heading"><h3><span data-ui-zh="今日预约" data-ui-en="Today’s appointments">今日预约</span></h3><button type="button" class="btn-outline btn-sm" onclick="dashboardNavigate('appointmentView')"><span data-ui-zh="打开日历" data-ui-en="Open calendar">打开日历</span></button></div><div id="wideTodayList"></div></section></div>
+</section>
 <!-- 记账日期与当前技师快捷切换 -->
 <div class="card" id="dispatchPanel">
 <div class="inline-inputs" style="justify-content:space-between;">
@@ -501,7 +566,7 @@
 </div>
 <div class="card" id="resourcePanel"><details open=""><summary style="font-size:20px;font-weight:800;cursor:pointer"><span data-ui-en="Resources" data-ui-zh="实时房间与设备看板">实时房间与设备看板</span></summary><div id="resourceBoard" style="margin-top:12px"></div></details></div>
 <!-- 服务计时看板 -->
-<div class="card non-therapist">
+<div class="card non-therapist" id="timerPanel">
 <div class="card-title">
 <span data-i18n="timerBoardTitle"><span data-ui-zh="⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）" data-ui-en="⏱️ Service Timers (extensions, extra charges &amp; combined checkout)">⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）</span></span>
 <button class="btn-outline btn-sm boss-only" onclick="changeTimerCancelPin()"><span data-ui-en="🔑 Set/change end and cancellation PIN" data-ui-zh="🔑 设置/修改结束与取消密码">🔑 设置/修改结束与取消密码</span></button>
@@ -667,7 +732,7 @@
 </div>
 <!-- 员工与项目管理（仅店长可见） -->
 <div class="grid-2 boss-only">
-<div class="card">
+<div class="card" id="employeePanel">
 <div class="card-title">
 <span><span data-ui-en="Employees and accounts" data-ui-zh="员工与账号管理">员工与账号管理</span></span><button class="btn-primary" onclick="employeeNew()"><span data-ui-en="＋ Add" data-ui-zh="＋ 添加员工">＋ 添加员工</span></button>
 </div>
@@ -684,7 +749,7 @@
 <div class="inline-inputs" id="employeeActions"></div><p id="employeeSaveStatus" role="status"></p><button class="btn-primary" id="employeeSaveButton" onclick="saveEmployee()"><span data-ui-en="Save employee" data-ui-zh="保存员工">保存员工</span></button>
 </div>
 </div>
-<div class="card">
+<div class="card" id="serviceSettingsPanel">
 <div class="card-title">
 <span><span data-ui-en="🛠️ Services, commission and points rules" data-ui-zh="🛠️ 新增业务项目与提成/积分规则">🛠️ 新增业务项目与提成/积分规则</span></span>
 </div>
@@ -979,8 +1044,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261202-dashboard-1').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261202-layout-1').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261202-dashboard-1 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261202-layout-1 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>

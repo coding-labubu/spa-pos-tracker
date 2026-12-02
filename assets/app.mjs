@@ -823,6 +823,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearSessionData() {
+    applyDashboardLayout('vertical');
     showDispatchBoard();
     apCloseEditor();
     el('apSettings').hidden = true;
@@ -1271,6 +1272,29 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const p=state.businessProfile||{}, h=escapeHTML;
     showExtra('商家设置 / Business settings',`<div class="account-panel"><h3><span data-ui-key=0>商家资料</span></h3><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">${uiText("时区","Time zone")}<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">${uiText("选择时区","Select time zone")}<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>${uiText("显示当前UTC偏移","UTC offsets shown for today")}</small><p>${uiText("币种：USD","Currency: USD")}</p><label class="ps-field">${uiText('商家默认语言','Business default language')}<select id="bp_language">${localeOptions(p.defaultLanguage||"zh")}</select></label><label class="ps-field">${uiText('本设备语言','This device language')}<select id="bp_ui_language">${localeOptions(activeLocale)}</select></label><button type="button" id="bp_apply_language">${uiText('应用界面语言','Apply interface language')}</button><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><h3><span data-ui-key=2>团队与邀请</span></h3><p>${uiText("在下方分配角色。授权工作台仅供只读预览；结账及业务编辑仍仅限店主。","Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.")}</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button></div><div class="account-panel">Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</div><div class="account-panel"><h3><span data-ui-key=4>数据库迁移预览</span></h3><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">${uiText("创建迁移预览","Create migration preview")}</button></div>`);
     setupBusinessZonePicker();
+    const layout = document.createElement('div');
+    layout.className = 'account-panel';
+    layout.innerHTML = `<label class="ps-field">${h(uiText('工作台版式','Dashboard layout'))}
+      <select id="dashboardLayoutChoice">
+        <option value="vertical">${h(uiText('竖版','Vertical'))}</option>
+        <option value="wide">${h(uiText('横版','Wide'))}</option>
+      </select>
+    </label><small>${h(uiText('此偏好保存在当前浏览器，并按账号区分。','This preference is saved in this browser for this account.'))}</small>
+    <p id="dashboardLayoutStatus" role="status"></p>`;
+    el('v21Team').closest('.account-panel').before(layout);
+    const choice = el('dashboardLayoutChoice');
+    choice.value = el('appContainer').dataset.layout || 'vertical';
+    choice.onchange = () => {
+      const key = dashboardLayoutKey();
+      if (!key) return;
+      applyDashboardLayout(choice.value);
+      try {
+        localStorage.setItem(key, choice.value);
+        el('dashboardLayoutStatus').textContent = uiText('版式已更新','Layout updated');
+      } catch {
+        el('dashboardLayoutStatus').textContent = uiText('已切换版式，但此浏览器无法保存偏好。','Layout changed. This browser could not save the preference.');
+      }
+    };
     document.getElementById("bp_apply_language").onclick=()=>{setInterfaceLanguage(document.getElementById("bp_ui_language").value);openBusinessSettings();};
     const root=document.getElementById('v21Team');for(const e of state.employees){const row=document.createElement('div');row.className='account-row';const label=document.createElement('span');label.textContent=e.name+' · '+(e.loginEmail||'No email')+' · '+(e.portalDisabled?'Revoked':e.loginEmail?'Invited / assigned':'Not invited');row.append(label);const select=document.createElement('select');select.setAttribute('aria-label','Access role / 权限角色');for(const role of accessRoles){const option=document.createElement('option');option.value=role;option.textContent=roleLabels[role];select.append(option);}select.value=safeRole(e);select.onchange=async()=>{const prior=safeRole(e);if(state.paymentPending||!confirm(uiText("确认修改权限？","Change access role?"))){select.value=prior;return;}e.accessRole=select.value;addAudit('Access role changed',e.name+' · '+e.accessRole);if(await saveState())openBusinessSettings();else{e.accessRole=prior;select.value=prior;}};row.append(select);for(const [text,fn] of [['Invite / Renew',()=>inviteStaff(e.id)],['Revoke / 撤销',async()=>{if(!confirm('Revoke access?'))return;e.portalDisabled=true;addAudit('Revoke access',e.name);if(await saveState())openBusinessSettings();}]]){const b=document.createElement('button');b.textContent=text;b.onclick=fn;row.append(b);}root.append(row);}
   }
@@ -1451,7 +1475,70 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }
   }
 
+  function dashboardLayoutKey() {
+    return currentUser && currentUser.uid === ADMIN_UID
+      ? `posDashboardLayout:${activeStoreCode}:${currentUser.uid}`
+      : null;
+  }
+
+  function applyDashboardLayout(value) {
+    const wide = value === 'wide';
+    el('appContainer').dataset.layout = wide ? 'wide' : 'vertical';
+    el('dashboardTools').classList.remove('tools-open');
+    el('wideToolsButton').setAttribute('aria-expanded', 'false');
+    if (wide) renderWideOverview();
+  }
+
+  function toggleDashboardTools() {
+    const open = el('dashboardTools').classList.toggle('tools-open');
+    el('wideToolsButton').setAttribute('aria-expanded', String(open));
+  }
+
+  function dashboardNavigate(panel, appointmentId = null, newAppointment = false) {
+    if (state.role !== 'boss') return;
+    if (panel === 'appointmentView') {
+      openAppointmentModal('day');
+      goWorkflowPanel('dispatchPanel');
+      if (appointmentId || newAppointment) apEdit(appointmentId);
+      return;
+    }
+    if (panel === 'dispatchPanel') showDispatchBoard();
+    goWorkflowPanel(panel);
+  }
+  Object.assign(window, {dashboardNavigate, toggleDashboardTools});
+
+  function renderWideOverview() {
+    if (el('appContainer').dataset.layout !== 'wide' || state.role !== 'boss') return;
+    const today = todayStr();
+    const todayBookings = state.appointments.filter(a => a.date === today && apActive(a));
+    const revenue = computeRevenueBreakdown(
+      state.orders.filter(order => order.date === today),
+      state.serviceFees.filter(fee => fee.date === today)
+    );
+    el('wideStoreName').textContent = state.businessProfile?.name || uiText('门店工作台','Store workspace');
+    el('wideBusinessDate').dateTime = today;
+    el('wideBusinessDate').textContent = today;
+    el('wideCash').textContent = displayMoney(revenue.cashOrders);
+    el('wideRevenue').textContent = displayMoney(revenue.countedTotal);
+    el('wideGuests').textContent = new Intl.NumberFormat(displayRegion()).format(
+      todayBookings.reduce((count, appointment) => count + apCount(appointment), 0)
+    );
+    const e = escapeHTML;
+    const markup = todayBookings.sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')))
+      .map(a => `<button type="button" class="wide-booking${apGroupClass(a)}" data-booking-id="${e(a.id)}" onclick="dashboardNavigate('appointmentView', this.dataset.bookingId)">
+        <strong>${e(a.time)}</strong><span>${e(a.custName || uiText('未知','Unknown'))} · ${e(apCount(a))} ${e(uiText('人','guest(s)'))}</span>
+        <small>${e(a.serviceName || uiText('项目待定','Service TBD'))} · ${e(uiTerm(a.status))}</small>
+      </button>`).join('') || `<p class="wide-empty">${e(uiText('今天暂无预约','No appointments today'))}</p>`;
+    const list = el('wideTodayList');
+    if (list.dataset.markup !== markup) {
+      list.innerHTML = markup;
+      list.dataset.markup = markup;
+    }
+  }
+
   function initializeDashboard() {
+    const key = dashboardLayoutKey();
+    applyDashboardLayout(key ? localStorage.getItem(key) : 'vertical');
     const today = todayStr();
     ['entryDate', 'statDate', 'statStart', 'statEnd', 'apptDate', 'leaveDate'].forEach(id => {
       const el = document.getElementById(id);
@@ -3538,6 +3625,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function renderAll() {
     paymentBanner();
+    renderWideOverview();
     renderAppointments();
     if(el("serviceHistoryModal")?.classList.contains("open"))renderServiceHistory();
     renderQuickTips();
