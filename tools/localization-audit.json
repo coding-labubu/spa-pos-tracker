@@ -1,11 +1,11 @@
 {
   "baseline": {
-    "chineseKeys": 719,
-    "uniqueEnglish": 699
+    "chineseKeys": 774,
+    "uniqueEnglish": 753
   },
   "locales": {
     "zh-TW": {
-      "total": 699,
+      "total": 753,
       "present": 631,
       "missing": [
         "📱 Staff workspace",
@@ -75,7 +75,61 @@
         "No order records",
         "No income or expense records",
         "No services",
-        "No audit records"
+        "No audit records",
+        "Register paid gift card",
+        "Record historical gift card (no revenue)",
+        "Verified remaining balance",
+        "Purpose",
+        "Value card",
+        "Service-specific card",
+        "Specified service",
+        "Purchaser",
+        "Paper gift card",
+        "Digital gift card (paid externally)",
+        "Sale date",
+        "Face value ($)",
+        "Amount received ($)",
+        "Gift card code / external order ID",
+        "Buy digital gift cards online",
+        "Use the public gift card purchase page provided by your payment platform. Register the card above after payment. Verify external payments manually. Cards registered here can be redeemed at checkout; external balances do not sync automatically.",
+        "Save link",
+        "Open digital gift card purchase page",
+        "All types",
+        "Paper",
+        "Digital",
+        "Code",
+        "Face value",
+        "Balance / status",
+        "Payment",
+        "Redemption history",
+        "Save the current schedule before changing dates?",
+        "Discard and switch",
+        "I have read and agree to the contract and consent to electronic signing",
+        "Sign below",
+        "Clear signature",
+        "Birthday",
+        "Tier",
+        "Expiry",
+        "Changing the tier does not automatically charge annual fees or change balances or discounts.",
+        "Same service",
+        "Choose services individually",
+        "Next: select rooms and equipment",
+        "Select a therapist and stage, then select equipment. Unspecified equipment is assigned automatically.",
+        "Clear",
+        "Auto-assign and start",
+        "Confirm and start",
+        "Back to edit services",
+        "Enter the current four-digit cancellation PIN",
+        "Set a four-digit cancellation PIN (leading zeros allowed)",
+        "Enter the new PIN again",
+        "Equipment name",
+        "Equipment type: chair or bed",
+        "Enter 1 for gift card or 2 for coupon",
+        "Redemption code:",
+        "Discount percentage (0–100)",
+        "Save incomplete. Check appointment conflicts and retry.",
+        "Cloud save not confirmed. Please retry.",
+        "Save incomplete. Please retry."
       ],
       "extra": [
         "Employees",
@@ -84,7 +138,7 @@
       "unchanged": []
     },
     "es": {
-      "total": 699,
+      "total": 753,
       "present": 180,
       "missing": [
         "Profile",
@@ -605,7 +659,61 @@
         "No order records",
         "No income or expense records",
         "No services",
-        "No audit records"
+        "No audit records",
+        "Register paid gift card",
+        "Record historical gift card (no revenue)",
+        "Verified remaining balance",
+        "Purpose",
+        "Value card",
+        "Service-specific card",
+        "Specified service",
+        "Purchaser",
+        "Paper gift card",
+        "Digital gift card (paid externally)",
+        "Sale date",
+        "Face value ($)",
+        "Amount received ($)",
+        "Gift card code / external order ID",
+        "Buy digital gift cards online",
+        "Use the public gift card purchase page provided by your payment platform. Register the card above after payment. Verify external payments manually. Cards registered here can be redeemed at checkout; external balances do not sync automatically.",
+        "Save link",
+        "Open digital gift card purchase page",
+        "All types",
+        "Paper",
+        "Digital",
+        "Code",
+        "Face value",
+        "Balance / status",
+        "Payment",
+        "Redemption history",
+        "Save the current schedule before changing dates?",
+        "Discard and switch",
+        "I have read and agree to the contract and consent to electronic signing",
+        "Sign below",
+        "Clear signature",
+        "Birthday",
+        "Tier",
+        "Expiry",
+        "Changing the tier does not automatically charge annual fees or change balances or discounts.",
+        "Same service",
+        "Choose services individually",
+        "Next: select rooms and equipment",
+        "Select a therapist and stage, then select equipment. Unspecified equipment is assigned automatically.",
+        "Clear",
+        "Auto-assign and start",
+        "Confirm and start",
+        "Back to edit services",
+        "Enter the current four-digit cancellation PIN",
+        "Set a four-digit cancellation PIN (leading zeros allowed)",
+        "Enter the new PIN again",
+        "Equipment name",
+        "Equipment type: chair or bed",
+        "Enter 1 for gift card or 2 for coupon",
+        "Redemption code:",
+        "Discount percentage (0–100)",
+        "Save incomplete. Check appointment conflicts and retry.",
+        "Cloud save not confirmed. Please retry.",
+        "Save incomplete. Please retry."
       ],
       "extra": [
         "Employees",
@@ -620,7 +728,7 @@
       ]
     },
     "vi": {
-      "total": 699,
+      "total": 753,
       "present": 180,
       "missing": [
         "Profile",
@@ -1141,7 +1249,61 @@
         "No order records",
         "No income or expense records",
         "No services",
-        "No audit records"
+        "No audit records",
+        "Register paid gift card",
+        "Record historical gift card (no revenue)",
+        "Verified remaining balance",
+        "Purpose",
+        "Value card",
+        "Service-specific card",
+        "Specified service",
+        "Purchaser",
+        "Paper gift card",
+        "Digital gift card (paid externally)",
+        "Sale date",
+        "Face value ($)",
+        "Amount received ($)",
+        "Gift card code / external order ID",
+        "Buy digital gift cards online",
+        "Use the public gift card purchase page provided by your payment platform. Register the card above after payment. Verify external payments manually. Cards registered here can be redeemed at checkout; external balances do not sync automatically.",
+        "Save link",
+        "Open digital gift card purchase page",
+        "All types",
+        "Paper",
+        "Digital",
+        "Code",
+        "Face value",
+        "Balance / status",
+        "Payment",
+        "Redemption history",
+        "Save the current schedule before changing dates?",
+        "Discard and switch",
+        "I have read and agree to the contract and consent to electronic signing",
+        "Sign below",
+        "Clear signature",
+        "Birthday",
+        "Tier",
+        "Expiry",
+        "Changing the tier does not automatically charge annual fees or change balances or discounts.",
+        "Same service",
+        "Choose services individually",
+        "Next: select rooms and equipment",
+        "Select a therapist and stage, then select equipment. Unspecified equipment is assigned automatically.",
+        "Clear",
+        "Auto-assign and start",
+        "Confirm and start",
+        "Back to edit services",
+        "Enter the current four-digit cancellation PIN",
+        "Set a four-digit cancellation PIN (leading zeros allowed)",
+        "Enter the new PIN again",
+        "Equipment name",
+        "Equipment type: chair or bed",
+        "Enter 1 for gift card or 2 for coupon",
+        "Redemption code:",
+        "Discount percentage (0–100)",
+        "Save incomplete. Check appointment conflicts and retry.",
+        "Cloud save not confirmed. Please retry.",
+        "Save incomplete. Please retry."
       ],
       "extra": [
         "Employees",
@@ -1152,7 +1314,7 @@
       ]
     },
     "ja": {
-      "total": 699,
+      "total": 753,
       "present": 86,
       "missing": [
         "Profile",
@@ -1767,7 +1929,61 @@
         "No order records",
         "No income or expense records",
         "No services",
-        "No audit records"
+        "No audit records",
+        "Register paid gift card",
+        "Record historical gift card (no revenue)",
+        "Verified remaining balance",
+        "Purpose",
+        "Value card",
+        "Service-specific card",
+        "Specified service",
+        "Purchaser",
+        "Paper gift card",
+        "Digital gift card (paid externally)",
+        "Sale date",
+        "Face value ($)",
+        "Amount received ($)",
+        "Gift card code / external order ID",
+        "Buy digital gift cards online",
+        "Use the public gift card purchase page provided by your payment platform. Register the card above after payment. Verify external payments manually. Cards registered here can be redeemed at checkout; external balances do not sync automatically.",
+        "Save link",
+        "Open digital gift card purchase page",
+        "All types",
+        "Paper",
+        "Digital",
+        "Code",
+        "Face value",
+        "Balance / status",
+        "Payment",
+        "Redemption history",
+        "Save the current schedule before changing dates?",
+        "Discard and switch",
+        "I have read and agree to the contract and consent to electronic signing",
+        "Sign below",
+        "Clear signature",
+        "Birthday",
+        "Tier",
+        "Expiry",
+        "Changing the tier does not automatically charge annual fees or change balances or discounts.",
+        "Same service",
+        "Choose services individually",
+        "Next: select rooms and equipment",
+        "Select a therapist and stage, then select equipment. Unspecified equipment is assigned automatically.",
+        "Clear",
+        "Auto-assign and start",
+        "Confirm and start",
+        "Back to edit services",
+        "Enter the current four-digit cancellation PIN",
+        "Set a four-digit cancellation PIN (leading zeros allowed)",
+        "Enter the new PIN again",
+        "Equipment name",
+        "Equipment type: chair or bed",
+        "Enter 1 for gift card or 2 for coupon",
+        "Redemption code:",
+        "Discount percentage (0–100)",
+        "Save incomplete. Check appointment conflicts and retry.",
+        "Cloud save not confirmed. Please retry.",
+        "Save incomplete. Please retry."
       ],
       "extra": [
         "Employees",
@@ -1776,7 +1992,7 @@
       "unchanged": []
     },
     "ko": {
-      "total": 699,
+      "total": 753,
       "present": 86,
       "missing": [
         "Profile",
@@ -2391,7 +2607,61 @@
         "No order records",
         "No income or expense records",
         "No services",
-        "No audit records"
+        "No audit records",
+        "Register paid gift card",
+        "Record historical gift card (no revenue)",
+        "Verified remaining balance",
+        "Purpose",
+        "Value card",
+        "Service-specific card",
+        "Specified service",
+        "Purchaser",
+        "Paper gift card",
+        "Digital gift card (paid externally)",
+        "Sale date",
+        "Face value ($)",
+        "Amount received ($)",
+        "Gift card code / external order ID",
+        "Buy digital gift cards online",
+        "Use the public gift card purchase page provided by your payment platform. Register the card above after payment. Verify external payments manually. Cards registered here can be redeemed at checkout; external balances do not sync automatically.",
+        "Save link",
+        "Open digital gift card purchase page",
+        "All types",
+        "Paper",
+        "Digital",
+        "Code",
+        "Face value",
+        "Balance / status",
+        "Payment",
+        "Redemption history",
+        "Save the current schedule before changing dates?",
+        "Discard and switch",
+        "I have read and agree to the contract and consent to electronic signing",
+        "Sign below",
+        "Clear signature",
+        "Birthday",
+        "Tier",
+        "Expiry",
+        "Changing the tier does not automatically charge annual fees or change balances or discounts.",
+        "Same service",
+        "Choose services individually",
+        "Next: select rooms and equipment",
+        "Select a therapist and stage, then select equipment. Unspecified equipment is assigned automatically.",
+        "Clear",
+        "Auto-assign and start",
+        "Confirm and start",
+        "Back to edit services",
+        "Enter the current four-digit cancellation PIN",
+        "Set a four-digit cancellation PIN (leading zeros allowed)",
+        "Enter the new PIN again",
+        "Equipment name",
+        "Equipment type: chair or bed",
+        "Enter 1 for gift card or 2 for coupon",
+        "Redemption code:",
+        "Discount percentage (0–100)",
+        "Save incomplete. Check appointment conflicts and retry.",
+        "Cloud save not confirmed. Please retry.",
+        "Save incomplete. Please retry."
       ],
       "extra": [
         "Employees",
@@ -2400,7 +2670,7 @@
       "unchanged": []
     },
     "th": {
-      "total": 699,
+      "total": 753,
       "present": 86,
       "missing": [
         "Profile",
@@ -3015,7 +3285,61 @@
         "No order records",
         "No income or expense records",
         "No services",
-        "No audit records"
+        "No audit records",
+        "Register paid gift card",
+        "Record historical gift card (no revenue)",
+        "Verified remaining balance",
+        "Purpose",
+        "Value card",
+        "Service-specific card",
+        "Specified service",
+        "Purchaser",
+        "Paper gift card",
+        "Digital gift card (paid externally)",
+        "Sale date",
+        "Face value ($)",
+        "Amount received ($)",
+        "Gift card code / external order ID",
+        "Buy digital gift cards online",
+        "Use the public gift card purchase page provided by your payment platform. Register the card above after payment. Verify external payments manually. Cards registered here can be redeemed at checkout; external balances do not sync automatically.",
+        "Save link",
+        "Open digital gift card purchase page",
+        "All types",
+        "Paper",
+        "Digital",
+        "Code",
+        "Face value",
+        "Balance / status",
+        "Payment",
+        "Redemption history",
+        "Save the current schedule before changing dates?",
+        "Discard and switch",
+        "I have read and agree to the contract and consent to electronic signing",
+        "Sign below",
+        "Clear signature",
+        "Birthday",
+        "Tier",
+        "Expiry",
+        "Changing the tier does not automatically charge annual fees or change balances or discounts.",
+        "Same service",
+        "Choose services individually",
+        "Next: select rooms and equipment",
+        "Select a therapist and stage, then select equipment. Unspecified equipment is assigned automatically.",
+        "Clear",
+        "Auto-assign and start",
+        "Confirm and start",
+        "Back to edit services",
+        "Enter the current four-digit cancellation PIN",
+        "Set a four-digit cancellation PIN (leading zeros allowed)",
+        "Enter the new PIN again",
+        "Equipment name",
+        "Equipment type: chair or bed",
+        "Enter 1 for gift card or 2 for coupon",
+        "Redemption code:",
+        "Discount percentage (0–100)",
+        "Save incomplete. Check appointment conflicts and retry.",
+        "Cloud save not confirmed. Please retry.",
+        "Save incomplete. Please retry."
       ],
       "extra": [
         "Employees",
@@ -3730,12 +4054,6 @@
     },
     {
       "file": "index.html",
-      "line": 750,
-      "kind": "markup",
-      "text": "生日"
-    },
-    {
-      "file": "index.html",
       "line": 754,
       "kind": "markup",
       "text": "普通充值储值卡"
@@ -4366,24 +4684,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1932,
-      "kind": "dialog",
-      "text": "请输入原四位取消密码"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1936,
-      "kind": "dialog",
-      "text": "请设置四位数字取消密码（可包含前导0）"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1939,
-      "kind": "dialog",
-      "text": "请再次输入新密码"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 2375,
       "kind": "markup",
       "text": "纸质 / Paper"
@@ -4423,12 +4723,6 @@
       "line": 2375,
       "kind": "markup",
       "text": "生成编号"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2375,
-      "kind": "markup",
-      "text": "购买人"
     },
     {
       "file": "assets/app.mjs",
@@ -4684,33 +4978,9 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3816,
-      "kind": "markup",
-      "text": "我已阅读并同意合同，接受电子签名"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3816,
-      "kind": "markup",
-      "text": "请在下方手写签名"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3816,
-      "kind": "markup",
-      "text": "清除重签"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3817,
       "kind": "dialog",
       "text": "输入新增等级名称，或输入现有等级名称进行修改：\\n"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3817,
-      "kind": "dialog",
-      "text": "优惠百分比 (0–100)"
     },
     {
       "file": "assets/app.mjs",
@@ -4723,192 +4993,6 @@
       "line": 3872,
       "kind": "markup",
       "text": "正在生成 PDF…"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3887,
-      "kind": "dialog",
-      "text": "输入 1 礼卡 / 2 优惠券"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3887,
-      "kind": "dialog",
-      "text": "兑换码："
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3890,
-      "kind": "markup",
-      "text": "生日"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3890,
-      "kind": "markup",
-      "text": "等级"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3890,
-      "kind": "markup",
-      "text": "到期"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3890,
-      "kind": "markup",
-      "text": "修改等级不自动收取年费或更改余额、优惠。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "＋ 登记已收款礼卡"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "历史礼卡补录（不计收入）"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "已核实剩余余额"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "用途"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "金额卡"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "指定项目卡"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "指定项目"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "请选择"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "购买人"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "纸质礼卡"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "电子礼卡（已在外部平台付款）"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "销售日期"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3910,
-      "kind": "markup",
-      "text": "礼卡编号 / 外部订单号"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3911,
-      "kind": "markup",
-      "text": "电子礼卡在线购买"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3911,
-      "kind": "markup",
-      "text": "使用支付平台提供的公开礼卡购买页面；付款后在上方登记。外部付款需人工确认；本站登记的礼卡可在本站结账核销，外部平台余额不会自动同步。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3911,
-      "kind": "markup",
-      "text": "保存链接"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3911,
-      "kind": "markup",
-      "text": "打开电子礼卡购买页面"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3912,
-      "kind": "markup",
-      "text": "全部类型"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3912,
-      "kind": "markup",
-      "text": "纸质"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3912,
-      "kind": "markup",
-      "text": "电子"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3912,
-      "kind": "markup",
-      "text": "编号"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3912,
-      "kind": "markup",
-      "text": "面值"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3912,
-      "kind": "markup",
-      "text": "余额 / 状态"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3912,
-      "kind": "markup",
-      "text": "支付"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3912,
-      "kind": "markup",
-      "text": "核销记录"
     },
     {
       "file": "assets/app.mjs",
@@ -4966,18 +5050,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3974,
-      "kind": "dialog",
-      "text": "设备名称"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3974,
-      "kind": "dialog",
-      "text": "设备类型：chair 或 bed"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3975,
       "kind": "dialog",
       "text": "输入首阶段设备编号（留空自动）\\n"
@@ -4987,18 +5059,6 @@
       "line": 3977,
       "kind": "markup",
       "text": "预约 / 服务时间"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4142,
-      "kind": "markup",
-      "text": "是否保存当前排班后切换日期？"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4142,
-      "kind": "markup",
-      "text": "不保存，直接切换"
     },
     {
       "file": "assets/app.mjs",
@@ -5023,60 +5083,6 @@
       "line": 4185,
       "kind": "markup",
       "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4214,
-      "kind": "dialog",
-      "text": "请选择"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4221,
-      "kind": "markup",
-      "text": "统一项目"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4221,
-      "kind": "markup",
-      "text": "分别选择项目"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4221,
-      "kind": "markup",
-      "text": "下一步：选择房间与设备"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4228,
-      "kind": "markup",
-      "text": "选择技师及阶段，再点击设备；未指定的设备自动分配。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4228,
-      "kind": "markup",
-      "text": "清除"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4228,
-      "kind": "markup",
-      "text": "自由分配并开钟"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4228,
-      "kind": "markup",
-      "text": "确认并开钟"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4228,
-      "kind": "markup",
-      "text": "返回修改项目"
     },
     {
       "file": "assets/app.mjs",
@@ -6114,6 +6120,12 @@
     },
     {
       "file": "assets/app.mjs",
+      "line": 3910,
+      "zh": "支付方式",
+      "en": "Payment method"
+    },
+    {
+      "file": "assets/app.mjs",
       "line": 3972,
       "zh": "双人房仅同组客人可共用 · Combo 自动换床 · 清洁缓冲 0 分钟",
       "en": "Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min"
@@ -6357,18 +6369,6 @@
       "line": 4259,
       "zh": "雇主签名：",
       "en": "Employer signature: "
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4321,
-      "zh": "生日",
-      "en": "Birthday"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4321,
-      "zh": "会员到期",
-      "en": "Expiry"
     },
     {
       "file": "assets/app.mjs",

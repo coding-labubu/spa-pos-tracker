@@ -1,8 +1,5 @@
-# Phase 5B.2 — targeted interface localization
-Build: 20261202-global-05b2. Based on retained Phase 4C.4 runtime and Phase 5B.1 tools, not a fresh GitHub checkout.
-
-Overlay all files in this ZIP at the repository root; retain all other files. No Firebase rules, Worker, Square or database changes. Back up current code before deploying. README is deployment guidance, not required by runtime.
-
-Changes: 53 reviewed static label mappings added to synchronous allowlist (existing mappings retain precedence); 19 explicit dynamic markup labels marked for localization, including split payment options with original values retained. 72 new Chinese/English mapping keys. Master catalog and audit reports regenerated. Master catalog remains a development artifact, not a runtime ID lookup. No new translations in the other six languages. Some marked labels may only update on the existing localization observer; browser behavior not tested.
-
-Run from repository root: `node tools/test-interface-localization.mjs`, `node tools/audit-localization.mjs`, `node tools/build-master-catalog.mjs`. Existing six test scripts also passed (58 assertions); new test has 10 assertions. Strict audit remains expected to fail. Audit candidates 457 -> 362, uncatalogued pairs 204 -> 198; these are heuristic counts, not verified UI coverage. Browser, Firebase, Square, printing and user-data regression not executed. Test checkout with sandbox only, confirm payment option values, service change, empty lists, language switching and custom names. Roll back by restoring replaced files if necessary. Reports contain source snippets; review before publishing publicly.
+# Phase 5B.2.2 — 20261202-global-05b22
+Apply on top of Phase 5B.2. Replace only paths in this ZIP. Back up previous files first. No Firebase rules, database migration, or Square changes.
+Runtime: index.html, assets/app.mjs, assets/i18n.mjs, assets/locales/en.json, assets/locales/zh.json. Tools: new dialog test and refreshed audit/catalog/coverage reports. Keep all other files.
+Run `node tools/test-dialog-localization.mjs`, `node tools/audit-localization.mjs`, `node tools/build-master-catalog.mjs` from repository root. Strict audit is expected to fail until remaining translations are completed.
+57 targeted source replacements; 55 new catalog keys; 309 remaining heuristic candidates, 197 uncatalogued pair occurrences, zero structural errors. Other six locale packs unchanged. Static tests only; no live browser, Firebase or Square testing. Verify gift card form payment values, schedule discard/save, signature and group start in a test merchant before production use. Roll back by restoring previous runtime files together.
