@@ -10488,32 +10488,7 @@
       ]
     }
   ],
-  "pendingPairs": [
-    {
-      "file": "assets/app.mjs",
-      "line": 1575,
-      "zh": "单",
-      "en": ""
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2976,
-      "zh": "个",
-      "en": ""
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3525,
-      "zh": "个",
-      "en": ""
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3772,
-      "zh": "（",
-      "en": " ("
-    }
-  ],
+  "pendingPairs": [],
   "candidates": [
     {
       "kind": "markup",
@@ -12982,7 +12957,7 @@
     },
     {
       "kind": "markup",
-      "text": "' + item.count + ' ' + uiText('个','') + '",
+      "text": "' + item.count + ' ' + (activeLocale==='zh'||activeLocale==='zh-TW'?'个':'') + '",
       "status": "needs-review",
       "locations": [
         {

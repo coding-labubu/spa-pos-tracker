@@ -2505,7 +2505,7 @@
       "file": "assets/app.mjs",
       "line": 2976,
       "kind": "markup",
-      "text": "' + item.count + ' ' + uiText('个','') + '"
+      "text": "' + item.count + ' ' + (activeLocale==='zh'||activeLocale==='zh-TW'?'个':'') + '"
     },
     {
       "file": "assets/app.mjs",
@@ -3117,12 +3117,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1575,
-      "zh": "单",
-      "en": ""
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 1581,
       "zh": "本周期服务项目明细",
       "en": "Services this period"
@@ -3306,12 +3300,6 @@
       "line": 2959,
       "zh": "修改礼卡/优惠券计入规则",
       "en": "Edit gift card / coupon revenue rules"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2976,
-      "zh": "个",
-      "en": ""
     },
     {
       "file": "assets/app.mjs",
@@ -3537,12 +3525,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3525,
-      "zh": "个",
-      "en": ""
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3528,
       "zh": "点击看核算",
       "en": "View breakdown"
@@ -3576,12 +3558,6 @@
       "line": 3772,
       "zh": "合并开单",
       "en": "Group start"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3772,
-      "zh": "（",
-      "en": " ("
     },
     {
       "file": "assets/app.mjs",

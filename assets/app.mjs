@@ -1,5 +1,5 @@
-import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05b33j';
-import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05b33j';
+import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1a';
+import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1a';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -1572,7 +1572,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     document.getElementById('staffDetailContent').innerHTML = `
       ${v41Filter(emp.id)}
       <div class="stat-grid">
-        <div class="stat-box"><div class="stat-label">${uiText('完成单数','Completed services')}</div><div class="stat-val">${periodOrders.length} ${uiText('单','')}</div></div>
+        <div class="stat-box"><div class="stat-label">${uiText('完成单数','Completed services')}</div><div class="stat-val">${periodOrders.length} ${(activeLocale==='zh'||activeLocale==='zh-TW'?'单':'')}</div></div>
         <div class="stat-box"><div class="stat-label">${uiText('营业额','Revenue')}</div><div class="stat-val">$${rev.toFixed(2)}</div></div>
         <div class="stat-box"><div class="stat-label"><span data-ui-key=9>项目提成</span></div><div class="stat-val">$${comm.toFixed(2)}</div></div>
         <div class="stat-box"><div class="stat-label">${uiText('小费合计','Total tips')}</div><div class="stat-val">$${(cardTip + venmoTip + cashTip).toFixed(2)}</div></div>
@@ -2973,7 +2973,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     });
     const rows = Object.values(map).sort((a, b) => b.count - a.count);
     const totalCount = rows.reduce((sum, row) => sum + row.count, 0);
-    const rowHtml = rows.map((item, idx) => '<tr><td>#' + (idx + 1) + '</td><td><strong>' + escapeHTML(item.name) + '</strong></td><td><span class="tag tag-blue">' + item.count + ' ' + uiText('个','') + '</span></td><td>' + (totalCount ? ((item.count / totalCount) * 100).toFixed(1) : 0) + '%</td><td>$' + item.revenue.toFixed(2) + '</td></tr>').join('');
+    const rowHtml = rows.map((item, idx) => '<tr><td>#' + (idx + 1) + '</td><td><strong>' + escapeHTML(item.name) + '</strong></td><td><span class="tag tag-blue">' + item.count + ' ' + (activeLocale==='zh'||activeLocale==='zh-TW'?'个':'') + '</span></td><td>' + (totalCount ? ((item.count / totalCount) * 100).toFixed(1) : 0) + '%</td><td>$' + item.revenue.toFixed(2) + '</td></tr>').join('');
     const body = '<div style="margin-bottom:8px;color:var(--muted);">' + uiText('当前周期共完成','Completed in this period') + ' <strong>' + totalCount + '</strong> ' + uiText('个项目：','services:') + '</div>' +
       '<table><thead><tr><th>' + uiText('排名','Rank') + '</th><th>' + uiText('项目名称','Service name') + '</th><th>' + uiText('完成数量','Completed count') + '</th><th>' + uiText('占比','Share') + '</th><th>' + uiText('累计金额','Total amount') + '</th></tr></thead><tbody>' +
       (rowHtml || '<tr><td colspan="5">' + uiText('当前时间段暂无项目消费记录','No service purchases in this period') + '</td></tr>') + '</tbody></table>';
@@ -3522,7 +3522,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </div>
       <div class="stat-box clickable" onclick="openProjectStatsModal()">
         <div class="stat-label"><span>${uiText('项目统计','Services')}</span><span class="tag tag-purple">${uiText('点击看数量','View count')}</span></div>
-        <div class="stat-val">${orders.length} ${uiText('个','')}</div>
+        <div class="stat-val">${orders.length} ${(activeLocale==='zh'||activeLocale==='zh-TW'?'个':'')}</div>
       </div>
       <div class="stat-box clickable" onclick="openNetProfitModal()">
         <div class="stat-label"><span>${uiText('门店净利润','Net profit')}</span><span class="tag tag-green">${uiText('点击看核算','View breakdown')}</span></div>
@@ -3769,7 +3769,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   const groupStaffSelection = new Set();
   function groupStaffToggle(box){if(box.checked)groupStaffSelection.add(box.dataset.staffId);else groupStaffSelection.delete(box.dataset.staffId);groupButton();}
-  function groupButton(){const b=el("groupStartBtn");if(b)b.textContent=uiText("合并开单","Group start")+(groupStaffSelection.size?uiText("（"," (")+groupStaffSelection.size+uiText("人）"," guests)"):"");}
+  function groupButton(){const b=el("groupStartBtn");if(b)b.textContent=uiText("合并开单","Group start")+(groupStaffSelection.size?(activeLocale==='zh'||activeLocale==='zh-TW'?"（":" (")+groupStaffSelection.size+uiText("人）"," guests)"):"");}
   window.groupStaffToggle=groupStaffToggle;
   let offDispatchOpen=false,offStaffOpen=false;
   window.rememberOffStaff=node=>{if(node.isConnected)offStaffOpen=node.open;};
@@ -4381,7 +4381,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     m=text.match(/^卡\$([\d,.]+)\s*\|\s*V\$([\d,.]+)\s*\|\s*现\$([\d,.]+)$/); if(m)return [text,`Card $${m[1]} | Venmo $${m[2]} | Cash $${m[3]}`];
     return null;
   }
-  const AUTO_UI_MAP = new Map([...Object.entries({"📱 员工个人工作台": "📱 Staff workspace", "员工账号": "Staff account", "🔄 刷新状态": "🔄 Refresh status", "🚪 退出账号": "🚪 Sign out", "个人语言": "Personal language", "正在安全加载门店数据…": "Securely loading store data…", "💆 门店收银与技师提成系统": "💆 POS & therapist commissions", "商家设置": "Business settings", "⚙️ 门店营业设置": "⚙️ Business settings", "🚪 退出登录": "🚪 Sign out", "房间与设备设置": "Room & equipment settings", "会员合同": "Membership contracts", "📋 服务历史": "📋 Service history", "📅 员工排班": "📅 Staff scheduling", "📅 预约中心": "📅 Appointments", "🛍 商品橱窗": "🛍 Products", "💸 门店支出": "💸 Store expenses", "小票设置": "Receipt settings", "客户关怀": "Customer care", "门店品牌": "Business branding", "🎁 礼卡销售与管理": "🎁 Gift card sales & management", "💳 支付设置": "💳 Payment settings", "设置今日排工": "Set today’s dispatch order", "工资发放": "Payroll payout", "实时排工看板": "Live dispatch board", "合并开单": "Group service start", "重置今日排工": "Reset today’s dispatch order", "恢复自动推荐": "Restore automatic recommendations", "选择": "Select", "技师": "Therapist", "今日单数": "Today’s service count", "当前状态": "Current status", "操作": "Actions", "未选技师": "No therapist selected", "实时房间与设备看板": "Live room & equipment board", "交易记录": "Transactions", "Square 连接诊断": "Square connection diagnostics", "查询并恢复": "Check & recover", "取消支付": "Cancel payment", "收款结账": "Checkout", "选择支付方式": "Select payment method", "礼卡查询": "Gift card lookup", "礼卡扣款金额": "Gift card charge amount", "差额支付": "Remaining balance payment", "下一步：确认收款": "Next: confirm payment", "确认收款": "Confirm payment", "返回修改": "Back to edit", "确认收款并入账": "Confirm & record payment", "预约中心": "Appointments", "返回收银": "Back to POS", "设备日历": "Equipment calendar", "设备设置": "Equipment settings", "营业时间": "Business hours"}),...UI_PAIRS,...AUTO_UI_PAIRS].map(([zh,en])=>[String(zh).replace(/\s+/g,' ').trim(),[zh,en]]));
+  const AUTO_UI_MAP = new Map([...Object.entries({"🔔 铃声:开": "🔔 Sound: On", "全部技师": "All therapists", "会员": "Member"}),...Object.entries({"📱 员工个人工作台": "📱 Staff workspace", "员工账号": "Staff account", "🔄 刷新状态": "🔄 Refresh status", "🚪 退出账号": "🚪 Sign out", "个人语言": "Personal language", "正在安全加载门店数据…": "Securely loading store data…", "💆 门店收银与技师提成系统": "💆 POS & therapist commissions", "商家设置": "Business settings", "⚙️ 门店营业设置": "⚙️ Business settings", "🚪 退出登录": "🚪 Sign out", "房间与设备设置": "Room & equipment settings", "会员合同": "Membership contracts", "📋 服务历史": "📋 Service history", "📅 员工排班": "📅 Staff scheduling", "📅 预约中心": "📅 Appointments", "🛍 商品橱窗": "🛍 Products", "💸 门店支出": "💸 Store expenses", "小票设置": "Receipt settings", "客户关怀": "Customer care", "门店品牌": "Business branding", "🎁 礼卡销售与管理": "🎁 Gift card sales & management", "💳 支付设置": "💳 Payment settings", "设置今日排工": "Set today’s dispatch order", "工资发放": "Payroll payout", "实时排工看板": "Live dispatch board", "合并开单": "Group service start", "重置今日排工": "Reset today’s dispatch order", "恢复自动推荐": "Restore automatic recommendations", "选择": "Select", "技师": "Therapist", "今日单数": "Today’s service count", "当前状态": "Current status", "操作": "Actions", "未选技师": "No therapist selected", "实时房间与设备看板": "Live room & equipment board", "交易记录": "Transactions", "Square 连接诊断": "Square connection diagnostics", "查询并恢复": "Check & recover", "取消支付": "Cancel payment", "收款结账": "Checkout", "选择支付方式": "Select payment method", "礼卡查询": "Gift card lookup", "礼卡扣款金额": "Gift card charge amount", "差额支付": "Remaining balance payment", "下一步：确认收款": "Next: confirm payment", "确认收款": "Confirm payment", "返回修改": "Back to edit", "确认收款并入账": "Confirm & record payment", "预约中心": "Appointments", "返回收银": "Back to POS", "设备日历": "Equipment calendar", "设备设置": "Equipment settings", "营业时间": "Business hours"}),...UI_PAIRS,...AUTO_UI_PAIRS].map(([zh,en])=>[String(zh).replace(/\s+/g,' ').trim(),[zh,en]]));
   function localizeUI(markStatic=false){
     const lang=activeLocale==='zh'?'zh':'en';
     const roots=['appContainer','staffPortalContainer'].map(id=>document.getElementById(id)).filter(root=>root&&!root.hidden);
