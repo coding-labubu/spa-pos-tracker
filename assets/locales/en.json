@@ -997,5 +997,18 @@
   "添加小费（任意支付方式）": "Add tip (any payment method)",
   "📜 敏感操作审计日志 (Audit Log)": "📜 Sensitive action audit log",
   "⚠️ 二次确认：清空账本数据": "⚠️ Confirm ledger reset",
-  "请选择要重置的范围（操作将记入审计日志）：": "Select reset scope (recorded in audit log):"
+  "请选择要重置的范围（操作将记入审计日志）：": "Select reset scope (recorded in audit log):",
+  "☁️ 未配置 Firebase": "☁️ Firebase not configured",
+  "📅 今日预约 (": "📅 Today's appointments (",
+  "🛎️ 服务费、会员费、礼卡入账 & 💸 门店支出明细": "🛎️ Fees, memberships, gift card revenue and expenses",
+  "+ 新商品": "+ New",
+  "👑 年费会员 & 充值卡 & 积分中心": "👑 Annual memberships, prepaid cards and rewards",
+  "➕ 开通新会员 / 年费办卡（自动生成可打印收据）": "➕ Create membership (printable receipt)",
+  "操作（充值 / 扣小费 / 调优惠）": "Actions (top up / deduct tip / adjust discount)",
+  "💰 门店总营收分项统计（当前筛选周期）": "💰 Store revenue breakdown (selected period)",
+  "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）": "🏦 Net profit (revenue minus payroll, tips and all expenses)",
+  "💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）": "💸 Store expenses (utilities, supplies, rent and other costs)",
+  "＋购买年会员": "＋Add annual membership",
+  "🔀 方式二：拆分结账（多种支付方式组合收款）": "🔀 Option 2: Split payment (multiple payment methods)",
+  "🧹 清空所有未结账服务": "🧹 All unpaid"
 }

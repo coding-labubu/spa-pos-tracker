@@ -1060,5 +1060,18 @@
   "Add tip (any payment method)": "Thêm tiền boa (mọi phương thức thanh toán)",
   "📜 Sensitive action audit log": "📜 Nhật ký kiểm tra thao tác nhạy cảm",
   "⚠️ Confirm ledger reset": "⚠️ Xác nhận đặt lại sổ giao dịch",
-  "Select reset scope (recorded in audit log):": "Chọn phạm vi đặt lại (ghi vào nhật ký kiểm tra):"
+  "Select reset scope (recorded in audit log):": "Chọn phạm vi đặt lại (ghi vào nhật ký kiểm tra):",
+  "☁️ Firebase not configured": "☁️ Chưa cấu hình Firebase",
+  "📅 Today's appointments (": "📅 Lịch hẹn hôm nay (",
+  "🛎️ Fees, memberships, gift card revenue and expenses": "🛎️ Phí dịch vụ, hội viên, doanh thu thẻ quà tặng và chi phí",
+  "+ New": "+ Thêm mới",
+  "👑 Annual memberships, prepaid cards and rewards": "👑 Hội viên năm, thẻ trả trước và điểm thưởng",
+  "➕ Create membership (printable receipt)": "➕ Tạo hội viên (in được biên lai)",
+  "Actions (top up / deduct tip / adjust discount)": "Thao tác (nạp tiền / trừ tiền boa / chỉnh giảm giá)",
+  "💰 Store revenue breakdown (selected period)": "💰 Chi tiết doanh thu (kỳ đã chọn)",
+  "🏦 Net profit (revenue minus payroll, tips and all expenses)": "🏦 Lợi nhuận ròng (doanh thu trừ lương, tiền boa và mọi chi phí)",
+  "💸 Store expenses (utilities, supplies, rent and other costs)": "💸 Chi phí cửa hàng (điện nước, vật tư, thuê nhà và chi phí khác)",
+  "＋Add annual membership": "＋Thêm hội viên năm",
+  "🔀 Option 2: Split payment (multiple payment methods)": "🔀 Cách 2: Chia thanh toán (nhiều phương thức)",
+  "🧹 All unpaid": "🧹 Tất cả dịch vụ chưa thanh toán"
 }

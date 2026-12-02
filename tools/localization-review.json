@@ -4,7 +4,7 @@
       "runtime-covered": 176
     },
     "candidates": {
-      "needs-ui-review": 63,
+      "needs-ui-review": 50,
       "possible-code-fragment": 15
     },
     "errors": 0
@@ -1267,76 +1267,6 @@
     },
     {
       "file": "index.html",
-      "line": 435,
-      "kind": "markup",
-      "text": "☁️ 未配置 Firebase",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 475,
-      "kind": "markup",
-      "text": "📅 今日预约 (",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 641,
-      "kind": "markup",
-      "text": "🛎️ 服务费、会员费、礼卡入账 & 💸 门店支出明细",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
-      "text": "+ 新商品",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 732,
-      "kind": "markup",
-      "text": "👑 年费会员 & 充值卡 & 积分中心",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 747,
-      "kind": "markup",
-      "text": "➕ 开通新会员 / 年费办卡（自动生成可打印收据）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 779,
-      "kind": "markup",
-      "text": "操作（充值 / 扣小费 / 调优惠）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 791,
-      "kind": "markup",
-      "text": "💰 门店总营收分项统计（当前筛选周期）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 827,
-      "kind": "markup",
-      "text": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 837,
-      "kind": "markup",
-      "text": "💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 893,
       "kind": "markup",
       "text": "全部付款方式 / All payments",
@@ -1347,27 +1277,6 @@
       "line": 893,
       "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 901,
-      "kind": "markup",
-      "text": "＋购买年会员",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 916,
-      "kind": "markup",
-      "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 965,
-      "kind": "markup",
-      "text": "🧹 清空所有未结账服务",
       "status": "needs-ui-review"
     },
     {

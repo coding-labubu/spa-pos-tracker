@@ -1060,5 +1060,18 @@
   "Add tip (any payment method)": "新增小費（任意付款方式）",
   "📜 Sensitive action audit log": "📜 敏感操作稽核日誌",
   "⚠️ Confirm ledger reset": "⚠️ 確認重設帳本",
-  "Select reset scope (recorded in audit log):": "選擇重設範圍（記入稽核日誌）:"
+  "Select reset scope (recorded in audit log):": "選擇重設範圍（記入稽核日誌）:",
+  "☁️ Firebase not configured": "☁️ Firebase 未設定",
+  "📅 Today's appointments (": "📅 今日預約 (",
+  "🛎️ Fees, memberships, gift card revenue and expenses": "🛎️ 服務費、會員費、禮卡收入及支出",
+  "+ New": "+ 新商品",
+  "👑 Annual memberships, prepaid cards and rewards": "👑 年費會員、儲值卡及積分",
+  "➕ Create membership (printable receipt)": "➕ 開通會員（可列印收據）",
+  "Actions (top up / deduct tip / adjust discount)": "操作（儲值／扣小費／調整優惠）",
+  "💰 Store revenue breakdown (selected period)": "💰 門店營收明細（所選期間）",
+  "🏦 Net profit (revenue minus payroll, tips and all expenses)": "🏦 淨利潤（營收減薪資、小費及所有支出）",
+  "💸 Store expenses (utilities, supplies, rent and other costs)": "💸 門店支出（水電、耗材、租金及其他費用）",
+  "＋Add annual membership": "＋購買年費會員",
+  "🔀 Option 2: Split payment (multiple payment methods)": "🔀 方式二：拆分付款（多種付款方式）",
+  "🧹 All unpaid": "🧹 所有未結帳服務"
 }

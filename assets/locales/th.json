@@ -1060,5 +1060,18 @@
   "Add tip (any payment method)": "เพิ่มทิป (ทุกวิธีชำระเงิน)",
   "📜 Sensitive action audit log": "📜 บันทึกตรวจสอบการดำเนินการที่ละเอียดอ่อน",
   "⚠️ Confirm ledger reset": "⚠️ ยืนยันการรีเซ็ตบัญชี",
-  "Select reset scope (recorded in audit log):": "เลือกขอบเขตการรีเซ็ต (บันทึกในประวัติการตรวจสอบ):"
+  "Select reset scope (recorded in audit log):": "เลือกขอบเขตการรีเซ็ต (บันทึกในประวัติการตรวจสอบ):",
+  "☁️ Firebase not configured": "☁️ ยังไม่ได้ตั้งค่า Firebase",
+  "📅 Today's appointments (": "📅 นัดหมายวันนี้ (",
+  "🛎️ Fees, memberships, gift card revenue and expenses": "🛎️ ค่าบริการ ค่าสมาชิก รายได้บัตรของขวัญและค่าใช้จ่าย",
+  "+ New": "+ เพิ่มใหม่",
+  "👑 Annual memberships, prepaid cards and rewards": "👑 สมาชิกแบบรายปี บัตรเติมเงินและคะแนนสะสม",
+  "➕ Create membership (printable receipt)": "➕ สมัครสมาชิก (พิมพ์ใบเสร็จได้)",
+  "Actions (top up / deduct tip / adjust discount)": "ดำเนินการ (เติมเงิน / หักทิป / ปรับส่วนลด)",
+  "💰 Store revenue breakdown (selected period)": "💰 รายละเอียดรายได้ร้าน (ช่วงที่เลือก)",
+  "🏦 Net profit (revenue minus payroll, tips and all expenses)": "🏦 กำไรสุทธิ (รายได้หักค่าจ้าง ทิป และค่าใช้จ่ายทั้งหมด)",
+  "💸 Store expenses (utilities, supplies, rent and other costs)": "💸 ค่าใช้จ่ายร้าน (สาธารณูปโภค วัสดุ ค่าเช่าและอื่น ๆ)",
+  "＋Add annual membership": "＋เพิ่มสมาชิกแบบรายปี",
+  "🔀 Option 2: Split payment (multiple payment methods)": "🔀 วิธีที่ 2: แบ่งชำระ (หลายวิธีชำระเงิน)",
+  "🧹 All unpaid": "🧹 บริการที่ยังไม่ชำระทั้งหมด"
 }

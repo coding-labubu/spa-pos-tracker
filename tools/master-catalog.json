@@ -2337,6 +2337,16 @@
       ]
     },
     {
+      "id": "ui.30f13a8f83a165c997fc4750",
+      "zh": "☁️ 未配置 Firebase",
+      "en": "☁️ Firebase not configured",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.30f2ba18cb32682699be94e4",
       "zh": "📈 营收、项目与门店净利润看板（点击卡片查看分项明细）",
       "en": "Revenue, Service & Net Profit Dashboard",
@@ -3030,6 +3040,16 @@
       ]
     },
     {
+      "id": "ui.3db724aed9eaa5d3677d8ea0",
+      "zh": "👑 年费会员 & 充值卡 & 积分中心",
+      "en": "👑 Annual memberships, prepaid cards and rewards",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.3dc059b8ae0c592e28c00b8d",
       "zh": "选择并开钟",
       "en": "Select & start",
@@ -3338,6 +3358,16 @@
       ]
     },
     {
+      "id": "ui.44ecc4f211cef6c41b9762b6",
+      "zh": "🛎️ 服务费、会员费、礼卡入账 & 💸 门店支出明细",
+      "en": "🛎️ Fees, memberships, gift card revenue and expenses",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.45325378c5382845ad6554e2",
       "zh": "安全登录",
       "en": "Sign in securely",
@@ -3505,6 +3535,16 @@
       "id": "ui.48da78341f4700912a030169",
       "zh": "优惠券",
       "en": "Coupon",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.48fc542f19382fb3dc812eea",
+      "zh": "🔀 方式二：拆分结账（多种支付方式组合收款）",
+      "en": "🔀 Option 2: Split payment (multiple payment methods)",
       "sources": [
         {
           "kind": "legacy"
@@ -5007,6 +5047,16 @@
       ]
     },
     {
+      "id": "ui.6f93d92bb454a5f6a7238cb3",
+      "zh": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
+      "en": "🏦 Net profit (revenue minus payroll, tips and all expenses)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.6ffdc022f276a3a73ede32a3",
       "zh": "请检查商品信息",
       "en": "Invalid product information",
@@ -5833,6 +5883,16 @@
       "id": "ui.813666b513c28387c53b228d",
       "zh": "实收 ($)",
       "en": "Amount received ($)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.818e462a832661213b3a2a42",
+      "zh": "+ 新商品",
+      "en": "+ New",
       "sources": [
         {
           "kind": "legacy"
@@ -6872,6 +6932,16 @@
       ]
     },
     {
+      "id": "ui.94e241c48d996017f19e5911",
+      "zh": "💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）",
+      "en": "💸 Store expenses (utilities, supplies, rent and other costs)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.957146c32a97db1f71be4df9",
       "zh": "请输入有效金额（最多两位小数）",
       "en": "Enter a valid amount (up to two decimal places)",
@@ -7214,6 +7284,16 @@
       "id": "ui.9c14f744e0b46a5d11493af6",
       "zh": "＋ 登记已收款礼卡",
       "en": "Register paid gift card",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.9c6b4fa22e6094038f76d7a7",
+      "zh": "🧹 清空所有未结账服务",
+      "en": "🧹 All unpaid",
       "sources": [
         {
           "kind": "legacy"
@@ -8000,6 +8080,16 @@
       ]
     },
     {
+      "id": "ui.af5de02eb4ca6048269dc0e2",
+      "zh": "📅 今日预约 (",
+      "en": "📅 Today's appointments (",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.af75b081379c4f22047a149a",
       "zh": "Venmo小费",
       "en": "Venmo tips",
@@ -8648,6 +8738,16 @@
       ]
     },
     {
+      "id": "ui.bca4cfa40db1e10cf51ddf37",
+      "zh": "➕ 开通新会员 / 年费办卡（自动生成可打印收据）",
+      "en": "➕ Create membership (printable receipt)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.bce66ec736aaf945a7f8b70a",
       "zh": "权限管理中心",
       "en": "Permissions Center",
@@ -9024,6 +9124,16 @@
       "id": "ui.c43a7971d8090c16acfcf427",
       "zh": "修复事务已完成，请检查同步诊断",
       "en": "Recovery transaction completed; check diagnostics",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.c4ba5912b764eea96ff01cbd",
+      "zh": "💰 门店总营收分项统计（当前筛选周期）",
+      "en": "💰 Store revenue breakdown (selected period)",
       "sources": [
         {
           "kind": "legacy"
@@ -11077,6 +11187,16 @@
       ]
     },
     {
+      "id": "ui.ee462cb2344ac6117921c419",
+      "zh": "＋购买年会员",
+      "en": "＋Add annual membership",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.ee9958d8c102c8506ebe73e2",
       "zh": "点击看数量",
       "en": "View count",
@@ -11441,6 +11561,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 3506
+        }
+      ]
+    },
+    {
+      "id": "ui.f747ec8473a34a1d7416be03",
+      "zh": "操作（充值 / 扣小费 / 调优惠）",
+      "en": "Actions (top up / deduct tip / adjust discount)",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -11994,116 +12124,6 @@
     },
     {
       "kind": "markup",
-      "text": "☁️ 未配置 Firebase",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 435
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "📅 今日预约 (",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 475
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🛎️ 服务费、会员费、礼卡入账 & 💸 门店支出明细",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 641
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "+ 新商品",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "👑 年费会员 & 充值卡 & 积分中心",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 732
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "➕ 开通新会员 / 年费办卡（自动生成可打印收据）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 747
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "操作（充值 / 扣小费 / 调优惠）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 779
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "💰 门店总营收分项统计（当前筛选周期）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 791
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 827
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 837
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "全部付款方式 / All payments",
       "status": "needs-review",
       "locations": [
@@ -12121,39 +12141,6 @@
         {
           "file": "index.html",
           "line": 893
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "＋购买年会员",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 901
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 916
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🧹 清空所有未结账服务",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 965
         }
       ]
     },

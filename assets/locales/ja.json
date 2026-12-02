@@ -1060,5 +1060,18 @@
   "Add tip (any payment method)": "チップを追加（任意の支払方法）",
   "📜 Sensitive action audit log": "📜 重要操作の監査ログ",
   "⚠️ Confirm ledger reset": "⚠️ 帳簿のリセットを確認",
-  "Select reset scope (recorded in audit log):": "リセット範囲を選択（監査ログに記録）:"
+  "Select reset scope (recorded in audit log):": "リセット範囲を選択（監査ログに記録）:",
+  "☁️ Firebase not configured": "☁️ Firebase 未設定",
+  "📅 Today's appointments (": "📅 本日の予約 (",
+  "🛎️ Fees, memberships, gift card revenue and expenses": "🛎️ サービス料・会費・ギフトカード収入と支出",
+  "+ New": "+ 新規",
+  "👑 Annual memberships, prepaid cards and rewards": "👑 年間会員・プリペイドカード・ポイント",
+  "➕ Create membership (printable receipt)": "➕ 会員登録（領収書印刷可）",
+  "Actions (top up / deduct tip / adjust discount)": "操作（チャージ／チップ控除／割引調整）",
+  "💰 Store revenue breakdown (selected period)": "💰 店舗売上内訳（選択期間）",
+  "🏦 Net profit (revenue minus payroll, tips and all expenses)": "🏦 純利益（売上から給与・チップ・全経費を控除）",
+  "💸 Store expenses (utilities, supplies, rent and other costs)": "💸 店舗経費（光熱費・消耗品・家賃・その他）",
+  "＋Add annual membership": "＋年間会員権を追加",
+  "🔀 Option 2: Split payment (multiple payment methods)": "🔀 方法2：分割決済（複数の支払方法）",
+  "🧹 All unpaid": "🧹 未決済サービスすべて"
 }
