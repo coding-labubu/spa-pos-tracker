@@ -1,10 +1,10 @@
 {
   "summary": {
     "pairs": {
-      "runtime-covered": 175
+      "runtime-covered": 176
     },
     "candidates": {
-      "needs-ui-review": 124,
+      "needs-ui-review": 81,
       "possible-code-fragment": 15
     },
     "errors": 0
@@ -589,6 +589,13 @@
       "line": 3094,
       "zh": "店名",
       "en": "Business name",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3094,
+      "zh": "结束",
+      "en": "End time",
       "status": "runtime-covered"
     },
     {
@@ -1281,27 +1288,6 @@
     },
     {
       "file": "index.html",
-      "line": 447,
-      "kind": "markup",
-      "text": "🔊 试听",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 448,
-      "kind": "markup",
-      "text": "👆 触控",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 454,
-      "kind": "markup",
-      "text": "🌿 护眼",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 475,
       "kind": "markup",
       "text": "📅 今日预约 (",
@@ -1337,55 +1323,6 @@
     },
     {
       "file": "index.html",
-      "line": 526,
-      "kind": "markup",
-      "text": "快捷预设：",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 529,
-      "kind": "markup",
-      "text": "+ 设为快捷",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 548,
-      "kind": "markup",
-      "text": "+ 入账",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 560,
-      "kind": "markup",
-      "text": "任意时间段",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 572,
-      "kind": "markup",
-      "text": "显示全部技师",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 583,
-      "kind": "markup",
-      "text": "项目营业额",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 589,
-      "kind": "markup",
-      "text": "税费扣除",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 641,
       "kind": "markup",
       "text": "🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细",
@@ -1393,93 +1330,9 @@
     },
     {
       "file": "index.html",
-      "line": 647,
-      "kind": "markup",
-      "text": "类型/渠道",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 667,
-      "kind": "markup",
-      "text": "同步账号",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
-      "text": "姓名 *",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
-      "text": "入职",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
-      "text": "可提供服务",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 672,
-      "kind": "markup",
-      "text": "扣除费用",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 673,
-      "kind": "markup",
-      "text": "私人档案",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 673,
-      "kind": "markup",
-      "text": "验证身份",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 679,
       "kind": "markup",
       "text": "🛠️ 新增业务项目与提成/积分规则",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 692,
-      "kind": "markup",
-      "text": "积分:按消费额",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 694,
-      "kind": "markup",
-      "text": "不加积分",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 705,
-      "kind": "markup",
-      "text": "提成规则",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 707,
-      "kind": "markup",
-      "text": "积分规则",
       "status": "needs-ui-review"
     },
     {
@@ -1540,13 +1393,6 @@
     },
     {
       "file": "index.html",
-      "line": 777,
-      "kind": "markup",
-      "text": "充值卡余额",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 779,
       "kind": "markup",
       "text": "操作（充值 / 扣小费 / 调优惠）",
@@ -1564,20 +1410,6 @@
       "line": 801,
       "kind": "markup",
       "text": "🎁 礼卡与优惠券营收计入设置",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 806,
-      "kind": "markup",
-      "text": "使用礼卡消费",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 808,
-      "kind": "markup",
-      "text": "使用优惠券消费",
       "status": "needs-ui-review"
     },
     {
@@ -1603,44 +1435,9 @@
     },
     {
       "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "月历",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "日历",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "结束",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 893,
       "kind": "markup",
       "text": "全部付款方式 / All payments",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "记账日期",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "下钟",
       "status": "needs-ui-review"
     },
     {
@@ -1669,20 +1466,6 @@
       "line": 916,
       "kind": "markup",
       "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 917,
-      "kind": "markup",
-      "text": "+ 增加一笔支付",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 922,
-      "kind": "markup",
-      "text": "下一步：确认拆分收款",
       "status": "needs-ui-review"
     },
     {
@@ -1848,13 +1631,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 2376,
-      "kind": "markup",
-      "text": "生成编号",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 2616,
       "kind": "dialog",
       "text": "连接失败：",
@@ -1929,13 +1705,6 @@
       "kind": "markup",
       "text": "' + uiText('当前时间段暂无项目消费记录','No service purchases in this period') + '",
       "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3094,
-      "kind": "markup",
-      "text": "结束",
-      "status": "needs-ui-review"
     },
     {
       "file": "assets/app.mjs",
@@ -2039,20 +1808,6 @@
       "file": "assets/app.mjs",
       "line": 3916,
       "kind": "markup",
-      "text": "礼卡面值",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3916,
-      "kind": "markup",
-      "text": "销售金额",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3916,
-      "kind": "markup",
       "text": "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。",
       "status": "needs-ui-review"
     },
@@ -2062,27 +1817,6 @@
       "kind": "markup",
       "text": "x.id===id);if(!g)return;showExtra('礼卡核销记录',`",
       "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3973,
-      "kind": "markup",
-      "text": "项目设备规则",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3973,
-      "kind": "markup",
-      "text": "首阶段分钟",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3973,
-      "kind": "markup",
-      "text": "新增设备",
-      "status": "needs-ui-review"
     },
     {
       "file": "assets/app.mjs",
@@ -2165,27 +1899,6 @@
       "file": "assets/app.mjs",
       "line": 4305,
       "kind": "markup",
-      "text": "下班 / End",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4305,
-      "kind": "markup",
-      "text": "上班人数",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4305,
-      "kind": "markup",
-      "text": "结束日期",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4305,
-      "kind": "markup",
       "text": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。",
       "status": "needs-ui-review"
     },
@@ -2194,13 +1907,6 @@
       "line": 4312,
       "kind": "dialog",
       "text": "覆盖",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4318,
-      "kind": "markup",
-      "text": "门店介绍 / About",
       "status": "needs-ui-review"
     },
     {
