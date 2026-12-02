@@ -1,5 +1,5 @@
 {
-  "entries": 1055,
+  "entries": 1094,
   "pendingPairs": [],
   "candidates": [
     {
@@ -100,96 +100,12 @@
     },
     {
       "kind": "markup",
-      "text": "标准字号",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 450
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "大字号",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 451
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "超大字号",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 452
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "🌿 护眼",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 454
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "📊 导出CSV",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 456
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "💾 导出备份",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 457
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "📂 导入恢复",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 458
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "📜 审计日志",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 460
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -244,36 +160,12 @@
     },
     {
       "kind": "markup",
-      "text": "🔑 设置/修改结束与取消密码",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 496
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "☑️ 全选待结",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 501
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "+ 添加小费",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 523
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -340,42 +232,6 @@
     },
     {
       "kind": "markup",
-      "text": "职级",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 579
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "单数",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 581
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "工时",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 582
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "项目营业额",
       "status": "needs-review",
       "locations": [
@@ -394,34 +250,6 @@
         {
           "file": "index.html",
           "line": 589
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "小费类型",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 631
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "日期/备注",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 633
-        },
-        {
-          "file": "index.html",
-          "line": 649
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -452,30 +280,6 @@
     },
     {
       "kind": "markup",
-      "text": "＋ 添加员工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 662
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "今日班次",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 666
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "同步账号",
       "status": "needs-review",
       "locations": [
@@ -489,30 +293,6 @@
     {
       "kind": "markup",
       "text": "姓名 *",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 671
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "性别",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 671
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "职位",
       "status": "needs-review",
       "locations": [
         {
@@ -584,42 +364,6 @@
     },
     {
       "kind": "markup",
-      "text": "地址",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 673
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "紧急联系人",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 673
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "保存员工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 674
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "🛠️ 新增业务项目与提成/积分规则",
       "status": "needs-review",
       "locations": [
@@ -656,18 +400,6 @@
     },
     {
       "kind": "markup",
-      "text": "+ 添加/保存",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 697
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "提成规则",
       "status": "needs-review",
       "locations": [
@@ -693,54 +425,6 @@
     {
       "kind": "markup",
       "text": "+ 新商品",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "售价",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "库存",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "图片网址",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "上架",
       "status": "needs-review",
       "locations": [
         {
@@ -800,18 +484,6 @@
     },
     {
       "kind": "markup",
-      "text": "启用积分",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 743
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "添加/修改会员等级",
       "status": "needs-review",
       "locations": [
@@ -848,36 +520,12 @@
     },
     {
       "kind": "markup",
-      "text": "卡号/手机",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 774
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "充值卡余额",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 777
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "当前积分",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 778
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -968,18 +616,6 @@
     },
     {
       "kind": "markup",
-      "text": "支出项目",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 861
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "为当前编辑预约指定设备",
       "status": "needs-review",
       "locations": [
@@ -1016,66 +652,6 @@
     },
     {
       "kind": "markup",
-      "text": "＋ 预约",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 868
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "+ 添加休息排班",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 883
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "休息日期",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 887
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "时间段",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 887
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "原因",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 887
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "结束",
       "status": "needs-review",
       "locations": [
@@ -1105,18 +681,6 @@
     {
       "kind": "markup",
       "text": "记账日期",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "上钟",
       "status": "needs-review",
       "locations": [
         {
@@ -1164,31 +728,7 @@
     },
     {
       "kind": "markup",
-      "text": "取消关联",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 906
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "添加小费（任意支付方式）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 912
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "小费支付方式",
       "status": "needs-review",
       "locations": [
         {
@@ -1236,48 +776,12 @@
     },
     {
       "kind": "markup",
-      "text": "Square 状态",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 924
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "取消 Square 请求",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 924
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "📜 敏感操作审计日志 (Audit Log)",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 945
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "操作时间",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 950
         }
       ],
       "reviewQueue": "markup-context-review"

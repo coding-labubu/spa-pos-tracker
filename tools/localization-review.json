@@ -1,10 +1,10 @@
 {
   "summary": {
     "pairs": {
-      "runtime-covered": 177
+      "runtime-covered": 175
     },
     "candidates": {
-      "needs-ui-review": 166,
+      "needs-ui-review": 124,
       "possible-code-fragment": 15
     },
     "errors": 0
@@ -183,13 +183,6 @@
       "line": 1376,
       "zh": "暂无预约",
       "en": "No appointments",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1376,
-      "zh": "休息安排",
-      "en": "Time off",
       "status": "runtime-covered"
     },
     {
@@ -603,13 +596,6 @@
       "line": 3216,
       "zh": "云端保存未确认",
       "en": "Cloud save not confirmed.",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3217,
-      "zh": "今日服务排班",
-      "en": "Scheduled today",
       "status": "runtime-covered"
     },
     {
@@ -1309,58 +1295,9 @@
     },
     {
       "file": "index.html",
-      "line": 450,
-      "kind": "markup",
-      "text": "标准字号",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 451,
-      "kind": "markup",
-      "text": "大字号",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 452,
-      "kind": "markup",
-      "text": "超大字号",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 454,
       "kind": "markup",
       "text": "🌿 护眼",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 456,
-      "kind": "markup",
-      "text": "📊 导出CSV",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 457,
-      "kind": "markup",
-      "text": "💾 导出备份",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 458,
-      "kind": "markup",
-      "text": "📂 导入恢复",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 460,
-      "kind": "markup",
-      "text": "📜 审计日志",
       "status": "needs-ui-review"
     },
     {
@@ -1393,23 +1330,9 @@
     },
     {
       "file": "index.html",
-      "line": 496,
-      "kind": "markup",
-      "text": "🔑 设置/修改结束与取消密码",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 501,
       "kind": "markup",
       "text": "☑️ 全选待结",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 523,
-      "kind": "markup",
-      "text": "+ 添加小费",
       "status": "needs-ui-review"
     },
     {
@@ -1449,27 +1372,6 @@
     },
     {
       "file": "index.html",
-      "line": 579,
-      "kind": "markup",
-      "text": "职级",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 581,
-      "kind": "markup",
-      "text": "单数",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 582,
-      "kind": "markup",
-      "text": "工时",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 583,
       "kind": "markup",
       "text": "项目营业额",
@@ -1480,20 +1382,6 @@
       "line": 589,
       "kind": "markup",
       "text": "税费扣除",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 631,
-      "kind": "markup",
-      "text": "小费类型",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 633,
-      "kind": "markup",
-      "text": "日期/备注",
       "status": "needs-ui-review"
     },
     {
@@ -1512,27 +1400,6 @@
     },
     {
       "file": "index.html",
-      "line": 649,
-      "kind": "markup",
-      "text": "日期/备注",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 662,
-      "kind": "markup",
-      "text": "＋ 添加员工",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 666,
-      "kind": "markup",
-      "text": "今日班次",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 667,
       "kind": "markup",
       "text": "同步账号",
@@ -1543,20 +1410,6 @@
       "line": 671,
       "kind": "markup",
       "text": "姓名 *",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
-      "text": "性别",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
-      "text": "职位",
       "status": "needs-ui-review"
     },
     {
@@ -1596,27 +1449,6 @@
     },
     {
       "file": "index.html",
-      "line": 673,
-      "kind": "markup",
-      "text": "地址",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 673,
-      "kind": "markup",
-      "text": "紧急联系人",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 674,
-      "kind": "markup",
-      "text": "保存员工",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 679,
       "kind": "markup",
       "text": "🛠️ 新增业务项目与提成/积分规则",
@@ -1638,13 +1470,6 @@
     },
     {
       "file": "index.html",
-      "line": 697,
-      "kind": "markup",
-      "text": "+ 添加/保存",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 705,
       "kind": "markup",
       "text": "提成规则",
@@ -1662,34 +1487,6 @@
       "line": 717,
       "kind": "markup",
       "text": "+ 新商品",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
-      "text": "售价",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
-      "text": "库存",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
-      "text": "图片网址",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
-      "text": "上架",
       "status": "needs-ui-review"
     },
     {
@@ -1724,13 +1521,6 @@
       "file": "index.html",
       "line": 743,
       "kind": "markup",
-      "text": "启用积分",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 743,
-      "kind": "markup",
       "text": "添加/修改会员等级",
       "status": "needs-ui-review"
     },
@@ -1750,23 +1540,9 @@
     },
     {
       "file": "index.html",
-      "line": 774,
-      "kind": "markup",
-      "text": "卡号/手机",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 777,
       "kind": "markup",
       "text": "充值卡余额",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 778,
-      "kind": "markup",
-      "text": "当前积分",
       "status": "needs-ui-review"
     },
     {
@@ -1820,13 +1596,6 @@
     },
     {
       "file": "index.html",
-      "line": 861,
-      "kind": "markup",
-      "text": "支出项目",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 868,
       "kind": "markup",
       "text": "为当前编辑预约指定设备",
@@ -1844,41 +1613,6 @@
       "line": 868,
       "kind": "markup",
       "text": "日历",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "＋ 预约",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 883,
-      "kind": "markup",
-      "text": "+ 添加休息排班",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 887,
-      "kind": "markup",
-      "text": "休息日期",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 887,
-      "kind": "markup",
-      "text": "时间段",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 887,
-      "kind": "markup",
-      "text": "原因",
       "status": "needs-ui-review"
     },
     {
@@ -1906,13 +1640,6 @@
       "file": "index.html",
       "line": 893,
       "kind": "markup",
-      "text": "上钟",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
       "text": "下钟",
       "status": "needs-ui-review"
     },
@@ -1932,23 +1659,9 @@
     },
     {
       "file": "index.html",
-      "line": 906,
-      "kind": "markup",
-      "text": "取消关联",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 912,
       "kind": "markup",
       "text": "添加小费（任意支付方式）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 912,
-      "kind": "markup",
-      "text": "小费支付方式",
       "status": "needs-ui-review"
     },
     {
@@ -1974,30 +1687,9 @@
     },
     {
       "file": "index.html",
-      "line": 924,
-      "kind": "markup",
-      "text": "Square 状态",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 924,
-      "kind": "markup",
-      "text": "取消 Square 请求",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 945,
       "kind": "markup",
       "text": "📜 敏感操作审计日志 (Audit Log)",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 950,
-      "kind": "markup",
-      "text": "操作时间",
       "status": "needs-ui-review"
     },
     {

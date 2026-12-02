@@ -1,33 +1,33 @@
 {
-  "entries": 1055,
-  "englishKeys": 978,
+  "entries": 1094,
+  "englishKeys": 1003,
   "pendingPairs": 0,
-  "candidateGroups": 179,
-  "candidateLocations": 181,
+  "candidateGroups": 138,
+  "candidateLocations": 139,
   "coverage": {
     "zh-TW": {
-      "total": 978,
-      "present": 978
+      "total": 1003,
+      "present": 1003
     },
     "es": {
-      "total": 978,
-      "present": 978
+      "total": 1003,
+      "present": 1003
     },
     "vi": {
-      "total": 978,
-      "present": 978
+      "total": 1003,
+      "present": 1003
     },
     "ja": {
-      "total": 978,
-      "present": 978
+      "total": 1003,
+      "present": 1003
     },
     "ko": {
-      "total": 978,
-      "present": 978
+      "total": 1003,
+      "present": 1003
     },
     "th": {
-      "total": 978,
-      "present": 978
+      "total": 1003,
+      "present": 1003
     }
   }
 }

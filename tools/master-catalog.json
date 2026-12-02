@@ -136,6 +136,16 @@
       ]
     },
     {
+      "id": "ui.03abe487646f804135a3afe7",
+      "zh": "职位",
+      "en": "Role",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.03b8c571e8b3f4b7eeaebb56",
       "zh": "请选择本周之后、最多366天的日期范围",
       "en": "Select a date range after this week, up to 366 days.",
@@ -149,6 +159,16 @@
       "id": "ui.040fd7c2022748604db6b5e0",
       "zh": "确认修改共享权限？",
       "en": "Apply shared access changes?",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.043c781331fa5eb39ab17fe1",
+      "zh": "标准字号",
+      "en": "Standard font size",
       "sources": [
         {
           "kind": "legacy"
@@ -176,6 +196,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 4032
+        }
+      ]
+    },
+    {
+      "id": "ui.04df6008bb22f11d972448b3",
+      "zh": "库存",
+      "en": "Stock quantity",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -882,6 +912,16 @@
       ]
     },
     {
+      "id": "ui.1651152b421f018edd894c62",
+      "zh": "取消 Square 请求",
+      "en": "Cancel payment",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.16739d43049937793bb24ab0",
       "zh": "连接 Square 超时，请检查网络后重试",
       "en": "Square connection timed out. Check your network and retry",
@@ -1009,6 +1049,16 @@
       "id": "ui.18e8d85d5cb1d725300b6da1",
       "zh": "请先登录店长账号并等待云端加载",
       "en": "Sign in as owner and wait for cloud sync",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.192be4c8e8ff9c2c559238ef",
+      "zh": "单数",
+      "en": "Services",
       "sources": [
         {
           "kind": "legacy"
@@ -2113,6 +2163,16 @@
       ]
     },
     {
+      "id": "ui.3037e73ec5fc90c4d5095856",
+      "zh": "大字号",
+      "en": "Large font size",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.3072f66fb320dd7c51fad520",
       "zh": "应用界面语言",
       "en": "Apply interface language",
@@ -2381,6 +2441,16 @@
       "id": "ui.36452198fbd2065ba2069344",
       "zh": "预约必须在营业时间内，开始时间为15分钟倍数",
       "en": "Appointments must be within business hours and start on a 15-minute increment.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.3684a51a5bee432964024f04",
+      "zh": "Square 状态",
+      "en": "Square status",
       "sources": [
         {
           "kind": "legacy"
@@ -2750,18 +2820,6 @@
       ]
     },
     {
-      "id": "ui.3ca51628af4df30475b1c67c",
-      "zh": "今日服务排班",
-      "en": "Scheduled today",
-      "sources": [
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 3217
-        }
-      ]
-    },
-    {
       "id": "ui.3ca80cc7c7dd5cb66cbf2219",
       "zh": "关闭 Square 后，银行卡结账将只做手动收款记录，不再发送到 Square Terminal。继续？",
       "en": "Turn off Square Terminal and record card payments manually?",
@@ -2864,6 +2922,16 @@
       ]
     },
     {
+      "id": "ui.402f654f53a72f99fe78a7e6",
+      "zh": "小费类型",
+      "en": "Tip type",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.407efbbdd40cbd3bb40e00e0",
       "zh": "项目统计",
       "en": "Service statistics",
@@ -2877,6 +2945,16 @@
       "id": "ui.4080e64937f3430f24955f0e",
       "zh": "10. 结账模态框（含合并结账、会员卡扣款、拆分结账、打印收据）",
       "en": "10. Checkout (Combined, Membership, Split Payment & Receipt)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.409626f1476b9ca98aa7abef",
+      "zh": "📊 导出CSV",
+      "en": "Export CSV",
       "sources": [
         {
           "kind": "legacy"
@@ -3008,6 +3086,16 @@
       ]
     },
     {
+      "id": "ui.433132b86fec26c1935dccfe",
+      "zh": "休息日期",
+      "en": "Day off date",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.433c138f96126768a8e5158e",
       "zh": "请先启用银行卡并保存支付方式",
       "en": "Enable and save card payments first",
@@ -3056,6 +3144,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 2954
+        }
+      ]
+    },
+    {
+      "id": "ui.4453ea0002bf40b9acce3835",
+      "zh": "地址",
+      "en": "Address",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -3264,6 +3362,16 @@
       ]
     },
     {
+      "id": "ui.49af52f3294ef635c56cdf19",
+      "zh": "+ 添加小费",
+      "en": "Add tip",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.49b5fe58fd0d77fdc8a4bdec",
       "zh": "记账日期与当前技师快捷切换",
       "en": "Business date & therapist selector",
@@ -3397,18 +3505,6 @@
       "sources": [
         {
           "kind": "legacy"
-        }
-      ]
-    },
-    {
-      "id": "ui.4d7a2c14ad2831f71500e446",
-      "zh": "休息安排",
-      "en": "Time off",
-      "sources": [
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 1376
         }
       ]
     },
@@ -3714,6 +3810,16 @@
       "id": "ui.551e3f92b3de58f6ca4444f6",
       "zh": "📅 员工排班",
       "en": "📅 Staff scheduling",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.552c959c30d3caa6064785b2",
+      "zh": "📂 导入恢复",
+      "en": "Restore from backup",
       "sources": [
         {
           "kind": "legacy"
@@ -4723,6 +4829,16 @@
       ]
     },
     {
+      "id": "ui.7165b917f601a777ea8ee081",
+      "zh": "上钟",
+      "en": "Start time",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.718afe35b43edfa85532b41f",
       "zh": "暂无可排工员工",
       "en": "No available therapist",
@@ -4748,6 +4864,26 @@
       "id": "ui.71b4906909a561df0bc1bbd5",
       "zh": "保存预约",
       "en": "Save appointment",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.72769cfa9bc7541027cc1335",
+      "zh": "工时",
+      "en": "Hours worked",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.7293c6576f09c20ff586de3d",
+      "zh": "取消关联",
+      "en": "Unlink member",
       "sources": [
         {
           "kind": "legacy"
@@ -4935,6 +5071,16 @@
       "id": "ui.7682e409324343d19ff2d774",
       "zh": "服务已不存在",
       "en": "Service no longer exists",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.76a1b21f0cfd38a76f03f8eb",
+      "zh": "图片网址",
+      "en": "Image URL",
       "sources": [
         {
           "kind": "legacy"
@@ -5158,6 +5304,16 @@
       ]
     },
     {
+      "id": "ui.7b1d6bf17766cae715166c81",
+      "zh": "＋ 预约",
+      "en": "Appointments",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.7b81049e0cae89bab7077a2e",
       "zh": "请先完成待处理交易",
       "en": "Complete pending transactions first.",
@@ -5183,6 +5339,16 @@
       "id": "ui.7bd4c3c7bb236a1c1bd7bf9e",
       "zh": "编号已存在，请勿重复登记",
       "en": "Number already exists. Do not register twice.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.7c3d987aa5e275c48c25f385",
+      "zh": "+ 添加/保存",
+      "en": "Save",
       "sources": [
         {
           "kind": "legacy"
@@ -5447,6 +5613,16 @@
       "id": "ui.82d6dc68acc58f029ee1a9f9",
       "zh": "🚪 退出登录",
       "en": "🚪 Sign out",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.837c03013eca96c53273d68a",
+      "zh": "支出项目",
+      "en": "Expense name (customizable)",
       "sources": [
         {
           "kind": "legacy"
@@ -5828,6 +6004,16 @@
       ]
     },
     {
+      "id": "ui.8a4d363cf8cd101ba652122e",
+      "zh": "小费支付方式",
+      "en": "Payment method",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.8a82ba1cb62a6016892c9ac6",
       "zh": "技师组合不符合顾客偏好",
       "en": "Staff selection does not match guest preferences",
@@ -5841,6 +6027,16 @@
       "id": "ui.8aa33e096f603e187e184455",
       "zh": "👑 店长 (Boss)",
       "en": "👑 Owner",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.8b1381e2a99c3f42c3ba3a4b",
+      "zh": "售价",
+      "en": "Sale price",
       "sources": [
         {
           "kind": "legacy"
@@ -6100,6 +6296,16 @@
       ]
     },
     {
+      "id": "ui.8fca249c3f02b0605bfdd5bc",
+      "zh": "上架",
+      "en": "Active",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.8fce4dd06966601bd59249cf",
       "zh": "重置今日排工",
       "en": "Reset today’s dispatch order",
@@ -6336,6 +6542,16 @@
       ]
     },
     {
+      "id": "ui.94b3a3a81fd685bb617b2c12",
+      "zh": "超大字号",
+      "en": "Extra-large font size",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.957146c32a97db1f71be4df9",
       "zh": "请输入有效金额（最多两位小数）",
       "en": "Enter a valid amount (up to two decimal places)",
@@ -6354,6 +6570,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 2977
+        }
+      ]
+    },
+    {
+      "id": "ui.95ac3009eb6a746488f0ac1e",
+      "zh": "时间段",
+      "en": "Time range",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -6492,6 +6718,16 @@
       "id": "ui.98754d6b88b403c9f5d036d9",
       "zh": "请输入原四位取消密码",
       "en": "Enter the current four-digit cancellation PIN",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.987cb6bbad87eb80560b40ef",
+      "zh": "保存员工",
+      "en": "Save employee",
       "sources": [
         {
           "kind": "legacy"
@@ -6700,6 +6936,16 @@
       "id": "ui.9d8684066c1c77397b138857",
       "zh": "👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）",
       "en": "Therapist performance & net pay",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.9def6c3c12b10f208ec0d4f3",
+      "zh": "今日班次",
+      "en": "Scheduled today",
       "sources": [
         {
           "kind": "legacy"
@@ -6944,6 +7190,16 @@
       "id": "ui.a4485e76779dd3e2acc0303b",
       "zh": "恢复自动推荐",
       "en": "Restore automatic recommendations",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.a4f1578fd0231cdcef11745b",
+      "zh": "卡号/手机",
+      "en": "Phone / card number",
       "sources": [
         {
           "kind": "legacy"
@@ -7263,6 +7519,16 @@
       "id": "ui.ad5681adbe777aa7fc01412f",
       "zh": "绑定此设备",
       "en": "Use device",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.adc1da456b97fa9d81e8c983",
+      "zh": "原因",
+      "en": "Reason",
       "sources": [
         {
           "kind": "legacy"
@@ -7687,6 +7953,16 @@
       "id": "ui.b70886258706a32513306a37",
       "zh": "多位客人",
       "en": "Guests",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.b734f957a19f2dd7f3f3dcb1",
+      "zh": "🔑 设置/修改结束与取消密码",
+      "en": "Set cancellation PIN",
       "sources": [
         {
           "kind": "legacy"
@@ -8245,6 +8521,16 @@
       ]
     },
     {
+      "id": "ui.c384c0728a545f681acd19e1",
+      "zh": "日期/备注",
+      "en": "Date / Notes",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.c3a47268adc7f3801d8406b6",
       "zh": "实时房间与设备看板",
       "en": "Live room & equipment board",
@@ -8424,6 +8710,16 @@
       "id": "ui.c690a8a821532aad60aa5910",
       "zh": "请先连接云端并登录店长账号",
       "en": "Connect to the cloud and sign in as owner.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.c6c3ea5eb4be7af958e13526",
+      "zh": "📜 审计日志",
+      "en": "Audit Log Modal",
       "sources": [
         {
           "kind": "legacy"
@@ -8717,6 +9013,16 @@
       ]
     },
     {
+      "id": "ui.ce034a63146491e1eb1087e0",
+      "zh": "紧急联系人",
+      "en": "Emergency contact",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.ce20a37a37fdf796ef08269b",
       "zh": "取消全选",
       "en": "Clear selection",
@@ -8760,6 +9066,16 @@
       "id": "ui.cf123eeea490891716a83168",
       "zh": "收款方式",
       "en": "Payment method",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.cf27d77ae4d11a572e8edacc",
+      "zh": "性别",
+      "en": "Gender",
       "sources": [
         {
           "kind": "legacy"
@@ -8892,6 +9208,16 @@
       "id": "ui.d1859634cf641c8b9b20eb31",
       "zh": "女技师",
       "en": "Female therapist",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.d216533d52b852c2c0f4c107",
+      "zh": "职级",
+      "en": "Job grade",
       "sources": [
         {
           "kind": "legacy"
@@ -9353,6 +9679,16 @@
       ]
     },
     {
+      "id": "ui.da1cb89f825b02b91efeb849",
+      "zh": "＋ 添加员工",
+      "en": "New employee",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.da4ebcb4e8e298dfbe57d5ae",
       "zh": "分配小费",
       "en": "Allocated tips",
@@ -9378,6 +9714,16 @@
       "id": "ui.db247742b881e4a0339c561d",
       "zh": "密码",
       "en": "Password",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.db9bd92885bc99319df36f14",
+      "zh": "+ 添加休息排班",
+      "en": "Time off",
       "sources": [
         {
           "kind": "legacy"
@@ -9428,6 +9774,16 @@
       "id": "ui.dc0b463b55edaa6fd9630731",
       "zh": "配对不代表在线。仅显示当前门店的 Terminal API 配对记录。",
       "en": "Pairing is not proof of online status.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.dc7bbcb42d501ba72001d93b",
+      "zh": "💾 导出备份",
+      "en": "Export backup",
       "sources": [
         {
           "kind": "legacy"
@@ -10375,6 +10731,16 @@
       ]
     },
     {
+      "id": "ui.f3c27f2990bf07f6079978f3",
+      "zh": "启用积分",
+      "en": "Enable points",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.f3d97fd241b2bde1f88778e6",
       "zh": "核对销售金额",
       "en": "Review",
@@ -10569,6 +10935,16 @@
       ]
     },
     {
+      "id": "ui.f96402f055ea51a9c7bea789",
+      "zh": "当前积分",
+      "en": "Current points",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.f9cc848405b332ee102956d7",
       "zh": "拆分支付可能产生多条记录。",
       "en": "Split payments may create multiple records.",
@@ -10636,6 +11012,16 @@
       "id": "ui.fbe9ad9e0ec1807e1b68e14c",
       "zh": "已开钟",
       "en": "Started",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.fbed9cadf541c334c3953e50",
+      "zh": "操作时间",
+      "en": "Time",
       "sources": [
         {
           "kind": "legacy"
@@ -11061,89 +11447,12 @@
     },
     {
       "kind": "markup",
-      "text": "标准字号",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 450
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "大字号",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 451
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "超大字号",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 452
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "🌿 护眼",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 454
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "📊 导出CSV",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 456
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "💾 导出备份",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 457
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "📂 导入恢复",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 458
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "📜 审计日志",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 460
         }
       ]
     },
@@ -11193,34 +11502,12 @@
     },
     {
       "kind": "markup",
-      "text": "🔑 设置/修改结束与取消密码",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 496
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "☑️ 全选待结",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 501
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "+ 添加小费",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 523
         }
       ]
     },
@@ -11281,39 +11568,6 @@
     },
     {
       "kind": "markup",
-      "text": "职级",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 579
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "单数",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 581
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "工时",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 582
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "项目营业额",
       "status": "needs-review",
       "locations": [
@@ -11331,32 +11585,6 @@
         {
           "file": "index.html",
           "line": 589
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "小费类型",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 631
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "日期/备注",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 633
-        },
-        {
-          "file": "index.html",
-          "line": 649
         }
       ]
     },
@@ -11384,28 +11612,6 @@
     },
     {
       "kind": "markup",
-      "text": "＋ 添加员工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 662
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "今日班次",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 666
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "同步账号",
       "status": "needs-review",
       "locations": [
@@ -11418,28 +11624,6 @@
     {
       "kind": "markup",
       "text": "姓名 *",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 671
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "性别",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 671
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "职位",
       "status": "needs-review",
       "locations": [
         {
@@ -11505,39 +11689,6 @@
     },
     {
       "kind": "markup",
-      "text": "地址",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 673
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "紧急联系人",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 673
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "保存员工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 674
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "🛠️ 新增业务项目与提成/积分规则",
       "status": "needs-review",
       "locations": [
@@ -11571,17 +11722,6 @@
     },
     {
       "kind": "markup",
-      "text": "+ 添加/保存",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 697
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "提成规则",
       "status": "needs-review",
       "locations": [
@@ -11605,50 +11745,6 @@
     {
       "kind": "markup",
       "text": "+ 新商品",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "售价",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "库存",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "图片网址",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "上架",
       "status": "needs-review",
       "locations": [
         {
@@ -11703,17 +11799,6 @@
     },
     {
       "kind": "markup",
-      "text": "启用积分",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 743
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "添加/修改会员等级",
       "status": "needs-review",
       "locations": [
@@ -11747,34 +11832,12 @@
     },
     {
       "kind": "markup",
-      "text": "卡号/手机",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 774
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "充值卡余额",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 777
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "当前积分",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 778
         }
       ]
     },
@@ -11857,17 +11920,6 @@
     },
     {
       "kind": "markup",
-      "text": "支出项目",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 861
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "为当前编辑预约指定设备",
       "status": "needs-review",
       "locations": [
@@ -11901,61 +11953,6 @@
     },
     {
       "kind": "markup",
-      "text": "＋ 预约",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 868
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "+ 添加休息排班",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 883
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "休息日期",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 887
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "时间段",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 887
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "原因",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 887
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "结束",
       "status": "needs-review",
       "locations": [
@@ -11983,17 +11980,6 @@
     {
       "kind": "markup",
       "text": "记账日期",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "上钟",
       "status": "needs-review",
       "locations": [
         {
@@ -12037,29 +12023,7 @@
     },
     {
       "kind": "markup",
-      "text": "取消关联",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 906
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "添加小费（任意支付方式）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 912
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "小费支付方式",
       "status": "needs-review",
       "locations": [
         {
@@ -12103,45 +12067,12 @@
     },
     {
       "kind": "markup",
-      "text": "Square 状态",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 924
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "取消 Square 请求",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 924
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "📜 敏感操作审计日志 (Audit Log)",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 945
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "操作时间",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 950
         }
       ]
     },
