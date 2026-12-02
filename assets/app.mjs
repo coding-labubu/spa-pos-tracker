@@ -1,5 +1,5 @@
-import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05b23';
-import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05b23';
+import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05b24';
+import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05b24';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -847,7 +847,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   let localeScope=null, legacyCloudLocale='zh';
   function personalLocale(){return readAccountLocale(localStorage,localeScope);}
   let activeLocale=resolveLocale(localStorage.getItem('posPreviewLocale')||localStorage.getItem('posUILang'),null,state.lang);
-  const L=(zh,en)=>displayPair(zh,en,loginLang);
+  const L=(zh,en)=>explicitText(zh,en,loginLang);
   let loginLang=resolveLocale(localStorage.getItem('posLoginLang'),null,activeLocale), loginNotice=null, staffBusy=false;
   const loginEl=id=>document.getElementById(id);
   function notice(zh,en){loginNotice=[zh,en];loginEl('loginError').textContent=L(zh,en);}
@@ -4354,7 +4354,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   window.recoverReceipts=()=>recoverReceipts(true);
 
 
-  function uiText(zh,en){return displayPair(zh,en,activeLocale);}
+  function uiText(zh,en){return explicitText(zh,en,activeLocale); }
   const UI_TERM_EN = {
     '空闲':'Available','服务中':'In service','休息中':'On break','休息日':'Day off','休假':'On leave','未到班':'Before shift','已下班':'Off shift','未排工':'Not scheduled','待结账':'Awaiting checkout','已预约':'Booked','已取消':'Cancelled','已开钟':'Started','已完成':'Completed','未开工':'Not started','离职':'Archived','停用':'Disabled','已登记':'Registered','未开通':'Not activated','性别待完善':'Gender not set','非服务人员':'Non-service staff',
     '全天请假':'Full-day leave','指定日期':'Date-specific schedule','单日班表':'Daily schedule','每周固定':'Weekly schedule','默认营业时间':'Default business hours','离职或非服务人员':'Inactive or non-service staff','工作时段内':'Within scheduled shift','班表设为休息':'Scheduled day off','今日排工名单未勾选':"Not included in today's dispatch order",'尚未上班':'Before shift starts','超出工作时段':'After shift ends','部分时间请假':'Partial-day leave',
@@ -4442,5 +4442,5 @@ import { createCollectionObserver } from './collection-sync.mjs';
   document.getElementById("staffLanguage").onchange=e=>setInterfaceLanguage(e.target.value);
   paintLogin();
   localizeUI(true);
-  Promise.all([loadCatalog(),loadPreview(activeLocale)]).then(()=>{paintLogin();applyAppearance();localizeUI();});
+  Promise.all([loadCatalog(),loadRuntimeCatalog(),loadPreview(activeLocale)]).then(()=>{paintLogin();applyAppearance();localizeUI();});
   initFirebaseSync();
