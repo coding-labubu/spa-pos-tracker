@@ -1,5 +1,5 @@
 {
-  "entries": 1005,
+  "entries": 1035,
   "pendingPairs": [],
   "candidates": [
     {
@@ -70,18 +70,6 @@
         {
           "file": "index.html",
           "line": 445
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "🔔 铃声:开",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 446
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -160,18 +148,6 @@
     },
     {
       "kind": "markup",
-      "text": "🖨️ 工资条",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 455
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "📊 导出CSV",
       "status": "needs-review",
       "locations": [
@@ -214,18 +190,6 @@
         {
           "file": "index.html",
           "line": 460
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "🗑️ 清空",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 461
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -316,54 +280,6 @@
     },
     {
       "kind": "markup",
-      "text": "取消全选",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 502
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "💳 银行卡小费",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 518
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "📱 Venmo小费",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 519
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "💵 现金小费",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 520
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "+ 添加小费",
       "status": "needs-review",
       "locations": [
@@ -406,42 +322,6 @@
         {
           "file": "index.html",
           "line": 535
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "🛎️ 服务费",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 539
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "🎁 销售礼卡",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 540
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "🎟️ 销售优惠券",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 541
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -508,18 +388,6 @@
     },
     {
       "kind": "markup",
-      "text": "技师姓名",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 578
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "职级",
       "status": "needs-review",
       "locations": [
@@ -568,64 +436,12 @@
     },
     {
       "kind": "markup",
-      "text": "底薪",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 584
-        },
-        {
-          "file": "index.html",
-          "line": 672
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "税费扣除",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 589
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "实发总计",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 590
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "🧾 项目提成明细",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 601
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "全部技师",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 601
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -642,18 +458,6 @@
         {
           "file": "index.html",
           "line": 630
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "收款方式",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 611
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -724,60 +528,12 @@
     },
     {
       "kind": "markup",
-      "text": "👥 员工管理",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 662
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "＋ 添加员工",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 662
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "在职 / Active",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 665
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "离职 / Archived",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 665
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "全部 / All",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 665
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -797,18 +553,6 @@
     {
       "kind": "markup",
       "text": "员工账号管理",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 667
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "门店代码：",
       "status": "needs-review",
       "locations": [
         {
@@ -868,55 +612,7 @@
     },
     {
       "kind": "markup",
-      "text": "请选择 / Select",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 671
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "女 / Female",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 671
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "男 / Male",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 671
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "职位",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 671
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "手机",
       "status": "needs-review",
       "locations": [
         {
@@ -1168,30 +864,6 @@
     },
     {
       "kind": "markup",
-      "text": "名称",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "分类",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "售价",
       "status": "needs-review",
       "locations": [
@@ -1217,18 +889,6 @@
     {
       "kind": "markup",
       "text": "图片网址",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 717
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "描述",
       "status": "needs-review",
       "locations": [
         {
@@ -1300,22 +960,6 @@
     },
     {
       "kind": "markup",
-      "text": "百分比 (%)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 739
-        },
-        {
-          "file": "index.html",
-          "line": 741
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "双人优惠:",
       "status": "needs-review",
       "locations": [
@@ -1376,18 +1020,6 @@
     },
     {
       "kind": "markup",
-      "text": "普通充值储值卡",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 754
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "百分比优惠 (%)",
       "status": "needs-review",
       "locations": [
@@ -1418,18 +1050,6 @@
         {
           "file": "index.html",
           "line": 774
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "到期日期",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 776
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -1556,18 +1176,6 @@
     },
     {
       "kind": "markup",
-      "text": "💾 保存设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 810
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "📊 项目统计明细（各项目成交数量与营收）",
       "status": "needs-review",
       "locations": [
@@ -1688,18 +1296,6 @@
     },
     {
       "kind": "markup",
-      "text": "至",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 880
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "+ 添加休息排班",
       "status": "needs-review",
       "locations": [
@@ -1748,22 +1344,6 @@
     },
     {
       "kind": "markup",
-      "text": "开始",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        },
-        {
-          "file": "assets/app.mjs",
-          "line": 3094
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "结束",
       "status": "needs-review",
       "locations": [
@@ -1774,30 +1354,6 @@
         {
           "file": "assets/app.mjs",
           "line": 3094
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "今日",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "全部技师 / All staff",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -1852,43 +1408,7 @@
     },
     {
       "kind": "markup",
-      "text": "结账",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "分钟",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "付款方式",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "会员",
       "status": "needs-review",
       "locations": [
         {
@@ -1918,18 +1438,6 @@
         {
           "file": "index.html",
           "line": 901
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "👑 关联会员（可选）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 903
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -1973,18 +1481,6 @@
     {
       "kind": "markup",
       "text": "Square 设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 912
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "核对未完成 Square 支付",
       "status": "needs-review",
       "locations": [
         {
@@ -2080,18 +1576,6 @@
     },
     {
       "kind": "markup",
-      "text": "🖨️ 立即打印收据",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 936
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "📜 敏感操作审计日志 (Audit Log)",
       "status": "needs-review",
       "locations": [
@@ -2105,42 +1589,6 @@
     {
       "kind": "markup",
       "text": "操作时间",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 950
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "操作角色",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 950
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "操作类型",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 950
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "详细内容",
       "status": "needs-review",
       "locations": [
         {

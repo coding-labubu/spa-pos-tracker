@@ -1,12 +1,12 @@
 {
   "baseline": {
-    "chineseKeys": 827,
-    "uniqueEnglish": 805
+    "chineseKeys": 872,
+    "uniqueEnglish": 817
   },
   "locales": {
     "zh-TW": {
-      "total": 805,
-      "present": 805,
+      "total": 817,
+      "present": 817,
       "missing": [],
       "extra": [
         "Employees",
@@ -16,10 +16,8 @@
         " guests)",
         "Reconcile the transaction; do not charge again: ",
         " min",
-        "Female",
         "Logo settings",
         " min sofa",
-        "All therapists",
         "Tips",
         "Paid: ",
         "Records",
@@ -39,7 +37,6 @@
         "Square off: checkout records directly",
         "Group start",
         "1st",
-        "Member",
         "Sofa for full session",
         "Payroll",
         "Completed in this period",
@@ -47,17 +44,13 @@
         "Massage bed: ",
         "This month",
         "Receipt no:",
-        "Therapist name",
         "No appointments",
-        "Active",
         "Add charge/item",
         "Gender not set",
         "Expenses",
         "Send / retry",
         " services",
         "Scheduled today",
-        "Net pay",
-        "Payment method",
         "Performance details",
         "Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min",
         "Extend",
@@ -82,7 +75,6 @@
         "Next appointment",
         "Click to assign",
         "Card service revenue",
-        "Male",
         " · Started ",
         "Email verified",
         "Reserved: ",
@@ -100,7 +92,6 @@
         "Included in revenue",
         "Home",
         "Total commissions for this period",
-        "To",
         "View / download / send signed contract",
         "Cash service revenue",
         "min",
@@ -130,7 +121,6 @@
         "Check",
         "Employee acknowledgment: ",
         "Payments: ",
-        "Start",
         "Business logo",
         "Ended early",
         "Not invited",
@@ -147,7 +137,6 @@
         "Service fee income",
         "Cloud save not confirmed.",
         "Current: ",
-        "🔔 Sound: On",
         "Off",
         "Services this period",
         "Therapist: ",
@@ -172,7 +161,6 @@
         "Gift card revenue — sales",
         "Check no: ",
         "Note",
-        "Archived",
         "Ended",
         "Business default language",
         "View count",
@@ -188,22 +176,19 @@
       "unchanged": []
     },
     "es": {
-      "total": 805,
-      "present": 805,
+      "total": 817,
+      "present": 817,
       "missing": [],
       "extra": [
         "Employees",
         "Settings",
-        "Active",
         "Active sessions",
         "Add a therapist below to get started",
         "Add charge/item",
         "Add services below to get started",
-        "All therapists",
         "Allocated tips",
         "An older session has no assigned equipment. Please resolve it first.",
         "Apply interface language",
-        "Archived",
         "Authorized (awaiting staff verification)",
         "Authorized workspace",
         "Awaiting checkout",
@@ -237,7 +222,6 @@
         "Expenses",
         "Extend",
         "Extra",
-        "Female",
         "Footer",
         "From",
         "Gender not set",
@@ -254,8 +238,6 @@
         "Items",
         "Last 7 days",
         "Logo settings",
-        "Male",
-        "Member",
         "Member information",
         "Member information: ",
         "Membership fees / top-ups",
@@ -264,7 +246,6 @@
         "My earnings",
         "My paid services",
         "My services",
-        "Net pay",
         "Next appointment",
         "Next: ",
         "No appointments",
@@ -284,7 +265,6 @@
         "Paid: ",
         "Paper width (mm)",
         "Pay statement",
-        "Payment method",
         "Payments",
         "Payments: ",
         "Payroll",
@@ -330,17 +310,14 @@
         "Sofa: ",
         "Split payments may create multiple records.",
         "Square off: checkout records directly",
-        "Start",
         "Store ",
         "Thank you for visiting!",
-        "Therapist name",
         "Therapist: ",
         "This device language",
         "This month",
         "Time off",
         "Tips",
         "Tips this period",
-        "To",
         "Today’s performance",
         "Total base pay for active employees",
         "Total commissions",
@@ -365,7 +342,6 @@
         "services:",
         "👑 Administrator",
         "🔒 Unauthorized",
-        "🔔 Sound: On",
         "🔕 Sound: Off"
       ],
       "unchanged": [
@@ -379,22 +355,19 @@
       ]
     },
     "vi": {
-      "total": 805,
-      "present": 805,
+      "total": 817,
+      "present": 817,
       "missing": [],
       "extra": [
         "Employees",
         "Settings",
-        "Active",
         "Active sessions",
         "Add a therapist below to get started",
         "Add charge/item",
         "Add services below to get started",
-        "All therapists",
         "Allocated tips",
         "An older session has no assigned equipment. Please resolve it first.",
         "Apply interface language",
-        "Archived",
         "Authorized (awaiting staff verification)",
         "Authorized workspace",
         "Awaiting checkout",
@@ -428,7 +401,6 @@
         "Expenses",
         "Extend",
         "Extra",
-        "Female",
         "Footer",
         "From",
         "Gender not set",
@@ -445,8 +417,6 @@
         "Items",
         "Last 7 days",
         "Logo settings",
-        "Male",
-        "Member",
         "Member information",
         "Member information: ",
         "Membership fees / top-ups",
@@ -455,7 +425,6 @@
         "My earnings",
         "My paid services",
         "My services",
-        "Net pay",
         "Next appointment",
         "Next: ",
         "No appointments",
@@ -475,7 +444,6 @@
         "Paid: ",
         "Paper width (mm)",
         "Pay statement",
-        "Payment method",
         "Payments",
         "Payments: ",
         "Payroll",
@@ -521,17 +489,14 @@
         "Sofa: ",
         "Split payments may create multiple records.",
         "Square off: checkout records directly",
-        "Start",
         "Store ",
         "Thank you for visiting!",
-        "Therapist name",
         "Therapist: ",
         "This device language",
         "This month",
         "Time off",
         "Tips",
         "Tips this period",
-        "To",
         "Today’s performance",
         "Total base pay for active employees",
         "Total commissions",
@@ -556,7 +521,6 @@
         "services:",
         "👑 Administrator",
         "🔒 Unauthorized",
-        "🔔 Sound: On",
         "🔕 Sound: Off"
       ],
       "unchanged": [
@@ -564,21 +528,18 @@
       ]
     },
     "ja": {
-      "total": 805,
-      "present": 805,
+      "total": 817,
+      "present": 817,
       "missing": [],
       "extra": [
         "Employees",
         "Settings",
-        "Active",
         "Active sessions",
         "Add a therapist below to get started",
         "Add charge/item",
         "Add services below to get started",
-        "All therapists",
         "Allocated tips",
         "Apply interface language",
-        "Archived",
         "Authorized workspace",
         "Awaiting checkout",
         "Bed for full session",
@@ -627,7 +588,6 @@
         "Expenses",
         "Extend",
         "Extra",
-        "Female",
         "Footer",
         "From",
         "Gender not set",
@@ -645,9 +605,7 @@
         "Items",
         "Last 7 days",
         "Logo settings",
-        "Male",
         "Massage bed: ",
-        "Member",
         "Member information",
         "Member information: ",
         "Membership fees / top-ups",
@@ -656,7 +614,6 @@
         "My earnings",
         "My paid services",
         "My services",
-        "Net pay",
         "Next appointment",
         "Next: ",
         "No appointments",
@@ -676,7 +633,6 @@
         "Paid: ",
         "Paper width (mm)",
         "Pay statement",
-        "Payment method",
         "Payments",
         "Payments: ",
         "Payroll",
@@ -706,17 +662,14 @@
         "Sofa: ",
         "Split payments may create multiple records.",
         "Square off: checkout records directly",
-        "Start",
         "Store ",
         "Thank you for visiting!",
-        "Therapist name",
         "Therapist: ",
         "This device language",
         "This month",
         "Time off",
         "Tips",
         "Tips this period",
-        "To",
         "Today’s performance",
         "Total base pay for active employees",
         "Total commissions",
@@ -741,27 +694,23 @@
         "services:",
         "👑 Administrator",
         "🔒 Unauthorized",
-        "🔔 Sound: On",
         "🔕 Sound: Off"
       ],
       "unchanged": []
     },
     "ko": {
-      "total": 805,
-      "present": 805,
+      "total": 817,
+      "present": 817,
       "missing": [],
       "extra": [
         "Employees",
         "Settings",
-        "Active",
         "Active sessions",
         "Add a therapist below to get started",
         "Add charge/item",
         "Add services below to get started",
-        "All therapists",
         "Allocated tips",
         "Apply interface language",
-        "Archived",
         "Authorized workspace",
         "Awaiting checkout",
         "Bed for full session",
@@ -810,7 +759,6 @@
         "Expenses",
         "Extend",
         "Extra",
-        "Female",
         "Footer",
         "From",
         "Gender not set",
@@ -828,9 +776,7 @@
         "Items",
         "Last 7 days",
         "Logo settings",
-        "Male",
         "Massage bed: ",
-        "Member",
         "Member information",
         "Member information: ",
         "Membership fees / top-ups",
@@ -839,7 +785,6 @@
         "My earnings",
         "My paid services",
         "My services",
-        "Net pay",
         "Next appointment",
         "Next: ",
         "No appointments",
@@ -859,7 +804,6 @@
         "Paid: ",
         "Paper width (mm)",
         "Pay statement",
-        "Payment method",
         "Payments",
         "Payments: ",
         "Payroll",
@@ -889,17 +833,14 @@
         "Sofa: ",
         "Split payments may create multiple records.",
         "Square off: checkout records directly",
-        "Start",
         "Store ",
         "Thank you for visiting!",
-        "Therapist name",
         "Therapist: ",
         "This device language",
         "This month",
         "Time off",
         "Tips",
         "Tips this period",
-        "To",
         "Today’s performance",
         "Total base pay for active employees",
         "Total commissions",
@@ -924,27 +865,23 @@
         "services:",
         "👑 Administrator",
         "🔒 Unauthorized",
-        "🔔 Sound: On",
         "🔕 Sound: Off"
       ],
       "unchanged": []
     },
     "th": {
-      "total": 805,
-      "present": 805,
+      "total": 817,
+      "present": 817,
       "missing": [],
       "extra": [
         "Employees",
         "Settings",
-        "Active",
         "Active sessions",
         "Add a therapist below to get started",
         "Add charge/item",
         "Add services below to get started",
-        "All therapists",
         "Allocated tips",
         "Apply interface language",
-        "Archived",
         "Authorized workspace",
         "Awaiting checkout",
         "Bed for full session",
@@ -993,7 +930,6 @@
         "Expenses",
         "Extend",
         "Extra",
-        "Female",
         "Footer",
         "From",
         "Gender not set",
@@ -1011,9 +947,7 @@
         "Items",
         "Last 7 days",
         "Logo settings",
-        "Male",
         "Massage bed: ",
-        "Member",
         "Member information",
         "Member information: ",
         "Membership fees / top-ups",
@@ -1022,7 +956,6 @@
         "My earnings",
         "My paid services",
         "My services",
-        "Net pay",
         "Next appointment",
         "Next: ",
         "No appointments",
@@ -1042,7 +975,6 @@
         "Paid: ",
         "Paper width (mm)",
         "Pay statement",
-        "Payment method",
         "Payments",
         "Payments: ",
         "Payroll",
@@ -1072,17 +1004,14 @@
         "Sofa: ",
         "Split payments may create multiple records.",
         "Square off: checkout records directly",
-        "Start",
         "Store ",
         "Thank you for visiting!",
-        "Therapist name",
         "Therapist: ",
         "This device language",
         "This month",
         "Time off",
         "Tips",
         "Tips this period",
-        "To",
         "Today’s performance",
         "Total base pay for active employees",
         "Total commissions",
@@ -1107,7 +1036,6 @@
         "services:",
         "👑 Administrator",
         "🔒 Unauthorized",
-        "🔔 Sound: On",
         "🔕 Sound: Off"
       ],
       "unchanged": []
@@ -1153,12 +1081,6 @@
     },
     {
       "file": "index.html",
-      "line": 446,
-      "kind": "markup",
-      "text": "🔔 铃声:开"
-    },
-    {
-      "file": "index.html",
       "line": 447,
       "kind": "markup",
       "text": "🔊 试听"
@@ -1195,12 +1117,6 @@
     },
     {
       "file": "index.html",
-      "line": 455,
-      "kind": "markup",
-      "text": "🖨️ 工资条"
-    },
-    {
-      "file": "index.html",
       "line": 456,
       "kind": "markup",
       "text": "📊 导出CSV"
@@ -1222,12 +1138,6 @@
       "line": 460,
       "kind": "markup",
       "text": "📜 审计日志"
-    },
-    {
-      "file": "index.html",
-      "line": 461,
-      "kind": "markup",
-      "text": "🗑️ 清空"
     },
     {
       "file": "index.html",
@@ -1273,30 +1183,6 @@
     },
     {
       "file": "index.html",
-      "line": 502,
-      "kind": "markup",
-      "text": "取消全选"
-    },
-    {
-      "file": "index.html",
-      "line": 518,
-      "kind": "markup",
-      "text": "💳 银行卡小费"
-    },
-    {
-      "file": "index.html",
-      "line": 519,
-      "kind": "markup",
-      "text": "📱 Venmo小费"
-    },
-    {
-      "file": "index.html",
-      "line": 520,
-      "kind": "markup",
-      "text": "💵 现金小费"
-    },
-    {
-      "file": "index.html",
       "line": 523,
       "kind": "markup",
       "text": "+ 添加小费"
@@ -1318,24 +1204,6 @@
       "line": 535,
       "kind": "markup",
       "text": "💸 录入支出项"
-    },
-    {
-      "file": "index.html",
-      "line": 539,
-      "kind": "markup",
-      "text": "🛎️ 服务费"
-    },
-    {
-      "file": "index.html",
-      "line": 540,
-      "kind": "markup",
-      "text": "🎁 销售礼卡"
-    },
-    {
-      "file": "index.html",
-      "line": 541,
-      "kind": "markup",
-      "text": "🎟️ 销售优惠券"
     },
     {
       "file": "index.html",
@@ -1369,12 +1237,6 @@
     },
     {
       "file": "index.html",
-      "line": 578,
-      "kind": "markup",
-      "text": "技师姓名"
-    },
-    {
-      "file": "index.html",
       "line": 579,
       "kind": "markup",
       "text": "职级"
@@ -1399,45 +1261,15 @@
     },
     {
       "file": "index.html",
-      "line": 584,
-      "kind": "markup",
-      "text": "底薪"
-    },
-    {
-      "file": "index.html",
       "line": 589,
       "kind": "markup",
       "text": "税费扣除"
     },
     {
       "file": "index.html",
-      "line": 590,
-      "kind": "markup",
-      "text": "实发总计"
-    },
-    {
-      "file": "index.html",
-      "line": 601,
-      "kind": "markup",
-      "text": "🧾 项目提成明细"
-    },
-    {
-      "file": "index.html",
-      "line": 601,
-      "kind": "markup",
-      "text": "全部技师"
-    },
-    {
-      "file": "index.html",
       "line": 608,
       "kind": "markup",
       "text": "当前技师"
-    },
-    {
-      "file": "index.html",
-      "line": 611,
-      "kind": "markup",
-      "text": "收款方式"
     },
     {
       "file": "index.html",
@@ -1485,31 +1317,7 @@
       "file": "index.html",
       "line": 662,
       "kind": "markup",
-      "text": "👥 员工管理"
-    },
-    {
-      "file": "index.html",
-      "line": 662,
-      "kind": "markup",
       "text": "＋ 添加员工"
-    },
-    {
-      "file": "index.html",
-      "line": 665,
-      "kind": "markup",
-      "text": "在职 / Active"
-    },
-    {
-      "file": "index.html",
-      "line": 665,
-      "kind": "markup",
-      "text": "离职 / Archived"
-    },
-    {
-      "file": "index.html",
-      "line": 665,
-      "kind": "markup",
-      "text": "全部 / All"
     },
     {
       "file": "index.html",
@@ -1522,12 +1330,6 @@
       "line": 667,
       "kind": "markup",
       "text": "员工账号管理"
-    },
-    {
-      "file": "index.html",
-      "line": 667,
-      "kind": "markup",
-      "text": "门店代码："
     },
     {
       "file": "index.html",
@@ -1557,31 +1359,7 @@
       "file": "index.html",
       "line": 671,
       "kind": "markup",
-      "text": "请选择 / Select"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
-      "text": "女 / Female"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
-      "text": "男 / Male"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
       "text": "职位"
-    },
-    {
-      "file": "index.html",
-      "line": 671,
-      "kind": "markup",
-      "text": "手机"
     },
     {
       "file": "index.html",
@@ -1600,12 +1378,6 @@
       "line": 672,
       "kind": "markup",
       "text": "薪资设置"
-    },
-    {
-      "file": "index.html",
-      "line": 672,
-      "kind": "markup",
-      "text": "底薪"
     },
     {
       "file": "index.html",
@@ -1713,18 +1485,6 @@
       "file": "index.html",
       "line": 717,
       "kind": "markup",
-      "text": "名称"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
-      "text": "分类"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
       "text": "售价"
     },
     {
@@ -1738,12 +1498,6 @@
       "line": 717,
       "kind": "markup",
       "text": "图片网址"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
-      "text": "描述"
     },
     {
       "file": "index.html",
@@ -1777,21 +1531,9 @@
     },
     {
       "file": "index.html",
-      "line": 739,
-      "kind": "markup",
-      "text": "百分比 (%)"
-    },
-    {
-      "file": "index.html",
       "line": 741,
       "kind": "markup",
       "text": "双人优惠:"
-    },
-    {
-      "file": "index.html",
-      "line": 741,
-      "kind": "markup",
-      "text": "百分比 (%)"
     },
     {
       "file": "index.html",
@@ -1819,12 +1561,6 @@
     },
     {
       "file": "index.html",
-      "line": 754,
-      "kind": "markup",
-      "text": "普通充值储值卡"
-    },
-    {
-      "file": "index.html",
       "line": 756,
       "kind": "markup",
       "text": "百分比优惠 (%)"
@@ -1840,12 +1576,6 @@
       "line": 774,
       "kind": "markup",
       "text": "卡号/手机"
-    },
-    {
-      "file": "index.html",
-      "line": 776,
-      "kind": "markup",
-      "text": "到期日期"
     },
     {
       "file": "index.html",
@@ -1921,12 +1651,6 @@
     },
     {
       "file": "index.html",
-      "line": 810,
-      "kind": "markup",
-      "text": "💾 保存设置"
-    },
-    {
-      "file": "index.html",
       "line": 817,
       "kind": "markup",
       "text": "📊 项目统计明细（各项目成交数量与营收）"
@@ -1987,12 +1711,6 @@
     },
     {
       "file": "index.html",
-      "line": 880,
-      "kind": "markup",
-      "text": "至"
-    },
-    {
-      "file": "index.html",
       "line": 883,
       "kind": "markup",
       "text": "+ 添加休息排班"
@@ -2019,25 +1737,7 @@
       "file": "index.html",
       "line": 893,
       "kind": "markup",
-      "text": "开始"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
       "text": "结束"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "今日"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "全部技师 / All staff"
     },
     {
       "file": "index.html",
@@ -2067,25 +1767,7 @@
       "file": "index.html",
       "line": 893,
       "kind": "markup",
-      "text": "结账"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
       "text": "分钟"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "付款方式"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "会员"
     },
     {
       "file": "index.html",
@@ -2098,12 +1780,6 @@
       "line": 901,
       "kind": "markup",
       "text": "＋购买年会员"
-    },
-    {
-      "file": "index.html",
-      "line": 903,
-      "kind": "markup",
-      "text": "👑 关联会员（可选）"
     },
     {
       "file": "index.html",
@@ -2128,12 +1804,6 @@
       "line": 912,
       "kind": "markup",
       "text": "Square 设置"
-    },
-    {
-      "file": "index.html",
-      "line": 912,
-      "kind": "markup",
-      "text": "核对未完成 Square 支付"
     },
     {
       "file": "index.html",
@@ -2179,12 +1849,6 @@
     },
     {
       "file": "index.html",
-      "line": 936,
-      "kind": "markup",
-      "text": "🖨️ 立即打印收据"
-    },
-    {
-      "file": "index.html",
       "line": 945,
       "kind": "markup",
       "text": "📜 敏感操作审计日志 (Audit Log)"
@@ -2194,24 +1858,6 @@
       "line": 950,
       "kind": "markup",
       "text": "操作时间"
-    },
-    {
-      "file": "index.html",
-      "line": 950,
-      "kind": "markup",
-      "text": "操作角色"
-    },
-    {
-      "file": "index.html",
-      "line": 950,
-      "kind": "markup",
-      "text": "操作类型"
-    },
-    {
-      "file": "index.html",
-      "line": 950,
-      "kind": "markup",
-      "text": "详细内容"
     },
     {
       "file": "index.html",
@@ -2560,12 +2206,6 @@
       "line": 3094,
       "kind": "markup",
       "text": "店名"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3094,
-      "kind": "markup",
-      "text": "开始"
     },
     {
       "file": "assets/app.mjs",
@@ -3088,12 +2728,6 @@
     {
       "file": "assets/app.mjs",
       "line": 1501,
-      "zh": "🔔 铃声:开",
-      "en": "🔔 Sound: On"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1501,
       "zh": "🔕 铃声:关",
       "en": "🔕 Sound: Off"
     },
@@ -3132,12 +2766,6 @@
       "line": 1588,
       "zh": "本周期小费明细",
       "en": "Tips this period"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2280,
-      "zh": "会员",
-      "en": "Member"
     },
     {
       "file": "assets/app.mjs",
@@ -3358,32 +2986,8 @@
     {
       "file": "assets/app.mjs",
       "line": 3217,
-      "zh": "在职",
-      "en": "Active"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3217,
       "zh": "今日服务排班",
       "en": "Scheduled today"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3217,
-      "zh": "离职",
-      "en": "Archived"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3217,
-      "zh": "男 / M",
-      "en": "Male"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3217,
-      "zh": "女 / F",
-      "en": "Female"
     },
     {
       "file": "assets/app.mjs",
@@ -3396,12 +3000,6 @@
       "line": 3217,
       "zh": "非服务人员",
       "en": "Non-service staff"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3217,
-      "zh": "离职",
-      "en": "Archived"
     },
     {
       "file": "assets/app.mjs",
@@ -3496,12 +3094,6 @@
     {
       "file": "assets/app.mjs",
       "line": 3506,
-      "zh": "开钟",
-      "en": "Start"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3506,
       "zh": "分",
       "en": " min"
     },
@@ -3540,12 +3132,6 @@
       "line": 3568,
       "zh": "暂无技师数据",
       "en": "No therapist data"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3574,
-      "zh": "全部技师",
-      "en": "All therapists"
     },
     {
       "file": "assets/app.mjs",
@@ -3718,12 +3304,6 @@
     {
       "file": "assets/app.mjs",
       "line": 3896,
-      "zh": "按摩师姓名",
-      "en": "Therapist name"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3896,
       "zh": "门店 Logo",
       "en": "Business logo"
     },
@@ -3732,12 +3312,6 @@
       "line": 3896,
       "zh": "Logo 设置",
       "en": "Logo settings"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3911,
-      "zh": "支付方式",
-      "en": "Payment method"
     },
     {
       "file": "assets/app.mjs",
@@ -3861,18 +3435,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 4117,
-      "zh": "男技师",
-      "en": "Male"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4117,
-      "zh": "女技师",
-      "en": "Female"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 4119,
       "zh": "顾客",
       "en": "Guest"
@@ -3897,12 +3459,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 4247,
-      "zh": "结束日期",
-      "en": "To"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 4248,
       "zh": "基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。",
       "en": "Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate."
@@ -3912,12 +3468,6 @@
       "line": 4248,
       "zh": "集体平分",
       "en": "Pool selected tips"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4248,
-      "zh": "应发 / Net",
-      "en": "Net pay"
     },
     {
       "file": "assets/app.mjs",
@@ -3954,12 +3504,6 @@
       "line": 4260,
       "zh": "分配小费",
       "en": "Allocated tips"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4260,
-      "zh": "实发工资",
-      "en": "Net pay"
     },
     {
       "file": "assets/app.mjs",

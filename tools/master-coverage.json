@@ -1,9 +1,9 @@
 {
-  "entries": 1005,
+  "entries": 1035,
   "englishKeys": 978,
   "pendingPairs": 0,
-  "candidateGroups": 273,
-  "candidateLocations": 287,
+  "candidateGroups": 228,
+  "candidateLocations": 239,
   "coverage": {
     "zh-TW": {
       "total": 978,
