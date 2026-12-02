@@ -4,10 +4,11 @@
       "runtime-covered": 179
     },
     "candidates": {
-      "needs-ui-review": 20,
-      "possible-code-fragment": 20
+      "needs-ui-review": 18,
+      "possible-code-fragment": 2
     },
-    "errors": 0
+    "errors": 0,
+    "verifiedFragments": 20
   },
   "pairs": [
     {
@@ -1274,20 +1275,6 @@
     },
     {
       "file": "index.html",
-      "line": 423,
-      "kind": "markup",
-      "text": "简体中文",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 433,
-      "kind": "markup",
-      "text": "🌐 中",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 893,
       "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
@@ -1309,97 +1296,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1340,
-      "kind": "markup",
-      "text": "'+escapeHTML(uiText(\"服务收据\",\"Service receipt\"))+'",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1340,
-      "kind": "markup",
-      "text": "'+escapeHTML(uiText(\"付款方式：现金\",\"Payment: Cash\"))+'",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1782,
-      "kind": "markup",
-      "text": "'+escapeHTML(uiText(\"新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。\",\"The new service duration must exceed elapsed service time. Select a longer service or end the session early.\"))+'",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2976,
-      "kind": "markup",
-      "text": "' + item.count + ' ' + (activeLocale==='zh'||activeLocale==='zh-TW'?'个':'') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2977,
-      "kind": "markup",
-      "text": "' + uiText('当前周期共完成','Completed in this period') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2977,
-      "kind": "markup",
-      "text": "' + uiText('个项目：','services:') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2978,
-      "kind": "markup",
-      "text": "' + uiText('排名','Rank') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2978,
-      "kind": "markup",
-      "text": "' + uiText('项目名称','Service name') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2978,
-      "kind": "markup",
-      "text": "' + uiText('完成数量','Completed count') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2978,
-      "kind": "markup",
-      "text": "' + uiText('占比','Share') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2978,
-      "kind": "markup",
-      "text": "' + uiText('累计金额','Total amount') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2979,
-      "kind": "markup",
-      "text": "' + uiText('当前时间段暂无项目消费记录','No service purchases in this period') + '",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3144,
-      "kind": "markup",
-      "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3729,
       "kind": "dialog",
       "text": "确认取消选中的",
@@ -1411,13 +1307,6 @@
       "kind": "dialog",
       "text": "清空或核对未完成，请检查云端状态，勿重复操作 / Reset or verification incomplete:",
       "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3787,
-      "kind": "markup",
-      "text": "`:x.status==='待结账'?`",
-      "status": "possible-code-fragment"
     },
     {
       "file": "assets/app.mjs",
@@ -1442,13 +1331,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3873,
-      "kind": "markup",
-      "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3916,
       "kind": "markup",
       "text": "face))return alert(uiText(\"请核实历史余额\",\"Verify the historical balance.\"));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face",
@@ -1467,13 +1349,6 @@
       "kind": "dialog",
       "text": "输入首阶段设备编号（留空自动）\\n",
       "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3978,
-      "kind": "markup",
-      "text": "'+escapeHTML(uiText(\"预约 / 服务时间\",\"Appointment / service time\"))+'",
-      "status": "possible-code-fragment"
     },
     {
       "file": "assets/app.mjs",
@@ -1498,24 +1373,10 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 4186,
-      "kind": "markup",
-      "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t",
-      "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 4248,
       "kind": "markup",
       "text": "to)return alert(uiText(\"日期无效\",\"Invalid date.\"));const e=escapeHTML;el('v4PayRows').innerHTML=`",
       "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4260,
-      "kind": "markup",
-      "text": "'+uiText(\"工资发放单\",\"Pay statement\")+'",
-      "status": "possible-code-fragment"
     },
     {
       "file": "assets/app.mjs",
@@ -1544,6 +1405,128 @@
       "kind": "markup",
       "text": "a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText(\"客户关怀\",\"Customer care\"),`",
       "status": "needs-ui-review"
+    }
+  ],
+  "verified": [
+    {
+      "file": "index.html",
+      "line": 423,
+      "kind": "markup",
+      "text": "简体中文"
+    },
+    {
+      "file": "index.html",
+      "line": 433,
+      "kind": "markup",
+      "text": "🌐 中"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1340,
+      "kind": "markup",
+      "text": "'+escapeHTML(uiText(\"服务收据\",\"Service receipt\"))+'"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1340,
+      "kind": "markup",
+      "text": "'+escapeHTML(uiText(\"付款方式：现金\",\"Payment: Cash\"))+'"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1782,
+      "kind": "markup",
+      "text": "'+escapeHTML(uiText(\"新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。\",\"The new service duration must exceed elapsed service time. Select a longer service or end the session early.\"))+'"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2976,
+      "kind": "markup",
+      "text": "' + item.count + ' ' + (activeLocale==='zh'||activeLocale==='zh-TW'?'个':'') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2977,
+      "kind": "markup",
+      "text": "' + uiText('当前周期共完成','Completed in this period') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2977,
+      "kind": "markup",
+      "text": "' + uiText('个项目：','services:') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('排名','Rank') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('项目名称','Service name') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('完成数量','Completed count') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('占比','Share') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('累计金额','Total amount') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2979,
+      "kind": "markup",
+      "text": "' + uiText('当前时间段暂无项目消费记录','No service purchases in this period') + '"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3144,
+      "kind": "markup",
+      "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3787,
+      "kind": "markup",
+      "text": "`:x.status==='待结账'?`"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3873,
+      "kind": "markup",
+      "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3978,
+      "kind": "markup",
+      "text": "'+escapeHTML(uiText(\"预约 / 服务时间\",\"Appointment / service time\"))+'"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4186,
+      "kind": "markup",
+      "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "kind": "markup",
+      "text": "'+uiText(\"工资发放单\",\"Pay statement\")+'"
     }
   ],
   "strictPassed": false
