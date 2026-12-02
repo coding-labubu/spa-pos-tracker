@@ -1288,6 +1288,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const key = dashboardLayoutKey();
       if (!key) return;
       applyDashboardLayout(choice.value);
+      renderTimers();
       try {
         localStorage.setItem(key, choice.value);
         el('dashboardLayoutStatus').textContent = uiText('版式已更新','Layout updated');
@@ -1486,7 +1487,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('appContainer').dataset.layout = wide ? 'wide' : 'vertical';
     el('dashboardTools').classList.remove('tools-open');
     el('wideToolsButton').setAttribute('aria-expanded', 'false');
-    if (wide) renderWideOverview();
+    if (wide) {
+      setWidePage('overview');
+      renderWideOverview();
+    }
   }
 
   function toggleDashboardTools() {
@@ -1494,23 +1498,39 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('wideToolsButton').setAttribute('aria-expanded', String(open));
   }
 
-  function dashboardNavigate(panel, appointmentId = null, newAppointment = false) {
-    if (state.role !== 'boss') return;
-    if (panel === 'appointmentView') {
-      openAppointmentModal('day');
-      goWorkflowPanel('dispatchPanel');
-      if (appointmentId || newAppointment) apEdit(appointmentId);
-      return;
+  function setWidePage(page) {
+    const dashboard = el('appContainer');
+    if (dashboard.dataset.layout !== 'wide') return;
+    dashboard.dataset.page = page;
+    for (const panel of dashboard.querySelectorAll('[data-wide-page]')) {
+      panel.toggleAttribute('data-wide-inactive', !panel.dataset.widePage.split(' ').includes(page));
     }
-    if (panel === 'dispatchPanel') showDispatchBoard();
-    goWorkflowPanel(panel);
+    for (const button of dashboard.querySelectorAll('[data-nav-page]')) {
+      if (button.dataset.navPage === page) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    renderWidePageTitle();
+  }
+
+  function renderWidePageTitle() {
+    const selected = el('appContainer').querySelector('[data-nav-page][aria-current="page"] span');
+    if (selected) el('widePageTitle').textContent = uiText(selected.dataset.uiZh, selected.dataset.uiEn);
+  }
+
+  function dashboardNavigate(page) {
+    if (state.role !== 'boss') return;
+    if (page === 'appointments') openAppointmentModal();
+    else {
+      if (page === 'dispatch') showDispatchBoard();
+      setWidePage(page);
+    }
+    el('appContainer').scrollIntoView({block: 'start', behavior: 'instant'});
   }
   Object.assign(window, {dashboardNavigate, toggleDashboardTools});
 
   function renderWideOverview() {
     if (el('appContainer').dataset.layout !== 'wide' || state.role !== 'boss') return;
     const today = todayStr();
-    const todayBookings = state.appointments.filter(a => a.date === today && apActive(a));
     const revenue = computeRevenueBreakdown(
       state.orders.filter(order => order.date === today),
       state.serviceFees.filter(fee => fee.date === today)
@@ -1518,22 +1538,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('wideStoreName').textContent = state.businessProfile?.name || uiText('门店工作台','Store workspace');
     el('wideBusinessDate').dateTime = today;
     el('wideBusinessDate').textContent = today;
-    el('wideCash').textContent = displayMoney(revenue.cashOrders);
     el('wideRevenue').textContent = displayMoney(revenue.countedTotal);
-    el('wideGuests').textContent = new Intl.NumberFormat(displayRegion()).format(
-      todayBookings.reduce((count, appointment) => count + apCount(appointment), 0)
-    );
-    const e = escapeHTML;
-    const markup = todayBookings.sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')))
-      .map(a => `<button type="button" class="wide-booking${apGroupClass(a)}" data-booking-id="${e(a.id)}" onclick="dashboardNavigate('appointmentView', this.dataset.bookingId)">
-        <strong>${e(a.time)}</strong><span>${e(a.custName || uiText('未知','Unknown'))} · ${e(apCount(a))} ${e(uiText('人','guest(s)'))}</span>
-        <small>${e(a.serviceName || uiText('项目待定','Service TBD'))} · ${e(uiTerm(a.status))}</small>
-      </button>`).join('') || `<p class="wide-empty">${e(uiText('今天暂无预约','No appointments today'))}</p>`;
-    const list = el('wideTodayList');
-    if (list.dataset.markup !== markup) {
-      list.innerHTML = markup;
-      list.dataset.markup = markup;
-    }
+    renderWidePageTitle();
   }
 
   function initializeDashboard() {
@@ -1640,8 +1646,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     saveState();
     renderAll();
 
-    const detailEl = document.getElementById('detailSection');
-    if (detailEl) detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    goWorkflowPanel('detailSection');
 
     if (openPopup) openStaffDetailModal(staffId);
   }
@@ -1692,7 +1697,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
      第2项 & 第3项：计时任意加钟、任意加钱随结账一起结、合并结账
   ========================================================= */
   let pendingResourceStart = null;
-  function goWorkflowPanel(id){const panel=el(id);if(!panel)return;panel.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}
+  function goWorkflowPanel(id) {
+    const panel = el(id);
+    if (!panel) return;
+    if (el('appContainer').dataset.layout === 'wide') {
+      const page = panel.closest('[data-wide-page]')?.dataset.widePage.split(' ')[0];
+      if (page) setWidePage(page);
+      if (id === 'dispatchPanel') showDispatchBoard();
+    }
+    panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  }
   function cancelResourceStart(){pendingResourceStart=null;renderResources();goWorkflowPanel("orderEntryPanel");}
   function chooseResourceStart(id){
     const p=pendingResourceStart;if(!p)return;
@@ -3199,6 +3213,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       apView = 'day';
     }
     setHomeBoard(true);
+    setWidePage('appointments');
     renderAppointments();
   }
 
@@ -3529,16 +3544,32 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   let timerMarkupKey = null;
+  function toggleTimerDetails(button) {
+    const expanded = button.closest('.timer-box').classList.toggle('timer-details-open');
+    button.setAttribute('aria-expanded', String(expanded));
+    button.textContent = expanded ? uiText('收起操作','Hide actions') : uiText('更多操作','More actions');
+  }
+  window.toggleTimerDetails = toggleTimerDetails;
+
   function renderTimers() {
     const now = Date.now();
     let bellNeeded = false;
     for(const t of state.timers)if(!state.dispatchRecords?.[t.id])trackTimer(t);
 
     const pendingTimerIds = new Set((state.paymentPending?.cart || []).map(it => String(it.timerId)));
+    const wide = el('appContainer').dataset.layout === 'wide';
+    const resourceNames = wide ? new Map(resources().map(resource => [resource.id, resource.name])) : null;
+    let running = 0;
+    let awaiting = 0;
     const html = state.timers.map(t => {
       if(pendingTimerIds.has(String(t.id)))return `<div class="timer-box" data-timer-id="${escapeHTML(t.id)}" data-payment-pending="true"><strong>${escapeHTML(t.staffName)} · ${escapeHTML(t.serviceName)}</strong><span><span data-ui-key=62>支付处理中</span></span><button onclick="squareRecover()">${escapeHTML(uiText("查询支付","Reconcile pending payment"))}</button></div>`;
       const remMs = t.endTime - now;
       const isDone = remMs <= 0;
+      if (isDone) awaiting++;
+      else running++;
+      const room = resourceNames ? [...new Set(
+        (Array.isArray(t.resourcePlan) ? t.resourcePlan : []).map(segment => resourceNames.get(segment.resourceId)).filter(Boolean)
+      )].join(' · ') : '';
       if (isDone && !t.bellPlayed) { t.bellPlayed = true; t.status = 'done'; bellNeeded = true; }
       const remSecs = Math.max(0, Math.floor(remMs / 1000));
       const mm = String(Math.floor(remSecs / 60)).padStart(2, '0');
@@ -3561,15 +3592,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
               ${uiText('合计','Total')} $${(Number(t.price) + extraVal).toFixed(2)} · ${uiText('基础','Base')} $${Number(t.price).toFixed(2)} ${extraVal !== 0 ? `<span class="tag tag-amber">+${uiText('加钱','Extra')} $${extraVal.toFixed(2)}</span>` : ''}
             </div>
           </div>
+          <div class="wide-only"><small>${escapeHTML(room)}</small><progress class="wide-timer-progress" max="100" aria-label="${escapeHTML(uiText('服务进度','Service progress'))}"></progress></div>
           ${t.extraNote ? `<div style="font-size:0.85em;overflow-wrap:anywhere;">${uiText('加项：','Extra item: ')}${escapeHTML(t.extraNote)}</div>` : ''}
           <div class="inline-inputs">
             <input type="number" id="extMins_${t.id}" min="1" step="1" placeholder="${uiText('加钟(分)','Extend (min)')}" style="width:88px; padding:4px 7px;" />
-            <button class="btn-outline btn-sm" onclick="extendTimerCustom('${t.id}')" ${t.earlyEndedAt ? 'disabled' : ''}>⏱️ ${uiText('加钟','Extend')}</button>
-            <button class="btn-outline btn-sm" onclick="openChangeTimerService('${t.id}')" ${t.earlyEndedAt || isDone || pendingTimerIds.has(String(t.id)) ? 'disabled' : ''}>🔄 ${uiText('更改项目','Change service')}</button>
-            <button class="btn-success btn-sm" style="margin-left:auto;" onclick="openTimerCheckout('${t.id}')">${uiText('单独结账','Checkout')}</button>
+            <button class="btn-outline btn-sm" onclick="extendTimerCustom('${t.id}')" ${t.earlyEndedAt ? 'disabled' : ''}>${uiText('加钟','Extend')}</button>
+            <button class="btn-outline btn-sm" onclick="openChangeTimerService('${t.id}')" ${t.earlyEndedAt || isDone || pendingTimerIds.has(String(t.id)) ? 'disabled' : ''}>${uiText('更改项目','Change service')}</button>
+            <button class="btn-success btn-sm timer-checkout" style="margin-left:auto;" onclick="openTimerCheckout('${t.id}')">${uiText('单独结账','Checkout')}</button>
             ${t.resourceGroup ? `<button class="btn-purple btn-sm" onclick="openGroupCheckout('${escapeHTML(t.resourceGroup)}')">${uiText('同组结账','Group checkout')}</button>` : ''}
           </div>
-          <div class="inline-inputs">
+          <button type="button" class="wide-only btn-outline btn-sm timer-details-toggle" aria-expanded="false" onclick="toggleTimerDetails(this)">${escapeHTML(uiText('更多操作','More actions'))}</button>
+          <div class="inline-inputs timer-secondary">
             <input type="number" id="extraAmt_${t.id}" min="0.01" step="0.01" placeholder="${uiText('加钱($)','Extra charge ($)')}" style="width:88px; padding:4px 7px;" />
             <input type="text" id="extraNote_${t.id}" placeholder="${uiText('加项说明','Extra item note')}" style="flex:1; min-width:80px; padding:4px 7px;" />
             <button class="btn-warning btn-sm" onclick="addTimerExtraCharge('${t.id}')">+ ${uiText('加钱/加项','Add charge/item')}</button>
@@ -3581,12 +3614,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }).join('');
 
     const grid = document.getElementById('timerGrid');
-    const key = activeLocale + ':' + JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',(t.serviceChangeHistory||[]).length,(t.resourceHistory||[]).length,pendingTimerIds.has(String(t.id))]));
+    const key = (wide ? JSON.stringify([...resourceNames]) : 'vertical') + activeLocale + ':' + JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',(t.serviceChangeHistory||[]).length,(t.resourceHistory||[]).length,t.resourcePlan,pendingTimerIds.has(String(t.id))]));
     if (timerMarkupKey !== key || !grid.children.length) {
+      const expanded = new Set([...grid.querySelectorAll('.timer-details-open')].map(box => box.dataset.timerId));
       const drafts = new Map([...grid.querySelectorAll('input[id]')].map(el => [el.id, el.value]));
       const focused = grid.contains(document.activeElement) ? document.activeElement.id : '';
       grid.innerHTML = html || '<div style="color:var(--muted);"><span data-ui-zh="当前没有进行中的计时" data-ui-en="No active timers">当前没有进行中的计时</span></div>';
       timerMarkupKey = key;
+      for (const box of grid.querySelectorAll('.timer-box')) {
+        const button = box.querySelector('.timer-details-toggle');
+        if (button && expanded.has(box.dataset.timerId)) toggleTimerDetails(button);
+      }
       for (const el of grid.querySelectorAll('input[id]')) if (drafts.has(el.id)) el.value = drafts.get(el.id);
       if (focused) document.getElementById(focused)?.focus();
     }
@@ -3601,16 +3639,28 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const remaining = Math.max(0, Math.floor((t.endTime - now) / 1000));
       const done = t.endTime <= now;
       clock.textContent = `${String(Math.floor(remaining / 60)).padStart(2,'0')}:${String(remaining % 60).padStart(2,'0')}`;
+      const progress = box.querySelector('progress');
+      if (progress) {
+        const duration = Math.max(1, t.endTime - t.startTime);
+        progress.value = Math.min(100, Math.max(0, (now - t.startTime) / duration * 100));
+      }
       box.classList.toggle('done', done);
       box.classList.toggle('warning', !done && remaining <= 300);
       const badge = box.querySelector('label + .tag');
       if (badge) {
         badge.className = `tag ${done ? 'tag-green' : 'tag-blue'}`;
-        badge.textContent = t.earlyEndedAt ? `提前结束 · ${t.durationMins}分钟` : done ? '已到点' : '计时中';
+        badge.textContent = wide
+          ? (done ? uiText('待结账','Awaiting checkout') : uiText('服务中','In service'))
+          : (t.earlyEndedAt ? uiText('提前结束','Ended early') + ' · ' + t.durationMins + uiText('分钟',' min')
+            : done ? uiText('已到点','Time complete') : uiText('计时中','Running'));
       }
       const earlyEnd = box.querySelector('.early-end-btn');
       if (earlyEnd) earlyEnd.disabled = done;
     });
+    if (wide) {
+      el('wideRunning').textContent = String(running);
+      el('wideAwaiting').textContent = String(awaiting);
+    }
     document.getElementById('activeTimerCount').textContent = `${state.timers.length} 进行中`;
 
     const checkedItems = state.timers.filter(t => t.checked);

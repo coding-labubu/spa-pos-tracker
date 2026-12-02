@@ -386,47 +386,53 @@
 
 /* Wide dashboard */
 .wide-only{display:none}
-#appContainer[data-layout="wide"]{--nav-width:100px;max-width:none;margin:0;padding:18px 20px 26px calc(var(--nav-width) + 24px)}
+#appContainer[data-layout="wide"]{--nav-width:164px;--primary:#174bd6;--bg:#edf3fc;max-width:none;min-height:100vh;margin:0;padding:18px 20px 26px calc(var(--nav-width) + 24px);background:var(--bg)}
 #appContainer[data-layout="wide"] .wide-only{display:revert}
-#appContainer[data-layout="wide"] .dashboard-topbar #appTitle{display:none}
-#appContainer[data-layout="wide"] .dashboard-topbar{padding:12px 16px}
-#appContainer[data-layout="wide"] #dashboardTools:not(.tools-open){display:none}
+#appContainer[data-layout="wide"] #appTitle,#appContainer[data-layout="wide"] #dashboardTools:not(.tools-open){display:none}
 #appContainer[data-layout="wide"] #dashboardTools{flex-basis:100%}
-#appContainer[data-layout="wide"] .wide-nav{position:fixed;inset:12px auto 12px 12px;width:var(--nav-width);display:flex;flex-direction:column;gap:5px;overflow:auto;padding:16px 8px;background:#182b56;border-radius:16px;z-index:20}
-.wide-nav button{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:#eff6ff;min-height:56px;padding:8px 4px}
-.wide-nav button:hover,.wide-nav button:focus-visible{background:#314e83;color:white}
-.layout-icon{font-size:21px;line-height:1}
-.wide-overview{margin:22px 0 18px}
-.wide-overview-heading,.wide-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.wide-overview-heading{margin-bottom:12px}
-.wide-overview-heading h2,.wide-columns h3{margin:0}
-.wide-overview-heading time,.wide-stat>span{color:var(--muted)}
-.wide-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
-.wide-stat{display:grid;gap:8px;background:var(--card);border:1px solid var(--border);border-left:4px solid #5479bf;border-radius:12px;padding:16px;min-width:0;overflow-wrap:anywhere}
+#appContainer[data-layout="wide"] .wide-nav{position:fixed;inset:12px auto 12px 12px;width:var(--nav-width);display:flex;flex-direction:column;gap:5px;overflow:auto;padding:12px 8px;background:#0c193a;border-radius:16px;z-index:20}
+.wide-nav button{flex:none;display:flex;align-items:center;text-align:left;gap:9px;border:0;background:transparent;color:#e7efff;min-height:48px;padding:8px 10px}
+.wide-nav button:hover,.wide-nav button:focus-visible{background:#24396a;color:white}
+.wide-nav button[aria-current="page"]{background:#174bd6;color:white}
+.wide-icon{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wide-overview{margin:18px 0}
+.wide-page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.wide-page-heading h2,#widePageTitle{margin:0;font-size:1.45em}
+.wide-page-heading time,.wide-stat>span{color:var(--muted)}
+.wide-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.wide-stat{display:grid;gap:6px;background:var(--card);border:1px solid var(--border);border-left:4px solid #3070ee;border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.wide-stat:last-child{border-left-color:#c98111}
 .wide-stat strong{font-size:clamp(18px,3vw,28px)}
-.wide-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
-.wide-columns .card{margin:0}
-.wide-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(91px,1fr));gap:8px;margin-top:14px}
-.wide-actions button{display:grid;justify-items:center;align-content:center;gap:8px;padding:10px 6px;min-height:70px;background:var(--bg);color:var(--text);border:1px solid var(--border)}
-.wide-actions button:hover,.wide-actions button:focus-visible{border-color:var(--primary);color:var(--primary)}
-.wide-actions .layout-icon{color:var(--primary)}
-#wideTodayList{display:grid;gap:6px;margin-top:10px;max-height:300px;overflow:auto}
-.wide-booking{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--border);overflow-wrap:anywhere}
-.wide-booking small{grid-column:2}
-.wide-booking.ap-group-booking{background:#312e81;color:#fff}
-.wide-booking:not(.ap-group-booking):hover{border-color:var(--primary)}
-.wide-empty{color:var(--muted);margin:12px 0}
-@media(max-width:900px){
-  .wide-columns{grid-template-columns:1fr}
+#appContainer[data-layout="wide"] [data-wide-page][data-wide-inactive],
+#appContainer[data-layout="wide"] .home-board-switch,
+#appContainer[data-layout="wide"] .dispatch-appointment-shortcut,
+#appContainer[data-layout="wide"][data-page="appointments"] #dispatchControls{display:none}
+#appContainer[data-layout="wide"] #managementPanels{grid-template-columns:minmax(0,1fr)}
+.wide-step{margin:0 0 10px;color:#1d3c79;font-size:1.15em}
+#appContainer[data-layout="wide"] #timerGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#appContainer[data-layout="wide"] .timer-box{min-width:0;background:#fff;border:1px solid #dbe5f5;border-left:4px solid #2861dc;box-shadow:0 4px 14px #183a7812}
+#appContainer[data-layout="wide"] .timer-box.checked{outline:2px solid #2861dc;outline-offset:1px}
+#appContainer[data-layout="wide"] .timer-box.done{background:#fffbef;border-left-color:#bd7600}
+#appContainer[data-layout="wide"] .timer-box.warning{border-left-color:#bd7600}
+#appContainer[data-layout="wide"] .timer-box .timer-clock{font-size:clamp(22px,4vw,36px);color:#1745b7;font-variant-numeric:tabular-nums}
+#appContainer[data-layout="wide"] .timer-box.done .timer-clock{color:#875000}
+#appContainer[data-layout="wide"] .timer-box .timer-checkout{background:#174bd6;color:white}
+#appContainer[data-layout="wide"] .timer-box.done .timer-checkout{background:#8b5100;color:white}
+#appContainer[data-layout="wide"] .timer-box .btn-sm{min-height:40px}
+#appContainer[data-layout="wide"] .timer-box:not(.timer-details-open) .timer-secondary{display:none}
+.wide-timer-progress{width:100%;height:8px;accent-color:#2861dc}
+.timer-box.done .wide-timer-progress{accent-color:#bd7600}
+@media(max-width:930px){
+  #appContainer[data-layout="wide"]{--nav-width:126px}
+  .wide-nav button{padding-inline:6px;gap:6px}
 }
-@media(max-width:650px){
+@media(max-width:680px){
   #appContainer[data-layout="wide"]{padding:10px}
   #appContainer[data-layout="wide"] .wide-nav{position:sticky;top:0;width:auto;flex-direction:row;margin-bottom:10px;padding:5px;border-radius:10px}
-  .wide-nav button{min-height:44px;min-width:66px}
-  .wide-nav .layout-icon{display:none}
-  .wide-metrics{gap:6px}
+  .wide-nav button{min-height:44px}
+  #appContainer[data-layout="wide"] #timerGrid{grid-template-columns:minmax(0,1fr)}
   .wide-stat{padding:8px}
-  #appContainer[data-layout="wide"] :is(#wideOverview,#dispatchPanel,#timerPanel,#employeePanel,#reportsPanel,#orderEntryPanel,#serviceSettingsPanel){scroll-margin-top:66px}
+  #appContainer[data-layout="wide"] :is([data-wide-page],#detailSection){scroll-margin-top:64px}
 }
 @media print{
   #appContainer[data-layout="wide"] .wide-only{display:none}
@@ -482,13 +488,13 @@
 <div class="startup-loading-card"><div class="startup-spinner"></div><strong id="startupLoadingTitle"><span data-ui-en="Loading store data securely…" data-ui-zh="正在安全加载门店数据…">正在安全加载门店数据…</span></strong><span id="startupLoadingDetail">Connecting securely to your store</span></div>
 </div>
 <nav class="wide-only wide-nav boss-only" aria-label="门店导航 / Store navigation">
-<button type="button" onclick="dashboardNavigate('wideOverview')"><span aria-hidden="true" class="layout-icon">⌂</span><span data-ui-zh="总览" data-ui-en="Overview">总览</span></button>
-<button type="button" onclick="dashboardNavigate('dispatchPanel')"><span aria-hidden="true" class="layout-icon">⇄</span><span data-ui-zh="排工" data-ui-en="Dispatch">排工</span></button>
-<button type="button" onclick="dashboardNavigate('appointmentView')"><span aria-hidden="true" class="layout-icon">▦</span><span data-ui-zh="预约" data-ui-en="Appointments">预约</span></button>
-<button type="button" onclick="dashboardNavigate('timerPanel')"><span aria-hidden="true" class="layout-icon">＄</span><span data-ui-zh="收银" data-ui-en="Checkout">收银</span></button>
-<button type="button" onclick="dashboardNavigate('employeePanel')"><span aria-hidden="true" class="layout-icon">♙</span><span data-ui-zh="员工" data-ui-en="Team">员工</span></button>
-<button type="button" onclick="dashboardNavigate('reportsPanel')"><span aria-hidden="true" class="layout-icon">▥</span><span data-ui-zh="报表" data-ui-en="Reports">报表</span></button>
-<button type="button" onclick="openBusinessSettings()"><span aria-hidden="true" class="layout-icon">⚙</span><span data-ui-zh="设置" data-ui-en="Settings">设置</span></button>
+<button type="button" data-nav-page="overview" onclick="dashboardNavigate('overview')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg><span data-ui-zh="总览" data-ui-en="Overview">总览</span></button>
+<button type="button" data-nav-page="appointments" onclick="dashboardNavigate('appointments')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16m-11 5h6"/></svg><span data-ui-zh="预约" data-ui-en="Appointments">预约</span></button>
+<button type="button" data-nav-page="dispatch" onclick="dashboardNavigate('dispatch')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span data-ui-zh="实时排工" data-ui-en="Dispatch">实时排工</span></button>
+<button type="button" data-nav-page="reports" onclick="dashboardNavigate('reports')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V5m5 10V8"/></svg><span data-ui-zh="经营报表" data-ui-en="Reports">经营报表</span></button>
+<button type="button" data-nav-page="employees" onclick="dashboardNavigate('employees')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8v-2a7 7 0 0 1 14 0v2"/></svg><span data-ui-zh="员工与账号" data-ui-en="Staff accounts">员工与账号</span></button>
+<button type="button" data-nav-page="services" onclick="dashboardNavigate('services')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg><span data-ui-zh="项目与提成" data-ui-en="Services &amp; commission">项目与提成</span></button>
+<button type="button" onclick="openBusinessSettings()"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0-5v2m0 14v2M3 12h2m14 0h2M6 6l1.5 1.5m9 9L18 18M6 18l1.5-1.5m9-9L18 6"/></svg><span data-ui-zh="商家设置" data-ui-en="Business settings">商家设置</span></button>
 </nav>
 <div class="topbar dashboard-topbar">
 <h1>
@@ -526,15 +532,13 @@
 <button class="btn-danger btn-sm boss-only" onclick="openResetModal()"><span data-ui-en="🗑️ Reset" data-ui-zh="🗑️ 清空">🗑️ 清空</span></button>
 </div>
 </div>
-<section class="wide-only wide-overview boss-only" id="wideOverview">
-<div class="wide-overview-heading"><h2><span data-ui-zh="门店总览" data-ui-en="Store overview">门店总览</span></h2><time id="wideBusinessDate"></time></div>
-<div class="wide-metrics"><div class="wide-stat"><span data-ui-zh="现金项目收入" data-ui-en="Cash service sales">现金项目收入</span><strong id="wideCash"></strong></div><div class="wide-stat"><span data-ui-zh="门店营收" data-ui-en="Store revenue">门店营收</span><strong id="wideRevenue"></strong></div><div class="wide-stat"><span data-ui-zh="预约人数" data-ui-en="Booked guests">预约人数</span><strong id="wideGuests"></strong></div></div>
-<div class="wide-columns"><section class="card wide-shortcuts"><h3><span data-ui-zh="快捷入口" data-ui-en="Quick actions">快捷入口</span></h3><div class="wide-actions"><button type="button" onclick="dashboardNavigate('orderEntryPanel')"><span aria-hidden="true" class="layout-icon">＋</span><span data-ui-zh="录入订单" data-ui-en="Order entry">录入订单</span></button><button type="button" onclick="dashboardNavigate('appointmentView', null, true)"><span aria-hidden="true" class="layout-icon">▦</span><span data-ui-zh="新增预约" data-ui-en="New appointment">新增预约</span></button><button type="button" onclick="openMemberModal()"><span aria-hidden="true" class="layout-icon">◇</span><span data-ui-zh="会员" data-ui-en="Members">会员</span></button><button type="button" onclick="dashboardNavigate('serviceSettingsPanel')"><span aria-hidden="true" class="layout-icon">≡</span><span data-ui-zh="项目管理" data-ui-en="Services">项目管理</span></button><button type="button" onclick="productOpen()"><span aria-hidden="true" class="layout-icon">□</span><span data-ui-zh="商品橱窗" data-ui-en="Products">商品橱窗</span></button><button type="button" onclick="careOpen()"><span aria-hidden="true" class="layout-icon">♡</span><span data-ui-zh="客户关怀" data-ui-en="Customer care">客户关怀</span></button></div></section>
-<section class="card wide-today"><div class="wide-card-heading"><h3><span data-ui-zh="今日预约" data-ui-en="Today’s appointments">今日预约</span></h3><button type="button" class="btn-outline btn-sm" onclick="dashboardNavigate('appointmentView')"><span data-ui-zh="打开日历" data-ui-en="Open calendar">打开日历</span></button></div><div id="wideTodayList"></div></section></div>
-</section>
+<header class="wide-only wide-overview boss-only">
+<div class="wide-page-heading"><h2 id="widePageTitle"></h2><time id="wideBusinessDate"></time></div>
+<div class="wide-metrics" id="wideOverview" data-wide-page="overview"><div class="wide-stat"><span data-ui-zh="今日营收" data-ui-en="Today’s revenue">今日营收</span><strong id="wideRevenue"></strong></div><div class="wide-stat"><span data-ui-zh="服务中" data-ui-en="In service">服务中</span><strong id="wideRunning"></strong></div><div class="wide-stat"><span data-ui-zh="待结账" data-ui-en="Awaiting checkout">待结账</span><strong id="wideAwaiting"></strong></div></div>
+</header>
 <!-- 记账日期与当前技师快捷切换 -->
-<div class="card" id="dispatchPanel">
-<div class="inline-inputs" style="justify-content:space-between;">
+<div class="card" id="dispatchPanel" data-wide-page="dispatch appointments">
+<div class="inline-inputs" id="dispatchControls" style="justify-content:space-between;">
 <div class="inline-inputs">
 <strong data-i18n="entryDate"><span data-ui-zh="📅 记账日期：" data-ui-en="📅 Business date:">📅 记账日期：</span></strong>
 <input id="entryDate" onchange="renderAll()" type="date"/>
@@ -542,7 +546,7 @@
 <div class="staff-pills" id="quickStaffBar"></div><button onclick="openDispatch()"><span data-ui-en="Set today's dispatch order" data-ui-zh="设置今日排工">设置今日排工</span></button><div id="dispatchNext" style="color:#166534;font-weight:700"></div>
 <button class="btn-outline btn-sm" onclick="v4Payroll()"><span data-ui-en="Payroll" data-ui-zh="工资发放">工资发放</span></button><button class="btn-outline btn-sm" id="viewCurStaffBtn" onclick="openStaffDetailModal(state.selectedStaffId)"><span data-ui-en="📋 View therapist details" data-ui-zh="📋 查看该技师详情">📋 查看该技师详情</span></button>
 </div>
-<div class="inline-inputs">
+<div class="inline-inputs dispatch-appointment-shortcut">
 <button class="btn-outline btn-sm" onclick="openAppointmentModal('day')"><span data-ui-en="📅 Today's appointments (" data-ui-zh="📅 今日预约 (">📅 今日预约 (</span><span id="todayApptBadge">0</span>)</button>
 </div>
 </div>
@@ -550,11 +554,11 @@
 <button type="button" class="btn-primary" id="dispatchViewButton" aria-controls="dispatchView" aria-pressed="true" onclick="showDispatchBoard()"><span data-ui-en="Live dispatch board" data-ui-zh="实时排工看板">实时排工看板</span></button>
 <button type="button" class="btn-outline boss-only" id="appointmentViewButton" aria-controls="appointmentView" aria-pressed="false" onclick="openAppointmentModal()"><span data-ui-en="Appointments" data-ui-zh="预约中心">预约中心</span></button>
 </div>
-<div id="dispatchView"><div class="inline-inputs"><button class="btn-purple" id="groupStartBtn" onclick="v4Group()"><span data-ui-en="Group start" data-ui-zh="合并开单">合并开单</span></button><button onclick="resetDispatch()"><span data-ui-en="Reset today's dispatch" data-ui-zh="重置今日排工">重置今日排工</span></button><button onclick="clearDispatchOverride()"><span data-ui-en="Restore automatic assignment" data-ui-zh="恢复自动推荐">恢复自动推荐</span></button></div><p style="color:var(--muted)"><span data-ui-en="Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count." data-ui-zh="首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。">首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。</span></p><div style="overflow:auto"><table class="dispatch-table"><thead><tr><th><span data-ui-en="Select" data-ui-zh="选择">选择</span></th><th><span data-ui-en="Therapist" data-ui-zh="技师">技师</span></th><th><span data-ui-en="Today's services" data-ui-zh="今日单数">今日单数</span></th><th><span data-ui-en="Queue position" data-ui-zh="排工顺位">排工顺位</span></th><th><span data-ui-en="Status" data-ui-zh="当前状态">当前状态</span></th><th><span data-ui-en="Effective shift / Reason" data-ui-zh="生效班表 / 原因">生效班表 / 原因</span></th><th><span data-ui-en="Idle time" data-ui-zh="空闲时间">空闲时间</span></th><th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th></tr></thead><tbody id="dispatchBoard"></tbody></table></div></div>
+<div id="dispatchView"><h3 class="wide-only wide-step"><span data-ui-zh="实时排工看板" data-ui-en="Live dispatch board">实时排工看板</span></h3><div class="inline-inputs"><button class="btn-purple" id="groupStartBtn" onclick="v4Group()"><span data-ui-en="Group start" data-ui-zh="合并开单">合并开单</span></button><button onclick="resetDispatch()"><span data-ui-en="Reset today's dispatch" data-ui-zh="重置今日排工">重置今日排工</span></button><button onclick="clearDispatchOverride()"><span data-ui-en="Restore automatic assignment" data-ui-zh="恢复自动推荐">恢复自动推荐</span></button></div><p style="color:var(--muted)"><span data-ui-en="Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count." data-ui-zh="首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。">首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。</span></p><div style="overflow:auto"><table class="dispatch-table"><thead><tr><th><span data-ui-en="Select" data-ui-zh="选择">选择</span></th><th><span data-ui-en="Therapist" data-ui-zh="技师">技师</span></th><th><span data-ui-en="Today's services" data-ui-zh="今日单数">今日单数</span></th><th><span data-ui-en="Queue position" data-ui-zh="排工顺位">排工顺位</span></th><th><span data-ui-en="Status" data-ui-zh="当前状态">当前状态</span></th><th><span data-ui-en="Effective shift / Reason" data-ui-zh="生效班表 / 原因">生效班表 / 原因</span></th><th><span data-ui-en="Idle time" data-ui-zh="空闲时间">空闲时间</span></th><th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th></tr></thead><tbody id="dispatchBoard"></tbody></table></div></div>
 <div id="appointmentView" hidden><div class="ap-toolbar"><button onclick="apMode('resources')"><span data-ui-en="Equipment calendar" data-ui-zh="设备日历">设备日历</span></button><button onclick="resSettings()"><span data-ui-en="Equipment settings" data-ui-zh="设备设置">设备设置</span></button><button onclick="resManualCurrent()"><span data-ui-en="Assign equipment to current appointment" data-ui-zh="为当前编辑预约指定设备">为当前编辑预约指定设备</span></button><button onclick="apMove(-1)">‹</button><button onclick="apToday()"><span data-ui-en="Today" data-ui-zh="今天">今天</span></button><button onclick="apMove(1)">›</button><input id="apDay" onchange="apSetDate(this.value)" type="date"/><strong id="apHeading"></strong><button onclick="apMode('month')"><span data-ui-en="Month" data-ui-zh="月历">月历</span></button><button onclick="apMode('day')"><span data-ui-en="Day" data-ui-zh="日历">日历</span></button><button class="btn-primary" onclick="apEdit()"><span data-ui-en="＋ Appointment" data-ui-zh="＋ 预约">＋ 预约</span></button><button onclick="apSettings()"><span data-ui-en="Hours" data-ui-zh="营业时间">营业时间</span></button></div><div hidden="" id="apSettings"></div><div id="apRoster"></div><div id="apCalendar"></div><div hidden="" id="apEditor"></div></div>
 </div>
 <!-- 录入订单 -->
-<div class="card non-therapist" id="orderEntryPanel">
+<div class="card non-therapist" id="orderEntryPanel" data-wide-page="dispatch">
 <div class="card-title">
 <span data-i18n="orderEntryTitle"><span data-ui-zh="📋 录入订单（点项目结账 / 点时间开钟）" data-ui-en="📋 Order Entry (select a service to check out or a time to start)">📋 录入订单（点项目结账 / 点时间开钟）</span></span>
 <div class="inline-inputs">
@@ -564,9 +568,9 @@
 </div>
 <div hidden="" id="groupOrderEntry"></div><div class="service-grid" id="serviceGrid"></div>
 </div>
-<div class="card" id="resourcePanel"><details open=""><summary style="font-size:20px;font-weight:800;cursor:pointer"><span data-ui-en="Resources" data-ui-zh="实时房间与设备看板">实时房间与设备看板</span></summary><div id="resourceBoard" style="margin-top:12px"></div></details></div>
+<div class="card" id="resourcePanel" data-wide-page="dispatch"><details open=""><summary style="font-size:20px;font-weight:800;cursor:pointer"><span data-ui-en="Resources" data-ui-zh="实时房间与设备看板">实时房间与设备看板</span></summary><div id="resourceBoard" style="margin-top:12px"></div></details></div>
 <!-- 服务计时看板 -->
-<div class="card non-therapist" id="timerPanel">
+<div class="card non-therapist" id="timerPanel" data-wide-page="overview">
 <div class="card-title">
 <span data-i18n="timerBoardTitle"><span data-ui-zh="⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）" data-ui-en="⏱️ Service Timers (extensions, extra charges &amp; combined checkout)">⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）</span></span>
 <button class="btn-outline btn-sm boss-only" onclick="changeTimerCancelPin()"><span data-ui-en="🔑 Set/change end and cancellation PIN" data-ui-zh="🔑 设置/修改结束与取消密码">🔑 设置/修改结束与取消密码</span></button>
@@ -582,9 +586,9 @@
 </div>
 <div class="timer-grid" id="timerGrid"></div>
 </div>
-<div class="card"><button onclick="squareTransactions()"><span data-ui-en="Transactions" data-ui-zh="交易记录">交易记录</span></button> <button onclick="squareDiagnostics()"><span data-ui-en="Diagnostics" data-ui-zh="Square 连接诊断">Square 连接诊断</span></button><pre aria-live="polite" id="sqGlobalTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto"></pre><div hidden="" id="paymentNotice"><strong id="paymentNoticeText"></strong> <button onclick="squareRecover()"><span data-ui-en="Check and recover" data-ui-zh="查询并恢复">查询并恢复</span></button> <button onclick="squareCancel()"><span data-ui-en="Cancel payment" data-ui-zh="取消支付">取消支付</span></button></div></div>
+<div class="card" data-wide-page="overview"><button onclick="squareTransactions()"><span data-ui-en="Transactions" data-ui-zh="交易记录">交易记录</span></button> <button onclick="squareDiagnostics()"><span data-ui-en="Diagnostics" data-ui-zh="Square 连接诊断">Square 连接诊断</span></button><pre aria-live="polite" id="sqGlobalTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto"></pre><div hidden="" id="paymentNotice"><strong id="paymentNoticeText"></strong> <button onclick="squareRecover()"><span data-ui-en="Check and recover" data-ui-zh="查询并恢复">查询并恢复</span></button> <button onclick="squareCancel()"><span data-ui-en="Cancel payment" data-ui-zh="取消支付">取消支付</span></button></div></div>
 <!-- 小费与服务费/礼卡录入 -->
-<div class="grid-2 non-therapist">
+<div class="grid-2 non-therapist" data-wide-page="reports">
 <div class="card">
 <div class="card-title">
 <span data-i18n="tipEntryTitle"><span data-ui-zh="💵 小费录入（卡 / Venmo / 现金）" data-ui-en="💵 Tip Entry (Card / Venmo / Cash)">💵 小费录入（卡 / Venmo / 现金）</span></span>
@@ -626,7 +630,7 @@
 </div>
 </div>
 <!-- 营收、项目统计与门店净利润统计看板 (第5、6、7项) -->
-<section class="card" id="reportsPanel">
+<section class="card" id="reportsPanel" data-wide-page="reports">
 <div class="card-title">
 <span><span data-ui-en="Business reports" data-ui-zh="经营报表">经营报表</span></span>
 <div class="inline-inputs">
@@ -694,7 +698,7 @@
 </div>
 </section>
 </section>
-<div class="card">
+<div class="card" data-wide-page="reports">
 <div class="card-title">
 <span><span data-ui-en="💰 Tips, payments and expenses" data-ui-zh="💰 小费、入账与支出明细">💰 小费、入账与支出明细</span></span>
 <span class="tag tag-green" id="tipTotalTag"><span data-ui-zh="卡$0 | V$0 | 现$0" data-ui-en="Card $0 | Venmo $0 | Cash $0">卡$0 | V$0 | 现$0</span></span>
@@ -731,8 +735,8 @@
 </div>
 </div>
 <!-- 员工与项目管理（仅店长可见） -->
-<div class="grid-2 boss-only">
-<div class="card" id="employeePanel">
+<div class="grid-2 boss-only" id="managementPanels" data-wide-page="employees services">
+<div class="card" id="employeePanel" data-wide-page="employees">
 <div class="card-title">
 <span><span data-ui-en="Employees and accounts" data-ui-zh="员工与账号管理">员工与账号管理</span></span><button class="btn-primary" onclick="employeeNew()"><span data-ui-en="＋ Add" data-ui-zh="＋ 添加员工">＋ 添加员工</span></button>
 </div>
@@ -749,7 +753,7 @@
 <div class="inline-inputs" id="employeeActions"></div><p id="employeeSaveStatus" role="status"></p><button class="btn-primary" id="employeeSaveButton" onclick="saveEmployee()"><span data-ui-en="Save employee" data-ui-zh="保存员工">保存员工</span></button>
 </div>
 </div>
-<div class="card" id="serviceSettingsPanel">
+<div class="card" id="serviceSettingsPanel" data-wide-page="services">
 <div class="card-title">
 <span><span data-ui-en="🛠️ Services, commission and points rules" data-ui-zh="🛠️ 新增业务项目与提成/积分规则">🛠️ 新增业务项目与提成/积分规则</span></span>
 </div>
@@ -1044,8 +1048,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261202-layout-1').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261203-ocean-1').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261202-layout-1 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261203-ocean-1 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
