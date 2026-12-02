@@ -1166,6 +1166,16 @@
       ]
     },
     {
+      "id": "ui.19b56ae6c0429c92118abd70",
+      "zh": "门店：",
+      "en": "Store:",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.19c9ff4d3aa0cf9bb9ae33a3",
       "zh": "银行卡手续费",
       "en": "Card processing fee",
@@ -3819,6 +3829,16 @@
       ]
     },
     {
+      "id": "ui.4d4135e9f9d415f79e986c75",
+      "zh": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
+      "en": "Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.4d76a585d077191ab2740cd9",
       "zh": "到期模板",
       "en": "Expiry message",
@@ -6165,6 +6185,16 @@
       "id": "ui.826ee0a6ad23df5d30e8f27b",
       "zh": "会员已存在，请核对交易",
       "en": "Member already exists. Verify the transaction.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.82b184e12225bb9c04fc8f54",
+      "zh": "在下方分配角色。授权工作台仅供只读预览；结账及业务编辑仍仅限店主。",
+      "en": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.",
       "sources": [
         {
           "kind": "legacy"
@@ -11539,6 +11569,26 @@
       ]
     },
     {
+      "id": "ui.ed333c7748467baba03fd5f1",
+      "zh": "门店收银与技师提成管理系统",
+      "en": "POS & Commission System",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.ed574918bb01fe6ea6565206",
+      "zh": "会员：",
+      "en": "Member:",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.ed6ef3c440d053395bf005ac",
       "zh": "请检查资料及到期日",
       "en": "Check the information and expiry date.",
@@ -11661,6 +11711,16 @@
       ]
     },
     {
+      "id": "ui.ef8cc15d0f8d83411df22dde",
+      "zh": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。",
+      "en": "Copy by weekday, including days off. Overwrite existing shifts on target dates and retain separate leave records. Maximum 366 days.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.efa7d845f424af045aab69cd",
       "zh": "有效班次",
       "en": "Effective shift",
@@ -11706,6 +11766,16 @@
       "id": "ui.f06dc8cb6e0e531fc47c16d2",
       "zh": "请在下方手写签名",
       "en": "Sign below",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.f093831240d3e895f6d04491",
+      "zh": "仅清除所选员工在指定日期的高级部分请假？其他日期不变。",
+      "en": "Clear only advanced partial leave for selected employees on the specified date? Other dates remain unchanged.",
       "sources": [
         {
           "kind": "legacy"
@@ -11868,6 +11938,16 @@
       "id": "ui.f51530d077dceb4b4ab5a1cf",
       "zh": "固定金额",
       "en": "Fixed ($)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.f57d31f98311371fec3922ad",
+      "zh": "仅清除所选员工在指定日期的特殊班表？其他日期不变。",
+      "en": "Clear only special schedules for selected employees on the specified date? Other dates remain unchanged.",
       "sources": [
         {
           "kind": "legacy"
@@ -12503,17 +12583,6 @@
   "candidates": [
     {
       "kind": "markup",
-      "text": "门店收银与技师提成管理系统 / POS & Commission System",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 7
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "简体中文",
       "status": "needs-review",
       "locations": [
@@ -12531,28 +12600,6 @@
         {
           "file": "index.html",
           "line": 433
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
         }
       ]
     },
@@ -12722,17 +12769,6 @@
       ]
     },
     {
-      "kind": "dialog",
-      "text": "会员：",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3865
-        }
-      ]
-    },
-    {
       "kind": "markup",
       "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'",
       "status": "needs-review",
@@ -12777,17 +12813,6 @@
       ]
     },
     {
-      "kind": "dialog",
-      "text": "仅清除所选员工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4178
-        }
-      ]
-    },
-    {
       "kind": "markup",
       "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t",
       "status": "needs-review",
@@ -12817,17 +12842,6 @@
         {
           "file": "assets/app.mjs",
           "line": 4260
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4305
         }
       ]
     },

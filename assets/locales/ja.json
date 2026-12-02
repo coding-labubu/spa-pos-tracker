@@ -1113,5 +1113,13 @@
   "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "不足しているリビジョンマーカーのみ作成し、営業記録は変更しません。先に診断レポートを保存してください。件数：",
   "Cancel selected sessions? Paid and financial records will be retained. Count:": "選択したサービスをキャンセルしますか？支払済み・財務記録は保持されます。件数：",
   "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "既存の予約に影響する可能性がありますが、自動キャンセルはされません。保存しますか？件数：",
-  "Replace shifts in the target date range?": "対象期間のシフトを上書きしますか？"
+  "Replace shifts in the target date range?": "対象期間のシフトを上書きしますか？",
+  "POS & Commission System": "POS・歩合管理システム",
+  "Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees.": "時刻は店舗のタイムゾーンで表示します。— は未記録です。過去の注文には施術時刻や会員情報がない場合があります。直接会計では施術時刻を推定しません。まとめ会計は各施術を保持し、分割払いは一行にまとめます。金額に別途のチップや手数料は含みません。",
+  "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.": "下で役割を割り当てます。委任された画面は閲覧専用で、会計と業務編集はオーナーのみ可能です。",
+  "Member:": "会員：",
+  "Store:": "店舗：",
+  "Clear only advanced partial leave for selected employees on the specified date? Other dates remain unchanged.": "指定日の選択スタッフの詳細な部分休暇のみ削除しますか？他の日付は変更しません。",
+  "Clear only special schedules for selected employees on the specified date? Other dates remain unchanged.": "指定日の選択スタッフの特別シフトのみ削除しますか？他の日付は変更しません。",
+  "Copy by weekday, including days off. Overwrite existing shifts on target dates and retain separate leave records. Maximum 366 days.": "曜日ごとに休日を含めてコピーします。対象日の既存シフトを上書きし、個別休暇記録は保持します。最大366日。"
 }

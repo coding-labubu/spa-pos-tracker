@@ -1113,5 +1113,13 @@
   "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "Crear solo los marcadores de revisión faltantes sin modificar registros comerciales. Guarde primero el informe de diagnóstico exportado. Cantidad:",
   "Cancel selected sessions? Paid and financial records will be retained. Count:": "¿Cancelar las sesiones seleccionadas? Se conservarán los registros pagados y financieros. Cantidad:",
   "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "Las citas existentes podrían verse afectadas, pero no se cancelarán automáticamente. ¿Guardar? Cantidad:",
-  "Replace shifts in the target date range?": "¿Reemplazar los turnos del intervalo de destino?"
+  "Replace shifts in the target date range?": "¿Reemplazar los turnos del intervalo de destino?",
+  "POS & Commission System": "Sistema de caja y comisiones",
+  "Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees.": "Las horas usan la zona horaria del local. — indica sin registro. Los pedidos antiguos pueden carecer de horarios o datos del socio. El cobro directo no calcula horarios. El cobro grupal conserva cada servicio; los pagos divididos se agrupan en una fila. Los importes excluyen propinas y cargos separados.",
+  "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.": "Asigne roles abajo. Los espacios delegados son de solo lectura; solo el propietario puede cobrar y editar operaciones.",
+  "Member:": "Socio:",
+  "Store:": "Local:",
+  "Clear only advanced partial leave for selected employees on the specified date? Other dates remain unchanged.": "¿Borrar solo los permisos parciales avanzados del personal seleccionado en la fecha indicada? Las demás fechas no cambian.",
+  "Clear only special schedules for selected employees on the specified date? Other dates remain unchanged.": "¿Borrar solo los horarios especiales del personal seleccionado en la fecha indicada? Las demás fechas no cambian.",
+  "Copy by weekday, including days off. Overwrite existing shifts on target dates and retain separate leave records. Maximum 366 days.": "Copiar por día de la semana, incluidos descansos. Sobrescribir turnos de destino y conservar permisos independientes. Máximo 366 días."
 }

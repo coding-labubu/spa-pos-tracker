@@ -1113,5 +1113,13 @@
   "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "누락된 버전 표시만 생성하며 영업 기록은 변경하지 않습니다. 내보낸 진단 보고서를 먼저 저장하세요. 개수:",
   "Cancel selected sessions? Paid and financial records will be retained. Count:": "선택한 서비스를 취소할까요? 결제 및 재무 기록은 유지됩니다. 개수:",
   "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "기존 예약에 영향이 있을 수 있으나 자동 취소되지는 않습니다. 저장할까요? 개수:",
-  "Replace shifts in the target date range?": "대상 기간의 근무조를 덮어쓸까요?"
+  "Replace shifts in the target date range?": "대상 기간의 근무조를 덮어쓸까요?",
+  "POS & Commission System": "POS 및 수수료 관리 시스템",
+  "Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees.": "시간은 매장 시간대로 표시합니다. —는 미기록입니다. 이전 주문에는 서비스 시간이나 회원 정보가 없을 수 있습니다. 직접 결제는 서비스 시간을 추정하지 않습니다. 그룹 결제는 각 서비스를 유지하고 분할 결제는 한 줄로 합칩니다. 금액에는 별도 팁과 수수료가 포함되지 않습니다.",
+  "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.": "아래에서 역할을 지정하세요. 위임된 작업 공간은 읽기 전용이며 결제와 업무 수정은 소유자만 가능합니다.",
+  "Member:": "회원:",
+  "Store:": "매장:",
+  "Clear only advanced partial leave for selected employees on the specified date? Other dates remain unchanged.": "지정 날짜의 선택 직원 고급 부분 휴가만 삭제할까요? 다른 날짜는 변경되지 않습니다.",
+  "Clear only special schedules for selected employees on the specified date? Other dates remain unchanged.": "지정 날짜의 선택 직원 특별 근무표만 삭제할까요? 다른 날짜는 변경되지 않습니다.",
+  "Copy by weekday, including days off. Overwrite existing shifts on target dates and retain separate leave records. Maximum 366 days.": "휴무일을 포함하여 요일별로 복사합니다. 대상 날짜의 기존 근무를 덮어쓰고 별도 휴가 기록은 유지합니다. 최대 366일."
 }

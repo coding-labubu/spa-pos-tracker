@@ -1113,5 +1113,13 @@
   "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "Chỉ tạo dấu phiên bản còn thiếu, không sửa dữ liệu kinh doanh. Hãy lưu báo cáo chẩn đoán đã xuất. Số lượng:",
   "Cancel selected sessions? Paid and financial records will be retained. Count:": "Hủy các dịch vụ đã chọn? Giữ lại hồ sơ thanh toán và tài chính. Số lượng:",
   "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "Lịch hẹn hiện tại có thể bị ảnh hưởng nhưng không tự động hủy. Vẫn lưu? Số lượng:",
-  "Replace shifts in the target date range?": "Thay thế ca làm trong khoảng ngày đích?"
+  "Replace shifts in the target date range?": "Thay thế ca làm trong khoảng ngày đích?",
+  "POS & Commission System": "Hệ thống POS và hoa hồng",
+  "Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees.": "Giờ hiển thị theo múi giờ cửa hàng. — nghĩa là chưa ghi nhận. Đơn cũ có thể thiếu giờ dịch vụ hoặc thông tin hội viên. Thanh toán trực tiếp không suy ra giờ dịch vụ. Thanh toán nhóm giữ từng dịch vụ; thanh toán chia nhỏ gộp thành một dòng. Số tiền không gồm tiền boa và phí riêng.",
+  "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.": "Phân vai trò bên dưới. Không gian được ủy quyền chỉ để xem; chỉ chủ cửa hàng được thanh toán và chỉnh sửa nghiệp vụ.",
+  "Member:": "Hội viên:",
+  "Store:": "Cửa hàng:",
+  "Clear only advanced partial leave for selected employees on the specified date? Other dates remain unchanged.": "Chỉ xóa nghỉ phép một phần nâng cao của nhân viên đã chọn vào ngày chỉ định? Các ngày khác không đổi.",
+  "Clear only special schedules for selected employees on the specified date? Other dates remain unchanged.": "Chỉ xóa lịch đặc biệt của nhân viên đã chọn vào ngày chỉ định? Các ngày khác không đổi.",
+  "Copy by weekday, including days off. Overwrite existing shifts on target dates and retain separate leave records. Maximum 366 days.": "Sao chép theo thứ trong tuần, gồm ngày nghỉ. Ghi đè ca tại ngày đích và giữ hồ sơ nghỉ phép riêng. Tối đa 366 ngày."
 }

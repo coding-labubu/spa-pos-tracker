@@ -1,12 +1,12 @@
 {
   "baseline": {
-    "chineseKeys": 1051,
-    "uniqueEnglish": 959
+    "chineseKeys": 1059,
+    "uniqueEnglish": 967
   },
   "locales": {
     "zh-TW": {
-      "total": 959,
-      "present": 959,
+      "total": 967,
+      "present": 967,
       "missing": [],
       "extra": [
         "Employees",
@@ -169,8 +169,8 @@
       "unchanged": []
     },
     "es": {
-      "total": 959,
-      "present": 959,
+      "total": 967,
+      "present": 967,
       "missing": [],
       "extra": [
         "Employees",
@@ -341,8 +341,8 @@
       ]
     },
     "vi": {
-      "total": 959,
-      "present": 959,
+      "total": 967,
+      "present": 967,
       "missing": [],
       "extra": [
         "Employees",
@@ -507,8 +507,8 @@
       ]
     },
     "ja": {
-      "total": 959,
-      "present": 959,
+      "total": 967,
+      "present": 967,
       "missing": [],
       "extra": [
         "Employees",
@@ -671,8 +671,8 @@
       "unchanged": []
     },
     "ko": {
-      "total": 959,
-      "present": 959,
+      "total": 967,
+      "present": 967,
       "missing": [],
       "extra": [
         "Employees",
@@ -835,8 +835,8 @@
       "unchanged": []
     },
     "th": {
-      "total": 959,
-      "present": 959,
+      "total": 967,
+      "present": 967,
       "missing": [],
       "extra": [
         "Employees",
@@ -1003,12 +1003,6 @@
   "candidates": [
     {
       "file": "index.html",
-      "line": 7,
-      "kind": "markup",
-      "text": "门店收银与技师提成管理系统 / POS & Commission System"
-    },
-    {
-      "file": "index.html",
       "line": 423,
       "kind": "markup",
       "text": "简体中文"
@@ -1018,18 +1012,6 @@
       "line": 433,
       "kind": "markup",
       "text": "🌐 中"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。"
     },
     {
       "file": "assets/app.mjs",
@@ -1123,12 +1105,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3865,
-      "kind": "dialog",
-      "text": "会员："
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3873,
       "kind": "markup",
       "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'"
@@ -1153,12 +1129,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 4178,
-      "kind": "dialog",
-      "text": "仅清除所选员工"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 4186,
       "kind": "markup",
       "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t"
@@ -1174,12 +1144,6 @@
       "line": 4260,
       "kind": "markup",
       "text": "'+uiText(\"工资发放单\",\"Pay statement\")+'"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4305,
-      "kind": "markup",
-      "text": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。"
     },
     {
       "file": "assets/app.mjs",

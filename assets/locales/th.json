@@ -1113,5 +1113,13 @@
   "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "สร้างเฉพาะตัวระบุเวอร์ชันที่ขาด โดยไม่แก้ไขข้อมูลธุรกิจ โปรดบันทึกรายงานวินิจฉัยก่อน จำนวน:",
   "Cancel selected sessions? Paid and financial records will be retained. Count:": "ยกเลิกบริการที่เลือกหรือไม่ จะเก็บข้อมูลการชำระเงินและการเงินไว้ จำนวน:",
   "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "การนัดหมายเดิมอาจได้รับผลกระทบ แต่จะไม่ถูกยกเลิกอัตโนมัติ บันทึกหรือไม่ จำนวน:",
-  "Replace shifts in the target date range?": "แทนที่กะงานในช่วงวันที่เป้าหมายหรือไม่"
+  "Replace shifts in the target date range?": "แทนที่กะงานในช่วงวันที่เป้าหมายหรือไม่",
+  "POS & Commission System": "ระบบ POS และค่าคอมมิชชัน",
+  "Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees.": "เวลาแสดงตามเขตเวลาร้าน — หมายถึงไม่ได้บันทึก รายการเก่าอาจไม่มีเวลาบริการหรือข้อมูลสมาชิก การชำระโดยตรงไม่คำนวณเวลาบริการ การชำระรวมเก็บแต่ละบริการไว้ การแบ่งชำระรวมเป็นหนึ่งแถว ยอดไม่รวมทิปและค่าธรรมเนียมแยก",
+  "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.": "กำหนดบทบาทด้านล่าง พื้นที่ที่มอบหมายดูได้อย่างเดียว เฉพาะเจ้าของเท่านั้นที่ชำระเงินและแก้ไขงานได้",
+  "Member:": "สมาชิก:",
+  "Store:": "ร้าน:",
+  "Clear only advanced partial leave for selected employees on the specified date? Other dates remain unchanged.": "ลบเฉพาะการลาบางช่วงขั้นสูงของพนักงานที่เลือกในวันที่ระบุหรือไม่ วันอื่นไม่เปลี่ยนแปลง",
+  "Clear only special schedules for selected employees on the specified date? Other dates remain unchanged.": "ลบเฉพาะตารางพิเศษของพนักงานที่เลือกในวันที่ระบุหรือไม่ วันอื่นไม่เปลี่ยนแปลง",
+  "Copy by weekday, including days off. Overwrite existing shifts on target dates and retain separate leave records. Maximum 366 days.": "คัดลอกตามวันในสัปดาห์รวมวันหยุด เขียนทับกะเดิมในวันที่เป้าหมายและเก็บบันทึกการลาแยกไว้ สูงสุด 366 วัน"
 }

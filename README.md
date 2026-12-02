@@ -1,13 +1,9 @@
-Phase 5C.1P / 20261202-global-05c1p
-
-Apply over Phase 5C.1O. Preserve paths. No database or payment changes.
-Four confirmation messages localized; five exact code fragments reviewed. Six candidates remain. All 14 existing test scripts exited successfully; static audit strictPassed=false. No browser or live payment testing.
-
+Phase 5C.1Q / 20261202-global-05c1q
+Apply over Phase 5C.1P. No database or payment changes. Strict review passes; 25 previously reviewed fragments retained. 14 test scripts pass. No browser or native speaker validation. Mail result values remain server supplied.
 Replacement list:
 index.html
 assets/app.mjs
 assets/i18n.mjs
-tools/reviewed-fragments.json
 tools/localization-review.json
 tools/localization-audit.json
 tools/master-catalog.json

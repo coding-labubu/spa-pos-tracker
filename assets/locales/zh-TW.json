@@ -1113,5 +1113,13 @@
   "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "僅初始化缺失版本標記，不修改營業記錄。請先儲存已匯出的診斷報告。數量：",
   "Cancel selected sessions? Paid and financial records will be retained. Count:": "確認取消選中的服務？保留已付款及財務記錄。數量：",
   "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "現有預約可能受影響，不會自動取消。仍儲存？數量：",
-  "Replace shifts in the target date range?": "覆蓋目標日期的班次？"
+  "Replace shifts in the target date range?": "覆蓋目標日期的班次？",
+  "POS & Commission System": "門店收銀與技師提成管理系統",
+  "Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees.": "時間按門店時區顯示；— 表示未記錄。舊訂單可能缺少服務時間或會員資訊。直接結帳不推算服務時間。合併結帳保留各項服務，拆分付款合併為一列。金額不含獨立小費及手續費。",
+  "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.": "在下方分配角色。授權工作台僅供唯讀預覽；結帳及業務編輯仍僅限店主。",
+  "Member:": "會員：",
+  "Store:": "門店：",
+  "Clear only advanced partial leave for selected employees on the specified date? Other dates remain unchanged.": "僅清除所選員工在指定日期的進階部分請假？其他日期不變。",
+  "Clear only special schedules for selected employees on the specified date? Other dates remain unchanged.": "僅清除所選員工在指定日期的特殊班表？其他日期不變。",
+  "Copy by weekday, including days off. Overwrite existing shifts on target dates and retain separate leave records. Maximum 366 days.": "按星期對應複製，包含休息日；覆蓋目標日期原有班次，保留獨立請假記錄。最多366天。"
 }

@@ -3,9 +3,7 @@
     "pairs": {
       "runtime-covered": 179
     },
-    "candidates": {
-      "needs-ui-review": 6
-    },
+    "candidates": {},
     "errors": 0,
     "verifiedFragments": 25
   },
@@ -1264,50 +1262,7 @@
       "status": "runtime-covered"
     }
   ],
-  "candidates": [
-    {
-      "file": "index.html",
-      "line": 7,
-      "kind": "markup",
-      "text": "门店收银与技师提成管理系统 / POS & Commission System",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3865,
-      "kind": "dialog",
-      "text": "会员：",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4178,
-      "kind": "dialog",
-      "text": "仅清除所选员工",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4305,
-      "kind": "markup",
-      "text": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。",
-      "status": "needs-ui-review"
-    }
-  ],
+  "candidates": [],
   "verified": [
     {
       "file": "index.html",
@@ -1460,5 +1415,5 @@
       "text": "a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText(\"客户关怀\",\"Customer care\"),`"
     }
   ],
-  "strictPassed": false
+  "strictPassed": true
 }

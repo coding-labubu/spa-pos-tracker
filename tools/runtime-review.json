@@ -1,19 +1,7 @@
 {
-  "entries": 1207,
+  "entries": 1215,
   "pendingPairs": [],
   "candidates": [
-    {
-      "kind": "markup",
-      "text": "门店收银与技师提成管理系统 / POS & Commission System",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 7
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
     {
       "kind": "markup",
       "text": "简体中文",
@@ -34,30 +22,6 @@
         {
           "file": "index.html",
           "line": 433
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -243,18 +207,6 @@
       "reviewQueue": "markup-context-review"
     },
     {
-      "kind": "dialog",
-      "text": "会员：",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3865
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
       "kind": "markup",
       "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'",
       "status": "needs-review",
@@ -303,18 +255,6 @@
       "reviewQueue": "markup-context-review"
     },
     {
-      "kind": "dialog",
-      "text": "仅清除所选员工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4178
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
       "kind": "markup",
       "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t",
       "status": "needs-review",
@@ -346,18 +286,6 @@
         {
           "file": "assets/app.mjs",
           "line": 4260
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4305
         }
       ],
       "reviewQueue": "markup-context-review"
