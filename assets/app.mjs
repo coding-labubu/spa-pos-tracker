@@ -1,4 +1,4 @@
-import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair} from './i18n.mjs?v=20261202-global-04c1';
+import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage} from './i18n.mjs?v=20261202-global-04c2';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -116,23 +116,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return Boolean(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_') && FIREBASE_CONFIG.projectId);
   }
 
+  let lastCloudBadge=null;
   function setCloudBadge(text, cls = 'tag-amber') {
-    const el = document.getElementById('cloudStatusBadge');
-    if (!el) return;
-    if (state.lang === 'en') {
-      const cloudLabels = new Map([
-        ['☁️ 云端已同步 / Cloud synced','☁️ Cloud synced'],
-        ['☁️ 正在同步 / Syncing...','☁️ Syncing...'],
-        ['☁️ 正在同步 / Syncing','☁️ Syncing'],
-        ['云端已同步 / Cloud synced','Cloud synced'],
-        ['正在同步 / Syncing','Syncing'],
-        ['离线，等待自动同步 / Offline - waiting to sync','Offline - waiting to sync'],
-        ['⚠️ 待核对事务 / Pending receipt review','⚠️ Pending receipt review']
-      ]);
-      text = cloudLabels.get(text) || text;
-    }
-    el.className = `tag ${cls}`;
-    el.textContent = text;
+    lastCloudBadge={text,cls};
+    refreshCloudBadgeLocale();
+  }
+  function refreshCloudBadgeLocale(){
+    const node=document.getElementById('cloudStatusBadge');
+    if(!node||!lastCloudBadge)return;
+    node.className=`tag ${lastCloudBadge.cls}`;
+    node.textContent=systemMessage(lastCloudBadge.text,activeLocale);
   }
 
   function sanitizeStateData(incoming) {
@@ -1339,7 +1332,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   function setStaffTab(t){staffTab=t;renderStaffPortal();}
   function setStaffPeriod(t){staffPeriod=t;renderStaffPortal();}
-  function staffStatusLabel(v){const labels={"已预约":"Booked","已取消":"Cancelled","已完成":"Completed","已开钟":"Started","已到店":"Arrived","等待服务":"Waiting","服务中":"In service","待结账":"Awaiting payment"};return Object.hasOwn(labels,v)?displayPair(v,labels[v],activeLocale):v;}
+  function staffStatusLabel(v){return systemStatus(v,activeLocale);}
   function renderStaffPortal(){
     const root=document.getElementById('staffPortalBody'); if(!staffView){root.textContent=uiText("正在连接云端，暂时无法显示个人数据","Connecting to cloud; personal data unavailable");return;}
     const role=safeRole(staffView);
@@ -1484,7 +1477,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   };
 
   function toggleLang(){setInterfaceLanguage(state.lang==='zh'?'en':'zh');}
-  function setInterfaceLanguage(value) { const locale=previewChoice(value); activeLocale=locale; localStorage.setItem("posPreviewLocale",locale); state.lang = languageChoice(locale=== "zh"?"zh":"en"); loadPreview(locale).then(()=>{paintLogin();if(!document.getElementById("appContainer").hidden)renderAll();else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal();localizeUI();}); localStorage.setItem('posUILang',state.lang); localStorage.setItem('posLoginLang',locale); loginLang=locale; document.getElementById('staffLanguage').value=locale; paintLogin(); applyAppearance(); if(!document.getElementById("appContainer").hidden)renderAll(); else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal(); setCloudBadge(cloudDirty ? uiText('☁️ 正在同步 / Syncing...','☁️ Syncing...') : uiText('☁️ 云端已同步 / Cloud synced','☁️ Cloud synced'), cloudDirty ? 'tag-blue' : 'tag-green'); localizeUI(); }
+  function setInterfaceLanguage(value) { const locale=previewChoice(value); activeLocale=locale; localStorage.setItem("posPreviewLocale",locale); state.lang = languageChoice(locale=== "zh"?"zh":"en"); loadPreview(locale).then(()=>{refreshCloudBadgeLocale();paintLogin();if(!document.getElementById("appContainer").hidden)renderAll();else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal();localizeUI();}); localStorage.setItem('posUILang',state.lang); localStorage.setItem('posLoginLang',locale); loginLang=locale; document.getElementById('staffLanguage').value=locale; paintLogin(); applyAppearance(); if(!document.getElementById("appContainer").hidden)renderAll(); else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal(); refreshCloudBadgeLocale(); localizeUI(); }
   function applyAppearance() {
     document.body.className = [state.scale, state.eyeCare ? 'eye-care' : '', state.touchMode ? 'touch-mode' : ''].filter(Boolean).join(' ');
     document.getElementById('scaleSelect').value = state.scale || '';
@@ -4002,7 +3995,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const sqRead=()=>JSON.parse(localStorage.getItem(squarePendingKey)||'null');
   const sqWrite=x=>localStorage.setItem(squarePendingKey,JSON.stringify(x));
   let finalizingKey=null, finalizingRecord=null;
-  function paymentBanner(){const a=state.paymentPending;el('paymentNotice').hidden=!a;el('paymentNoticeText').textContent=a?'订单 '+a.key+' · $'+(a.cents/100).toFixed(2)+' · 待核对 / Pending reconciliation':'';}
+  function paymentBanner(){const a=state.paymentPending;el('paymentNotice').hidden=!a;el('paymentNoticeText').textContent=a?uiText('订单','Order')+' '+a.key+' · $'+(a.cents/100).toFixed(2)+' · '+uiText('待核对','Pending reconciliation'):'';}
   async function squareCheckout(p){
     if(squareBusy||state.paymentPending)return;
     const cardCents=Math.round((p.payments.filter(x=>x.method==='银行卡').reduce((n,x)=>n+x.amount,0)+(el('coTipMethod').value==='银行卡'?tipTotal():0)+p.fee)*100);
@@ -4019,7 +4012,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         for(const it of a.cart.filter(x=>x.timerId)){if(d.operationalSchema===1){const rid='r_'+encodeURIComponent(it.timerId);if(!d.operationalIds?.timers?.includes(rid))throw Error('服务已不存在');const t=await tx.get(opRef('timers',rid));if(!t.exists()||t.data().record?.id!==it.timerId)throw Error('服务已不存在');}else if(!d.timers.some(t=>t.id===it.timerId))throw Error('服务已不存在');}
         tx.update(cloudDocRef,{paymentPending:a,ledgerRevision:ledgerRevision+1});});
       ledgerRevision++;state.paymentPending=a;sqTrace('Firebase payment lock committed / 支付锁成功');paymentBanner();closeModal('checkoutModal');await squareResume(a);
-    }catch(e){sqTrace('Checkout stopped / 支付停止: '+e.message);alert('请核对交易，勿重复收费：'+e.message);}finally{squareBusy=false;paymentBanner();}
+    }catch(e){sqTrace('Checkout stopped / 支付停止: '+e.message);alert(uiText('请核对交易，勿重复收费：','Reconcile the transaction; do not charge again: ')+e.message);}finally{squareBusy=false;paymentBanner();}
   }
   async function squareResume(a){
     if(!a.id){const j=await squareCall('/checkout',{key:a.key,cents:a.cents});a={...a,id:j.checkout.id};
@@ -4036,7 +4029,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   async function squareRecover(){if(squareBusy)return alert(uiText("正在查询","Searching"));if(localStorage.getItem(squarePendingKey))return alert(uiText("旧版浏览器有待核对交易，请先在 Square Dashboard 人工核对，不要重新收费","Legacy browser has pending transactions. Reconcile manually in Square Dashboard; do not charge again."));squareBusy=true;try{const snap=await getDocFromServer(cloudDocRef);const hydrated=await hydrateLedger(cloudDocRef);mergeStateData(hydrated);ledgerRevision=Number(hydrated.ledgerRevision||0);if(!state.paymentPending)return alert(uiText("没有待核对交易","No payment pending reconciliation."));await squareResume(state.paymentPending);}catch(e){alert(e.message);}finally{squareBusy=false;paymentBanner();}}
   async function squareCancel(){if(squareBusy)return alert(uiText("正在查询，请等待或刷新后取消","Query in progress. Wait or refresh before cancelling."));const a=state.paymentPending;if(!a?.id)return alert(uiText("请先查询原交易","Check the original transaction first."));squareBusy=true;try{const j=await squareCall('/cancel',{id:a.id,key:a.key});if(j.checkout.status==='CANCELED')await squareRelease(a);else alert(uiText("取消未确认，请继续查询","Cancellation not confirmed. Continue checking."));}catch(e){alert(e.message);}finally{squareBusy=false;paymentBanner();}}
-  async function squareTransactions(){try{const docs=await getDocsFromServer(collection(cloudDocRef,'checkoutOrders'));alert(docs.docs.map(x=>{const a=x.data();return x.id+' | $'+(a.cents/100).toFixed(2)+' | '+a.status;}).join('\n')||'暂无交易');}catch(e){alert(e.message);}}
+  async function squareTransactions(){try{const docs=await getDocsFromServer(collection(cloudDocRef,'checkoutOrders'));alert(docs.docs.map(x=>{const a=x.data();return x.id+' | $'+(a.cents/100).toFixed(2)+' | '+systemStatus(a.status,activeLocale);}).join('\n')||'暂无交易');}catch(e){alert(e.message);}}
   function sqRenderDeviceList(result,node,input){
     if(!node)return;
     node.replaceChildren();
@@ -4104,11 +4097,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const lines=[], genders=apGenderSlots(a), rooms=apRoomPrefs(a), names=new Map(resources().map(r=>[r.id,r.name]));
     for(let i=0;i<apCount(a);i++){
       const g=genders[i]?.genderPreference, room=rooms[i], parts=[];
-      if(g==='male'||g==='female')parts.push(g==='male'?'男技师 / Male':'女技师 / Female');
-      if(room)parts.push('房间 / Room: '+(names.get(room)||room));
-      if(parts.length)lines.push((apCount(a)>1?'顾客 '+(i+1)+': ':'')+parts.join(' · '));
+      if(g==='male'||g==='female')parts.push(g==='male'?uiText('男技师','Male'):uiText('女技师','Female'));
+      if(room)parts.push(uiText('房间','Room')+': '+(names.get(room)||room));
+      if(parts.length)lines.push((apCount(a)>1?uiText('顾客','Guest')+' '+(i+1)+': ':'')+parts.join(' · '));
     }
-    if(String(a.note||'').trim())lines.push('备注 / Note: '+a.note);
+    if(String(a.note||'').trim())lines.push(uiText('备注','Note')+': '+a.note);
     return lines;
   }
   function apGenderSlots(a){return Array.from({length:apCount(a)},(_,i)=>({...a,genderPreference:Array.isArray(a.genderPreferences)?(a.genderPreferences[i]||''):(a.genderPreference||'')}));}
@@ -4127,7 +4120,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function scSave(){if(!canEditTimer()||!scDraft.size)return Promise.resolve(false);const changes=[...scDraft].map(([k,kind])=>[...JSON.parse(k),kind]);const ids=[...new Set(changes.map(x=>x[0]))];return scheduleCommit(ids,emp=>{for(const [id,day,kind] of changes.filter(x=>x[0]===emp.id)){const r=scheduleInfo(emp,day),h=apHours();(emp.schedule.ranges??=[]).push({from:day,to:day,kind,start:kind==='work'&&r.kind==='work'?r.start:h.start,end:kind==='work'&&r.kind==='work'?r.end:h.end});}},'批量排班 '+changes.length+' 格');}
   function scRender(){shiftRender();}
   let scNavBusy=false,scNavUnsynced=false,scSaving=false;
-  function scStatus(msg){const n=el('scSaveStatus');if(n)n.textContent=msg;}
+  function scStatus(msg){const n=el('scSaveStatus');if(n)n.textContent=systemMessage(msg,activeLocale);}
   function scLoadAdvanced(){const ids=[...el('scEmployees').selectedOptions].map(o=>o.value),day=el('scFrom').value;if(!ids.length||!day)return;const rows=ids.map(id=>scheduleInfo(state.employees.find(e=>e.id===id),day));const r=rows[0];if(rows.every(x=>x.kind===r.kind&&x.start===r.start&&x.end===r.end)){el('scKind').value=r.kind;el('scStart').value=r.start;el('scEnd').value=r.end;scStatus('当前有效班表 / Effective schedule');}else scStatus('所选员工班表不同 / Mixed schedules');}
   window.scLoadAdvanced=scLoadAdvanced;
   function scNavigationPrompt(day){const old=el('scWeekDate');if(old)old.value=scheduleDay;const dlg=document.createElement('dialog');dlg.style.cssText='border:1px solid #dbe3ec;border-radius:16px;padding:24px;max-width:min(440px,90vw);color:var(--text);background:var(--card,#fff)';dlg.innerHTML=`<h3 style="margin-top:0"><span data-ui-key=99>排班尚未保存</span></h3><p>是否保存当前排班后切换日期？</p><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn-primary" data-action="save"><span data-ui-key=100>保存并切换</span></button><button data-action="discard">不保存，直接切换</button><button data-action="cancel"><span data-ui-key=101>取消</span></button></div><p data-message style="font-size:13px"></p>`;document.body.append(dlg);dlg.addEventListener('close',()=>dlg.remove());dlg.addEventListener('cancel',ev=>{if(scNavBusy)ev.preventDefault();});dlg.querySelector('[data-action=cancel]').onclick=()=>dlg.close();dlg.querySelector('[data-action=discard]').onclick=()=>{scDraft.clear();scSelected.clear();scNavUnsynced=false;dlg.close();openStaffSchedule(day);};dlg.querySelector('[data-action=save]').onclick=async()=>{if(scNavBusy)return;scNavBusy=true;dlg.querySelectorAll('button').forEach(b=>b.disabled=true);try{const ok=await (scDraft.size?scSave():saveState());if(ok){scNavUnsynced=false;dlg.close();openStaffSchedule(day);}else{scNavUnsynced=!scDraft.size;dlg.querySelector('[data-message]').textContent=scDraft.size?'保存未完成，请确认预约冲突后重试。':'云端尚未确认保存，请重试。';}}catch(err){scNavUnsynced=!scDraft.size;dlg.querySelector('[data-message]').textContent='保存未完成，请重试。';}finally{scNavBusy=false;dlg.querySelectorAll('button').forEach(b=>b.disabled=false);}};dlg.showModal();}
@@ -4309,7 +4302,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function brandSave(){if(!canEditTimer())return;const b=Object.fromEntries(brandFields.map(([k])=>[k,el('brand_'+k).value.trim()]));if(Object.values(b).some(v=>v&&!safeHttps(v)))return alert(uiText("请输入有效 HTTPS 链接","HTTPS links required"));b.about=el('brand_about').value.trim();state.storeBrand=b;if(await saveState())brandOpen();else alert(uiText("云端保存未确认","Save not confirmed"));}
   const careDefaults={birthday:7,expiry:14,birthdayText:'Hi {name}, happy birthday from {store}! Wishing you a wonderful day.',expiryText:'Hi {name}, your membership at {store} expires on {date}. Please contact us for renewal options.'};
   function careCandidates(){const cfg={...careDefaults,...state.careConfig},today=todayStr(),out=[];for(const m of state.members||[]){const md=String(m.birthday||'').slice(-5);if(/^\d{2}-\d{2}$/.test(md)){let year=Number(today.slice(0,4));const birthday=y=>{const d=y+'-'+md;return md==='02-29'&&new Date(d+'T12:00:00Z').getUTCMonth()!==1?y+'-02-28':d;};let due=birthday(year);if(due<today)due=birthday(year+1);if(due<=scheduleDate(today,cfg.birthday))out.push({id:m.id+'|birthday|'+due,memberId:m.id,kind:'birthday',due});}const due=memberExpiry(m);if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due>=today&&due<=scheduleDate(today,cfg.expiry))out.push({id:m.id+'|expiry|'+due,memberId:m.id,kind:'expiry',due});}return out;}
-  function careOpen(){if(!canEditTimer())return;const c={...careDefaults,...state.careConfig},rows=Object.values(state.careTasks||{}).sort((a,b)=>a.due.localeCompare(b.due)),e=escapeHTML;showExtra('客户关怀 / Customer care',`<div class="account-panel"><h3><span data-ui-key=136>提醒设置</span></h3><label class="ps-field">生日提前天数 / Birthday days<input id="careBD" type="number" min="0" max="365" value="${c.birthday}"></label><label class="ps-field">会员到期提前天数 / Expiry days<input id="careED" type="number" min="0" max="365" value="${c.expiry}"></label><label class="ps-field">生日模板 / Birthday message<textarea id="careBT" maxlength="1000">${e(c.birthdayText)}</textarea></label><label class="ps-field">到期模板 / Expiry message<textarea id="careET" maxlength="1000">${e(c.expiryText)}</textarea></label><small>{name} · {store} · {date}</small><p><button onclick="careSave()"><span data-ui-key=137>保存设置</span></button> <button onclick="careGenerate()">生成任务 / Generate (${careCandidates().filter(t=>!state.careTasks?.[t.id]).length})</button></p></div><h3><span data-ui-key=138>客勤任务</span></h3><p><span data-ui-key=139>邮件或短信由员工确认发送；系统不自动群发。</span></p><div id="careRows"></div>`);const root=el('careRows');for(const t of rows){const m=state.members.find(x=>x.id===t.memberId);if(!m)continue;const row=document.createElement('div');row.className='account-panel';const label=document.createElement('p');label.textContent=m.name+' · '+(t.kind==='birthday'?'生日 / Birthday':'会员到期 / Expiry')+' · '+t.due+' · '+(t.status||'pending');row.append(label);for(const [n,fn] of [['邮件 / Email',()=>careMessage(t,m,'email')],['短信 / SMS',()=>careMessage(t,m,'sms')],['已联系 / Contacted',()=>careStatus(t.id,'contacted')],['完成 / Done',()=>careStatus(t.id,'done')],['失败 / Failed',()=>careStatus(t.id,'failed')]]){const b=document.createElement('button');b.textContent=n;b.onclick=fn;row.append(b);}root.append(row);}}
+  function careOpen(){if(!canEditTimer())return;const c={...careDefaults,...state.careConfig},rows=Object.values(state.careTasks||{}).sort((a,b)=>a.due.localeCompare(b.due)),e=escapeHTML;showExtra('客户关怀 / Customer care',`<div class="account-panel"><h3><span data-ui-key=136>提醒设置</span></h3><label class="ps-field">生日提前天数 / Birthday days<input id="careBD" type="number" min="0" max="365" value="${c.birthday}"></label><label class="ps-field">会员到期提前天数 / Expiry days<input id="careED" type="number" min="0" max="365" value="${c.expiry}"></label><label class="ps-field">生日模板 / Birthday message<textarea id="careBT" maxlength="1000">${e(c.birthdayText)}</textarea></label><label class="ps-field">到期模板 / Expiry message<textarea id="careET" maxlength="1000">${e(c.expiryText)}</textarea></label><small>{name} · {store} · {date}</small><p><button onclick="careSave()"><span data-ui-key=137>保存设置</span></button> <button onclick="careGenerate()">生成任务 / Generate (${careCandidates().filter(t=>!state.careTasks?.[t.id]).length})</button></p></div><h3><span data-ui-key=138>客勤任务</span></h3><p><span data-ui-key=139>邮件或短信由员工确认发送；系统不自动群发。</span></p><div id="careRows"></div>`);const root=el('careRows');for(const t of rows){const m=state.members.find(x=>x.id===t.memberId);if(!m)continue;const row=document.createElement('div');row.className='account-panel';const label=document.createElement('p');label.textContent=m.name+' · '+(t.kind==='birthday'?uiText('生日','Birthday'):uiText('会员到期','Expiry'))+' · '+t.due+' · '+systemStatus(t.status||'pending',activeLocale);row.append(label);for(const [n,fn] of [['邮件 / Email',()=>careMessage(t,m,'email')],['短信 / SMS',()=>careMessage(t,m,'sms')],['已联系 / Contacted',()=>careStatus(t.id,'contacted')],['完成 / Done',()=>careStatus(t.id,'done')],['失败 / Failed',()=>careStatus(t.id,'failed')]]){const b=document.createElement('button');b.textContent=systemMessage(n,activeLocale);b.onclick=fn;row.append(b);}root.append(row);}}
   async function careSave(){if(!canEditTimer())return;const birthday=Number(el('careBD').value),expiry=Number(el('careED').value);if(![birthday,expiry].every(n=>Number.isInteger(n)&&n>=0&&n<=365))return alert('0–365 days');state.careConfig={birthday,expiry,birthdayText:el('careBT').value,expiryText:el('careET').value};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
   async function careGenerate(){if(!canEditTimer())return;state.careTasks??={};for(const t of careCandidates())if(!state.careTasks[t.id])state.careTasks[t.id]={...t,status:'pending',created:todayStr()};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
   async function careStatus(id,status){if(!canEditTimer()||!state.careTasks?.[id])return;state.careTasks[id]={...state.careTasks[id],status,updated:todayStr()};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}

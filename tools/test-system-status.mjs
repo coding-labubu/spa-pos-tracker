@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {systemStatus,systemMessage,loadPreview} from '../assets/i18n.mjs';
+assert.equal(systemStatus('已预约','en'),'Booked');
+assert.equal(systemStatus('已预约','zh'),'已预约');
+assert.equal(systemStatus('pending','zh'),'待处理');
+assert.equal(systemStatus('CUSTOM','en'),'CUSTOM');
+assert.equal(systemMessage('☁️ 正在同步 / Syncing...','en'),'☁️ Syncing...');
+assert.equal(systemMessage('⚠️ 原始错误','en'),'⚠️ 原始错误');
+globalThis.fetch=async()=>({ok:true,json:async()=>({Booked:'Reservado','Cloud synced':'Sincronizado'})});
+await loadPreview('es');
+assert.equal(systemStatus('已预约','es'),'Reservado');
+assert.equal(systemMessage('☁️ 云端已同步 / Cloud synced','es'),'☁️ Sincronizado');
+assert.equal(systemStatus('COMPLETED','es'),'Completed');
+console.log('9 system status assertions passed');
