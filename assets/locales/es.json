@@ -1109,5 +1109,9 @@
   "Enter a new tier name or an existing tier name to edit:": "Introduzca un nivel nuevo o uno existente para editar:",
   "Enter first-stage equipment ID (blank for automatic)": "Introduzca el ID del equipo de primera etapa (vacío para automático)",
   "Gift card redemption history": "Historial de canjes",
-  "Dispatch order": "Orden de asignación"
+  "Dispatch order": "Orden de asignación",
+  "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "Crear solo los marcadores de revisión faltantes sin modificar registros comerciales. Guarde primero el informe de diagnóstico exportado. Cantidad:",
+  "Cancel selected sessions? Paid and financial records will be retained. Count:": "¿Cancelar las sesiones seleccionadas? Se conservarán los registros pagados y financieros. Cantidad:",
+  "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "Las citas existentes podrían verse afectadas, pero no se cancelarán automáticamente. ¿Guardar? Cantidad:",
+  "Replace shifts in the target date range?": "¿Reemplazar los turnos del intervalo de destino?"
 }

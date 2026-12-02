@@ -1,5 +1,5 @@
 {
-  "entries": 1203,
+  "entries": 1207,
   "pendingPairs": [],
   "candidates": [
     {
@@ -49,18 +49,6 @@
         }
       ],
       "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "仅初始化",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 454
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
     },
     {
       "kind": "markup",
@@ -231,18 +219,6 @@
       "reviewQueue": "markup-context-review"
     },
     {
-      "kind": "dialog",
-      "text": "确认取消选中的",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3729
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
       "kind": "markup",
       "text": "`:x.status==='待结账'?`",
       "status": "needs-review",
@@ -328,18 +304,6 @@
     },
     {
       "kind": "dialog",
-      "text": "有",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4157
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
-      "kind": "dialog",
       "text": "仅清除所选员工",
       "status": "needs-review",
       "locations": [
@@ -397,18 +361,6 @@
         }
       ],
       "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "覆盖",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4312
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
     },
     {
       "kind": "markup",

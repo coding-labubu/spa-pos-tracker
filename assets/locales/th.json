@@ -1109,5 +1109,9 @@
   "Enter a new tier name or an existing tier name to edit:": "กรอกชื่อระดับใหม่หรือระดับเดิมที่จะแก้ไข:",
   "Enter first-stage equipment ID (blank for automatic)": "กรอกรหัสอุปกรณ์ขั้นแรก (เว้นว่างเพื่ออัตโนมัติ)",
   "Gift card redemption history": "ประวัติการใช้บัตรของขวัญ",
-  "Dispatch order": "ลำดับการจัดงาน"
+  "Dispatch order": "ลำดับการจัดงาน",
+  "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "สร้างเฉพาะตัวระบุเวอร์ชันที่ขาด โดยไม่แก้ไขข้อมูลธุรกิจ โปรดบันทึกรายงานวินิจฉัยก่อน จำนวน:",
+  "Cancel selected sessions? Paid and financial records will be retained. Count:": "ยกเลิกบริการที่เลือกหรือไม่ จะเก็บข้อมูลการชำระเงินและการเงินไว้ จำนวน:",
+  "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "การนัดหมายเดิมอาจได้รับผลกระทบ แต่จะไม่ถูกยกเลิกอัตโนมัติ บันทึกหรือไม่ จำนวน:",
+  "Replace shifts in the target date range?": "แทนที่กะงานในช่วงวันที่เป้าหมายหรือไม่"
 }

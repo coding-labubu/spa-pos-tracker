@@ -1109,5 +1109,9 @@
   "Enter a new tier name or an existing tier name to edit:": "새 등급 이름 또는 수정할 기존 등급 이름 입력:",
   "Enter first-stage equipment ID (blank for automatic)": "첫 단계 장비 ID 입력(비워 두면 자동)",
   "Gift card redemption history": "기프트 카드 사용 내역",
-  "Dispatch order": "배정 순서 관리"
+  "Dispatch order": "배정 순서 관리",
+  "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "누락된 버전 표시만 생성하며 영업 기록은 변경하지 않습니다. 내보낸 진단 보고서를 먼저 저장하세요. 개수:",
+  "Cancel selected sessions? Paid and financial records will be retained. Count:": "선택한 서비스를 취소할까요? 결제 및 재무 기록은 유지됩니다. 개수:",
+  "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "기존 예약에 영향이 있을 수 있으나 자동 취소되지는 않습니다. 저장할까요? 개수:",
+  "Replace shifts in the target date range?": "대상 기간의 근무조를 덮어쓸까요?"
 }

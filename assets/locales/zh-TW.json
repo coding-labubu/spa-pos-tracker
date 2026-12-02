@@ -1109,5 +1109,9 @@
   "Enter a new tier name or an existing tier name to edit:": "輸入新增等級名稱，或輸入現有等級名稱進行修改：",
   "Enter first-stage equipment ID (blank for automatic)": "輸入首階段設備編號（留空自動）",
   "Gift card redemption history": "禮卡核銷記錄",
-  "Dispatch order": "排工順序管理"
+  "Dispatch order": "排工順序管理",
+  "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "僅初始化缺失版本標記，不修改營業記錄。請先儲存已匯出的診斷報告。數量：",
+  "Cancel selected sessions? Paid and financial records will be retained. Count:": "確認取消選中的服務？保留已付款及財務記錄。數量：",
+  "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "現有預約可能受影響，不會自動取消。仍儲存？數量：",
+  "Replace shifts in the target date range?": "覆蓋目標日期的班次？"
 }

@@ -158,5 +158,45 @@
     "text": "'+uiText(\"工资发放单\",\"Pay statement\")+'",
     "status": "possible-code-fragment",
     "reason": "Verified translated expression"
+  },
+  {
+    "file": "assets/app.mjs",
+    "line": 3801,
+    "kind": "markup",
+    "text": "';showExtra(uiText(\"排工顺序管理\",\"Dispatch order\"),`",
+    "status": "possible-code-fragment",
+    "reason": "Verified JavaScript expression, not rendered text"
+  },
+  {
+    "file": "assets/app.mjs",
+    "line": 3916,
+    "kind": "markup",
+    "text": "face))return alert(uiText(\"请核实历史余额\",\"Verify the historical balance.\"));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face",
+    "status": "needs-ui-review",
+    "reason": "Verified JavaScript expression, not rendered text"
+  },
+  {
+    "file": "assets/app.mjs",
+    "line": 3919,
+    "kind": "markup",
+    "text": "x.id===id);if(!g)return;showExtra(uiText(\"礼卡核销记录\",\"Gift card redemption history\"),`",
+    "status": "possible-code-fragment",
+    "reason": "Verified JavaScript expression, not rendered text"
+  },
+  {
+    "file": "assets/app.mjs",
+    "line": 4248,
+    "kind": "markup",
+    "text": "to)return alert(uiText(\"日期无效\",\"Invalid date.\"));const e=escapeHTML;el('v4PayRows').innerHTML=`",
+    "status": "needs-ui-review",
+    "reason": "Verified JavaScript expression, not rendered text"
+  },
+  {
+    "file": "assets/app.mjs",
+    "line": 4322,
+    "kind": "markup",
+    "text": "a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText(\"客户关怀\",\"Customer care\"),`",
+    "status": "needs-ui-review",
+    "reason": "Verified JavaScript expression, not rendered text"
   }
 ]

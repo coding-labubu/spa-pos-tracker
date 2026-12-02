@@ -1109,5 +1109,9 @@
   "Enter a new tier name or an existing tier name to edit:": "新規または編集する既存ランク名を入力：",
   "Enter first-stage equipment ID (blank for automatic)": "最初の設備IDを入力（空欄で自動）",
   "Gift card redemption history": "ギフトカード利用履歴",
-  "Dispatch order": "配車順序管理"
+  "Dispatch order": "配車順序管理",
+  "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "不足しているリビジョンマーカーのみ作成し、営業記録は変更しません。先に診断レポートを保存してください。件数：",
+  "Cancel selected sessions? Paid and financial records will be retained. Count:": "選択したサービスをキャンセルしますか？支払済み・財務記録は保持されます。件数：",
+  "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "既存の予約に影響する可能性がありますが、自動キャンセルはされません。保存しますか？件数：",
+  "Replace shifts in the target date range?": "対象期間のシフトを上書きしますか？"
 }

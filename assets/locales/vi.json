@@ -1109,5 +1109,9 @@
   "Enter a new tier name or an existing tier name to edit:": "Nhập tên hạng mới hoặc hạng hiện có để sửa:",
   "Enter first-stage equipment ID (blank for automatic)": "Nhập mã thiết bị giai đoạn đầu (để trống để tự động)",
   "Gift card redemption history": "Lịch sử đổi thẻ quà tặng",
-  "Dispatch order": "Thứ tự phân công"
+  "Dispatch order": "Thứ tự phân công",
+  "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:": "Chỉ tạo dấu phiên bản còn thiếu, không sửa dữ liệu kinh doanh. Hãy lưu báo cáo chẩn đoán đã xuất. Số lượng:",
+  "Cancel selected sessions? Paid and financial records will be retained. Count:": "Hủy các dịch vụ đã chọn? Giữ lại hồ sơ thanh toán và tài chính. Số lượng:",
+  "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:": "Lịch hẹn hiện tại có thể bị ảnh hưởng nhưng không tự động hủy. Vẫn lưu? Số lượng:",
+  "Replace shifts in the target date range?": "Thay thế ca làm trong khoảng ngày đích?"
 }

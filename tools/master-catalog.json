@@ -126,6 +126,16 @@
       ]
     },
     {
+      "id": "ui.032c80917e1f6c00f8f3d0c8",
+      "zh": "现有预约可能受影响，不会自动取消。仍保存？数量：",
+      "en": "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.0347066a34e84520ab536163",
       "zh": "11. 员工排班休息设置弹窗",
       "en": "11. Staff Schedule & Time Off Modal",
@@ -659,6 +669,16 @@
       "id": "ui.0fcb4616b1a07c549167cd17",
       "zh": "礼卡扣款金额",
       "en": "Gift card charge amount",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.10006f06ab36495d2271c6f6",
+      "zh": "确认取消选中的服务？保留已付款及财务记录。数量：",
+      "en": "Cancel selected sessions? Paid and financial records will be retained. Count:",
       "sources": [
         {
           "kind": "legacy"
@@ -7667,6 +7687,16 @@
       ]
     },
     {
+      "id": "ui.9f4116599bcf1cce04566f92",
+      "zh": "仅初始化缺失版本标记，不修改营业记录。请先保存已导出的诊断报告。数量：",
+      "en": "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.9f53006911f1df200b9bb3b9",
       "zh": "请输入有效小费金额",
       "en": "Enter a valid tip amount.",
@@ -9692,6 +9722,16 @@
       "id": "ui.c9302e6ad1ace1f3946bd587",
       "zh": "门店纯净利润",
       "en": "Net store profit",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.c936f8a833524e2a0b2fe53e",
+      "zh": "覆盖目标日期的班次？",
+      "en": "Replace shifts in the target date range?",
       "sources": [
         {
           "kind": "legacy"
@@ -12506,17 +12546,6 @@
       ]
     },
     {
-      "kind": "dialog",
-      "text": "仅初始化",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 454
-        }
-      ]
-    },
-    {
       "kind": "markup",
       "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。",
       "status": "needs-review",
@@ -12671,17 +12700,6 @@
       ]
     },
     {
-      "kind": "dialog",
-      "text": "确认取消选中的",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3729
-        }
-      ]
-    },
-    {
       "kind": "markup",
       "text": "`:x.status==='待结账'?`",
       "status": "needs-review",
@@ -12760,17 +12778,6 @@
     },
     {
       "kind": "dialog",
-      "text": "有",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4157
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
       "text": "仅清除所选员工",
       "status": "needs-review",
       "locations": [
@@ -12821,17 +12828,6 @@
         {
           "file": "assets/app.mjs",
           "line": 4305
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "覆盖",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4312
         }
       ]
     },

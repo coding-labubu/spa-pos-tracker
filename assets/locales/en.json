@@ -1045,5 +1045,9 @@
   "输入新增等级名称，或输入现有等级名称进行修改：": "Enter a new tier name or an existing tier name to edit:",
   "输入首阶段设备编号（留空自动）": "Enter first-stage equipment ID (blank for automatic)",
   "礼卡核销记录": "Gift card redemption history",
-  "排工顺序管理": "Dispatch order"
+  "排工顺序管理": "Dispatch order",
+  "仅初始化缺失版本标记，不修改营业记录。请先保存已导出的诊断报告。数量：": "Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:",
+  "确认取消选中的服务？保留已付款及财务记录。数量：": "Cancel selected sessions? Paid and financial records will be retained. Count:",
+  "现有预约可能受影响，不会自动取消。仍保存？数量：": "Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:",
+  "覆盖目标日期的班次？": "Replace shifts in the target date range?"
 }

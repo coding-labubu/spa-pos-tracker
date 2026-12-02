@@ -1,5 +1,5 @@
-import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1o';
-import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1o';
+import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1p';
+import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1p';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -451,7 +451,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const keys=report.markers.filter(m=>m.status==='missing').map(m=>m.key);
       if(!keys.length)return;
       downloadIntegrityBackup(report);
-      if(!confirm('仅初始化 '+keys.length+' 个缺失版本标记，不修改营业记录。请先保存已导出的诊断报告。 / Create missing revision markers only?'))return;
+      if(!confirm(uiText("仅初始化缺失版本标记，不修改营业记录。请先保存已导出的诊断报告。数量：","Create missing revision markers only, without changing business records. Save the exported diagnostic report first. Count:")+' '+keys.length))return;
       for(let i=0;i<keys.length;i+=100){if(!authorized()||!d.open)throw Error('Maintenance interrupted');const result=await initializeMarkers({run:fn=>runTransaction(db,fn),target,baseline,keys:keys.slice(i,i+100),ref:key=>doc(db,'businesses',store,'appointmentLockRevisions',key),equal:syncEqual,authorized,timestamp:serverTimestamp});completed+=result.created;pre.textContent='Initialized / 已初始化: '+completed;}
       const verified=await scanResourceIntegrity();pre.textContent=JSON.stringify({created:completed,verification:verified},null,2);
     }catch(e){pre.textContent+='\nInitialization stopped / 初始化停止: '+e.message+'; confirmed created: '+completed+'; rescan before retry.';}finally{initMarkers.disabled=false;}};d.append(initMarkers);
@@ -3726,7 +3726,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const ids=selected.map(t=>t.id), session=sessionVersion, store=activeStoreCode;
     if(!state.timerCancelPin)return alert(uiText("请先设置取消密码","Set cancellation PIN first"));
     if(prompt(uiText("请输入四位取消密码","Cancellation PIN"))!==state.timerCancelPin)return alert(uiText("密码错误或已取消","Incorrect PIN or cancelled"));
-    if(!confirm('确认取消选中的 '+ids.length+' 项服务？保留已付款及财务记录。 / Cancel '+ids.length+' selected sessions?'))return;
+    if(!confirm(uiText("确认取消选中的服务？保留已付款及财务记录。数量：","Cancel selected sessions? Paid and financial records will be retained. Count:")+' '+ids.length))return;
     try{
       const backup={store,createdAt:new Date().toISOString(),state:sanitizeStateData(state)};
       const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
@@ -4154,7 +4154,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     try{
       for(const emp of state.employees.filter(e=>ids.includes(e.id))){emp.schedule??={};apply(emp);}
       const conflicts=state.appointments.filter(a=>a.status==='已预约'&&a.date>=todayStr()&&v4Capacity(a));
-      if(conflicts.length&&!confirm('有 '+conflicts.length+' 笔预约可能受影响，不会自动取消。仍保存？ / Existing appointments may be affected. Continue?'))return false;
+      if(conflicts.length&&!confirm(uiText("现有预约可能受影响，不会自动取消。仍保存？数量：","Existing appointments may be affected but will not be automatically canceled. Save anyway? Count:")+' '+conflicts.length))return false;
       expected=new Map(state.employees.filter(e=>ids.includes(e.id)).map(e=>[e.id,structuredClone(e.schedule)]));dispatch=structuredClone(state.dispatchDays||{});
     }finally{state.employees=before;state.dispatchDays=beforeDispatch;}
     const days=Object.keys(dispatch).filter(day=>!syncEqual(dispatch[day],beforeDispatch[day]));
@@ -4309,7 +4309,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function shiftCell(id,d){if(!shiftEditing||scSaving)return;const emp=state.employees.find(x=>x.id===id),r=shiftRows.find(x=>x.id===shiftChoice),old=shiftRule(emp,d);if(!r&&shiftChoice!=='off')return alert(uiText("请先选择班次","Select a shift"));scDraft.set(scKey(id,d),!r||(old.kind==='work'&&old.shiftId===r.id)?{kind:'off',start:apHours().start,end:apHours().end}:{kind:'work',start:r.start,end:r.end,shiftId:r.id,shiftName:r.name});shiftRender();}
   function shiftApply(emp,d,r){const c=emp.schedule; c.ranges=(c.ranges||[]).flatMap(x=>{if(!(x.from<=d&&d<=x.to))return [x];return [...(x.from<d?[{...x,to:scheduleDate(d,-1)}]:[]),...(d<x.to?[{...x,from:scheduleDate(d,1)}]:[])];});c.ranges.push({...r,from:d,to:d});}
   async function shiftSave(){if(!shiftEditing||scSaving||shiftSession!==sessionVersion)return;if(shiftBase!==shiftSnapshot())return alert(uiText("班表已变化，请取消编辑后重新打开","Schedule changed"));const changes=[...scDraft].map(([k,r])=>[...JSON.parse(k),r]);if(!changes.length){shiftCancel();return;}const ok=await scheduleCommit([...new Set(changes.map(x=>x[0]))],emp=>{for(const [id,d,r] of changes)if(id===emp.id)shiftApply(emp,d,r);},'班次排班 '+changes.length);if(ok){shiftEditing=false;shiftRender();}}
-  async function shiftRepeat(){if(shiftEditing||scSaving||shiftSession!==sessionVersion)return;const from=el('shiftRepeatFrom').value,to=el('shiftRepeatTo').value;if(!from||!to||from>to||to>scheduleDate(from,365)||from<=scheduleDate(scheduleDay,6))return alert(uiText("请选择本周之后、最多366天的日期范围","Select a date range after this week, up to 366 days."));if(!confirm('覆盖 '+from+' 至 '+to+' 的班次？ / Replace target shifts?'))return;const source=new Map(state.employees.filter(employeeActive).map(emp=>[emp.id,shiftDays().map(d=>{const r=scheduleInfo(emp,d);return {kind:r.kind==='work'?'work':'off',start:r.start,end:r.end,...(r.shiftId?{shiftId:r.shiftId,shiftName:r.shiftName||''}:{})};})]));await scheduleCommit(state.employees.filter(employeeActive).map(e=>e.id),emp=>{for(let d=from;d<=to;d=scheduleDate(d,1))shiftApply(emp,d,source.get(emp.id)[(new Date(d+'T12:00:00Z').getUTCDay()+6)%7]);},'复用班表 '+from+' – '+to);}
+  async function shiftRepeat(){if(shiftEditing||scSaving||shiftSession!==sessionVersion)return;const from=el('shiftRepeatFrom').value,to=el('shiftRepeatTo').value;if(!from||!to||from>to||to>scheduleDate(from,365)||from<=scheduleDate(scheduleDay,6))return alert(uiText("请选择本周之后、最多366天的日期范围","Select a date range after this week, up to 366 days."));if(!confirm(uiText("覆盖目标日期的班次？","Replace shifts in the target date range?")+' '+from+' – '+to))return;const source=new Map(state.employees.filter(employeeActive).map(emp=>[emp.id,shiftDays().map(d=>{const r=scheduleInfo(emp,d);return {kind:r.kind==='work'?'work':'off',start:r.start,end:r.end,...(r.shiftId?{shiftId:r.shiftId,shiftName:r.shiftName||''}:{})};})]));await scheduleCommit(state.employees.filter(employeeActive).map(e=>e.id),emp=>{for(let d=from;d<=to;d=scheduleDate(d,1))shiftApply(emp,d,source.get(emp.id)[(new Date(d+'T12:00:00Z').getUTCDay()+6)%7]);},'复用班表 '+from+' – '+to);}
   Object.assign(window,{shiftAdd,shiftPick,shiftEdit,shiftCancel,shiftCell,shiftSave,shiftRepeat});
 
 

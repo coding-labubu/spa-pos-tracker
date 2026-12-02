@@ -1,12 +1,12 @@
 {
   "baseline": {
-    "chineseKeys": 1047,
-    "uniqueEnglish": 955
+    "chineseKeys": 1051,
+    "uniqueEnglish": 959
   },
   "locales": {
     "zh-TW": {
-      "total": 955,
-      "present": 955,
+      "total": 959,
+      "present": 959,
       "missing": [],
       "extra": [
         "Employees",
@@ -169,8 +169,8 @@
       "unchanged": []
     },
     "es": {
-      "total": 955,
-      "present": 955,
+      "total": 959,
+      "present": 959,
       "missing": [],
       "extra": [
         "Employees",
@@ -341,8 +341,8 @@
       ]
     },
     "vi": {
-      "total": 955,
-      "present": 955,
+      "total": 959,
+      "present": 959,
       "missing": [],
       "extra": [
         "Employees",
@@ -507,8 +507,8 @@
       ]
     },
     "ja": {
-      "total": 955,
-      "present": 955,
+      "total": 959,
+      "present": 959,
       "missing": [],
       "extra": [
         "Employees",
@@ -671,8 +671,8 @@
       "unchanged": []
     },
     "ko": {
-      "total": 955,
-      "present": 955,
+      "total": 959,
+      "present": 959,
       "missing": [],
       "extra": [
         "Employees",
@@ -835,8 +835,8 @@
       "unchanged": []
     },
     "th": {
-      "total": 955,
-      "present": 955,
+      "total": 959,
+      "present": 959,
       "missing": [],
       "extra": [
         "Employees",
@@ -1027,12 +1027,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 454,
-      "kind": "dialog",
-      "text": "仅初始化"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 1267,
       "kind": "markup",
       "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。"
@@ -1117,12 +1111,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3729,
-      "kind": "dialog",
-      "text": "确认取消选中的"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3787,
       "kind": "markup",
       "text": "`:x.status==='待结账'?`"
@@ -1165,12 +1153,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 4157,
-      "kind": "dialog",
-      "text": "有"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 4178,
       "kind": "dialog",
       "text": "仅清除所选员工"
@@ -1198,12 +1180,6 @@
       "line": 4305,
       "kind": "markup",
       "text": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4312,
-      "kind": "dialog",
-      "text": "覆盖"
     },
     {
       "file": "assets/app.mjs",
