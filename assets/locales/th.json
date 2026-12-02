@@ -1043,5 +1043,22 @@
   "Shift end": "เวลาสิ้นสุดกะ",
   "Staff on duty": "จำนวนพนักงานเข้ากะ",
   "End date": "วันที่สิ้นสุด",
-  "About the store": "เกี่ยวกับร้าน"
+  "About the store": "เกี่ยวกับร้าน",
+  "👑 Annual memberships & prepaid cards": "👑 สมาชิกรายปีและบัตรเติมเงิน",
+  "🎁 Gift card & coupon settings": "🎁 ตั้งค่าบัตรของขวัญและคูปอง",
+  "Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count.": "ก่อนเริ่มบริการแรกให้ใช้ลำดับงานวันนี้ จากนั้นให้ความสำคัญกับจำนวนงานน้อย ลำดับงาน และเวลาว่างนานกว่า ไม่นับบริการที่ยกเลิก",
+  "👑 Membership / Top up / Lookup": "👑 สมัครสมาชิก / เติมเงิน / ค้นหา",
+  "☑️ Select all unpaid": "☑️ เลือกรายการค้างชำระทั้งหมด",
+  "🛠️ Services, commission and points rules": "🛠️ บริการ ค่าคอมมิชชัน และกฎคะแนน",
+  "⚙️ Membership pricing, discounts and points rules": "⚙️ ราคาสมาชิก ส่วนลด และกฎคะแนน",
+  "Individual discount:": "ส่วนลดรายบุคคล:",
+  "Couple discount:": "ส่วนลดคู่:",
+  "Add/edit membership tier": "เพิ่ม/แก้ไขระดับสมาชิก",
+  "✅ Create membership and print receipt": "✅ สมัครสมาชิกและพิมพ์ใบเสร็จ",
+  "🎁 Gift card and coupon revenue settings": "🎁 ตั้งค่ารายได้จากบัตรของขวัญและคูปอง",
+  "Assign equipment to current appointment": "กำหนดอุปกรณ์ให้การนัดหมายปัจจุบัน",
+  "Add tip (any payment method)": "เพิ่มทิป (ทุกวิธีชำระเงิน)",
+  "📜 Sensitive action audit log": "📜 บันทึกตรวจสอบการดำเนินการที่ละเอียดอ่อน",
+  "⚠️ Confirm ledger reset": "⚠️ ยืนยันการรีเซ็ตบัญชี",
+  "Select reset scope (recorded in audit log):": "เลือกขอบเขตการรีเซ็ต (บันทึกในประวัติการตรวจสอบ):"
 }

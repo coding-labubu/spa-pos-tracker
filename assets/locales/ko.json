@@ -1043,5 +1043,22 @@
   "Shift end": "퇴근 시간",
   "Staff on duty": "근무 인원",
   "End date": "종료 날짜",
-  "About the store": "매장 소개"
+  "About the store": "매장 소개",
+  "👑 Annual memberships & prepaid cards": "👑 연간 회원권 및 선불 카드",
+  "🎁 Gift card & coupon settings": "🎁 기프트 카드 및 쿠폰 설정",
+  "Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count.": "첫 서비스 전에는 오늘의 배정 순서를 따릅니다. 이후에는 서비스 건수가 적은 순, 배정 순서, 대기 시간이 긴 순으로 우선합니다. 취소된 서비스는 제외합니다.",
+  "👑 Membership / Top up / Lookup": "👑 회원 등록 / 충전 / 조회",
+  "☑️ Select all unpaid": "☑️ 미결제 모두 선택",
+  "🛠️ Services, commission and points rules": "🛠️ 서비스, 수수료 및 포인트 규칙",
+  "⚙️ Membership pricing, discounts and points rules": "⚙️ 회원권 가격, 할인 및 포인트 규칙",
+  "Individual discount:": "개인 할인:",
+  "Couple discount:": "커플 할인:",
+  "Add/edit membership tier": "회원 등급 추가/수정",
+  "✅ Create membership and print receipt": "✅ 회원 등록 및 영수증 인쇄",
+  "🎁 Gift card and coupon revenue settings": "🎁 기프트 카드 및 쿠폰 매출 설정",
+  "Assign equipment to current appointment": "현재 예약에 장비 배정",
+  "Add tip (any payment method)": "팁 추가 (모든 결제 수단)",
+  "📜 Sensitive action audit log": "📜 민감한 작업 감사 로그",
+  "⚠️ Confirm ledger reset": "⚠️ 장부 초기화 확인",
+  "Select reset scope (recorded in audit log):": "초기화 범위 선택 (감사 로그에 기록):"
 }

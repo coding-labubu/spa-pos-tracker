@@ -1043,5 +1043,22 @@
   "Shift end": "下班",
   "Staff on duty": "上班人數",
   "End date": "結束日期",
-  "About the store": "門店介紹"
+  "About the store": "門店介紹",
+  "👑 Annual memberships & prepaid cards": "👑 年費會員與儲值卡",
+  "🎁 Gift card & coupon settings": "🎁 禮卡與優惠券設定",
+  "Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count.": "首次開鐘前按今日排工順序；之後依單數少、排工順序及空閒時間長排序。取消服務不計單。",
+  "👑 Membership / Top up / Lookup": "👑 辦卡／儲值／查會員",
+  "☑️ Select all unpaid": "☑️ 全選待結帳",
+  "🛠️ Services, commission and points rules": "🛠️ 服務、提成與積分規則",
+  "⚙️ Membership pricing, discounts and points rules": "⚙️ 會員價格、優惠與積分規則",
+  "Individual discount:": "單人優惠:",
+  "Couple discount:": "雙人優惠:",
+  "Add/edit membership tier": "新增／修改會員等級",
+  "✅ Create membership and print receipt": "✅ 立即辦卡並列印收據",
+  "🎁 Gift card and coupon revenue settings": "🎁 禮卡與優惠券營收設定",
+  "Assign equipment to current appointment": "為目前預約指定設備",
+  "Add tip (any payment method)": "新增小費（任意付款方式）",
+  "📜 Sensitive action audit log": "📜 敏感操作稽核日誌",
+  "⚠️ Confirm ledger reset": "⚠️ 確認重設帳本",
+  "Select reset scope (recorded in audit log):": "選擇重設範圍（記入稽核日誌）:"
 }

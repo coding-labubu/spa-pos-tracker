@@ -1043,5 +1043,22 @@
   "Shift end": "Kết thúc ca",
   "Staff on duty": "Số nhân viên đang làm",
   "End date": "Ngày kết thúc",
-  "About the store": "Giới thiệu cửa hàng"
+  "About the store": "Giới thiệu cửa hàng",
+  "👑 Annual memberships & prepaid cards": "👑 Hội viên năm và thẻ trả trước",
+  "🎁 Gift card & coupon settings": "🎁 Cài đặt thẻ quà tặng và phiếu giảm giá",
+  "Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count.": "Trước dịch vụ đầu tiên, theo thứ tự phân công hôm nay. Sau đó ưu tiên ít lượt dịch vụ, thứ tự phân công và thời gian rảnh lâu hơn. Dịch vụ đã hủy không tính.",
+  "👑 Membership / Top up / Lookup": "👑 Hội viên / Nạp tiền / Tra cứu",
+  "☑️ Select all unpaid": "☑️ Chọn tất cả chưa thanh toán",
+  "🛠️ Services, commission and points rules": "🛠️ Dịch vụ, hoa hồng và quy tắc điểm",
+  "⚙️ Membership pricing, discounts and points rules": "⚙️ Giá hội viên, ưu đãi và quy tắc điểm",
+  "Individual discount:": "Ưu đãi cá nhân:",
+  "Couple discount:": "Ưu đãi cặp đôi:",
+  "Add/edit membership tier": "Thêm/sửa hạng hội viên",
+  "✅ Create membership and print receipt": "✅ Tạo hội viên và in biên lai",
+  "🎁 Gift card and coupon revenue settings": "🎁 Cài đặt doanh thu thẻ quà tặng và phiếu giảm giá",
+  "Assign equipment to current appointment": "Chỉ định thiết bị cho lịch hẹn hiện tại",
+  "Add tip (any payment method)": "Thêm tiền boa (mọi phương thức thanh toán)",
+  "📜 Sensitive action audit log": "📜 Nhật ký kiểm tra thao tác nhạy cảm",
+  "⚠️ Confirm ledger reset": "⚠️ Xác nhận đặt lại sổ giao dịch",
+  "Select reset scope (recorded in audit log):": "Chọn phạm vi đặt lại (ghi vào nhật ký kiểm tra):"
 }

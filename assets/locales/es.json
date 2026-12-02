@@ -1043,5 +1043,22 @@
   "Shift end": "Fin del turno",
   "Staff on duty": "Personal de turno",
   "End date": "Fecha de fin",
-  "About the store": "Acerca del establecimiento"
+  "About the store": "Acerca del establecimiento",
+  "👑 Annual memberships & prepaid cards": "👑 Membresías anuales y tarjetas prepago",
+  "🎁 Gift card & coupon settings": "🎁 Configuración de tarjetas regalo y cupones",
+  "Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count.": "Antes del primer servicio, siga el turno de hoy. Después, priorice menos servicios, orden de turno y mayor tiempo libre. Los servicios cancelados no cuentan.",
+  "👑 Membership / Top up / Lookup": "👑 Membresía / Recarga / Consulta",
+  "☑️ Select all unpaid": "☑️ Seleccionar todos los pendientes",
+  "🛠️ Services, commission and points rules": "🛠️ Servicios, comisiones y reglas de puntos",
+  "⚙️ Membership pricing, discounts and points rules": "⚙️ Precios de membresía, descuentos y reglas de puntos",
+  "Individual discount:": "Descuento individual:",
+  "Couple discount:": "Descuento para parejas:",
+  "Add/edit membership tier": "Añadir/editar nivel de membresía",
+  "✅ Create membership and print receipt": "✅ Crear membresía e imprimir recibo",
+  "🎁 Gift card and coupon revenue settings": "🎁 Configuración de ingresos por tarjetas regalo y cupones",
+  "Assign equipment to current appointment": "Asignar equipo a la cita actual",
+  "Add tip (any payment method)": "Añadir propina (cualquier método de pago)",
+  "📜 Sensitive action audit log": "📜 Registro de auditoría de acciones sensibles",
+  "⚠️ Confirm ledger reset": "⚠️ Confirmar restablecimiento del libro contable",
+  "Select reset scope (recorded in audit log):": "Seleccione el alcance del restablecimiento (se registra en la auditoría):"
 }

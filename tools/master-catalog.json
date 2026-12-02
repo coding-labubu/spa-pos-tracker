@@ -529,6 +529,16 @@
       ]
     },
     {
+      "id": "ui.0cf3f2dbcf4c3519d3e2cb73",
+      "zh": "为当前编辑预约指定设备",
+      "en": "Assign equipment to current appointment",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.0d0cdacfd460a59c4d6b1975",
       "zh": "小计",
       "en": "Subtotal",
@@ -639,6 +649,16 @@
       "id": "ui.0fcb4616b1a07c549167cd17",
       "zh": "礼卡扣款金额",
       "en": "Gift card charge amount",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.10ca00b919342cd372ef9d76",
+      "zh": "🎁 礼卡与优惠券营收计入设置",
+      "en": "🎁 Gift card and coupon revenue settings",
       "sources": [
         {
           "kind": "legacy"
@@ -1014,6 +1034,16 @@
       ]
     },
     {
+      "id": "ui.180b43d6941830ff5a10f21d",
+      "zh": "🛠️ 新增业务项目与提成/积分规则",
+      "en": "🛠️ Services, commission and points rules",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.1821415d4d756cc0e42de5e6",
       "zh": "该服务已加入结账页面，请先关闭结账页面再更改项目",
       "en": "Close checkout before changing this service.",
@@ -1149,6 +1179,16 @@
       "id": "ui.1bc6d5dd5594787617f2ebec",
       "zh": "📋 录入订单（点项目结账 / 点时间开钟）",
       "en": "📋 Order Entry (select a service to check out or a time to start)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.1be0cd7422fd95f38132d060",
+      "zh": "请选择要重置的范围（操作将记入审计日志）：",
+      "en": "Select reset scope (recorded in audit log):",
       "sources": [
         {
           "kind": "legacy"
@@ -2037,6 +2077,16 @@
       ]
     },
     {
+      "id": "ui.2de532d5728ea6cfc037dc58",
+      "zh": "👑 办卡/充值/查会员",
+      "en": "👑 Membership / Top up / Lookup",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.2deb9316b1cc7cdc68621af1",
       "zh": "待定",
       "en": "To be determined",
@@ -2349,6 +2399,16 @@
       ]
     },
     {
+      "id": "ui.31f445b9552b111c025bca79",
+      "zh": "添加小费（任意支付方式）",
+      "en": "Add tip (any payment method)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.320d6201f4bae74efcdcc18b",
       "zh": "已下班",
       "en": "Off shift",
@@ -2601,6 +2661,16 @@
       "id": "ui.3862adcdd89291186088e630",
       "zh": "积分已关闭",
       "en": "Points are disabled.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.38a42df4eb5e38ebf32f2915",
+      "zh": "📜 敏感操作审计日志 (Audit Log)",
+      "en": "📜 Sensitive action audit log",
       "sources": [
         {
           "kind": "legacy"
@@ -3702,6 +3772,16 @@
       "id": "ui.4ee5132c25cc36ea0e05fc87",
       "zh": "已预留",
       "en": "Reserved",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.500d4e4c96663e39bc471348",
+      "zh": "✅ 立即办卡并打印收据",
+      "en": "✅ Create membership and print receipt",
       "sources": [
         {
           "kind": "legacy"
@@ -5770,6 +5850,16 @@
       ]
     },
     {
+      "id": "ui.81b3c331ac11849b641f5e08",
+      "zh": "☑️ 全选待结",
+      "en": "☑️ Select all unpaid",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.82003ebc2dc41647c65a3261",
       "zh": "正在读取配置",
       "en": "Loading…",
@@ -6834,6 +6924,16 @@
       ]
     },
     {
+      "id": "ui.966c794ff0a6776d39ad8e27",
+      "zh": "⚠️ 二次确认：清空账本数据",
+      "en": "⚠️ Confirm ledger reset",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.972f3aeda9f7b5fb232d6bb5",
       "zh": "房费",
       "en": "Room fee",
@@ -7636,6 +7736,16 @@
       ]
     },
     {
+      "id": "ui.a90b50b9f141415b565b72c5",
+      "zh": "单人优惠:",
+      "en": "Individual discount:",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.a90d700832daf2d8f4e1e336",
       "zh": "固定提成 ($)",
       "en": "Fixed commission ($)",
@@ -8210,6 +8320,16 @@
       ]
     },
     {
+      "id": "ui.b5d0125e176a66a3a25a24c9",
+      "zh": "添加/修改会员等级",
+      "en": "Add/edit membership tier",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.b67d87f986d3bc5ffc2d48b3",
       "zh": "团队与邀请",
       "en": "Team & invitations",
@@ -8243,6 +8363,16 @@
       "id": "ui.b734f957a19f2dd7f3f3dcb1",
       "zh": "🔑 设置/修改结束与取消密码",
       "en": "Set cancellation PIN",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.b79ed8879623a0e438919f6e",
+      "zh": "👑 年费会员 & 充值卡",
+      "en": "👑 Annual memberships & prepaid cards",
       "sources": [
         {
           "kind": "legacy"
@@ -8521,6 +8651,16 @@
       "id": "ui.bce66ec736aaf945a7f8b70a",
       "zh": "权限管理中心",
       "en": "Permissions Center",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.bcfa60961e3758dbd58875e2",
+      "zh": "🎁 礼卡/优惠券设置",
+      "en": "🎁 Gift card & coupon settings",
       "sources": [
         {
           "kind": "legacy"
@@ -11009,6 +11149,16 @@
       ]
     },
     {
+      "id": "ui.efc3113b28d4361c6043cea3",
+      "zh": "首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。",
+      "en": "Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.f00d7aec5117683d90d02db8",
       "zh": "含项目、服务费、会员费等",
       "en": "Includes services, service fees and memberships",
@@ -11273,6 +11423,16 @@
       ]
     },
     {
+      "id": "ui.f71244ed8bd2bd148776a1f2",
+      "zh": "双人优惠:",
+      "en": "Couple discount:",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.f732923bcfd789df9fc7f42d",
       "zh": "分",
       "en": " min",
@@ -11375,6 +11535,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 1379
+        }
+      ]
+    },
+    {
+      "id": "ui.f9f0fbba57356de662022ae9",
+      "zh": "⚙️ 年费价格、优惠幅度与积分规则设置",
+      "en": "⚙️ Membership pricing, discounts and points rules",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -11791,7 +11961,7 @@
   "candidates": [
     {
       "kind": "markup",
-      "text": "门店收银与技师提成管理系统 / POS &amp; Commission System",
+      "text": "门店收银与技师提成管理系统 / POS & Commission System",
       "status": "needs-review",
       "locations": [
         {
@@ -11835,28 +12005,6 @@
     },
     {
       "kind": "markup",
-      "text": "👑 年费会员 &amp; 充值卡",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 440
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🎁 礼卡/优惠券设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 445
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "📅 今日预约 (",
       "status": "needs-review",
       "locations": [
@@ -11868,67 +12016,12 @@
     },
     {
       "kind": "markup",
-      "text": "首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 478
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "👑 办卡/充值/查会员",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 485
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 495
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "☑️ 全选待结",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 501
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细",
+      "text": "🛎️ 服务费、会员费、礼卡入账 & 💸 门店支出明细",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 641
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🛠️ 新增业务项目与提成/积分规则",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 679
         }
       ]
     },
@@ -11945,56 +12038,12 @@
     },
     {
       "kind": "markup",
-      "text": "👑 年费会员 &amp; 充值卡 &amp; 积分中心",
+      "text": "👑 年费会员 & 充值卡 & 积分中心",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 732
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "⚙️ 年费价格、优惠幅度与积分规则设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 736
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "单人优惠:",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 739
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "双人优惠:",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 741
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "添加/修改会员等级",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 743
         }
       ]
     },
@@ -12006,17 +12055,6 @@
         {
           "file": "index.html",
           "line": 747
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "✅ 立即办卡并打印收据",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 763
         }
       ]
     },
@@ -12044,17 +12082,6 @@
     },
     {
       "kind": "markup",
-      "text": "🎁 礼卡与优惠券营收计入设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 801
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
       "status": "needs-review",
       "locations": [
@@ -12072,17 +12099,6 @@
         {
           "file": "index.html",
           "line": 837
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "为当前编辑预约指定设备",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 868
         }
       ]
     },
@@ -12121,56 +12137,12 @@
     },
     {
       "kind": "markup",
-      "text": "添加小费（任意支付方式）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 912
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 916
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "📜 敏感操作审计日志 (Audit Log)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 945
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "⚠️ 二次确认：清空账本数据",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 960
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "请选择要重置的范围（操作将记入审计日志）：",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 963
         }
       ]
     },

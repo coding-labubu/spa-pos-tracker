@@ -980,5 +980,22 @@
   "结束日期": "End date",
   "门店介绍 / About": "About the store",
   "扣除费用": "Deductions",
-  "记账日期": "Date"
+  "记账日期": "Date",
+  "👑 年费会员 & 充值卡": "👑 Annual memberships & prepaid cards",
+  "🎁 礼卡/优惠券设置": "🎁 Gift card & coupon settings",
+  "首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。": "Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count.",
+  "👑 办卡/充值/查会员": "👑 Membership / Top up / Lookup",
+  "☑️ 全选待结": "☑️ Select all unpaid",
+  "🛠️ 新增业务项目与提成/积分规则": "🛠️ Services, commission and points rules",
+  "⚙️ 年费价格、优惠幅度与积分规则设置": "⚙️ Membership pricing, discounts and points rules",
+  "单人优惠:": "Individual discount:",
+  "双人优惠:": "Couple discount:",
+  "添加/修改会员等级": "Add/edit membership tier",
+  "✅ 立即办卡并打印收据": "✅ Create membership and print receipt",
+  "🎁 礼卡与优惠券营收计入设置": "🎁 Gift card and coupon revenue settings",
+  "为当前编辑预约指定设备": "Assign equipment to current appointment",
+  "添加小费（任意支付方式）": "Add tip (any payment method)",
+  "📜 敏感操作审计日志 (Audit Log)": "📜 Sensitive action audit log",
+  "⚠️ 二次确认：清空账本数据": "⚠️ Confirm ledger reset",
+  "请选择要重置的范围（操作将记入审计日志）：": "Select reset scope (recorded in audit log):"
 }

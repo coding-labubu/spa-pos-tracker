@@ -1043,5 +1043,22 @@
   "Shift end": "退勤時刻",
   "Staff on duty": "出勤人数",
   "End date": "終了日",
-  "About the store": "店舗紹介"
+  "About the store": "店舗紹介",
+  "👑 Annual memberships & prepaid cards": "👑 年会員とプリペイドカード",
+  "🎁 Gift card & coupon settings": "🎁 ギフトカード・クーポン設定",
+  "Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count.": "最初の施術前は本日の順番に従います。その後は施術件数の少なさ、順番、待機時間の長さを優先します。キャンセルは件数に含めません。",
+  "👑 Membership / Top up / Lookup": "👑 会員登録・チャージ・検索",
+  "☑️ Select all unpaid": "☑️ 未精算をすべて選択",
+  "🛠️ Services, commission and points rules": "🛠️ サービス・歩合・ポイント規則",
+  "⚙️ Membership pricing, discounts and points rules": "⚙️ 会員料金・割引・ポイント規則",
+  "Individual discount:": "個人割引:",
+  "Couple discount:": "ペア割引:",
+  "Add/edit membership tier": "会員ランクの追加・編集",
+  "✅ Create membership and print receipt": "✅ 会員登録してレシートを印刷",
+  "🎁 Gift card and coupon revenue settings": "🎁 ギフトカード・クーポン売上設定",
+  "Assign equipment to current appointment": "現在の予約に設備を割り当てる",
+  "Add tip (any payment method)": "チップを追加（任意の支払方法）",
+  "📜 Sensitive action audit log": "📜 重要操作の監査ログ",
+  "⚠️ Confirm ledger reset": "⚠️ 帳簿のリセットを確認",
+  "Select reset scope (recorded in audit log):": "リセット範囲を選択（監査ログに記録）:"
 }

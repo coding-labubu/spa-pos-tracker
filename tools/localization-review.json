@@ -4,7 +4,7 @@
       "runtime-covered": 176
     },
     "candidates": {
-      "needs-ui-review": 81,
+      "needs-ui-review": 63,
       "possible-code-fragment": 15
     },
     "errors": 0
@@ -1248,7 +1248,7 @@
       "file": "index.html",
       "line": 7,
       "kind": "markup",
-      "text": "门店收银与技师提成管理系统 / POS &amp; Commission System",
+      "text": "门店收银与技师提成管理系统 / POS & Commission System",
       "status": "needs-ui-review"
     },
     {
@@ -1274,20 +1274,6 @@
     },
     {
       "file": "index.html",
-      "line": 440,
-      "kind": "markup",
-      "text": "👑 年费会员 &amp; 充值卡",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 445,
-      "kind": "markup",
-      "text": "🎁 礼卡/优惠券设置",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 475,
       "kind": "markup",
       "text": "📅 今日预约 (",
@@ -1295,44 +1281,9 @@
     },
     {
       "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 485,
-      "kind": "markup",
-      "text": "👑 办卡/充值/查会员",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 495,
-      "kind": "markup",
-      "text": "⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 501,
-      "kind": "markup",
-      "text": "☑️ 全选待结",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 641,
       "kind": "markup",
-      "text": "🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 679,
-      "kind": "markup",
-      "text": "🛠️ 新增业务项目与提成/积分规则",
+      "text": "🛎️ 服务费、会员费、礼卡入账 & 💸 门店支出明细",
       "status": "needs-ui-review"
     },
     {
@@ -1346,35 +1297,7 @@
       "file": "index.html",
       "line": 732,
       "kind": "markup",
-      "text": "👑 年费会员 &amp; 充值卡 &amp; 积分中心",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 736,
-      "kind": "markup",
-      "text": "⚙️ 年费价格、优惠幅度与积分规则设置",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 739,
-      "kind": "markup",
-      "text": "单人优惠:",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 741,
-      "kind": "markup",
-      "text": "双人优惠:",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 743,
-      "kind": "markup",
-      "text": "添加/修改会员等级",
+      "text": "👑 年费会员 & 充值卡 & 积分中心",
       "status": "needs-ui-review"
     },
     {
@@ -1382,13 +1305,6 @@
       "line": 747,
       "kind": "markup",
       "text": "➕ 开通新会员 / 年费办卡（自动生成可打印收据）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 763,
-      "kind": "markup",
-      "text": "✅ 立即办卡并打印收据",
       "status": "needs-ui-review"
     },
     {
@@ -1407,13 +1323,6 @@
     },
     {
       "file": "index.html",
-      "line": 801,
-      "kind": "markup",
-      "text": "🎁 礼卡与优惠券营收计入设置",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 827,
       "kind": "markup",
       "text": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
@@ -1424,13 +1333,6 @@
       "line": 837,
       "kind": "markup",
       "text": "💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "为当前编辑预约指定设备",
       "status": "needs-ui-review"
     },
     {
@@ -1456,37 +1358,9 @@
     },
     {
       "file": "index.html",
-      "line": 912,
-      "kind": "markup",
-      "text": "添加小费（任意支付方式）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 916,
       "kind": "markup",
       "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 945,
-      "kind": "markup",
-      "text": "📜 敏感操作审计日志 (Audit Log)",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 960,
-      "kind": "markup",
-      "text": "⚠️ 二次确认：清空账本数据",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 963,
-      "kind": "markup",
-      "text": "请选择要重置的范围（操作将记入审计日志）：",
       "status": "needs-ui-review"
     },
     {
