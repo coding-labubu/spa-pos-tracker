@@ -1,11 +1,11 @@
 {
   "baseline": {
-    "chineseKeys": 774,
-    "uniqueEnglish": 753
+    "chineseKeys": 827,
+    "uniqueEnglish": 805
   },
   "locales": {
     "zh-TW": {
-      "total": 753,
+      "total": 805,
       "present": 631,
       "missing": [
         "📱 Staff workspace",
@@ -129,7 +129,59 @@
         "Discount percentage (0–100)",
         "Save incomplete. Check appointment conflicts and retry.",
         "Cloud save not confirmed. Please retry.",
-        "Save incomplete. Please retry."
+        "Save incomplete. Please retry.",
+        "Payment Settings",
+        "Shared reads and delegated operations. Editing is denied by default.",
+        "Scope",
+        "Role defaults",
+        "Individual employee",
+        "Role",
+        "Locked",
+        "Owner-only: private employee data, tax settings, role assignment and security settings.",
+        "Device code ID",
+        "Binding is saved immediately. It does not indicate device availability or sign out the physical device.",
+        "Mode",
+        "Fixed ($)",
+        "Percentage (%)",
+        "Value",
+        "$100 card transaction example",
+        "Once per card transaction. Before enabling, verify card type and local surcharge rules.",
+        "Birthday reminder days",
+        "Expiry reminder days",
+        "Birthday message",
+        "Expiry message",
+        "Generate tasks",
+        "Select all",
+        "Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.",
+        "Inherit",
+        "Allow",
+        "Deny",
+        "Manager",
+        "Receptionist",
+        "Accountant",
+        "Operations",
+        "View appointments",
+        "View service menu",
+        "View rooms and equipment",
+        "View active services",
+        "Operational editing",
+        "Manage dispatch",
+        "Start services",
+        "Extend timers",
+        "Manage equipment",
+        "View customers",
+        "Create customer",
+        "Edit customer",
+        "Request owner checkout",
+        "Cash checkout",
+        "View service revenue",
+        "View employee commissions",
+        "View employee tips",
+        "View expenses",
+        "Send to Square Terminal",
+        "Cannot verify service",
+        "Allow popups",
+        "Enter 0–365 days"
       ],
       "extra": [
         "Employees",
@@ -138,7 +190,7 @@
       "unchanged": []
     },
     "es": {
-      "total": 753,
+      "total": 805,
       "present": 180,
       "missing": [
         "Profile",
@@ -713,7 +765,59 @@
         "Discount percentage (0–100)",
         "Save incomplete. Check appointment conflicts and retry.",
         "Cloud save not confirmed. Please retry.",
-        "Save incomplete. Please retry."
+        "Save incomplete. Please retry.",
+        "Payment Settings",
+        "Shared reads and delegated operations. Editing is denied by default.",
+        "Scope",
+        "Role defaults",
+        "Individual employee",
+        "Role",
+        "Locked",
+        "Owner-only: private employee data, tax settings, role assignment and security settings.",
+        "Device code ID",
+        "Binding is saved immediately. It does not indicate device availability or sign out the physical device.",
+        "Mode",
+        "Fixed ($)",
+        "Percentage (%)",
+        "Value",
+        "$100 card transaction example",
+        "Once per card transaction. Before enabling, verify card type and local surcharge rules.",
+        "Birthday reminder days",
+        "Expiry reminder days",
+        "Birthday message",
+        "Expiry message",
+        "Generate tasks",
+        "Select all",
+        "Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.",
+        "Inherit",
+        "Allow",
+        "Deny",
+        "Manager",
+        "Receptionist",
+        "Accountant",
+        "Operations",
+        "View appointments",
+        "View service menu",
+        "View rooms and equipment",
+        "View active services",
+        "Operational editing",
+        "Manage dispatch",
+        "Start services",
+        "Extend timers",
+        "Manage equipment",
+        "View customers",
+        "Create customer",
+        "Edit customer",
+        "Request owner checkout",
+        "Cash checkout",
+        "View service revenue",
+        "View employee commissions",
+        "View employee tips",
+        "View expenses",
+        "Send to Square Terminal",
+        "Cannot verify service",
+        "Allow popups",
+        "Enter 0–365 days"
       ],
       "extra": [
         "Employees",
@@ -728,7 +832,7 @@
       ]
     },
     "vi": {
-      "total": 753,
+      "total": 805,
       "present": 180,
       "missing": [
         "Profile",
@@ -1303,7 +1407,59 @@
         "Discount percentage (0–100)",
         "Save incomplete. Check appointment conflicts and retry.",
         "Cloud save not confirmed. Please retry.",
-        "Save incomplete. Please retry."
+        "Save incomplete. Please retry.",
+        "Payment Settings",
+        "Shared reads and delegated operations. Editing is denied by default.",
+        "Scope",
+        "Role defaults",
+        "Individual employee",
+        "Role",
+        "Locked",
+        "Owner-only: private employee data, tax settings, role assignment and security settings.",
+        "Device code ID",
+        "Binding is saved immediately. It does not indicate device availability or sign out the physical device.",
+        "Mode",
+        "Fixed ($)",
+        "Percentage (%)",
+        "Value",
+        "$100 card transaction example",
+        "Once per card transaction. Before enabling, verify card type and local surcharge rules.",
+        "Birthday reminder days",
+        "Expiry reminder days",
+        "Birthday message",
+        "Expiry message",
+        "Generate tasks",
+        "Select all",
+        "Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.",
+        "Inherit",
+        "Allow",
+        "Deny",
+        "Manager",
+        "Receptionist",
+        "Accountant",
+        "Operations",
+        "View appointments",
+        "View service menu",
+        "View rooms and equipment",
+        "View active services",
+        "Operational editing",
+        "Manage dispatch",
+        "Start services",
+        "Extend timers",
+        "Manage equipment",
+        "View customers",
+        "Create customer",
+        "Edit customer",
+        "Request owner checkout",
+        "Cash checkout",
+        "View service revenue",
+        "View employee commissions",
+        "View employee tips",
+        "View expenses",
+        "Send to Square Terminal",
+        "Cannot verify service",
+        "Allow popups",
+        "Enter 0–365 days"
       ],
       "extra": [
         "Employees",
@@ -1314,7 +1470,7 @@
       ]
     },
     "ja": {
-      "total": 753,
+      "total": 805,
       "present": 86,
       "missing": [
         "Profile",
@@ -1983,7 +2139,59 @@
         "Discount percentage (0–100)",
         "Save incomplete. Check appointment conflicts and retry.",
         "Cloud save not confirmed. Please retry.",
-        "Save incomplete. Please retry."
+        "Save incomplete. Please retry.",
+        "Payment Settings",
+        "Shared reads and delegated operations. Editing is denied by default.",
+        "Scope",
+        "Role defaults",
+        "Individual employee",
+        "Role",
+        "Locked",
+        "Owner-only: private employee data, tax settings, role assignment and security settings.",
+        "Device code ID",
+        "Binding is saved immediately. It does not indicate device availability or sign out the physical device.",
+        "Mode",
+        "Fixed ($)",
+        "Percentage (%)",
+        "Value",
+        "$100 card transaction example",
+        "Once per card transaction. Before enabling, verify card type and local surcharge rules.",
+        "Birthday reminder days",
+        "Expiry reminder days",
+        "Birthday message",
+        "Expiry message",
+        "Generate tasks",
+        "Select all",
+        "Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.",
+        "Inherit",
+        "Allow",
+        "Deny",
+        "Manager",
+        "Receptionist",
+        "Accountant",
+        "Operations",
+        "View appointments",
+        "View service menu",
+        "View rooms and equipment",
+        "View active services",
+        "Operational editing",
+        "Manage dispatch",
+        "Start services",
+        "Extend timers",
+        "Manage equipment",
+        "View customers",
+        "Create customer",
+        "Edit customer",
+        "Request owner checkout",
+        "Cash checkout",
+        "View service revenue",
+        "View employee commissions",
+        "View employee tips",
+        "View expenses",
+        "Send to Square Terminal",
+        "Cannot verify service",
+        "Allow popups",
+        "Enter 0–365 days"
       ],
       "extra": [
         "Employees",
@@ -1992,7 +2200,7 @@
       "unchanged": []
     },
     "ko": {
-      "total": 753,
+      "total": 805,
       "present": 86,
       "missing": [
         "Profile",
@@ -2661,7 +2869,59 @@
         "Discount percentage (0–100)",
         "Save incomplete. Check appointment conflicts and retry.",
         "Cloud save not confirmed. Please retry.",
-        "Save incomplete. Please retry."
+        "Save incomplete. Please retry.",
+        "Payment Settings",
+        "Shared reads and delegated operations. Editing is denied by default.",
+        "Scope",
+        "Role defaults",
+        "Individual employee",
+        "Role",
+        "Locked",
+        "Owner-only: private employee data, tax settings, role assignment and security settings.",
+        "Device code ID",
+        "Binding is saved immediately. It does not indicate device availability or sign out the physical device.",
+        "Mode",
+        "Fixed ($)",
+        "Percentage (%)",
+        "Value",
+        "$100 card transaction example",
+        "Once per card transaction. Before enabling, verify card type and local surcharge rules.",
+        "Birthday reminder days",
+        "Expiry reminder days",
+        "Birthday message",
+        "Expiry message",
+        "Generate tasks",
+        "Select all",
+        "Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.",
+        "Inherit",
+        "Allow",
+        "Deny",
+        "Manager",
+        "Receptionist",
+        "Accountant",
+        "Operations",
+        "View appointments",
+        "View service menu",
+        "View rooms and equipment",
+        "View active services",
+        "Operational editing",
+        "Manage dispatch",
+        "Start services",
+        "Extend timers",
+        "Manage equipment",
+        "View customers",
+        "Create customer",
+        "Edit customer",
+        "Request owner checkout",
+        "Cash checkout",
+        "View service revenue",
+        "View employee commissions",
+        "View employee tips",
+        "View expenses",
+        "Send to Square Terminal",
+        "Cannot verify service",
+        "Allow popups",
+        "Enter 0–365 days"
       ],
       "extra": [
         "Employees",
@@ -2670,7 +2930,7 @@
       "unchanged": []
     },
     "th": {
-      "total": 753,
+      "total": 805,
       "present": 86,
       "missing": [
         "Profile",
@@ -3339,7 +3599,59 @@
         "Discount percentage (0–100)",
         "Save incomplete. Check appointment conflicts and retry.",
         "Cloud save not confirmed. Please retry.",
-        "Save incomplete. Please retry."
+        "Save incomplete. Please retry.",
+        "Payment Settings",
+        "Shared reads and delegated operations. Editing is denied by default.",
+        "Scope",
+        "Role defaults",
+        "Individual employee",
+        "Role",
+        "Locked",
+        "Owner-only: private employee data, tax settings, role assignment and security settings.",
+        "Device code ID",
+        "Binding is saved immediately. It does not indicate device availability or sign out the physical device.",
+        "Mode",
+        "Fixed ($)",
+        "Percentage (%)",
+        "Value",
+        "$100 card transaction example",
+        "Once per card transaction. Before enabling, verify card type and local surcharge rules.",
+        "Birthday reminder days",
+        "Expiry reminder days",
+        "Birthday message",
+        "Expiry message",
+        "Generate tasks",
+        "Select all",
+        "Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.",
+        "Inherit",
+        "Allow",
+        "Deny",
+        "Manager",
+        "Receptionist",
+        "Accountant",
+        "Operations",
+        "View appointments",
+        "View service menu",
+        "View rooms and equipment",
+        "View active services",
+        "Operational editing",
+        "Manage dispatch",
+        "Start services",
+        "Extend timers",
+        "Manage equipment",
+        "View customers",
+        "Create customer",
+        "Edit customer",
+        "Request owner checkout",
+        "Cash checkout",
+        "View service revenue",
+        "View employee commissions",
+        "View employee tips",
+        "View expenses",
+        "Send to Square Terminal",
+        "Cannot verify service",
+        "Allow popups",
+        "Enter 0–365 days"
       ],
       "extra": [
         "Employees",
@@ -4492,336 +4804,228 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1193,
+      "line": 1194,
       "kind": "dialog",
       "text": "员工登录邮箱 / Employee email (blank to revoke)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1200,
+      "line": 1201,
       "kind": "dialog",
       "text": "复制邀请链接并私下发送给员工（7天内激活） / Copy and privately send invitation link (activate within 7 days)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "kind": "markup",
       "text": "Time zone / 时区"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "kind": "markup",
       "text": "Select time zone / 选择时区"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "kind": "markup",
       "text": "UTC offsets shown for today / 显示当前UTC偏移"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "kind": "markup",
       "text": "Currency / 币种: USD"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "kind": "markup",
       "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "kind": "markup",
       "text": "Create migration preview / 创建迁移预览"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "Shared reads and delegated operations. Editing is denied by default. / 共享读取及运营编辑，默认禁止编辑。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "Scope / 范围"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "Role defaults / 角色默认"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "Individual employee / 员工单独设置"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "Role / 角色"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "Employee / 员工"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "Locked / 暂未开放"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "预约编辑、客户资料、结账、退款、礼卡、会员、财务编辑及系统管理暂未开放。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1274,
-      "kind": "markup",
-      "text": "Owner-only: private employee data, tax settings, role assignment and security settings. / 隐私、税务及权限管理仅店主可用。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1328,
+      "line": 1329,
       "kind": "dialog",
       "text": "Minutes / 分钟"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1329,
+      "line": 1330,
       "kind": "dialog",
       "text": "Name / 名称"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1329,
+      "line": 1330,
       "kind": "dialog",
       "text": "Name / 名称"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1337,
+      "line": 1338,
       "kind": "dialog",
       "text": "Date YYYY-MM-DD / 日期"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1337,
+      "line": 1338,
       "kind": "dialog",
       "text": "Time HH:MM / 时间"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1337,
+      "line": 1338,
       "kind": "dialog",
       "text": "Customer name / 姓名"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1337,
+      "line": 1338,
       "kind": "dialog",
       "text": "Phone / 电话"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1338,
+      "line": 1339,
       "kind": "dialog",
       "text": "Name / 姓名"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1338,
+      "line": 1339,
       "kind": "dialog",
       "text": "Phone / 电话"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1338,
+      "line": 1339,
       "kind": "dialog",
       "text": "Email / 邮箱"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1339,
+      "line": 1340,
       "kind": "markup",
       "text": "Service Receipt / 服务收据"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1339,
+      "line": 1340,
       "kind": "markup",
       "text": "Payment: Cash / 现金"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1339,
+      "line": 1340,
       "kind": "dialog",
       "text": "Amount of cash received / 实收现金金额"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1339,
+      "line": 1340,
       "kind": "dialog",
       "text": "Payment recorded / 已收款\\n"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1781,
+      "line": 1782,
       "kind": "markup",
       "text": "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2375,
+      "line": 2376,
       "kind": "markup",
       "text": "纸质 / Paper"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2375,
+      "line": 2376,
       "kind": "markup",
       "text": "电子 / Digital"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2375,
+      "line": 2376,
       "kind": "markup",
       "text": "金额 / Amount"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2375,
+      "line": 2376,
       "kind": "markup",
       "text": "项目 / Service"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2375,
+      "line": 2376,
       "kind": "markup",
       "text": "选择项目"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2375,
+      "line": 2376,
       "kind": "markup",
       "text": "编号 / Code"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2375,
+      "line": 2376,
       "kind": "markup",
       "text": "生成编号"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2409,
+      "line": 2410,
       "kind": "markup",
       "text": "礼卡编号 / Gift Card Number"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2465,
+      "line": 2466,
       "kind": "markup",
       "text": "Custom Amount / 自定义金额"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2507,
-      "kind": "markup",
-      "text": "设备配对记录 ID / Device code ID"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2507,
-      "kind": "markup",
-      "text": "绑定立即保存，不代表设备在线，也不会退出实体设备。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2509,
-      "kind": "markup",
-      "text": "计算方式 / Mode"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2509,
-      "kind": "markup",
-      "text": "关闭 / Disabled"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2509,
-      "kind": "markup",
-      "text": "百分比 / Percentage (%)"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2509,
-      "kind": "markup",
-      "text": "数值 / Value"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2509,
-      "kind": "markup",
-      "text": "每笔银行卡交易一次。启用前确认卡种及当地法规允许收费。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2615,
+      "line": 2616,
       "kind": "dialog",
       "text": "连接失败："
     },
     {
       "file": "assets/app.mjs",
-      "line": 2624,
+      "line": 2625,
       "kind": "dialog",
       "text": "手续费模式：1 = 固定金额，2 = 百分比，0 = 关闭"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2667,
+      "line": 2668,
       "kind": "markup",
       "text": "项目合计"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2667,
+      "line": 2668,
       "kind": "markup",
       "text": "小费"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2667,
+      "line": 2668,
       "kind": "markup",
       "text": "确认实收"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2682,
-      "kind": "dialog",
-      "text": "无法确认服务状态 / Cannot verify service:"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2945,
-      "kind": "markup",
-      "text": "计入"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 2946,
       "kind": "markup",
       "text": "计入"
@@ -4834,1025 +5038,1001 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 2949,
+      "line": 2948,
       "kind": "markup",
       "text": "计入"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2975,
+      "line": 2950,
+      "kind": "markup",
+      "text": "计入"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2976,
       "kind": "markup",
       "text": "' + item.count + ' ' + uiText('个','') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2976,
+      "line": 2977,
       "kind": "markup",
       "text": "' + uiText('当前周期共完成','Completed in this period') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2976,
+      "line": 2977,
       "kind": "markup",
       "text": "' + uiText('个项目：','services:') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2977,
+      "line": 2978,
       "kind": "markup",
       "text": "' + uiText('排名','Rank') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2977,
+      "line": 2978,
       "kind": "markup",
       "text": "' + uiText('项目名称','Service name') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2977,
+      "line": 2978,
       "kind": "markup",
       "text": "' + uiText('完成数量','Completed count') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2977,
+      "line": 2978,
       "kind": "markup",
       "text": "' + uiText('占比','Share') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2977,
+      "line": 2978,
       "kind": "markup",
       "text": "' + uiText('累计金额','Total amount') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2978,
+      "line": 2979,
       "kind": "markup",
       "text": "' + uiText('当前时间段暂无项目消费记录','No service purchases in this period') + '"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3093,
+      "line": 3094,
       "kind": "markup",
       "text": "店名"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3093,
+      "line": 3094,
       "kind": "markup",
       "text": "开始"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3093,
+      "line": 3094,
       "kind": "markup",
       "text": "结束"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3108,
+      "line": 3109,
       "kind": "markup",
       "text": "姓名 / Name (optional)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3143,
+      "line": 3144,
       "kind": "markup",
       "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3388,
+      "line": 3389,
       "kind": "markup",
       "text": "查询支付"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3727,
+      "line": 3728,
       "kind": "dialog",
       "text": "请输入四位取消密码 / Cancellation PIN"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3728,
+      "line": 3729,
       "kind": "dialog",
       "text": "确认取消选中的"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3744,
+      "line": 3745,
       "kind": "dialog",
       "text": "清空或核对未完成，请检查云端状态，勿重复操作 / Reset or verification incomplete:"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3786,
+      "line": 3787,
       "kind": "markup",
       "text": "`:x.status==='待结账'?`"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3793,
+      "line": 3794,
       "kind": "markup",
       "text": "时区（IANA 名称，自动适应夏令时）"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3793,
+      "line": 3794,
       "kind": "markup",
       "text": "营业日期切换：当地 00:00；排工依据：门店时间。"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3800,
+      "line": 3801,
       "kind": "markup",
       "text": "';showExtra('排工顺序管理 / Dispatch order',`"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3800,
+      "line": 3801,
       "kind": "markup",
       "text": "↻ 根据昨日自动排工"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3817,
+      "line": 3818,
       "kind": "dialog",
       "text": "输入新增等级名称，或输入现有等级名称进行修改：\\n"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3864,
+      "line": 3865,
       "kind": "dialog",
       "text": "会员："
     },
     {
       "file": "assets/app.mjs",
-      "line": 3872,
+      "line": 3873,
       "kind": "markup",
       "text": "正在生成 PDF…"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3915,
+      "line": 3916,
       "kind": "markup",
       "text": "face))return alert(uiText(\"请核实历史余额\",\"Verify the historical balance.\"));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3915,
+      "line": 3916,
       "kind": "markup",
       "text": "礼卡面值"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3915,
+      "line": 3916,
       "kind": "markup",
       "text": "销售金额"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3915,
+      "line": 3916,
       "kind": "markup",
       "text": "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3918,
+      "line": 3919,
       "kind": "markup",
       "text": "x.id===id);if(!g)return;showExtra('礼卡核销记录',`"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3968,
+      "line": 3969,
       "kind": "markup",
       "text": "到店后安排 / Unassigned"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3972,
+      "line": 3973,
       "kind": "markup",
       "text": "项目设备规则"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3972,
+      "line": 3973,
       "kind": "markup",
       "text": "首阶段分钟"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3972,
+      "line": 3973,
       "kind": "markup",
       "text": "新增设备"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3975,
+      "line": 3976,
       "kind": "dialog",
       "text": "输入首阶段设备编号（留空自动）\\n"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3977,
+      "line": 3978,
       "kind": "markup",
       "text": "预约 / 服务时间"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4156,
+      "line": 4157,
       "kind": "dialog",
       "text": "有"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4173,
+      "line": 4174,
       "kind": "dialog",
       "text": "排班未确认，请刷新核对后再试 / Schedule not verified:"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4177,
+      "line": 4178,
       "kind": "dialog",
       "text": "仅清除所选员工"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4185,
+      "line": 4186,
       "kind": "markup",
       "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4242,
+      "line": 4243,
       "kind": "markup",
       "text": "上工 / 下工"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4242,
+      "line": 4243,
       "kind": "markup",
       "text": "已付款项目保留，避免破坏支付记录。"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4247,
+      "line": 4248,
       "kind": "markup",
       "text": "to)return alert(uiText(\"日期无效\",\"Invalid date.\"));const e=escapeHTML;el('v4PayRows').innerHTML=`"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4255,
-      "kind": "markup",
-      "text": "全选 / Select all"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "kind": "markup",
       "text": "'+uiText(\"工资发放单\",\"Pay statement\")+'"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4282,
+      "line": 4283,
       "kind": "dialog",
       "text": "操作已保留，请核对后重试 / Operation retained:"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4304,
+      "line": 4305,
       "kind": "markup",
       "text": "班次名称 / Name"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4304,
+      "line": 4305,
       "kind": "markup",
       "text": "上班 / Start"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4304,
+      "line": 4305,
       "kind": "markup",
       "text": "下班 / End"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4304,
+      "line": 4305,
       "kind": "markup",
       "text": "上班人数"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4304,
+      "line": 4305,
       "kind": "markup",
       "text": "开始日期"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4304,
+      "line": 4305,
       "kind": "markup",
       "text": "结束日期"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4304,
+      "line": 4305,
       "kind": "markup",
       "text": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4311,
+      "line": 4312,
       "kind": "dialog",
       "text": "覆盖"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4317,
+      "line": 4318,
       "kind": "markup",
       "text": "门店介绍 / About"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4321,
+      "line": 4322,
       "kind": "markup",
-      "text": "a.due.localeCompare(b.due)),e=escapeHTML;showExtra('客户关怀 / Customer care',`"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4321,
-      "kind": "markup",
-      "text": "生日提前天数 / Birthday days"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4321,
-      "kind": "markup",
-      "text": "会员到期提前天数 / Expiry days"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4321,
-      "kind": "markup",
-      "text": "生日模板 / Birthday message"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4321,
-      "kind": "markup",
-      "text": "到期模板 / Expiry message"
+      "text": "a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText(\"客户关怀\",\"Customer care\"),`"
     }
   ],
   "uncataloguedPairs": [
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "zh": "商家默认语言",
       "en": "Business default language"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "zh": "本设备语言",
       "en": "This device language"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1266,
+      "line": 1267,
       "zh": "应用界面语言",
       "en": "Apply interface language"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1346,
+      "line": 1347,
       "zh": "正在连接云端，暂时无法显示个人数据",
       "en": "Connecting to cloud; personal data unavailable"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1350,
+      "line": 1351,
       "zh": "最多200条",
       "en": "Up to 200 records"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1351,
+      "line": 1352,
       "zh": "授权工作台",
       "en": "Authorized workspace"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1351,
+      "line": 1352,
       "zh": "正在验证权限",
       "en": "Verifying permissions"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1351,
+      "line": 1352,
       "zh": "共享工作台暂不可用，请重新登录",
       "en": "Shared workspace unavailable. Reopen the portal to retry"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1355,
+      "line": 1356,
       "zh": "服务中",
       "en": "Active sessions"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1357,
+      "line": 1358,
       "zh": "提成",
       "en": "Commissions"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1358,
+      "line": 1359,
       "zh": "小费",
       "en": "Tips"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1359,
+      "line": 1360,
       "zh": "支出",
       "en": "Expenses"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1359,
+      "line": 1360,
       "zh": "工作台",
       "en": "Workspace"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1359,
+      "line": 1360,
       "zh": "我的服务",
       "en": "My services"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1359,
+      "line": 1360,
       "zh": "我的收入",
       "en": "My earnings"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1367,
+      "line": 1368,
       "zh": "已结账记录",
       "en": "Paid services"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1367,
+      "line": 1368,
       "zh": "小费",
       "en": "Tips"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1367,
+      "line": 1368,
       "zh": "提成与小费",
       "en": "Commission and tips"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1370,
+      "line": 1371,
       "zh": "已结束",
       "en": "Ended"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1370,
+      "line": 1371,
       "zh": "计划",
       "en": "Scheduled"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1370,
+      "line": 1371,
       "zh": "分钟",
       "en": "min"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1374,
+      "line": 1375,
       "zh": "你好，",
       "en": "Hello, "
     },
     {
       "file": "assets/app.mjs",
-      "line": 1374,
+      "line": 1375,
       "zh": "今日业绩",
       "en": "Today’s performance"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1374,
+      "line": 1375,
       "zh": "下一位预约",
       "en": "Next appointment"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1374,
+      "line": 1375,
       "zh": "暂无预约",
       "en": "No appointments"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1375,
+      "line": 1376,
       "zh": "我的预约与排班",
       "en": "My appointments and schedule"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1375,
+      "line": 1376,
       "zh": "暂无预约",
       "en": "No appointments"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1375,
+      "line": 1376,
       "zh": "休息安排",
       "en": "Time off"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1375,
+      "line": 1376,
       "zh": "暂无安排",
       "en": "No scheduled time off"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1376,
+      "line": 1377,
       "zh": "近7天",
       "en": "Last 7 days"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1376,
+      "line": 1377,
       "zh": "本月",
       "en": "This month"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1377,
+      "line": 1378,
       "zh": "我的收入",
       "en": "My earnings"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1377,
+      "line": 1378,
       "zh": "未含底薪、扣税；不代表实发工资。",
       "en": "Excludes base pay and taxes; not net pay."
     },
     {
       "file": "assets/app.mjs",
-      "line": 1378,
+      "line": 1379,
       "zh": "我的结账记录",
       "en": "My paid services"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1378,
+      "line": 1379,
       "zh": "分钟",
       "en": "min"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1378,
+      "line": 1379,
       "zh": "拆分支付可能产生多条记录。",
       "en": "Split payments may create multiple records."
     },
     {
       "file": "assets/app.mjs",
-      "line": 1379,
+      "line": 1380,
       "zh": "邮箱已验证",
       "en": "Email verified"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1380,
+      "line": 1381,
       "zh": "首页",
       "en": "Home"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1380,
+      "line": 1381,
       "zh": "收入",
       "en": "Earnings"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1380,
+      "line": 1381,
       "zh": "记录",
       "en": "Records"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1383,
+      "line": 1384,
       "zh": "已退出员工工作台",
       "en": "Signed out of staff portal"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1500,
+      "line": 1501,
       "zh": "🔔 铃声:开",
       "en": "🔔 Sound: On"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1500,
+      "line": 1501,
       "zh": "🔕 铃声:关",
       "en": "🔕 Sound: Off"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1535,
+      "line": 1536,
       "zh": "👑 店长",
       "en": "👑 Administrator"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1535,
+      "line": 1536,
       "zh": "🔒 未授权",
       "en": "🔒 Unauthorized"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1570,
+      "line": 1571,
       "zh": "业绩详情",
       "en": "Performance details"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1574,
+      "line": 1575,
       "zh": "单",
       "en": ""
     },
     {
       "file": "assets/app.mjs",
-      "line": 1580,
+      "line": 1581,
       "zh": "本周期服务项目明细",
       "en": "Services this period"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1582,
+      "line": 1583,
       "zh": "方式",
       "en": "Method"
     },
     {
       "file": "assets/app.mjs",
-      "line": 1587,
+      "line": 1588,
       "zh": "本周期小费明细",
       "en": "Tips this period"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2279,
+      "line": 2280,
       "zh": "会员",
       "en": "Member"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2282,
+      "line": 2283,
       "zh": "分",
       "en": "pts"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2848,
+      "line": 2514,
+      "zh": "Square 已关闭：结账直接记账",
+      "en": "Square off: checkout records directly"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2849,
       "zh": "消费收据",
       "en": "Receipt"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2849,
+      "line": 2850,
       "zh": "单号:",
       "en": "Receipt no:"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2855,
+      "line": 2856,
       "zh": "实付合计",
       "en": "Total paid"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2859,
+      "line": 2860,
       "zh": "支付明细：",
       "en": "Payments: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 2861,
+      "line": 2862,
       "zh": "会员信息：",
       "en": "Member information: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 2862,
+      "line": 2863,
       "zh": "感谢光临",
       "en": "Thank you for visiting!"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2873,
+      "line": 2874,
       "zh": "补打服务消费收据",
       "en": "Service receipt (reprint)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2938,
+      "line": 2939,
       "zh": "已计入总营收",
       "en": "Included in revenue"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2938,
+      "line": 2939,
       "zh": "不计入总营收",
       "en": "Excluded from revenue"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2942,
+      "line": 2943,
       "zh": "收入项目",
       "en": "Income item"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2942,
+      "line": 2943,
       "zh": "统计状态",
       "en": "Inclusion"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2944,
+      "line": 2945,
       "zh": "现金收入（项目）",
       "en": "Cash service revenue"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2944,
+      "line": 2945,
       "zh": "计入",
       "en": "Included"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2945,
+      "line": 2946,
       "zh": "银行卡收入（项目）",
       "en": "Card service revenue"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2946,
+      "line": 2947,
       "zh": "Venmo 收入（项目）",
       "en": "Venmo service revenue"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2947,
+      "line": 2948,
       "zh": "会员年费 / 充值入账",
       "en": "Membership fees / top-ups"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2948,
+      "line": 2949,
       "zh": "银行卡手续费收入",
       "en": "Card processing fee income"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2948,
+      "line": 2949,
       "zh": "计入",
       "en": "Included"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2949,
+      "line": 2950,
       "zh": "服务费收入",
       "en": "Service fee income"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2950,
+      "line": 2951,
       "zh": "礼卡收入 — 销售礼卡",
       "en": "Gift card revenue — sales"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2951,
+      "line": 2952,
       "zh": "礼卡收入 — 使用礼卡消费",
       "en": "Gift card revenue — redemptions"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2952,
+      "line": 2953,
       "zh": "优惠券 — 销售优惠券",
       "en": "Coupons — sales"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2953,
+      "line": 2954,
       "zh": "优惠券 — 使用优惠券消费",
       "en": "Coupons — redemptions"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2954,
+      "line": 2955,
       "zh": "门店总营收（按当前规则合计）",
       "en": "Total store revenue (current rules)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2958,
+      "line": 2959,
       "zh": "修改礼卡/优惠券计入规则",
       "en": "Edit gift card / coupon revenue rules"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2975,
+      "line": 2976,
       "zh": "个",
       "en": ""
     },
     {
       "file": "assets/app.mjs",
-      "line": 2976,
+      "line": 2977,
       "zh": "当前周期共完成",
       "en": "Completed in this period"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2976,
+      "line": 2977,
       "zh": "个项目：",
       "en": "services:"
     },
     {
       "file": "assets/app.mjs",
-      "line": 2978,
+      "line": 2979,
       "zh": "当前时间段暂无项目消费记录",
       "en": "No service purchases in this period"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3004,
+      "line": 3005,
       "zh": "含项目、服务费、会员费等",
       "en": "Includes services, service fees and memberships"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3005,
+      "line": 3006,
       "zh": "在职员工固定底薪合计",
       "en": "Total base pay for active employees"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3006,
+      "line": 3007,
       "zh": "本周期订单提成合计",
       "en": "Total commissions for this period"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3007,
+      "line": 3008,
       "zh": "发放给技师的小费合计",
       "en": "Total tips allocated to therapists"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3008,
+      "line": 3009,
       "zh": "笔自定义支出",
       "en": "custom expenses"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3215,
+      "line": 3216,
       "zh": "云端保存未确认",
       "en": "Cloud save not confirmed."
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "在职",
       "en": "Active"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "今日服务排班",
       "en": "Scheduled today"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "离职",
       "en": "Archived"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "男 / M",
       "en": "Male"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "女 / F",
       "en": "Female"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "性别待完善",
       "en": "Gender not set"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "非服务人员",
       "en": "Non-service staff"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "离职",
       "en": "Archived"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "休息 / Off",
       "en": "Off"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "已登记",
       "en": "Registered"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3216,
+      "line": 3217,
       "zh": "未开通",
       "en": "Not activated"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3405,
+      "line": 3406,
       "zh": "提前结束",
       "en": "Ended early"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3405,
+      "line": 3406,
       "zh": "分钟",
       "en": " min"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3410,
+      "line": 3411,
       "zh": "加钱",
       "en": "Extra"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3416,
+      "line": 3417,
       "zh": "加钟",
       "en": "Extend"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3424,
+      "line": 3425,
       "zh": "加钱/加项",
       "en": "Add charge/item"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3479,
+      "line": 3480,
       "zh": "未登记邮箱",
       "en": "Email not registered"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3479,
+      "line": 3480,
       "zh": "已授权（待员工验证）",
       "en": "Authorized (awaiting staff verification)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3479,
+      "line": 3480,
       "zh": "未邀请",
       "en": "Not invited"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3479,
+      "line": 3480,
       "zh": "停用",
       "en": "Disable"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3489,
-      "zh": "当前技师：",
-      "en": "Therapist: "
     },
     {
       "file": "assets/app.mjs",
@@ -5862,519 +6042,519 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3497,
+      "line": 3491,
+      "zh": "当前技师：",
+      "en": "Therapist: "
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3498,
       "zh": "请先在下方添加技师",
       "en": "Add a therapist below to get started"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3505,
+      "line": 3506,
       "zh": "开钟",
       "en": "Start"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3505,
+      "line": 3506,
       "zh": "分",
       "en": " min"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3507,
+      "line": 3508,
       "zh": "请先在下方添加服务项目",
       "en": "Add services below to get started"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3519,
+      "line": 3520,
       "zh": "点击查明细",
       "en": "View details"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3523,
+      "line": 3524,
       "zh": "点击看数量",
       "en": "View count"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3524,
+      "line": 3525,
       "zh": "个",
       "en": ""
     },
     {
       "file": "assets/app.mjs",
-      "line": 3527,
+      "line": 3528,
       "zh": "点击看核算",
       "en": "View breakdown"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3530,
+      "line": 3531,
       "zh": "技师总提成",
       "en": "Total commissions"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3567,
+      "line": 3568,
       "zh": "暂无技师数据",
       "en": "No therapist data"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3573,
+      "line": 3574,
       "zh": "全部技师",
       "en": "All therapists"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3574,
+      "line": 3575,
       "zh": "笔",
       "en": "records"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3771,
+      "line": 3772,
       "zh": "合并开单",
       "en": "Group start"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3771,
+      "line": 3772,
       "zh": "（",
       "en": " ("
     },
     {
       "file": "assets/app.mjs",
-      "line": 3771,
+      "line": 3772,
       "zh": "人）",
       "en": " guests)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3782,
+      "line": 3783,
       "zh": "下一位：",
       "en": "Next: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 3782,
+      "line": 3783,
       "zh": " · 已开 ",
       "en": " · Started "
     },
     {
       "file": "assets/app.mjs",
-      "line": 3782,
+      "line": 3783,
       "zh": " 单",
       "en": " services"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3782,
+      "line": 3783,
       "zh": "暂无可排工员工",
       "en": "No available therapist"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3786,
+      "line": 3787,
       "zh": "第1位",
       "en": "1st"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3786,
+      "line": 3787,
       "zh": " 分钟",
       "en": " min"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3786,
+      "line": 3787,
       "zh": "合并开单",
       "en": "for group start"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3786,
+      "line": 3787,
       "zh": "待结账",
       "en": "Awaiting checkout"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3786,
+      "line": 3787,
       "zh": "指定下一位",
       "en": "Set as next"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3786,
+      "line": 3787,
       "zh": "跳过",
       "en": "Skip"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3787,
+      "line": 3788,
       "zh": "门店 ",
       "en": "Store "
     },
     {
       "file": "assets/app.mjs",
-      "line": 3818,
+      "line": 3819,
       "zh": "上传 PDF (10 MiB) 或 UTF-8 TXT (20 KB) 合同；保留历史版本。可生成签署版 PDF、下载或打开邮件草稿。支持自动邮件发送、状态查询及失败重试。",
       "en": "Upload PDF (10 MiB) or UTF-8 TXT (20 KB) contracts. Previous versions are retained. Generate signed PDFs, download or open email drafts. Automatic email, status checks and retries are supported."
     },
     {
       "file": "assets/app.mjs",
-      "line": 3818,
+      "line": 3819,
       "zh": "停用新合同",
       "en": "Disable new contracts"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3818,
+      "line": 3819,
       "zh": "当前：",
       "en": "Current: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 3818,
+      "line": 3819,
       "zh": "未设置",
       "en": "Not configured"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3818,
+      "line": 3819,
       "zh": "查看/下载/发送签署合同",
       "en": "View / download / send signed contract"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3818,
+      "line": 3819,
       "zh": "邮件状态",
       "en": "Email status"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3818,
+      "line": 3819,
       "zh": "发送/重试",
       "en": "Send / retry"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "店名",
       "en": "Business name"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "页脚",
       "en": "Footer"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "纸宽 (mm)",
       "en": "Paper width (mm)"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "58 / 80 / 110 / 216 mm；与打印机驱动匹配",
       "en": "58 / 80 / 110 / 216 mm; match printer driver"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "项目明细",
       "en": "Items"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "支付方式",
       "en": "Payments"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "会员信息",
       "en": "Member information"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "按摩师姓名",
       "en": "Therapist name"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "门店 Logo",
       "en": "Business logo"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3895,
+      "line": 3896,
       "zh": "Logo 设置",
       "en": "Logo settings"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3910,
+      "line": 3911,
       "zh": "支付方式",
       "en": "Payment method"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3972,
+      "line": 3973,
       "zh": "双人房仅同组客人可共用 · Combo 自动换床 · 清洁缓冲 0 分钟",
       "en": "Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "分钟",
       "en": "min"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "分钟沙发",
       "en": " min sofa"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "分钟床",
       "en": " min bed"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "全程沙发",
       "en": "Sofa for full session"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "全程床",
       "en": "Bed for full session"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "分钟床",
       "en": " min bed"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "分钟沙发",
       "en": " min sofa"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "沙发：",
       "en": "Sofa: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "未选择",
       "en": "Not selected"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "按摩床：",
       "en": "Massage bed: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "未选择",
       "en": "Not selected"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "点击可用设备立即开钟。",
       "en": "Select an available resource to start the timer."
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "存在未分配设备的旧记录，请先处理。",
       "en": "An older session has no assigned equipment. Please resolve it first."
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": " 分钟",
       "en": " min"
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "已预留：",
       "en": "Reserved: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 3976,
+      "line": 3977,
       "zh": "点击分配",
       "en": "Click to assign"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4014,
+      "line": 4015,
       "zh": "订单",
       "en": "Order"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4014,
+      "line": 4015,
       "zh": "待核对",
       "en": "Pending reconciliation"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4031,
+      "line": 4032,
       "zh": "请核对交易，勿重复收费：",
       "en": "Reconcile the transaction; do not charge again: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 4116,
+      "line": 4117,
       "zh": "男技师",
       "en": "Male"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4116,
+      "line": 4117,
       "zh": "女技师",
       "en": "Female"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4118,
+      "line": 4119,
       "zh": "顾客",
       "en": "Guest"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4120,
+      "line": 4121,
       "zh": "备注",
       "en": "Note"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4246,
+      "line": 4247,
       "zh": "工资发放",
       "en": "Payroll"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4246,
+      "line": 4247,
       "zh": "开始日期",
       "en": "From"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4246,
+      "line": 4247,
       "zh": "结束日期",
       "en": "To"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4247,
+      "line": 4248,
       "zh": "基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。",
       "en": "Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate."
     },
     {
       "file": "assets/app.mjs",
-      "line": 4247,
+      "line": 4248,
       "zh": "集体平分",
       "en": "Pool selected tips"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4247,
+      "line": 4248,
       "zh": "应发 / Net",
       "en": "Net pay"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4247,
+      "line": 4248,
       "zh": "签字 / Typed acknowledgment",
       "en": "Signature / Typed acknowledgment"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4255,
+      "line": 4256,
       "zh": "工资历史",
       "en": "Payroll history"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "工资发放单",
       "en": "Pay statement"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "工资发放单",
       "en": "Pay statement"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "发放日期：",
       "en": "Paid: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "分配小费",
       "en": "Allocated tips"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "实发工资",
       "en": "Net pay"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "支票",
       "en": "Check"
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "支票编号：",
       "en": "Check no: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "员工确认：",
       "en": "Employee acknowledgment: "
     },
     {
       "file": "assets/app.mjs",
-      "line": 4259,
+      "line": 4260,
       "zh": "雇主签名：",
       "en": "Employer signature: "
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4322,
-      "zh": "云端保存未确认",
-      "en": "Cloud save not confirmed."
     },
     {
       "file": "assets/app.mjs",
@@ -6385,6 +6565,12 @@
     {
       "file": "assets/app.mjs",
       "line": 4324,
+      "zh": "云端保存未确认",
+      "en": "Cloud save not confirmed."
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4325,
       "zh": "云端保存未确认",
       "en": "Cloud save not confirmed."
     }

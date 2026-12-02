@@ -1,5 +1,6 @@
-# Phase 5B.2.2 — 20261202-global-05b22
-Apply on top of Phase 5B.2. Replace only paths in this ZIP. Back up previous files first. No Firebase rules, database migration, or Square changes.
-Runtime: index.html, assets/app.mjs, assets/i18n.mjs, assets/locales/en.json, assets/locales/zh.json. Tools: new dialog test and refreshed audit/catalog/coverage reports. Keep all other files.
-Run `node tools/test-dialog-localization.mjs`, `node tools/audit-localization.mjs`, `node tools/build-master-catalog.mjs` from repository root. Strict audit is expected to fail until remaining translations are completed.
-57 targeted source replacements; 55 new catalog keys; 309 remaining heuristic candidates, 197 uncatalogued pair occurrences, zero structural errors. Other six locale packs unchanged. Static tests only; no live browser, Firebase or Square testing. Verify gift card form payment values, schedule discard/save, signature and group start in a test merchant before production use. Roll back by restoring previous runtime files together.
+# Phase 5B.2.3 — Advanced Interface Localization
+Build 20261202-global-05b23. Incremental patch on 5B.2.2.
+Replace index.html, assets/app.mjs, assets/i18n.mjs, assets/locales/en.json, assets/locales/zh.json. Add tools/test-advanced-localization.mjs and replace the three generated audit/catalog reports. Keep all other files. No Firebase rules, Square worker or database changes.
+Run node tools/test-advanced-localization.mjs, node tools/audit-localization.mjs, node tools/build-master-catalog.mjs. Strict audit still fails because of remaining candidates and missing translations.
+Static audit: 287 candidates, 198 uncatalogued pair occurrences, zero structural errors. Previous 309/197/0. Runtime English baseline 805; master baseline 978. Existing conflicting dictionary mappings preserved; explicit UI calls use contextual translations. No other locale packs updated.
+Manual sandbox checks: permissions scope and role selections, Square fee settings and payment confirmation/cancellation, payroll history, customer care templates. Verify customer names and custom templates remain unchanged. No real charges. No live browser, Firebase, Square or printing tests performed. Source is retained 5B.2.2, not verified against live GitHub. Roll back by restoring previous files.

@@ -59,7 +59,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1376
+          "line": 1377
         }
       ]
     },
@@ -111,7 +111,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1367
+          "line": 1368
         }
       ]
     },
@@ -163,7 +163,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3771
+          "line": 3772
         }
       ]
     },
@@ -175,7 +175,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4031
+          "line": 4032
         }
       ]
     },
@@ -227,12 +227,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3786
+          "line": 3787
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -250,6 +250,16 @@
       "id": "ui.06cc6f978203bee61ba01123",
       "zh": "补打服务消费收据",
       "en": "Reprint service receipt",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.0786d0a526c50b1d022133af",
+      "zh": "数值",
+      "en": "Value",
       "sources": [
         {
           "kind": "legacy"
@@ -337,6 +347,16 @@
       ]
     },
     {
+      "id": "ui.09292425cba2f782956b323f",
+      "zh": "查看服务中",
+      "en": "View active services",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.09a6bde75f47127d29eeef1c",
       "zh": "请选择",
       "en": "Select a service",
@@ -374,7 +394,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -426,7 +446,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -508,12 +528,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -595,7 +615,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3573
+          "line": 3574
         }
       ]
     },
@@ -617,12 +637,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1358
+          "line": 1359
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1367
+          "line": 1368
         }
       ]
     },
@@ -690,6 +710,16 @@
       "id": "ui.12526c012afb6f39d40a1fba",
       "zh": "暂无服务项目",
       "en": "No services",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.1300cc906dbfd13e3315ecdf",
+      "zh": "自动收款",
+      "en": "Square Terminal automatic payments",
       "sources": [
         {
           "kind": "legacy"
@@ -767,6 +797,16 @@
       ]
     },
     {
+      "id": "ui.14a4ff6d4eafcb650140ee86",
+      "zh": "生日模板",
+      "en": "Birthday message",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.14c4f12be6b04ccf4abc208a",
       "zh": "发放日期：",
       "en": "Paid: ",
@@ -774,7 +814,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -816,7 +856,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1380
+          "line": 1381
         }
       ]
     },
@@ -848,7 +888,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3818
+          "line": 3819
         }
       ]
     },
@@ -930,7 +970,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -958,6 +998,16 @@
       "id": "ui.19c9ff4d3aa0cf9bb9ae33a3",
       "zh": "银行卡手续费",
       "en": "Card processing fee",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.19ce869a3e69ab26d08caf44",
+      "zh": "财务",
+      "en": "Accountant",
       "sources": [
         {
           "kind": "legacy"
@@ -1022,7 +1072,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3479
+          "line": 3480
         }
       ]
     },
@@ -1030,6 +1080,16 @@
       "id": "ui.1c7f3fae85ed8e1e10845396",
       "zh": "分别选择项目",
       "en": "Choose services individually",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.1ca298d3b787304bea56e081",
+      "zh": "预约编辑、客户资料、结账、折扣、退款、礼卡、会员、支出编辑、导出、员工管理及支付设置需要可信后端授权。",
+      "en": "Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.",
       "sources": [
         {
           "kind": "legacy"
@@ -1134,7 +1194,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3818
+          "line": 3819
         }
       ]
     },
@@ -1146,7 +1206,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1370
+          "line": 1371
         }
       ]
     },
@@ -1168,7 +1228,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1374
+          "line": 1375
         }
       ]
     },
@@ -1290,7 +1350,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2952
+          "line": 2953
         }
       ]
     },
@@ -1365,6 +1425,16 @@
       ]
     },
     {
+      "id": "ui.2318b80028cd8fdb7559e41c",
+      "zh": "全选",
+      "en": "Select all",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.2353b3937ec5b65c10e70f27",
       "zh": "记住此设备（仅限私人电脑）",
       "en": "Remember this device (private computers only)",
@@ -1412,7 +1482,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3007
+          "line": 3008
         }
       ]
     },
@@ -1444,12 +1514,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -1471,7 +1541,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3410
+          "line": 3411
         }
       ]
     },
@@ -1553,7 +1623,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3507
+          "line": 3508
         }
       ]
     },
@@ -1585,7 +1655,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2951
+          "line": 2952
         }
       ]
     },
@@ -1677,7 +1747,19 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4255
+          "line": 4256
+        }
+      ]
+    },
+    {
+      "id": "ui.2a82d103a6cc8e1175a3da83",
+      "zh": "Square 已关闭：结账直接记账",
+      "en": "Square off: checkout records directly",
+      "sources": [
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 2514
         }
       ]
     },
@@ -1699,7 +1781,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3771
+          "line": 3772
         }
       ]
     },
@@ -1727,6 +1809,16 @@
       "id": "ui.2c8cf6acaec68c999abce449",
       "zh": "确认客户允许接收此类消息？",
       "en": "Confirm customer consent?",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.2ca3f575557f205ed6ee04cd",
+      "zh": "员工单独设置",
+      "en": "Individual employee",
       "sources": [
         {
           "kind": "legacy"
@@ -1801,7 +1893,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3786
+          "line": 3787
         }
       ]
     },
@@ -1843,7 +1935,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2279
+          "line": 2280
         }
       ]
     },
@@ -1855,7 +1947,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -1867,7 +1959,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4246
+          "line": 4247
         }
       ]
     },
@@ -1939,7 +2031,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2976
+          "line": 2977
         }
       ]
     },
@@ -1951,7 +2043,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1266
+          "line": 1267
         }
       ]
     },
@@ -1963,7 +2055,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -1998,6 +2090,16 @@
       ]
     },
     {
+      "id": "ui.30dbeaedf8dbdaf0be27470d",
+      "zh": "加钟",
+      "en": "Extend timers",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.30f88be8121f6d3f87105445",
       "zh": "本月",
       "en": "This month",
@@ -2005,7 +2107,17 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1376
+          "line": 1377
+        }
+      ]
+    },
+    {
+      "id": "ui.3112084001faedf94b72a665",
+      "zh": "运营编辑",
+      "en": "Operational editing",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -2080,6 +2192,16 @@
       ]
     },
     {
+      "id": "ui.3284da7ca91b35df4c8050cd",
+      "zh": "隐私、税务及权限管理仅店主可用。",
+      "en": "Owner-only: private employee data, tax settings, role assignment and security settings.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.32dbe89e891f1f8b7e368b19",
       "zh": "单号:",
       "en": "Receipt no:",
@@ -2087,7 +2209,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2849
+          "line": 2850
         }
       ]
     },
@@ -2099,7 +2221,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -2171,12 +2293,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1374
+          "line": 1375
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1375
+          "line": 1376
         }
       ]
     },
@@ -2298,7 +2420,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -2310,7 +2432,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3424
+          "line": 3425
         }
       ]
     },
@@ -2342,7 +2464,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -2434,7 +2556,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1359
+          "line": 1360
         }
       ]
     },
@@ -2459,6 +2581,16 @@
       ]
     },
     {
+      "id": "ui.3b03f24d006e1359f069acea",
+      "zh": "生日提前天数",
+      "en": "Birthday reminder days",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.3ba38d6814b248441dcb10a8",
       "zh": "发送/重试",
       "en": "Send / retry",
@@ -2466,7 +2598,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3818
+          "line": 3819
         }
       ]
     },
@@ -2478,7 +2610,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3405
+          "line": 3406
         }
       ]
     },
@@ -2490,7 +2622,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3782
+          "line": 3783
         }
       ]
     },
@@ -2522,7 +2654,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -2554,7 +2686,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -2616,7 +2748,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3910
+          "line": 3911
         }
       ]
     },
@@ -2638,7 +2770,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1570
+          "line": 1571
         }
       ]
     },
@@ -2660,7 +2792,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3972
+          "line": 3973
         }
       ]
     },
@@ -2735,6 +2867,16 @@
       ]
     },
     {
+      "id": "ui.41b0cbcd2eccff51fd65bc1e",
+      "zh": "$100 银行卡交易示例",
+      "en": "$100 card transaction example",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.4212f2d3330205553dfcb746",
       "zh": "确认操作？",
       "en": "Confirm operation",
@@ -2752,7 +2894,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3416
+          "line": 3417
         }
       ]
     },
@@ -2774,7 +2916,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1266
+          "line": 1267
         }
       ]
     },
@@ -2836,7 +2978,17 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2953
+          "line": 2954
+        }
+      ]
+    },
+    {
+      "id": "ui.448639a076090e0afe9acab9",
+      "zh": "设备配对记录 ID",
+      "en": "Device code ID",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -2881,6 +3033,16 @@
       ]
     },
     {
+      "id": "ui.45c921a406a671f5924de322",
+      "zh": "查看支出",
+      "en": "View expenses",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.45e43a7dca723b040e3a3770",
       "zh": "正在验证权限",
       "en": "Verifying permissions",
@@ -2888,7 +3050,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1351
+          "line": 1352
         }
       ]
     },
@@ -2910,7 +3072,17 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3786
+          "line": 3787
+        }
+      ]
+    },
+    {
+      "id": "ui.46f6775eb60df5b03dc7bda1",
+      "zh": "查看项目",
+      "en": "View service menu",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -2945,6 +3117,16 @@
       ]
     },
     {
+      "id": "ui.48577e9ff215b4835b92e1b9",
+      "zh": "继承",
+      "en": "Inherit",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.485cd50797675ccc26279582",
       "zh": "修改礼卡/优惠券计入规则",
       "en": "Edit gift card / coupon revenue rules",
@@ -2952,7 +3134,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2958
+          "line": 2959
         }
       ]
     },
@@ -2994,7 +3176,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3519
+          "line": 3520
         }
       ]
     },
@@ -3002,6 +3184,16 @@
       "id": "ui.4a02b5b797e912fea4fb5d1f",
       "zh": "非会员",
       "en": "Non-member",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.4a2e9e9cd59854aa929e9647",
+      "zh": "现金结账",
+      "en": "Cash checkout",
       "sources": [
         {
           "kind": "legacy"
@@ -3036,12 +3228,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2944
+          "line": 2945
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2948
+          "line": 2949
         }
       ]
     },
@@ -3066,6 +3258,16 @@
       ]
     },
     {
+      "id": "ui.4d76a585d077191ab2740cd9",
+      "zh": "到期模板",
+      "en": "Expiry message",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.4d7a2c14ad2831f71500e446",
       "zh": "休息安排",
       "en": "Time off",
@@ -3073,7 +3275,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1375
+          "line": 1376
         }
       ]
     },
@@ -3175,7 +3377,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3786
+          "line": 3787
         }
       ]
     },
@@ -3187,7 +3389,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1357
+          "line": 1358
         }
       ]
     },
@@ -3312,6 +3514,16 @@
       ]
     },
     {
+      "id": "ui.53274081f8112267fa929306",
+      "zh": "每笔银行卡交易一次。启用前确认卡种及当地法规允许收费。",
+      "en": "Once per card transaction. Before enabling, verify card type and local surcharge rules.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.53460906663aa47860722d06",
       "zh": "纸宽 (mm)",
       "en": "Paper width (mm)",
@@ -3319,7 +3531,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -3341,7 +3553,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4247
+          "line": 4248
         }
       ]
     },
@@ -3383,7 +3595,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3567
+          "line": 3568
         }
       ]
     },
@@ -3435,7 +3647,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -3537,7 +3749,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3574
+          "line": 3575
         }
       ]
     },
@@ -3639,7 +3851,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2861
+          "line": 2862
         }
       ]
     },
@@ -3677,6 +3889,16 @@
       "id": "ui.5f3859bd573d6de97041f737",
       "zh": "离线，等待自动同步",
       "en": "Offline - waiting to sync",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.5f67578010aef3dc735b34a1",
+      "zh": "角色默认",
+      "en": "Role defaults",
       "sources": [
         {
           "kind": "legacy"
@@ -3724,6 +3946,26 @@
       ]
     },
     {
+      "id": "ui.60801738ff1345ddd542e70e",
+      "zh": "店长",
+      "en": "Manager",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.60a15fd681929cce69e9f415",
+      "zh": "绑定立即保存，不代表设备在线，也不会退出实体设备。",
+      "en": "Binding is saved immediately. It does not indicate device availability or sign out the physical device.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.60e62c67769193226f3fc6df",
       "zh": "长期有效",
       "en": "No expiry",
@@ -3741,7 +3983,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -3763,7 +4005,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1355
+          "line": 1356
         }
       ]
     },
@@ -3785,7 +4027,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1374
+          "line": 1375
         }
       ]
     },
@@ -3797,7 +4039,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -3839,7 +4081,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2945
+          "line": 2946
         }
       ]
     },
@@ -3881,7 +4123,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -3893,7 +4135,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3782
+          "line": 3783
         }
       ]
     },
@@ -3945,7 +4187,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1379
+          "line": 1380
         }
       ]
     },
@@ -4017,7 +4259,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -4089,7 +4331,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1346
+          "line": 1347
         }
       ]
     },
@@ -4111,7 +4353,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2978
+          "line": 2979
         }
       ]
     },
@@ -4123,7 +4365,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3787
+          "line": 3788
         }
       ]
     },
@@ -4135,7 +4377,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1367
+          "line": 1368
         }
       ]
     },
@@ -4260,6 +4502,16 @@
       ]
     },
     {
+      "id": "ui.70084d2c59efa3e08117daa8",
+      "zh": "共享读取及运营编辑，默认禁止编辑。",
+      "en": "Shared reads and delegated operations. Editing is denied by default.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.700e52b8be0a75384e185f02",
       "zh": "沙发：",
       "en": "Sofa: ",
@@ -4267,7 +4519,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -4299,7 +4551,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3782
+          "line": 3783
         }
       ]
     },
@@ -4331,7 +4583,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3530
+          "line": 3531
         }
       ]
     },
@@ -4363,7 +4615,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3818
+          "line": 3819
         }
       ]
     },
@@ -4375,7 +4627,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3527
+          "line": 3528
         }
       ]
     },
@@ -4407,7 +4659,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4118
+          "line": 4119
         }
       ]
     },
@@ -4419,7 +4671,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1378
+          "line": 1379
         }
       ]
     },
@@ -4434,6 +4686,16 @@
       ]
     },
     {
+      "id": "ui.75ba54d8d190dcac5fc82912",
+      "zh": "查看营业额",
+      "en": "View service revenue",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.7659b2f3227a5ce4959ca2ad",
       "zh": "已计入总营收",
       "en": "Included in revenue",
@@ -4441,7 +4703,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2938
+          "line": 2939
         }
       ]
     },
@@ -4483,7 +4745,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1380
+          "line": 1381
         }
       ]
     },
@@ -4505,7 +4767,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3006
+          "line": 3007
         }
       ]
     },
@@ -4567,7 +4829,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4246
+          "line": 4247
         }
       ]
     },
@@ -4599,7 +4861,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3818
+          "line": 3819
         }
       ]
     },
@@ -4701,7 +4963,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2944
+          "line": 2945
         }
       ]
     },
@@ -4709,6 +4971,16 @@
       "id": "ui.7bd4c3c7bb236a1c1bd7bf9e",
       "zh": "编号已存在，请勿重复登记",
       "en": "Number already exists. Do not register twice.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.7c75c03b2420d50e3940c51b",
+      "zh": "门店运营",
+      "en": "Operations",
       "sources": [
         {
           "kind": "legacy"
@@ -4763,17 +5035,17 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1370
+          "line": 1371
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1378
+          "line": 1379
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -4825,7 +5097,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4247
+          "line": 4248
         }
       ]
     },
@@ -4887,7 +5159,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2946
+          "line": 2947
         }
       ]
     },
@@ -4989,7 +5261,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1535
+          "line": 1536
         }
       ]
     },
@@ -5021,7 +5293,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1383
+          "line": 1384
         }
       ]
     },
@@ -5053,7 +5325,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3782
+          "line": 3783
         }
       ]
     },
@@ -5145,7 +5417,17 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4246
+          "line": 4247
+        }
+      ]
+    },
+    {
+      "id": "ui.8751dee176304b7e49dfbe38",
+      "zh": "范围",
+      "en": "Scope",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -5157,7 +5439,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1351
+          "line": 1352
         }
       ]
     },
@@ -5169,12 +5451,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1359
+          "line": 1360
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1377
+          "line": 1378
         }
       ]
     },
@@ -5182,6 +5464,16 @@
       "id": "ui.87fdca98ec609a3927c0ff03",
       "zh": "待结账",
       "en": "Awaiting payment",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.885a77c73324acc57bf9cdde",
+      "zh": "角色",
+      "en": "Role",
       "sources": [
         {
           "kind": "legacy"
@@ -5216,7 +5508,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2947
+          "line": 2948
         }
       ]
     },
@@ -5234,6 +5526,16 @@
       "id": "ui.894ee01f9ac1734a7aad4303",
       "zh": "暂无会员记录",
       "en": "No member records",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.898d29eada33c18071dc92cb",
+      "zh": "查看预约",
+      "en": "View appointments",
       "sources": [
         {
           "kind": "legacy"
@@ -5301,6 +5603,16 @@
       ]
     },
     {
+      "id": "ui.8bb540c5522b3ff567eb26a3",
+      "zh": "生成任务",
+      "en": "Generate tasks",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.8c364fae15916f5016716a00",
       "zh": "指定项目",
       "en": "Specified service",
@@ -5328,7 +5640,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1535
+          "line": 1536
         }
       ]
     },
@@ -5370,7 +5682,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1359
+          "line": 1360
         }
       ]
     },
@@ -5382,7 +5694,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2855
+          "line": 2856
         }
       ]
     },
@@ -5390,6 +5702,16 @@
       "id": "ui.8d55a9a21a1ab2cce5bbad4e",
       "zh": "暂无审计记录",
       "en": "No audit records",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.8d8deb554c36d04fb27821ea",
+      "zh": "查看房间设备",
+      "en": "View rooms and equipment",
       "sources": [
         {
           "kind": "legacy"
@@ -5414,7 +5736,17 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3008
+          "line": 3009
+        }
+      ]
+    },
+    {
+      "id": "ui.8e4642def103eb54e47c295e",
+      "zh": "编辑客户",
+      "en": "Edit customer",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -5436,7 +5768,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1374
+          "line": 1375
         }
       ]
     },
@@ -5448,7 +5780,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2862
+          "line": 2863
         }
       ]
     },
@@ -5470,7 +5802,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2848
+          "line": 2849
         }
       ]
     },
@@ -5498,6 +5830,16 @@
       "id": "ui.8f656e4153b4ad788eca7abd",
       "zh": "其他小费",
       "en": "Other tips",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.8f7e75f584fea7b383fec455",
+      "zh": "开钟",
+      "en": "Start services",
       "sources": [
         {
           "kind": "legacy"
@@ -5552,7 +5894,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2942
+          "line": 2943
         }
       ]
     },
@@ -5644,7 +5986,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1375
+          "line": 1376
         }
       ]
     },
@@ -5666,7 +6008,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2938
+          "line": 2939
         }
       ]
     },
@@ -5741,6 +6083,16 @@
       ]
     },
     {
+      "id": "ui.94873fbd846251cd7805f38a",
+      "zh": "前台",
+      "en": "Receptionist",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.957146c32a97db1f71be4df9",
       "zh": "请输入有效金额（最多两位小数）",
       "en": "Enter a valid amount (up to two decimal places)",
@@ -5758,7 +6110,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2976
+          "line": 2977
         }
       ]
     },
@@ -5766,6 +6118,16 @@
       "id": "ui.95b79e88227b8e2725658971",
       "zh": "保存班次",
       "en": "Save shift",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.95cdfcb121ff1464f6fc7401",
+      "zh": "无法确认服务状态",
+      "en": "Cannot verify service",
       "sources": [
         {
           "kind": "legacy"
@@ -5790,7 +6152,17 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
+        }
+      ]
+    },
+    {
+      "id": "ui.976bbadd5871233409bb2532",
+      "zh": "暂未开放",
+      "en": "Locked",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -5842,7 +6214,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -5864,7 +6236,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3497
+          "line": 3498
         }
       ]
     },
@@ -5916,7 +6288,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -5938,7 +6310,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -5950,7 +6322,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2859
+          "line": 2860
         }
       ]
     },
@@ -6002,7 +6374,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3505
+          "line": 3506
         }
       ]
     },
@@ -6044,7 +6416,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -6116,7 +6488,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3405
+          "line": 3406
         }
       ]
     },
@@ -6268,7 +6640,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3479
+          "line": 3480
         }
       ]
     },
@@ -6300,7 +6672,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -6352,12 +6724,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -6512,6 +6884,16 @@
       ]
     },
     {
+      "id": "ui.ab856a0d434e234bf8303c84",
+      "zh": "请求店主结账",
+      "en": "Request owner checkout",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.abc898ce5f5d665e503e83c5",
       "zh": "礼卡编号 / 外部订单号",
       "en": "Gift card code / external order ID",
@@ -6579,7 +6961,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1380
+          "line": 1381
         }
       ]
     },
@@ -6621,7 +7003,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1582
+          "line": 1583
         }
       ]
     },
@@ -6693,7 +7075,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -6785,7 +7167,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1351
+          "line": 1352
         }
       ]
     },
@@ -6827,7 +7209,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2954
+          "line": 2955
         }
       ]
     },
@@ -6849,7 +7231,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3479
+          "line": 3480
         }
       ]
     },
@@ -6921,7 +7303,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3786
+          "line": 3787
         }
       ]
     },
@@ -6956,6 +7338,16 @@
       ]
     },
     {
+      "id": "ui.b6d860adcb1ce5ff67623f45",
+      "zh": "请输入0–365天",
+      "en": "Enter 0–365 days",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.b70886258706a32513306a37",
       "zh": "多位客人",
       "en": "Guests",
@@ -6983,12 +7375,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -7020,7 +7412,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2949
+          "line": 2950
         }
       ]
     },
@@ -7042,12 +7434,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3215
-        },
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 4322
+          "line": 3216
         },
         {
           "kind": "explicit-pair",
@@ -7058,6 +7445,11 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 4324
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 4325
         }
       ]
     },
@@ -7089,7 +7481,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3818
+          "line": 3819
         }
       ]
     },
@@ -7107,6 +7499,16 @@
       "id": "ui.ba1b9f0537c2fac3d2309908",
       "zh": "预约已变化或技师不可用",
       "en": "Appointment changed",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.ba2d844c2ea00f888b77d184",
+      "zh": "请允许弹出窗口",
+      "en": "Allow popups",
       "sources": [
         {
           "kind": "legacy"
@@ -7161,7 +7563,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1500
+          "line": 1501
         }
       ]
     },
@@ -7303,7 +7705,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -7335,7 +7737,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1580
+          "line": 1581
         }
       ]
     },
@@ -7347,12 +7749,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3489
+          "line": 3490
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3490
+          "line": 3491
         }
       ]
     },
@@ -7364,7 +7766,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2282
+          "line": 2283
         }
       ]
     },
@@ -7382,6 +7784,16 @@
       "id": "ui.c1ae133cee965abad6b679af",
       "zh": "查询失败",
       "en": "Search failed",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.c1c7f9d92d55d7f261c03983",
+      "zh": "计算方式",
+      "en": "Mode",
       "sources": [
         {
           "kind": "legacy"
@@ -7536,7 +7948,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4247
+          "line": 4248
         }
       ]
     },
@@ -7558,7 +7970,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3005
+          "line": 3006
         }
       ]
     },
@@ -7590,7 +8002,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2942
+          "line": 2943
         }
       ]
     },
@@ -7602,7 +8014,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -7797,6 +8209,16 @@
       ]
     },
     {
+      "id": "ui.ca187ff17315ba07850177a3",
+      "zh": "支付设置",
+      "en": "Payment Settings",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.ca508dd3844d6df4477ed207",
       "zh": "订单",
       "en": "Order",
@@ -7804,7 +8226,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4014
+          "line": 4015
         }
       ]
     },
@@ -7836,7 +8258,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3818
+          "line": 3819
         }
       ]
     },
@@ -7858,7 +8280,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3895
+          "line": 3896
         }
       ]
     },
@@ -7886,6 +8308,16 @@
       "id": "ui.cc4eb2e17a1face16001a7f6",
       "zh": "手机号/卡号",
       "en": "Phone / card number",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.cc65ad886c7920508cafe48b",
+      "zh": "禁止",
+      "en": "Deny",
       "sources": [
         {
           "kind": "legacy"
@@ -7980,7 +8412,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -8102,7 +8534,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -8124,7 +8556,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2873
+          "line": 2874
         }
       ]
     },
@@ -8196,7 +8628,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1359
+          "line": 1360
         }
       ]
     },
@@ -8248,7 +8680,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4247
+          "line": 4248
         }
       ]
     },
@@ -8256,6 +8688,16 @@
       "id": "ui.d57c3a01954cc2e3616b076a",
       "zh": "无后续预留",
       "en": "No upcoming reservation",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.d5907a285dd73ea7ff19f7e5",
+      "zh": "管理排工",
+      "en": "Manage dispatch",
       "sources": [
         {
           "kind": "legacy"
@@ -8360,7 +8802,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1350
+          "line": 1351
         }
       ]
     },
@@ -8422,7 +8864,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -8440,6 +8882,16 @@
       "id": "ui.d8f26bd0d66ed6fc1cee12bd",
       "zh": "服务费数值无效",
       "en": "Invalid service fee.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.d8f7274fe67cff06b8b21e0e",
+      "zh": "发送至 Square Terminal",
+      "en": "Send to Square Terminal",
       "sources": [
         {
           "kind": "legacy"
@@ -8474,7 +8926,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1375
+          "line": 1376
         }
       ]
     },
@@ -8506,7 +8958,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -8678,7 +9130,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1500
+          "line": 1501
         }
       ]
     },
@@ -8750,7 +9202,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3786
+          "line": 3787
         }
       ]
     },
@@ -8768,6 +9220,16 @@
       "id": "ui.e036a5efff753063882cfbc0",
       "zh": "待处理",
       "en": "Pending",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.e086f54c92168cb486fb034f",
+      "zh": "查看客户",
+      "en": "View customers",
       "sources": [
         {
           "kind": "legacy"
@@ -8822,7 +9284,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2950
+          "line": 2951
         }
       ]
     },
@@ -8834,7 +9296,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4116
+          "line": 4117
         }
       ]
     },
@@ -8856,7 +9318,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4116
+          "line": 4117
         }
       ]
     },
@@ -8868,7 +9330,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -8893,6 +9355,16 @@
       ]
     },
     {
+      "id": "ui.e468d86ca2260c82f3aaa55d",
+      "zh": "查看小费",
+      "en": "View employee tips",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.e47bd98f9fbcaa50299716a3",
       "zh": "备注",
       "en": "Note",
@@ -8900,7 +9372,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4120
+          "line": 4121
         }
       ]
     },
@@ -8912,12 +9384,12 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3216
+          "line": 3217
         }
       ]
     },
@@ -8925,6 +9397,16 @@
       "id": "ui.e50f2aff8bc6254c2d8c6de4",
       "zh": "预设$",
       "en": "Preset amount ($)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.e5351d30a9da1d5813f50d87",
+      "zh": "管理设备",
+      "en": "Manage equipment",
       "sources": [
         {
           "kind": "legacy"
@@ -9059,7 +9541,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1370
+          "line": 1371
         }
       ]
     },
@@ -9101,7 +9583,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1266
+          "line": 1267
         }
       ]
     },
@@ -9226,6 +9708,16 @@
       ]
     },
     {
+      "id": "ui.ee39c962bd2e6b8ec20d34a9",
+      "zh": "百分比",
+      "en": "Percentage (%)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.ee9958d8c102c8506ebe73e2",
       "zh": "点击看数量",
       "en": "View count",
@@ -9233,7 +9725,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3523
+          "line": 3524
         }
       ]
     },
@@ -9285,7 +9777,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3004
+          "line": 3005
         }
       ]
     },
@@ -9303,6 +9795,16 @@
       "id": "ui.f0cc8003cff2bd18c9dc5170",
       "zh": "新增预约",
       "en": "New appointment",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.f0f44a80819e914cf1523694",
+      "zh": "新增客户",
+      "en": "Create customer",
       "sources": [
         {
           "kind": "legacy"
@@ -9347,7 +9849,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1587
+          "line": 1588
         }
       ]
     },
@@ -9355,6 +9857,16 @@
       "id": "ui.f266e6f6ef92b2d0f622aff5",
       "zh": "取消服务",
       "en": "Cancel service",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.f2676ad06be588afc08f6a59",
+      "zh": "会员到期提前天数",
+      "en": "Expiry reminder days",
       "sources": [
         {
           "kind": "legacy"
@@ -9392,6 +9904,16 @@
       ]
     },
     {
+      "id": "ui.f38d3c54efed9f2c751209ed",
+      "zh": "允许",
+      "en": "Allow",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.f3d97fd241b2bde1f88778e6",
       "zh": "核对销售金额",
       "en": "Review",
@@ -9405,6 +9927,16 @@
       "id": "ui.f4e58f4f929572c8792657cb",
       "zh": "合并打印",
       "en": "Print selected",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.f51530d077dceb4b4ab5a1cf",
+      "zh": "固定金额",
+      "en": "Fixed ($)",
       "sources": [
         {
           "kind": "legacy"
@@ -9499,7 +10031,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3505
+          "line": 3506
         }
       ]
     },
@@ -9511,7 +10043,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 2948
+          "line": 2949
         }
       ]
     },
@@ -9573,7 +10105,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1378
+          "line": 1379
         }
       ]
     },
@@ -9615,7 +10147,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 4014
+          "line": 4015
         }
       ]
     },
@@ -9663,6 +10195,16 @@
       "id": "ui.fc8b3f2854f53f8a585d1b87",
       "zh": "员工底薪支出",
       "en": "Employee base pay expense",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.fca051e59b0b809649529084",
+      "zh": "查看提成",
+      "en": "View employee commissions",
       "sources": [
         {
           "kind": "legacy"
@@ -9757,7 +10299,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 1377
+          "line": 1378
         }
       ]
     },
@@ -9779,7 +10321,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3976
+          "line": 3977
         }
       ]
     },
@@ -9881,7 +10423,7 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
-          "line": 3479
+          "line": 3480
         }
       ]
     },
@@ -9949,25 +10491,25 @@
   "pendingPairs": [
     {
       "file": "assets/app.mjs",
-      "line": 1574,
+      "line": 1575,
       "zh": "单",
       "en": ""
     },
     {
       "file": "assets/app.mjs",
-      "line": 2975,
+      "line": 2976,
       "zh": "个",
       "en": ""
     },
     {
       "file": "assets/app.mjs",
-      "line": 3524,
+      "line": 3525,
       "zh": "个",
       "en": ""
     },
     {
       "file": "assets/app.mjs",
-      "line": 3771,
+      "line": 3772,
       "zh": "（",
       "en": " ("
     }
@@ -11585,7 +12127,7 @@
         },
         {
           "file": "assets/app.mjs",
-          "line": 3093
+          "line": 3094
         }
       ]
     },
@@ -11600,7 +12142,7 @@
         },
         {
           "file": "assets/app.mjs",
-          "line": 3093
+          "line": 3094
         }
       ]
     },
@@ -12029,7 +12571,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1193
+          "line": 1194
         }
       ]
     },
@@ -12040,7 +12582,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1200
+          "line": 1201
         }
       ]
     },
@@ -12051,7 +12593,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1266
+          "line": 1267
         }
       ]
     },
@@ -12062,7 +12604,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1266
+          "line": 1267
         }
       ]
     },
@@ -12073,7 +12615,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1266
+          "line": 1267
         }
       ]
     },
@@ -12084,7 +12626,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1266
+          "line": 1267
         }
       ]
     },
@@ -12095,7 +12637,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1266
+          "line": 1267
         }
       ]
     },
@@ -12106,106 +12648,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1266
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Shared reads and delegated operations. Editing is denied by default. / 共享读取及运营编辑，默认禁止编辑。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Scope / 范围",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Role defaults / 角色默认",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Individual employee / 员工单独设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Role / 角色",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Employee / 员工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Locked / 暂未开放",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "预约编辑、客户资料、结账、退款、礼卡、会员、财务编辑及系统管理暂未开放。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Owner-only: private employee data, tax settings, role assignment and security settings. / 隐私、税务及权限管理仅店主可用。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1274
+          "line": 1267
         }
       ]
     },
@@ -12216,7 +12659,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1328
+          "line": 1329
         }
       ]
     },
@@ -12227,11 +12670,11 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1329
+          "line": 1330
         },
         {
           "file": "assets/app.mjs",
-          "line": 1329
+          "line": 1330
         }
       ]
     },
@@ -12242,7 +12685,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1337
+          "line": 1338
         }
       ]
     },
@@ -12253,7 +12696,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1337
+          "line": 1338
         }
       ]
     },
@@ -12264,7 +12707,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1337
+          "line": 1338
         }
       ]
     },
@@ -12275,11 +12718,11 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1337
+          "line": 1338
         },
         {
           "file": "assets/app.mjs",
-          "line": 1338
+          "line": 1339
         }
       ]
     },
@@ -12290,7 +12733,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1338
+          "line": 1339
         }
       ]
     },
@@ -12301,7 +12744,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1338
+          "line": 1339
         }
       ]
     },
@@ -12312,7 +12755,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1339
+          "line": 1340
         }
       ]
     },
@@ -12323,7 +12766,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1339
+          "line": 1340
         }
       ]
     },
@@ -12334,7 +12777,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1339
+          "line": 1340
         }
       ]
     },
@@ -12345,7 +12788,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1339
+          "line": 1340
         }
       ]
     },
@@ -12356,7 +12799,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 1781
+          "line": 1782
         }
       ]
     },
@@ -12367,7 +12810,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2375
+          "line": 2376
         }
       ]
     },
@@ -12378,7 +12821,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2375
+          "line": 2376
         }
       ]
     },
@@ -12389,7 +12832,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2375
+          "line": 2376
         }
       ]
     },
@@ -12400,7 +12843,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2375
+          "line": 2376
         }
       ]
     },
@@ -12411,7 +12854,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2375
+          "line": 2376
         }
       ]
     },
@@ -12422,7 +12865,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2375
+          "line": 2376
         }
       ]
     },
@@ -12433,7 +12876,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2375
+          "line": 2376
         }
       ]
     },
@@ -12444,7 +12887,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2409
+          "line": 2410
         }
       ]
     },
@@ -12455,84 +12898,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2465
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "设备配对记录 ID / Device code ID",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2507
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "绑定立即保存，不代表设备在线，也不会退出实体设备。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2507
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "计算方式 / Mode",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2509
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "关闭 / Disabled",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2509
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "百分比 / Percentage (%)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2509
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "数值 / Value",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2509
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "每笔银行卡交易一次。启用前确认卡种及当地法规允许收费。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2509
+          "line": 2466
         }
       ]
     },
@@ -12543,7 +12909,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2615
+          "line": 2616
         }
       ]
     },
@@ -12554,7 +12920,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2624
+          "line": 2625
         }
       ]
     },
@@ -12565,7 +12931,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2667
+          "line": 2668
         }
       ]
     },
@@ -12576,7 +12942,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2667
+          "line": 2668
         }
       ]
     },
@@ -12587,18 +12953,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2667
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "无法确认服务状态 / Cannot verify service:",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2682
+          "line": 2668
         }
       ]
     },
@@ -12609,10 +12964,6 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2945
-        },
-        {
-          "file": "assets/app.mjs",
           "line": 2946
         },
         {
@@ -12621,7 +12972,11 @@
         },
         {
           "file": "assets/app.mjs",
-          "line": 2949
+          "line": 2948
+        },
+        {
+          "file": "assets/app.mjs",
+          "line": 2950
         }
       ]
     },
@@ -12632,7 +12987,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2975
+          "line": 2976
         }
       ]
     },
@@ -12643,7 +12998,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2976
+          "line": 2977
         }
       ]
     },
@@ -12654,7 +13009,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2976
+          "line": 2977
         }
       ]
     },
@@ -12665,7 +13020,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2977
+          "line": 2978
         }
       ]
     },
@@ -12676,7 +13031,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2977
+          "line": 2978
         }
       ]
     },
@@ -12687,7 +13042,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2977
+          "line": 2978
         }
       ]
     },
@@ -12698,7 +13053,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2977
+          "line": 2978
         }
       ]
     },
@@ -12709,7 +13064,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2977
+          "line": 2978
         }
       ]
     },
@@ -12720,7 +13075,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 2978
+          "line": 2979
         }
       ]
     },
@@ -12731,7 +13086,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3093
+          "line": 3094
         }
       ]
     },
@@ -12742,7 +13097,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3108
+          "line": 3109
         }
       ]
     },
@@ -12753,7 +13108,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3143
+          "line": 3144
         }
       ]
     },
@@ -12764,7 +13119,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3388
+          "line": 3389
         }
       ]
     },
@@ -12775,7 +13130,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3727
+          "line": 3728
         }
       ]
     },
@@ -12786,7 +13141,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3728
+          "line": 3729
         }
       ]
     },
@@ -12797,7 +13152,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3744
+          "line": 3745
         }
       ]
     },
@@ -12808,7 +13163,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3786
+          "line": 3787
         }
       ]
     },
@@ -12819,7 +13174,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3793
+          "line": 3794
         }
       ]
     },
@@ -12830,7 +13185,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3793
+          "line": 3794
         }
       ]
     },
@@ -12841,7 +13196,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3800
+          "line": 3801
         }
       ]
     },
@@ -12852,7 +13207,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3800
+          "line": 3801
         }
       ]
     },
@@ -12863,7 +13218,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3817
+          "line": 3818
         }
       ]
     },
@@ -12874,7 +13229,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3864
+          "line": 3865
         }
       ]
     },
@@ -12885,7 +13240,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3872
+          "line": 3873
         }
       ]
     },
@@ -12896,7 +13251,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3915
+          "line": 3916
         }
       ]
     },
@@ -12907,7 +13262,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3915
+          "line": 3916
         }
       ]
     },
@@ -12918,7 +13273,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3915
+          "line": 3916
         }
       ]
     },
@@ -12929,7 +13284,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3915
+          "line": 3916
         }
       ]
     },
@@ -12940,7 +13295,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3918
+          "line": 3919
         }
       ]
     },
@@ -12951,7 +13306,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3968
+          "line": 3969
         }
       ]
     },
@@ -12962,7 +13317,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3972
+          "line": 3973
         }
       ]
     },
@@ -12973,7 +13328,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3972
+          "line": 3973
         }
       ]
     },
@@ -12984,7 +13339,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3972
+          "line": 3973
         }
       ]
     },
@@ -12995,7 +13350,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3975
+          "line": 3976
         }
       ]
     },
@@ -13006,7 +13361,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 3977
+          "line": 3978
         }
       ]
     },
@@ -13017,7 +13372,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4156
+          "line": 4157
         }
       ]
     },
@@ -13028,7 +13383,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4173
+          "line": 4174
         }
       ]
     },
@@ -13039,7 +13394,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4177
+          "line": 4178
         }
       ]
     },
@@ -13050,7 +13405,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4185
+          "line": 4186
         }
       ]
     },
@@ -13061,7 +13416,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4242
+          "line": 4243
         }
       ]
     },
@@ -13072,7 +13427,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4242
+          "line": 4243
         }
       ]
     },
@@ -13083,18 +13438,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4247
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "全选 / Select all",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4255
+          "line": 4248
         }
       ]
     },
@@ -13105,7 +13449,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4259
+          "line": 4260
         }
       ]
     },
@@ -13116,7 +13460,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4282
+          "line": 4283
         }
       ]
     },
@@ -13127,7 +13471,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4304
+          "line": 4305
         }
       ]
     },
@@ -13138,7 +13482,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4304
+          "line": 4305
         }
       ]
     },
@@ -13149,7 +13493,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4304
+          "line": 4305
         }
       ]
     },
@@ -13160,7 +13504,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4304
+          "line": 4305
         }
       ]
     },
@@ -13171,7 +13515,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4304
+          "line": 4305
         }
       ]
     },
@@ -13182,7 +13526,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4304
+          "line": 4305
         }
       ]
     },
@@ -13193,7 +13537,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4304
+          "line": 4305
         }
       ]
     },
@@ -13204,7 +13548,7 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4311
+          "line": 4312
         }
       ]
     },
@@ -13215,62 +13559,18 @@
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4317
+          "line": 4318
         }
       ]
     },
     {
       "kind": "markup",
-      "text": "a.due.localeCompare(b.due)),e=escapeHTML;showExtra('客户关怀 / Customer care',`",
+      "text": "a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText(\"客户关怀\",\"Customer care\"),`",
       "status": "needs-review",
       "locations": [
         {
           "file": "assets/app.mjs",
-          "line": 4321
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "生日提前天数 / Birthday days",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4321
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "会员到期提前天数 / Expiry days",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4321
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "生日模板 / Birthday message",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4321
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "到期模板 / Expiry message",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4321
+          "line": 4322
         }
       ]
     }
