@@ -1,23 +1,91 @@
 {
   "baseline": {
-    "chineseKeys": 647,
-    "uniqueEnglish": 630
+    "chineseKeys": 719,
+    "uniqueEnglish": 699
   },
   "locales": {
     "zh-TW": {
-      "total": 630,
-      "present": 630,
-      "missing": [],
+      "total": 699,
+      "present": 631,
+      "missing": [
+        "📱 Staff workspace",
+        "Staff account",
+        "🔄 Refresh status",
+        "🚪 Sign out",
+        "Personal language",
+        "Securely loading store data…",
+        "💆 POS & therapist commissions",
+        "Business settings",
+        "⚙️ Business settings",
+        "Room & equipment settings",
+        "Membership contracts",
+        "📋 Service history",
+        "📅 Staff scheduling",
+        "📅 Appointments",
+        "🛍 Products",
+        "💸 Store expenses",
+        "Receipt settings",
+        "Customer care",
+        "Business branding",
+        "🎁 Gift card sales & management",
+        "💳 Payment settings",
+        "Set today’s dispatch order",
+        "Payroll payout",
+        "Live dispatch board",
+        "Group service start",
+        "Reset today’s dispatch order",
+        "Restore automatic recommendations",
+        "Select",
+        "Therapist",
+        "Today’s service count",
+        "Current status",
+        "Actions",
+        "No therapist selected",
+        "Live room & equipment board",
+        "Transactions",
+        "Square connection diagnostics",
+        "Check & recover",
+        "Cancel payment",
+        "Select payment method",
+        "Gift card lookup",
+        "Gift card charge amount",
+        "Remaining balance payment",
+        "Next: confirm payment",
+        "Confirm payment",
+        "Back to edit",
+        "Confirm & record payment",
+        "Back to POS",
+        "Equipment calendar",
+        "Equipment settings",
+        "Business hours",
+        "Elapsed:",
+        "Original start time, elapsed minutes, therapist, group ID and extras are retained. New pricing and commission apply. Equipment availability is checked before changes.",
+        "Confirm service change",
+        "Change preview",
+        "New service duration",
+        "Elapsed / remaining",
+        "Estimated end",
+        "New commission",
+        "💵 Cash",
+        "💳 Card",
+        "👑 Prepaid membership card",
+        "🎁 Gift card",
+        "🎟️ Coupon",
+        "No active timers",
+        "No order records",
+        "No income or expense records",
+        "No services",
+        "No audit records"
+      ],
       "extra": [
         "Employees",
-        "Appointments",
         "Settings"
       ],
       "unchanged": []
     },
     "es": {
-      "total": 630,
-      "present": 179,
+      "total": 699,
+      "present": 180,
       "missing": [
         "Profile",
         "Team & invitations",
@@ -469,11 +537,78 @@
         "Confirm customer consent?",
         "Missing contact",
         "Enter name",
-        "Enter phone number"
+        "Enter phone number",
+        "📱 Staff workspace",
+        "Staff account",
+        "🔄 Refresh status",
+        "🚪 Sign out",
+        "Personal language",
+        "Securely loading store data…",
+        "💆 POS & therapist commissions",
+        "Business settings",
+        "⚙️ Business settings",
+        "Room & equipment settings",
+        "Membership contracts",
+        "📋 Service history",
+        "📅 Staff scheduling",
+        "📅 Appointments",
+        "🛍 Products",
+        "💸 Store expenses",
+        "Receipt settings",
+        "Customer care",
+        "Business branding",
+        "🎁 Gift card sales & management",
+        "💳 Payment settings",
+        "Set today’s dispatch order",
+        "Payroll payout",
+        "Live dispatch board",
+        "Group service start",
+        "Reset today’s dispatch order",
+        "Restore automatic recommendations",
+        "Select",
+        "Therapist",
+        "Today’s service count",
+        "Current status",
+        "Actions",
+        "No therapist selected",
+        "Live room & equipment board",
+        "Transactions",
+        "Square connection diagnostics",
+        "Check & recover",
+        "Cancel payment",
+        "Select payment method",
+        "Gift card lookup",
+        "Gift card charge amount",
+        "Remaining balance payment",
+        "Next: confirm payment",
+        "Confirm payment",
+        "Back to edit",
+        "Confirm & record payment",
+        "Back to POS",
+        "Equipment calendar",
+        "Equipment settings",
+        "Business hours",
+        "Elapsed:",
+        "Original start time, elapsed minutes, therapist, group ID and extras are retained. New pricing and commission apply. Equipment availability is checked before changes.",
+        "Confirm service change",
+        "Change preview",
+        "New service duration",
+        "Elapsed / remaining",
+        "Estimated end",
+        "New commission",
+        "💵 Cash",
+        "💳 Card",
+        "👑 Prepaid membership card",
+        "🎁 Gift card",
+        "🎟️ Coupon",
+        "No active timers",
+        "No order records",
+        "No income or expense records",
+        "No services",
+        "No audit records"
       ],
       "extra": [
         "Employees",
-        "Appointments",
         "Settings"
       ],
       "unchanged": [
@@ -485,8 +620,8 @@
       ]
     },
     "vi": {
-      "total": 630,
-      "present": 179,
+      "total": 699,
+      "present": 180,
       "missing": [
         "Profile",
         "Team & invitations",
@@ -938,11 +1073,78 @@
         "Confirm customer consent?",
         "Missing contact",
         "Enter name",
-        "Enter phone number"
+        "Enter phone number",
+        "📱 Staff workspace",
+        "Staff account",
+        "🔄 Refresh status",
+        "🚪 Sign out",
+        "Personal language",
+        "Securely loading store data…",
+        "💆 POS & therapist commissions",
+        "Business settings",
+        "⚙️ Business settings",
+        "Room & equipment settings",
+        "Membership contracts",
+        "📋 Service history",
+        "📅 Staff scheduling",
+        "📅 Appointments",
+        "🛍 Products",
+        "💸 Store expenses",
+        "Receipt settings",
+        "Customer care",
+        "Business branding",
+        "🎁 Gift card sales & management",
+        "💳 Payment settings",
+        "Set today’s dispatch order",
+        "Payroll payout",
+        "Live dispatch board",
+        "Group service start",
+        "Reset today’s dispatch order",
+        "Restore automatic recommendations",
+        "Select",
+        "Therapist",
+        "Today’s service count",
+        "Current status",
+        "Actions",
+        "No therapist selected",
+        "Live room & equipment board",
+        "Transactions",
+        "Square connection diagnostics",
+        "Check & recover",
+        "Cancel payment",
+        "Select payment method",
+        "Gift card lookup",
+        "Gift card charge amount",
+        "Remaining balance payment",
+        "Next: confirm payment",
+        "Confirm payment",
+        "Back to edit",
+        "Confirm & record payment",
+        "Back to POS",
+        "Equipment calendar",
+        "Equipment settings",
+        "Business hours",
+        "Elapsed:",
+        "Original start time, elapsed minutes, therapist, group ID and extras are retained. New pricing and commission apply. Equipment availability is checked before changes.",
+        "Confirm service change",
+        "Change preview",
+        "New service duration",
+        "Elapsed / remaining",
+        "Estimated end",
+        "New commission",
+        "💵 Cash",
+        "💳 Card",
+        "👑 Prepaid membership card",
+        "🎁 Gift card",
+        "🎟️ Coupon",
+        "No active timers",
+        "No order records",
+        "No income or expense records",
+        "No services",
+        "No audit records"
       ],
       "extra": [
         "Employees",
-        "Appointments",
         "Settings"
       ],
       "unchanged": [
@@ -950,8 +1152,8 @@
       ]
     },
     "ja": {
-      "total": 630,
-      "present": 85,
+      "total": 699,
+      "present": 86,
       "missing": [
         "Profile",
         "Team & invitations",
@@ -1497,18 +1699,85 @@
         "Discount rate (%)",
         "Discount rate",
         "Enter name",
-        "Enter phone number"
+        "Enter phone number",
+        "📱 Staff workspace",
+        "Staff account",
+        "🔄 Refresh status",
+        "🚪 Sign out",
+        "Personal language",
+        "Securely loading store data…",
+        "💆 POS & therapist commissions",
+        "Business settings",
+        "⚙️ Business settings",
+        "Room & equipment settings",
+        "Membership contracts",
+        "📋 Service history",
+        "📅 Staff scheduling",
+        "📅 Appointments",
+        "🛍 Products",
+        "💸 Store expenses",
+        "Receipt settings",
+        "Customer care",
+        "Business branding",
+        "🎁 Gift card sales & management",
+        "💳 Payment settings",
+        "Set today’s dispatch order",
+        "Payroll payout",
+        "Live dispatch board",
+        "Group service start",
+        "Reset today’s dispatch order",
+        "Restore automatic recommendations",
+        "Select",
+        "Therapist",
+        "Today’s service count",
+        "Current status",
+        "Actions",
+        "No therapist selected",
+        "Live room & equipment board",
+        "Transactions",
+        "Square connection diagnostics",
+        "Check & recover",
+        "Cancel payment",
+        "Select payment method",
+        "Gift card lookup",
+        "Gift card charge amount",
+        "Remaining balance payment",
+        "Next: confirm payment",
+        "Confirm payment",
+        "Back to edit",
+        "Confirm & record payment",
+        "Back to POS",
+        "Equipment calendar",
+        "Equipment settings",
+        "Business hours",
+        "Elapsed:",
+        "Original start time, elapsed minutes, therapist, group ID and extras are retained. New pricing and commission apply. Equipment availability is checked before changes.",
+        "Confirm service change",
+        "Change preview",
+        "New service duration",
+        "Elapsed / remaining",
+        "Estimated end",
+        "New commission",
+        "💵 Cash",
+        "💳 Card",
+        "👑 Prepaid membership card",
+        "🎁 Gift card",
+        "🎟️ Coupon",
+        "No active timers",
+        "No order records",
+        "No income or expense records",
+        "No services",
+        "No audit records"
       ],
       "extra": [
         "Employees",
-        "Appointments",
         "Settings"
       ],
       "unchanged": []
     },
     "ko": {
-      "total": 630,
-      "present": 85,
+      "total": 699,
+      "present": 86,
       "missing": [
         "Profile",
         "Team & invitations",
@@ -2054,18 +2323,85 @@
         "Discount rate (%)",
         "Discount rate",
         "Enter name",
-        "Enter phone number"
+        "Enter phone number",
+        "📱 Staff workspace",
+        "Staff account",
+        "🔄 Refresh status",
+        "🚪 Sign out",
+        "Personal language",
+        "Securely loading store data…",
+        "💆 POS & therapist commissions",
+        "Business settings",
+        "⚙️ Business settings",
+        "Room & equipment settings",
+        "Membership contracts",
+        "📋 Service history",
+        "📅 Staff scheduling",
+        "📅 Appointments",
+        "🛍 Products",
+        "💸 Store expenses",
+        "Receipt settings",
+        "Customer care",
+        "Business branding",
+        "🎁 Gift card sales & management",
+        "💳 Payment settings",
+        "Set today’s dispatch order",
+        "Payroll payout",
+        "Live dispatch board",
+        "Group service start",
+        "Reset today’s dispatch order",
+        "Restore automatic recommendations",
+        "Select",
+        "Therapist",
+        "Today’s service count",
+        "Current status",
+        "Actions",
+        "No therapist selected",
+        "Live room & equipment board",
+        "Transactions",
+        "Square connection diagnostics",
+        "Check & recover",
+        "Cancel payment",
+        "Select payment method",
+        "Gift card lookup",
+        "Gift card charge amount",
+        "Remaining balance payment",
+        "Next: confirm payment",
+        "Confirm payment",
+        "Back to edit",
+        "Confirm & record payment",
+        "Back to POS",
+        "Equipment calendar",
+        "Equipment settings",
+        "Business hours",
+        "Elapsed:",
+        "Original start time, elapsed minutes, therapist, group ID and extras are retained. New pricing and commission apply. Equipment availability is checked before changes.",
+        "Confirm service change",
+        "Change preview",
+        "New service duration",
+        "Elapsed / remaining",
+        "Estimated end",
+        "New commission",
+        "💵 Cash",
+        "💳 Card",
+        "👑 Prepaid membership card",
+        "🎁 Gift card",
+        "🎟️ Coupon",
+        "No active timers",
+        "No order records",
+        "No income or expense records",
+        "No services",
+        "No audit records"
       ],
       "extra": [
         "Employees",
-        "Appointments",
         "Settings"
       ],
       "unchanged": []
     },
     "th": {
-      "total": 630,
-      "present": 85,
+      "total": 699,
+      "present": 86,
       "missing": [
         "Profile",
         "Team & invitations",
@@ -2611,11 +2947,78 @@
         "Discount rate (%)",
         "Discount rate",
         "Enter name",
-        "Enter phone number"
+        "Enter phone number",
+        "📱 Staff workspace",
+        "Staff account",
+        "🔄 Refresh status",
+        "🚪 Sign out",
+        "Personal language",
+        "Securely loading store data…",
+        "💆 POS & therapist commissions",
+        "Business settings",
+        "⚙️ Business settings",
+        "Room & equipment settings",
+        "Membership contracts",
+        "📋 Service history",
+        "📅 Staff scheduling",
+        "📅 Appointments",
+        "🛍 Products",
+        "💸 Store expenses",
+        "Receipt settings",
+        "Customer care",
+        "Business branding",
+        "🎁 Gift card sales & management",
+        "💳 Payment settings",
+        "Set today’s dispatch order",
+        "Payroll payout",
+        "Live dispatch board",
+        "Group service start",
+        "Reset today’s dispatch order",
+        "Restore automatic recommendations",
+        "Select",
+        "Therapist",
+        "Today’s service count",
+        "Current status",
+        "Actions",
+        "No therapist selected",
+        "Live room & equipment board",
+        "Transactions",
+        "Square connection diagnostics",
+        "Check & recover",
+        "Cancel payment",
+        "Select payment method",
+        "Gift card lookup",
+        "Gift card charge amount",
+        "Remaining balance payment",
+        "Next: confirm payment",
+        "Confirm payment",
+        "Back to edit",
+        "Confirm & record payment",
+        "Back to POS",
+        "Equipment calendar",
+        "Equipment settings",
+        "Business hours",
+        "Elapsed:",
+        "Original start time, elapsed minutes, therapist, group ID and extras are retained. New pricing and commission apply. Equipment availability is checked before changes.",
+        "Confirm service change",
+        "Change preview",
+        "New service duration",
+        "Elapsed / remaining",
+        "Estimated end",
+        "New commission",
+        "💵 Cash",
+        "💳 Card",
+        "👑 Prepaid membership card",
+        "🎁 Gift card",
+        "🎟️ Coupon",
+        "No active timers",
+        "No order records",
+        "No income or expense records",
+        "No services",
+        "No audit records"
       ],
       "extra": [
         "Employees",
-        "Appointments",
         "Settings"
       ],
       "unchanged": []
@@ -2631,51 +3034,9 @@
     },
     {
       "file": "index.html",
-      "line": 415,
-      "kind": "markup",
-      "text": "📱 员工个人工作台"
-    },
-    {
-      "file": "index.html",
-      "line": 416,
-      "kind": "markup",
-      "text": "员工账号"
-    },
-    {
-      "file": "index.html",
-      "line": 419,
-      "kind": "markup",
-      "text": "🔄 刷新状态"
-    },
-    {
-      "file": "index.html",
-      "line": 420,
-      "kind": "markup",
-      "text": "🚪 退出账号"
-    },
-    {
-      "file": "index.html",
-      "line": 423,
-      "kind": "markup",
-      "text": "个人语言"
-    },
-    {
-      "file": "index.html",
       "line": 423,
       "kind": "markup",
       "text": "简体中文"
-    },
-    {
-      "file": "index.html",
-      "line": 428,
-      "kind": "markup",
-      "text": "正在安全加载门店数据…"
-    },
-    {
-      "file": "index.html",
-      "line": 432,
-      "kind": "markup",
-      "text": "💆 门店收银与技师提成系统"
     },
     {
       "file": "index.html",
@@ -2691,99 +3052,9 @@
     },
     {
       "file": "index.html",
-      "line": 438,
-      "kind": "markup",
-      "text": "商家设置"
-    },
-    {
-      "file": "index.html",
-      "line": 438,
-      "kind": "markup",
-      "text": "⚙️ 门店营业设置"
-    },
-    {
-      "file": "index.html",
-      "line": 439,
-      "kind": "markup",
-      "text": "🚪 退出登录"
-    },
-    {
-      "file": "index.html",
       "line": 440,
       "kind": "markup",
       "text": "👑 年费会员 &amp; 充值卡"
-    },
-    {
-      "file": "index.html",
-      "line": 441,
-      "kind": "markup",
-      "text": "房间与设备设置"
-    },
-    {
-      "file": "index.html",
-      "line": 441,
-      "kind": "markup",
-      "text": "会员合同"
-    },
-    {
-      "file": "index.html",
-      "line": 441,
-      "kind": "markup",
-      "text": "📋 服务历史"
-    },
-    {
-      "file": "index.html",
-      "line": 442,
-      "kind": "markup",
-      "text": "📅 员工排班"
-    },
-    {
-      "file": "index.html",
-      "line": 442,
-      "kind": "markup",
-      "text": "📅 预约中心"
-    },
-    {
-      "file": "index.html",
-      "line": 443,
-      "kind": "markup",
-      "text": "🛍 商品橱窗"
-    },
-    {
-      "file": "index.html",
-      "line": 443,
-      "kind": "markup",
-      "text": "💸 门店支出"
-    },
-    {
-      "file": "index.html",
-      "line": 444,
-      "kind": "markup",
-      "text": "小票设置"
-    },
-    {
-      "file": "index.html",
-      "line": 444,
-      "kind": "markup",
-      "text": "客户关怀"
-    },
-    {
-      "file": "index.html",
-      "line": 444,
-      "kind": "markup",
-      "text": "门店品牌"
-    },
-    {
-      "file": "index.html",
-      "line": 444,
-      "kind": "markup",
-      "text": "🎁 礼卡销售与管理"
-    },
-    {
-      "file": "index.html",
-      "line": 444,
-      "kind": "markup",
-      "text": "💳 支付设置"
     },
     {
       "file": "index.html",
@@ -2871,18 +3142,6 @@
     },
     {
       "file": "index.html",
-      "line": 471,
-      "kind": "markup",
-      "text": "设置今日排工"
-    },
-    {
-      "file": "index.html",
-      "line": 472,
-      "kind": "markup",
-      "text": "工资发放"
-    },
-    {
-      "file": "index.html",
       "line": 472,
       "kind": "markup",
       "text": "📋 查看该技师详情"
@@ -2897,79 +3156,13 @@
       "file": "index.html",
       "line": 478,
       "kind": "markup",
-      "text": "实时排工看板"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "合并开单"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "重置今日排工"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "恢复自动推荐"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
       "text": "首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "选择"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "技师"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "今日单数"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "当前状态"
-    },
-    {
-      "file": "index.html",
-      "line": 478,
-      "kind": "markup",
-      "text": "操作"
     },
     {
       "file": "index.html",
       "line": 485,
       "kind": "markup",
       "text": "👑 办卡/充值/查会员"
-    },
-    {
-      "file": "index.html",
-      "line": 486,
-      "kind": "markup",
-      "text": "未选技师"
-    },
-    {
-      "file": "index.html",
-      "line": 491,
-      "kind": "markup",
-      "text": "实时房间与设备看板"
     },
     {
       "file": "index.html",
@@ -2994,36 +3187,6 @@
       "line": 502,
       "kind": "markup",
       "text": "取消全选"
-    },
-    {
-      "file": "index.html",
-      "line": 509,
-      "kind": "markup",
-      "text": "交易记录"
-    },
-    {
-      "file": "index.html",
-      "line": 509,
-      "kind": "markup",
-      "text": "Square 连接诊断"
-    },
-    {
-      "file": "index.html",
-      "line": 509,
-      "kind": "markup",
-      "text": "查询并恢复"
-    },
-    {
-      "file": "index.html",
-      "line": 509,
-      "kind": "markup",
-      "text": "取消支付"
-    },
-    {
-      "file": "index.html",
-      "line": 515,
-      "kind": "markup",
-      "text": "未选技师"
     },
     {
       "file": "index.html",
@@ -3087,18 +3250,6 @@
     },
     {
       "file": "index.html",
-      "line": 543,
-      "kind": "markup",
-      "text": "💵 现金"
-    },
-    {
-      "file": "index.html",
-      "line": 544,
-      "kind": "markup",
-      "text": "💳 银行卡"
-    },
-    {
-      "file": "index.html",
       "line": 548,
       "kind": "markup",
       "text": "+ 入账"
@@ -3138,12 +3289,6 @@
       "line": 579,
       "kind": "markup",
       "text": "职级"
-    },
-    {
-      "file": "index.html",
-      "line": 580,
-      "kind": "markup",
-      "text": "当前状态"
     },
     {
       "file": "index.html",
@@ -3207,12 +3352,6 @@
     },
     {
       "file": "index.html",
-      "line": 614,
-      "kind": "markup",
-      "text": "操作"
-    },
-    {
-      "file": "index.html",
       "line": 623,
       "kind": "markup",
       "text": "💰 小费、入账与支出明细"
@@ -3237,12 +3376,6 @@
     },
     {
       "file": "index.html",
-      "line": 634,
-      "kind": "markup",
-      "text": "操作"
-    },
-    {
-      "file": "index.html",
       "line": 641,
       "kind": "markup",
       "text": "🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细"
@@ -3258,12 +3391,6 @@
       "line": 649,
       "kind": "markup",
       "text": "日期/备注"
-    },
-    {
-      "file": "index.html",
-      "line": 650,
-      "kind": "markup",
-      "text": "操作"
     },
     {
       "file": "index.html",
@@ -3300,12 +3427,6 @@
       "line": 666,
       "kind": "markup",
       "text": "今日班次"
-    },
-    {
-      "file": "index.html",
-      "line": 666,
-      "kind": "markup",
-      "text": "操作"
     },
     {
       "file": "index.html",
@@ -3495,18 +3616,6 @@
     },
     {
       "file": "index.html",
-      "line": 708,
-      "kind": "markup",
-      "text": "操作"
-    },
-    {
-      "file": "index.html",
-      "line": 717,
-      "kind": "markup",
-      "text": "🛍 商品橱窗"
-    },
-    {
-      "file": "index.html",
       "line": 717,
       "kind": "markup",
       "text": "+ 新商品"
@@ -3639,18 +3748,6 @@
     },
     {
       "file": "index.html",
-      "line": 759,
-      "kind": "markup",
-      "text": "💳 银行卡"
-    },
-    {
-      "file": "index.html",
-      "line": 760,
-      "kind": "markup",
-      "text": "💵 现金"
-    },
-    {
-      "file": "index.html",
       "line": 763,
       "kind": "markup",
       "text": "✅ 立即办卡并打印收据"
@@ -3765,18 +3862,6 @@
     },
     {
       "file": "index.html",
-      "line": 852,
-      "kind": "markup",
-      "text": "💳 银行卡"
-    },
-    {
-      "file": "index.html",
-      "line": 853,
-      "kind": "markup",
-      "text": "💵 现金"
-    },
-    {
-      "file": "index.html",
       "line": 857,
       "kind": "markup",
       "text": "+ 记录支出"
@@ -3786,36 +3871,6 @@
       "line": 861,
       "kind": "markup",
       "text": "支出项目"
-    },
-    {
-      "file": "index.html",
-      "line": 861,
-      "kind": "markup",
-      "text": "操作"
-    },
-    {
-      "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "预约中心"
-    },
-    {
-      "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "返回收银"
-    },
-    {
-      "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "设备日历"
-    },
-    {
-      "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "设备设置"
     },
     {
       "file": "index.html",
@@ -3840,12 +3895,6 @@
       "line": 868,
       "kind": "markup",
       "text": "＋ 预约"
-    },
-    {
-      "file": "index.html",
-      "line": 868,
-      "kind": "markup",
-      "text": "营业时间"
     },
     {
       "file": "index.html",
@@ -3885,18 +3934,6 @@
     },
     {
       "file": "index.html",
-      "line": 887,
-      "kind": "markup",
-      "text": "操作"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "📋 服务历史"
-    },
-    {
-      "file": "index.html",
       "line": 893,
       "kind": "markup",
       "text": "开始"
@@ -3930,12 +3967,6 @@
       "line": 893,
       "kind": "markup",
       "text": "记账日期"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
-      "text": "技师"
     },
     {
       "file": "index.html",
@@ -3981,12 +4012,6 @@
     },
     {
       "file": "index.html",
-      "line": 898,
-      "kind": "markup",
-      "text": "收款结账"
-    },
-    {
-      "file": "index.html",
       "line": 901,
       "kind": "markup",
       "text": "＋购买年会员"
@@ -4007,12 +4032,6 @@
       "file": "index.html",
       "line": 912,
       "kind": "markup",
-      "text": "选择支付方式"
-    },
-    {
-      "file": "index.html",
-      "line": 912,
-      "kind": "markup",
       "text": "添加小费（任意支付方式）"
     },
     {
@@ -4025,24 +4044,6 @@
       "file": "index.html",
       "line": 912,
       "kind": "markup",
-      "text": "礼卡查询"
-    },
-    {
-      "file": "index.html",
-      "line": 912,
-      "kind": "markup",
-      "text": "礼卡扣款金额"
-    },
-    {
-      "file": "index.html",
-      "line": 912,
-      "kind": "markup",
-      "text": "差额支付"
-    },
-    {
-      "file": "index.html",
-      "line": 912,
-      "kind": "markup",
       "text": "Square 设置"
     },
     {
@@ -4050,12 +4051,6 @@
       "line": 912,
       "kind": "markup",
       "text": "核对未完成 Square 支付"
-    },
-    {
-      "file": "index.html",
-      "line": 912,
-      "kind": "markup",
-      "text": "下一步：确认收款"
     },
     {
       "file": "index.html",
@@ -4079,12 +4074,6 @@
       "file": "index.html",
       "line": 924,
       "kind": "markup",
-      "text": "确认收款"
-    },
-    {
-      "file": "index.html",
-      "line": 924,
-      "kind": "markup",
       "text": "连接诊断"
     },
     {
@@ -4098,18 +4087,6 @@
       "line": 924,
       "kind": "markup",
       "text": "取消 Square 请求"
-    },
-    {
-      "file": "index.html",
-      "line": 924,
-      "kind": "markup",
-      "text": "返回修改"
-    },
-    {
-      "file": "index.html",
-      "line": 924,
-      "kind": "markup",
-      "text": "确认收款并入账"
     },
     {
       "file": "index.html",
@@ -4383,54 +4360,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1742,
-      "kind": "markup",
-      "text": "已服务："
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1751,
-      "kind": "markup",
-      "text": "保留原开始时间、已服务分钟、技师、合并组编号和已有加项；新项目价格及提成规则将用于本次结账。更换设备时会先检查设备可用性。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1754,
-      "kind": "markup",
-      "text": "确认更改项目"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1774,
-      "kind": "markup",
-      "text": "更改后预览"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1776,
-      "kind": "markup",
-      "text": "新项目时长"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1777,
-      "kind": "markup",
-      "text": "已服务 / 剩余"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1778,
-      "kind": "markup",
-      "text": "预计结束"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1779,
-      "kind": "markup",
-      "text": "新提成"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 1781,
       "kind": "markup",
       "text": "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。"
@@ -4500,42 +4429,6 @@
       "line": 2375,
       "kind": "markup",
       "text": "购买人"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2399,
-      "kind": "markup",
-      "text": "💵 现金"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2400,
-      "kind": "markup",
-      "text": "💳 银行卡"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2402,
-      "kind": "markup",
-      "text": "👑 会员充值卡"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2403,
-      "kind": "markup",
-      "text": "🎁 礼品卡"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2404,
-      "kind": "markup",
-      "text": "🎟️ 优惠券"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2407,
-      "kind": "markup",
-      "text": "删"
     },
     {
       "file": "assets/app.mjs",
@@ -4707,12 +4600,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3070,
-      "kind": "markup",
-      "text": "删"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3093,
       "kind": "markup",
       "text": "店名"
@@ -4743,63 +4630,9 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3199,
-      "kind": "markup",
-      "text": "删"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3388,
       "kind": "markup",
       "text": "查询支付"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3437,
-      "kind": "markup",
-      "text": "当前没有进行中的计时"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3586,
-      "kind": "markup",
-      "text": "删"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3589,
-      "kind": "markup",
-      "text": "暂无订单记录"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3602,
-      "kind": "markup",
-      "text": "删"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3616,
-      "kind": "markup",
-      "text": "删"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3618,
-      "kind": "markup",
-      "text": "暂无入账或支出记录"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3637,
-      "kind": "markup",
-      "text": "暂无服务项目"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3667,
-      "kind": "markup",
-      "text": "暂无审计记录"
     },
     {
       "file": "assets/app.mjs",
@@ -5417,12 +5250,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1352,
-      "zh": "预约",
-      "en": "Appointments"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 1355,
       "zh": "服务中",
       "en": "Active sessions"
@@ -6023,21 +5850,9 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3489,
-      "zh": "未选技师",
-      "en": "No therapist selected"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3490,
       "zh": "当前技师：",
       "en": "Therapist: "
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3490,
-      "zh": "未选技师",
-      "en": "No therapist selected"
     },
     {
       "file": "assets/app.mjs",
@@ -6168,12 +5983,6 @@
     {
       "file": "assets/app.mjs",
       "line": 3786,
-      "zh": "选择",
-      "en": "Select"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3786,
       "zh": "合并开单",
       "en": "for group start"
     },
@@ -6200,12 +6009,6 @@
       "line": 3787,
       "zh": "门店 ",
       "en": "Store "
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3818,
-      "zh": "会员合同管理",
-      "en": "Membership contracts"
     },
     {
       "file": "assets/app.mjs",
@@ -6248,12 +6051,6 @@
       "line": 3818,
       "zh": "发送/重试",
       "en": "Send / retry"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3895,
-      "zh": "小票打印设置",
-      "en": "Receipt settings"
     },
     {
       "file": "assets/app.mjs",

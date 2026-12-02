@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {displayPair} from '../assets/i18n.mjs';
+const app=fs.readFileSync(new URL('../assets/app.mjs',import.meta.url),'utf8');
+const en=JSON.parse(fs.readFileSync(new URL('../assets/locales/en.json',import.meta.url)));
+const zh=JSON.parse(fs.readFileSync(new URL('../assets/locales/zh.json',import.meta.url)));
+for(const [value,label] of [['现金','💵 Cash'],['银行卡','💳 Card'],['会员充值卡','👑 Prepaid membership card'],['礼品卡','🎁 Gift card'],['优惠券','🎟️ Coupon']]) assert.ok(app.includes(`value="${value}" data-ui-zh=`)&&app.includes(`data-ui-en="${label}"`));
+assert.equal(en['确认更改项目'],'Confirm service change');
+assert.equal(zh['确认更改项目'],'确认更改项目');
+assert.equal(displayPair('确认更改项目',en['确认更改项目'],'en'),'Confirm service change');
+assert.ok(app.includes('data-ui-en="No active timers"'));
+assert.ok(app.includes('${escapeHTML(t.serviceName)}'));
+console.log('10 interface localization assertions passed');

@@ -1,8 +1,8 @@
-# Phase 5B.1 — Master Translation Catalog (development tools)
-Based on the retained Phase 4C.4 + 5A source, whose audit summary matches the user's terminal output. No live repository verification. No runtime changes.
-Copy the four files in tools/ into the existing project; keep all other files. Requires Phase 5A audit-localization.mjs and Node 18+. README is documentation only.
-Run from project root:
-  node tools/build-master-catalog.mjs
-  node tools/test-master-catalog.mjs
-  node tools/test-localization-audit.mjs
-Master catalog groups exact Chinese/English pairs with deterministic content-derived IDs (IDs change if wording changes), preserving distinct meanings and source locations. 830 entries, 808 unique English strings, 4 pending fragment occurrences, 418 candidate groups / 457 locations. Candidates are NOT approved translations; inspect before runtime integration. No live customer data accessed. Review reports before publishing publicly. Coverage counts exact nonempty keys, not translation quality. Existing runtime catalogs and strict audit are unchanged; strict still fails. No browser, Firebase, Square tests or deployment performed. No API calls. Next: review candidates and integrate explicit system-only labels, then extend translation pipeline to master catalog.
+# Phase 5B.2 — targeted interface localization
+Build: 20261202-global-05b2. Based on retained Phase 4C.4 runtime and Phase 5B.1 tools, not a fresh GitHub checkout.
+
+Overlay all files in this ZIP at the repository root; retain all other files. No Firebase rules, Worker, Square or database changes. Back up current code before deploying. README is deployment guidance, not required by runtime.
+
+Changes: 53 reviewed static label mappings added to synchronous allowlist (existing mappings retain precedence); 19 explicit dynamic markup labels marked for localization, including split payment options with original values retained. 72 new Chinese/English mapping keys. Master catalog and audit reports regenerated. Master catalog remains a development artifact, not a runtime ID lookup. No new translations in the other six languages. Some marked labels may only update on the existing localization observer; browser behavior not tested.
+
+Run from repository root: `node tools/test-interface-localization.mjs`, `node tools/audit-localization.mjs`, `node tools/build-master-catalog.mjs`. Existing six test scripts also passed (58 assertions); new test has 10 assertions. Strict audit remains expected to fail. Audit candidates 457 -> 362, uncatalogued pairs 204 -> 198; these are heuristic counts, not verified UI coverage. Browser, Firebase, Square, printing and user-data regression not executed. Test checkout with sandbox only, confirm payment option values, service change, empty lists, language switching and custom names. Roll back by restoring replaced files if necessary. Reports contain source snippets; review before publishing publicly.
