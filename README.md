@@ -1,5 +1,5 @@
-# Phase 5B.3.1 — Traditional Chinese localization
-Build 20261202-global-05b31. Apply over Phase 5B.2.4, preserving all other files.
-Replace index.html, assets/app.mjs, assets/i18n.mjs, assets/locales/zh-TW.json, tools/master-coverage.json, tools/localization-audit.json; add tools/test-traditional-localization.mjs. Runtime code changes are cache-version strings only. No database or payment changes.
-347 new keys generated from existing Chinese system phrases with ICU Hans-Hant conversion and Taiwan terminology substitutions; selected ambiguous phrases manually adjusted. Existing 633 entries retained (two outside current baseline). 978/978 master English keys covered, 1005 runtime IDs verified with mocked fetch. This is coverage, not linguistic certification; generated text needs native review, especially context collisions and mixed-language source strings. Traditional Chinese remains Preview. 287 static candidates and 198 legacy uncatalogued pairs remain. No browser, Firebase, Square or printing tests performed.
-Run node tools/test-traditional-localization.mjs; node tools/audit-localization.mjs; node tools/build-master-catalog.mjs. Strict audit still fails due to other languages and remaining candidates. All previous test scripts passed locally. Deploy via GitHub Pages, refresh and verify build label; test in a test merchant. Roll back by restoring the previous versions of changed files.
+# Phase 5B.3.2A — Spanish & Vietnamese
+Build 20261202-global-05b32a. Requires Phase 5B.3.1.
+Copy all files in this incremental ZIP to the same paths in the repository. Keep other files. No Firebase rules, database or Square changes.
+Adds 140 translations per language (180 → 320 of 978); remaining 658 each. Existing translations retained. Missing entries fall back to English. Draft translations, not native-speaker reviewed. Runtime source changes are cache/version strings only.
+Run `node tools/test-spanish-vietnamese.mjs`, `node tools/audit-localization.mjs`, `node tools/build-master-catalog.mjs`. All existing test scripts passed locally; no live browser, Firebase or payment testing. Strict audit still fails due to outstanding localization gaps.
