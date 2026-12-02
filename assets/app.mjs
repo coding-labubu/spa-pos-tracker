@@ -1,5 +1,5 @@
-import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05b32c';
-import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05b32c';
+import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05b32d';
+import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05b32d';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';

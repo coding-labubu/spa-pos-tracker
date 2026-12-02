@@ -11,6 +11,6 @@ for(const locale of ['es','vi']){
   assert.equal(runtimeText(id,locale),pack[en]??en,id);
   assert.equal(runtimeText(id,'en'),en); assert.equal(runtimeText(id,'zh'),zh);
  }
- assert.ok(covered.size>=589); assert.equal(previewText('Unknown custom phrase',locale),'Unknown custom phrase');
+ assert.ok(covered.size>=699); assert.equal(previewText('Unknown custom phrase',locale),'Unknown custom phrase');
  console.log(`${locale}: ${covered.size} keys; all runtime IDs and fallback verified`);
 }
