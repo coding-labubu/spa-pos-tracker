@@ -1957,18 +1957,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1330,
-      "kind": "dialog",
-      "text": "Name / 名称"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1330,
-      "kind": "dialog",
-      "text": "Name / 名称"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 1338,
       "kind": "dialog",
       "text": "Date YYYY-MM-DD / 日期"
@@ -1984,30 +1972,6 @@
       "line": 1338,
       "kind": "dialog",
       "text": "Customer name / 姓名"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1338,
-      "kind": "dialog",
-      "text": "Phone / 电话"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1339,
-      "kind": "dialog",
-      "text": "Name / 姓名"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1339,
-      "kind": "dialog",
-      "text": "Phone / 电话"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1339,
-      "kind": "dialog",
-      "text": "Email / 邮箱"
     },
     {
       "file": "assets/app.mjs",
@@ -2043,55 +2007,7 @@
       "file": "assets/app.mjs",
       "line": 2376,
       "kind": "markup",
-      "text": "纸质 / Paper"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2376,
-      "kind": "markup",
-      "text": "电子 / Digital"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2376,
-      "kind": "markup",
-      "text": "金额 / Amount"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2376,
-      "kind": "markup",
-      "text": "项目 / Service"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2376,
-      "kind": "markup",
-      "text": "选择项目"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2376,
-      "kind": "markup",
-      "text": "编号 / Code"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2376,
-      "kind": "markup",
       "text": "生成编号"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2410,
-      "kind": "markup",
-      "text": "礼卡编号 / Gift Card Number"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2466,
-      "kind": "markup",
-      "text": "Custom Amount / 自定义金额"
     },
     {
       "file": "assets/app.mjs",
@@ -2104,48 +2020,6 @@
       "line": 2625,
       "kind": "dialog",
       "text": "手续费模式：1 = 固定金额，2 = 百分比，0 = 关闭"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2668,
-      "kind": "markup",
-      "text": "项目合计"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2668,
-      "kind": "markup",
-      "text": "小费"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2668,
-      "kind": "markup",
-      "text": "确认实收"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2946,
-      "kind": "markup",
-      "text": "计入"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2947,
-      "kind": "markup",
-      "text": "计入"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2948,
-      "kind": "markup",
-      "text": "计入"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2950,
-      "kind": "markup",
-      "text": "计入"
     },
     {
       "file": "assets/app.mjs",
@@ -2205,12 +2079,6 @@
       "file": "assets/app.mjs",
       "line": 3094,
       "kind": "markup",
-      "text": "店名"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3094,
-      "kind": "markup",
       "text": "结束"
     },
     {
@@ -2224,12 +2092,6 @@
       "line": 3144,
       "kind": "markup",
       "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3389,
-      "kind": "markup",
-      "text": "查询支付"
     },
     {
       "file": "assets/app.mjs",
@@ -2329,12 +2191,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3969,
-      "kind": "markup",
-      "text": "到店后安排 / Unassigned"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3973,
       "kind": "markup",
       "text": "项目设备规则"
@@ -2421,18 +2277,6 @@
       "file": "assets/app.mjs",
       "line": 4305,
       "kind": "markup",
-      "text": "班次名称 / Name"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4305,
-      "kind": "markup",
-      "text": "上班 / Start"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4305,
-      "kind": "markup",
       "text": "下班 / End"
     },
     {
@@ -2440,12 +2284,6 @@
       "line": 4305,
       "kind": "markup",
       "text": "上班人数"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4305,
-      "kind": "markup",
-      "text": "开始日期"
     },
     {
       "file": "assets/app.mjs",
@@ -2781,6 +2619,12 @@
     },
     {
       "file": "assets/app.mjs",
+      "line": 2668,
+      "zh": "小费",
+      "en": "Tips"
+    },
+    {
+      "file": "assets/app.mjs",
       "line": 2849,
       "zh": "消费收据",
       "en": "Receipt"
@@ -2865,15 +2709,33 @@
     },
     {
       "file": "assets/app.mjs",
+      "line": 2946,
+      "zh": "计入",
+      "en": "Included"
+    },
+    {
+      "file": "assets/app.mjs",
       "line": 2947,
       "zh": "Venmo 收入（项目）",
       "en": "Venmo service revenue"
     },
     {
       "file": "assets/app.mjs",
+      "line": 2947,
+      "zh": "计入",
+      "en": "Included"
+    },
+    {
+      "file": "assets/app.mjs",
       "line": 2948,
       "zh": "会员年费 / 充值入账",
       "en": "Membership fees / top-ups"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2948,
+      "zh": "计入",
+      "en": "Included"
     },
     {
       "file": "assets/app.mjs",
@@ -2892,6 +2754,12 @@
       "line": 2950,
       "zh": "服务费收入",
       "en": "Service fee income"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2950,
+      "zh": "计入",
+      "en": "Included"
     },
     {
       "file": "assets/app.mjs",
@@ -2976,6 +2844,12 @@
       "line": 3009,
       "zh": "笔自定义支出",
       "en": "custom expenses"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3094,
+      "zh": "店名",
+      "en": "Business name"
     },
     {
       "file": "assets/app.mjs",
@@ -3315,6 +3189,12 @@
     },
     {
       "file": "assets/app.mjs",
+      "line": 3969,
+      "zh": "顾客",
+      "en": "Guest"
+    },
+    {
+      "file": "assets/app.mjs",
       "line": 3973,
       "zh": "双人房仅同组客人可共用 · Combo 自动换床 · 清洁缓冲 0 分钟",
       "en": "Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min"
@@ -3528,6 +3408,12 @@
       "line": 4260,
       "zh": "雇主签名：",
       "en": "Employer signature: "
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4305,
+      "zh": "开始日期",
+      "en": "From"
     },
     {
       "file": "assets/app.mjs",

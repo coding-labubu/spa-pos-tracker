@@ -639,6 +639,11 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 1368
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 2668
         }
       ]
     },
@@ -3299,7 +3304,27 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
+          "line": 2946
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 2947
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 2948
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
           "line": 2949
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 2950
         }
       ]
     },
@@ -4763,6 +4788,11 @@
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
+          "line": 3969
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
           "line": 4119
         }
       ]
@@ -5570,6 +5600,11 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 4247
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 4305
         }
       ]
     },
@@ -6311,6 +6346,11 @@
       "zh": "店名",
       "en": "Business name",
       "sources": [
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 3094
+        },
         {
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
@@ -12398,21 +12438,6 @@
     },
     {
       "kind": "dialog",
-      "text": "Name / 名称",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1330
-        },
-        {
-          "file": "assets/app.mjs",
-          "line": 1330
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
       "text": "Date YYYY-MM-DD / 日期",
       "status": "needs-review",
       "locations": [
@@ -12441,43 +12466,6 @@
         {
           "file": "assets/app.mjs",
           "line": 1338
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Phone / 电话",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1338
-        },
-        {
-          "file": "assets/app.mjs",
-          "line": 1339
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Name / 姓名",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1339
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Email / 邮箱",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1339
         }
       ]
     },
@@ -12538,100 +12526,12 @@
     },
     {
       "kind": "markup",
-      "text": "纸质 / Paper",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2376
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "电子 / Digital",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2376
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "金额 / Amount",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2376
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "项目 / Service",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2376
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "选择项目",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2376
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "编号 / Code",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2376
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "生成编号",
       "status": "needs-review",
       "locations": [
         {
           "file": "assets/app.mjs",
           "line": 2376
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "礼卡编号 / Gift Card Number",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2410
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Custom Amount / 自定义金额",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2466
         }
       ]
     },
@@ -12654,62 +12554,6 @@
         {
           "file": "assets/app.mjs",
           "line": 2625
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "项目合计",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2668
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "小费",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2668
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "确认实收",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2668
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "计入",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2946
-        },
-        {
-          "file": "assets/app.mjs",
-          "line": 2947
-        },
-        {
-          "file": "assets/app.mjs",
-          "line": 2948
-        },
-        {
-          "file": "assets/app.mjs",
-          "line": 2950
         }
       ]
     },
@@ -12814,17 +12658,6 @@
     },
     {
       "kind": "markup",
-      "text": "店名",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3094
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "姓名 / Name (optional)",
       "status": "needs-review",
       "locations": [
@@ -12842,17 +12675,6 @@
         {
           "file": "assets/app.mjs",
           "line": 3144
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "查询支付",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3389
         }
       ]
     },
@@ -13034,17 +12856,6 @@
     },
     {
       "kind": "markup",
-      "text": "到店后安排 / Unassigned",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3969
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "项目设备规则",
       "status": "needs-review",
       "locations": [
@@ -13199,28 +13010,6 @@
     },
     {
       "kind": "markup",
-      "text": "班次名称 / Name",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4305
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "上班 / Start",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4305
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "下班 / End",
       "status": "needs-review",
       "locations": [
@@ -13233,17 +13022,6 @@
     {
       "kind": "markup",
       "text": "上班人数",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4305
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "开始日期",
       "status": "needs-review",
       "locations": [
         {
