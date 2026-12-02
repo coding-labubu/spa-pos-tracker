@@ -1,8 +1,10 @@
-# Phase 5B.3.2D — Spanish & Vietnamese localization
-Build: 20261202-global-05b32d
+# Phase 5B.3.2E — Spanish & Vietnamese completion
+Build: 20261202-global-05b32e
 
-Apply over Phase 5B.3.2C. Extract at repository root, retaining all other files. Replace index.html, assets/app.mjs, assets/i18n.mjs, assets/locales/es.json, assets/locales/vi.json, tools/test-spanish-vietnamese.mjs, tools/localization-audit.json, tools/master-catalog.json, tools/master-coverage.json. Commit and deploy via GitHub Pages; reload and verify build label. No Firebase or Square changes.
+Replace the files in this ZIP at their existing relative paths. Keep all other repository files. Deploy to GitHub Pages and refresh the browser. No Firebase rules, Square worker or data migration changes.
 
-110 new translations per locale; 699/978 master keys each, 279 remaining each. Existing entries retained. English fallback remains. Version-only changes to runtime code. Translations are draft, not native-speaker reviewed.
+Added 279 missing master keys to each of es.json and vi.json, preserving existing translations. Both now cover 978/978 master English keys. Translations are draft and not native-reviewed. Identical conventional abbreviations (e.g. min) are intentional.
 
-Run node tools/test-spanish-vietnamese.mjs, node tools/audit-localization.mjs, node tools/build-master-catalog.mjs. All 12 existing test scripts passed locally. Audit: 0 structural errors, 287 candidates, 198 uncatalogued pair occurrences against legacy baseline. Strict audit remains incomplete. No live browser, Firebase, Square, printing or deployment tests performed.
+Validation: all 12 tools/test-*.mjs scripts passed; node --check assets/app.mjs and assets/i18n.mjs passed. Audit: 0 structural errors, 287 candidates, 198 uncatalogued legacy pairs. Strict localization is not yet complete. No live browser, Firebase, Square or printing tests or deployment verification.
+
+Run: node tools/test-spanish-vietnamese.mjs; node tools/audit-localization.mjs; node tools/build-master-catalog.mjs.
