@@ -1,10 +1,10 @@
 {
   "summary": {
     "pairs": {
-      "runtime-covered": 186
+      "runtime-covered": 177
     },
     "candidates": {
-      "needs-ui-review": 197,
+      "needs-ui-review": 166,
       "possible-code-fragment": 15
     },
     "errors": 0
@@ -64,13 +64,6 @@
       "line": 1352,
       "zh": "共享工作台暂不可用，请重新登录",
       "en": "Shared workspace unavailable. Reopen the portal to retry",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1356,
-      "zh": "服务中",
-      "en": "Active sessions",
       "status": "runtime-covered"
     },
     {
@@ -148,13 +141,6 @@
       "line": 1371,
       "zh": "计划",
       "en": "Scheduled",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1371,
-      "zh": "分钟",
-      "en": "min",
       "status": "runtime-covered"
     },
     {
@@ -251,13 +237,6 @@
     {
       "file": "assets/app.mjs",
       "line": 1379,
-      "zh": "分钟",
-      "en": "min",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1379,
       "zh": "拆分支付可能产生多条记录。",
       "en": "Split payments may create multiple records.",
       "status": "runtime-covered"
@@ -320,13 +299,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1571,
-      "zh": "业绩详情",
-      "en": "Performance details",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 1581,
       "zh": "本周期服务项目明细",
       "en": "Services this period",
@@ -365,13 +337,6 @@
       "line": 2668,
       "zh": "小费",
       "en": "Tips",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2849,
-      "zh": "消费收据",
-      "en": "Receipt",
       "status": "runtime-covered"
     },
     {
@@ -782,13 +747,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3520,
-      "zh": "点击查明细",
-      "en": "View details",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3524,
       "zh": "点击看数量",
       "en": "View count",
@@ -883,13 +841,6 @@
       "line": 3787,
       "zh": "合并开单",
       "en": "for group start",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3787,
-      "zh": "待结账",
-      "en": "Awaiting checkout",
       "status": "runtime-covered"
     },
     {
@@ -1042,13 +993,6 @@
     {
       "file": "assets/app.mjs",
       "line": 3977,
-      "zh": "分钟",
-      "en": "min",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3977,
       "zh": "分钟沙发",
       "en": " min sofa",
       "status": "runtime-covered"
@@ -1184,13 +1128,6 @@
       "line": 4121,
       "zh": "备注",
       "en": "Note",
-      "status": "runtime-covered"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4247,
-      "zh": "工资发放",
-      "en": "Payroll",
       "status": "runtime-covered"
     },
     {
@@ -1428,13 +1365,6 @@
     },
     {
       "file": "index.html",
-      "line": 472,
-      "kind": "markup",
-      "text": "📋 查看该技师详情",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 475,
       "kind": "markup",
       "text": "📅 今日预约 (",
@@ -1498,13 +1428,6 @@
     },
     {
       "file": "index.html",
-      "line": 535,
-      "kind": "markup",
-      "text": "💸 录入支出项",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 548,
       "kind": "markup",
       "text": "+ 入账",
@@ -1512,23 +1435,9 @@
     },
     {
       "file": "index.html",
-      "line": 555,
-      "kind": "markup",
-      "text": "📈 营收、项目与门店净利润看板（点击卡片查看分项明细）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 560,
       "kind": "markup",
       "text": "任意时间段",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 571,
-      "kind": "markup",
-      "text": "👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）",
       "status": "needs-ui-review"
     },
     {
@@ -1571,27 +1480,6 @@
       "line": 589,
       "kind": "markup",
       "text": "税费扣除",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 608,
-      "kind": "markup",
-      "text": "当前技师",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 623,
-      "kind": "markup",
-      "text": "💰 小费、入账与支出明细",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 630,
-      "kind": "markup",
-      "text": "当前技师",
       "status": "needs-ui-review"
     },
     {
@@ -1647,21 +1535,7 @@
       "file": "index.html",
       "line": 667,
       "kind": "markup",
-      "text": "员工账号管理",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 667,
-      "kind": "markup",
       "text": "同步账号",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 669,
-      "kind": "markup",
-      "text": "员工资料",
       "status": "needs-ui-review"
     },
     {
@@ -1697,13 +1571,6 @@
       "line": 671,
       "kind": "markup",
       "text": "可提供服务",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 672,
-      "kind": "markup",
-      "text": "薪资设置",
       "status": "needs-ui-review"
     },
     {
@@ -1757,23 +1624,9 @@
     },
     {
       "file": "index.html",
-      "line": 687,
-      "kind": "markup",
-      "text": "比例提成 (%)",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 692,
       "kind": "markup",
       "text": "积分:按消费额",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 693,
-      "kind": "markup",
-      "text": "积分:固定分值",
       "status": "needs-ui-review"
     },
     {
@@ -1792,23 +1645,9 @@
     },
     {
       "file": "index.html",
-      "line": 704,
-      "kind": "markup",
-      "text": "单价",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 705,
       "kind": "markup",
       "text": "提成规则",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 706,
-      "kind": "markup",
-      "text": "时长",
       "status": "needs-ui-review"
     },
     {
@@ -1855,13 +1694,6 @@
     },
     {
       "file": "index.html",
-      "line": 722,
-      "kind": "markup",
-      "text": "👩‍⚕️ 技师业绩与明细详情",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 732,
       "kind": "markup",
       "text": "👑 年费会员 &amp; 充值卡 &amp; 积分中心",
@@ -1904,23 +1736,9 @@
     },
     {
       "file": "index.html",
-      "line": 743,
-      "kind": "markup",
-      "text": "💾 保存规则",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 747,
       "kind": "markup",
       "text": "➕ 开通新会员 / 年费办卡（自动生成可打印收据）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 756,
-      "kind": "markup",
-      "text": "百分比优惠 (%)",
       "status": "needs-ui-review"
     },
     {
@@ -1935,13 +1753,6 @@
       "line": 774,
       "kind": "markup",
       "text": "卡号/手机",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 776,
-      "kind": "markup",
-      "text": "优惠幅度",
       "status": "needs-ui-review"
     },
     {
@@ -1981,13 +1792,6 @@
     },
     {
       "file": "index.html",
-      "line": 805,
-      "kind": "markup",
-      "text": "计入门店总营收",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 806,
       "kind": "markup",
       "text": "使用礼卡消费",
@@ -1995,37 +1799,9 @@
     },
     {
       "file": "index.html",
-      "line": 806,
-      "kind": "markup",
-      "text": "计入门店总营收",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 807,
-      "kind": "markup",
-      "text": "计入门店总营收",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 808,
       "kind": "markup",
       "text": "使用优惠券消费",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 808,
-      "kind": "markup",
-      "text": "计入门店总营收",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 817,
-      "kind": "markup",
-      "text": "📊 项目统计明细（各项目成交数量与营收）",
       "status": "needs-ui-review"
     },
     {
@@ -2040,13 +1816,6 @@
       "line": 837,
       "kind": "markup",
       "text": "💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 857,
-      "kind": "markup",
-      "text": "+ 记录支出",
       "status": "needs-ui-review"
     },
     {
@@ -2082,13 +1851,6 @@
       "line": 868,
       "kind": "markup",
       "text": "＋ 预约",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 873,
-      "kind": "markup",
-      "text": "🗓️ 员工排班休息设置",
       "status": "needs-ui-review"
     },
     {
@@ -2158,13 +1920,6 @@
       "file": "index.html",
       "line": 893,
       "kind": "markup",
-      "text": "分钟",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
       "status": "needs-ui-review"
     },
@@ -2198,13 +1953,6 @@
     },
     {
       "file": "index.html",
-      "line": 912,
-      "kind": "markup",
-      "text": "Square 设置",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
       "line": 916,
       "kind": "markup",
       "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
@@ -2228,13 +1976,6 @@
       "file": "index.html",
       "line": 924,
       "kind": "markup",
-      "text": "连接诊断",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 924,
-      "kind": "markup",
       "text": "Square 状态",
       "status": "needs-ui-review"
     },
@@ -2243,13 +1984,6 @@
       "line": 924,
       "kind": "markup",
       "text": "取消 Square 请求",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 931,
-      "kind": "markup",
-      "text": "🧾 消费与充值收据预览",
       "status": "needs-ui-review"
     },
     {
@@ -2285,20 +2019,6 @@
       "line": 965,
       "kind": "markup",
       "text": "🧹 清空所有未结账服务",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 966,
-      "kind": "markup",
-      "text": "仅进行中",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 967,
-      "kind": "markup",
-      "text": "仅待结账",
       "status": "needs-ui-review"
     },
     {

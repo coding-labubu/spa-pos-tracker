@@ -748,6 +748,16 @@
       ]
     },
     {
+      "id": "ui.13c7ce0f1ca958242fb282dd",
+      "zh": "💰 小费、入账与支出明细",
+      "en": "Tip details for this period",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.13d3ef7de79e10d87fd0dcf8",
       "zh": "请先连接云端并登录店长账号 / Connect to cloud and sign in as admin",
       "en": "Connect to the cloud and sign in as the owner first.",
@@ -791,6 +801,16 @@
       "id": "ui.1449f39632164b1d374d4b38",
       "zh": "输入或扫描编号",
       "en": "Enter or scan code",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.1475cf8ac1778c7ee7d26640",
+      "zh": "员工账号管理",
+      "en": "Staff account",
       "sources": [
         {
           "kind": "legacy"
@@ -907,6 +927,16 @@
       "id": "ui.172b4f7ec37d42062bb14e59",
       "zh": "操作",
       "en": "Actions",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.175f0a3e097b47e54fb6994c",
+      "zh": "薪资设置",
+      "en": "Payroll",
       "sources": [
         {
           "kind": "legacy"
@@ -1354,6 +1384,16 @@
       ]
     },
     {
+      "id": "ui.21420754ddddd77066e4da9a",
+      "zh": "💾 保存规则",
+      "en": "Save settings",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.2164f5436ca8288b3df1304c",
       "zh": "优惠券 — 销售优惠券",
       "en": "Coupons — sales",
@@ -1409,6 +1449,16 @@
       "id": "ui.223ce8066ccaf935933a9b07",
       "zh": "清空格子",
       "en": "Clear slot",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.225988c58b1aa7f6ed2a8d02",
+      "zh": "🗓️ 员工排班休息设置",
+      "en": "Schedule & Time Off",
       "sources": [
         {
           "kind": "legacy"
@@ -1991,18 +2041,6 @@
       ]
     },
     {
-      "id": "ui.2f96c8125d9202592feee85b",
-      "zh": "工资发放",
-      "en": "Payroll",
-      "sources": [
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 4247
-        }
-      ]
-    },
-    {
       "id": "ui.2fcac737efb761f21868e1ef",
       "zh": "该手机号/卡号已注册",
       "en": "This phone or card number is already registered.",
@@ -2132,6 +2170,16 @@
       "id": "ui.30dbeaedf8dbdaf0be27470d",
       "zh": "加钟",
       "en": "Extend timers",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.30f2ba18cb32682699be94e4",
+      "zh": "📈 营收、项目与门店净利润看板（点击卡片查看分项明细）",
+      "en": "Revenue, Service & Net Profit Dashboard",
       "sources": [
         {
           "kind": "legacy"
@@ -2692,6 +2740,16 @@
       ]
     },
     {
+      "id": "ui.3c8fd2f4c604633732f02e4f",
+      "zh": "比例提成 (%)",
+      "en": "Commission rate (%)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.3ca51628af4df30475b1c67c",
       "zh": "今日服务排班",
       "en": "Scheduled today",
@@ -2780,18 +2838,6 @@
       "sources": [
         {
           "kind": "legacy"
-        }
-      ]
-    },
-    {
-      "id": "ui.3e5528f6680b0872c5ac21cb",
-      "zh": "业绩详情",
-      "en": "Performance details",
-      "sources": [
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 1571
         }
       ]
     },
@@ -2891,6 +2937,16 @@
       "id": "ui.41b0cbcd2eccff51fd65bc1e",
       "zh": "$100 银行卡交易示例",
       "en": "$100 card transaction example",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.41b2f1abb2cdd33172c7c8ce",
+      "zh": "💸 录入支出项",
+      "en": "Record store expense",
       "sources": [
         {
           "kind": "legacy"
@@ -3034,6 +3090,16 @@
       ]
     },
     {
+      "id": "ui.455920023eed19b3ec31b905",
+      "zh": "仅进行中",
+      "en": "Active sessions",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.457305ff1cab6e49dcfe653f",
       "zh": "请先打开 PDF 合同 / Open PDF first",
       "en": "Open the PDF contract first",
@@ -3092,18 +3158,6 @@
       "sources": [
         {
           "kind": "legacy"
-        }
-      ]
-    },
-    {
-      "id": "ui.46df584e3e68c595bfbb75a1",
-      "zh": "待结账",
-      "en": "Awaiting checkout",
-      "sources": [
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 3787
         }
       ]
     },
@@ -3216,18 +3270,6 @@
       "sources": [
         {
           "kind": "legacy"
-        }
-      ]
-    },
-    {
-      "id": "ui.49e006b44e2ef66883395f7b",
-      "zh": "点击查明细",
-      "en": "View details",
-      "sources": [
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 3520
         }
       ]
     },
@@ -3384,6 +3426,16 @@
       "id": "ui.4dc49fa360828c059b39e564",
       "zh": "Square Terminal 自动收款",
       "en": "Square Terminal automatic payments",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.4dd98bfc2876cb818e33f002",
+      "zh": "积分:固定分值",
+      "en": "Fixed points",
       "sources": [
         {
           "kind": "legacy"
@@ -3895,6 +3947,16 @@
       ]
     },
     {
+      "id": "ui.5d1e964e81412ff4f9f002d4",
+      "zh": "👩‍⚕️ 技师业绩与明细详情",
+      "en": "Performance details",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.5d487df32449258cf64ef8ac",
       "zh": "每位顾客的技师性别偏好",
       "en": "Therapist gender preference per guest",
@@ -4115,18 +4177,6 @@
       "sources": [
         {
           "kind": "legacy"
-        }
-      ]
-    },
-    {
-      "id": "ui.61652b4d612637e0222edefb",
-      "zh": "服务中",
-      "en": "Active sessions",
-      "sources": [
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 1356
         }
       ]
     },
@@ -4639,6 +4689,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 3977
+        }
+      ]
+    },
+    {
+      "id": "ui.70c63e16685946f59cd7c87c",
+      "zh": "仅待结账",
+      "en": "Awaiting checkout",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -5185,19 +5245,7 @@
       "en": "min",
       "sources": [
         {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 1371
-        },
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 1379
-        },
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 3977
+          "kind": "legacy"
         }
       ]
     },
@@ -5710,6 +5758,16 @@
       ]
     },
     {
+      "id": "ui.8905dad8f82180951548746a",
+      "zh": "📊 项目统计明细（各项目成交数量与营收）",
+      "en": "Service statistics",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.894ee01f9ac1734a7aad4303",
       "zh": "暂无会员记录",
       "en": "No member records",
@@ -5978,18 +6036,6 @@
       "sources": [
         {
           "kind": "legacy"
-        }
-      ]
-    },
-    {
-      "id": "ui.8f17b2305a7d5adda242d97b",
-      "zh": "消费收据",
-      "en": "Receipt",
-      "sources": [
-        {
-          "kind": "explicit-pair",
-          "file": "assets/app.mjs",
-          "line": 2849
         }
       ]
     },
@@ -6517,6 +6563,16 @@
       ]
     },
     {
+      "id": "ui.99b7e4471dd85008dd9cdfc7",
+      "zh": "当前技师",
+      "en": "Therapist",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.99f213b3d6f99694698c0b53",
       "zh": "支付明细：",
       "en": "Payments: ",
@@ -6634,6 +6690,16 @@
       "id": "ui.9d611629432ca0447b65a424",
       "zh": "没有匹配记录",
       "en": "No records",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.9d8684066c1c77397b138857",
+      "zh": "👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）",
+      "en": "Therapist performance & net pay",
       "sources": [
         {
           "kind": "legacy"
@@ -7064,6 +7130,16 @@
       ]
     },
     {
+      "id": "ui.aa154cc90254b97a6eddb69c",
+      "zh": "百分比优惠 (%)",
+      "en": "Discount percentage (%)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.aab6508ab3da625d4fb97b28",
       "zh": "临时请假",
       "en": "Leave",
@@ -7124,6 +7200,16 @@
       ]
     },
     {
+      "id": "ui.abf5c792434162cf983d92c9",
+      "zh": "📋 查看该技师详情",
+      "en": "View details",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.ac6d9be21599a0761c748837",
       "zh": "会员费",
       "en": "Membership fee",
@@ -7137,6 +7223,16 @@
       "id": "ui.ac7a62c9a9aed54852c5d6ca",
       "zh": "电话",
       "en": "Phone",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.acfbee40563b631c693dbd17",
+      "zh": "单价",
+      "en": "Unit price ($)",
       "sources": [
         {
           "kind": "legacy"
@@ -8683,6 +8779,16 @@
       ]
     },
     {
+      "id": "ui.cf821c4750b6d396aed5d4ed",
+      "zh": "连接诊断",
+      "en": "Square connection diagnostics",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.cf9f474edcc0c4e419c9e437",
       "zh": "取消预约",
       "en": "Cancel appointment",
@@ -8947,6 +9053,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 4248
+        }
+      ]
+    },
+    {
+      "id": "ui.d579bfed86af806a47ecedb6",
+      "zh": "Square 设置",
+      "en": "Payment Settings",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -9369,6 +9485,16 @@
       ]
     },
     {
+      "id": "ui.dd80e140853d2c283593bfb9",
+      "zh": "🧾 消费与充值收据预览",
+      "en": "Receipt",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.dd97f78a487cb291bb446a49",
       "zh": "营业额",
       "en": "Revenue",
@@ -9454,6 +9580,16 @@
       "id": "ui.defbb1fe7bb2f619a774995b",
       "zh": "人数",
       "en": "Guests",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.df3b3acce92c5f7e8764f426",
+      "zh": "时长",
+      "en": "Duration (min)",
       "sources": [
         {
           "kind": "legacy"
@@ -9566,6 +9702,16 @@
       "id": "ui.e1d05ee56b79b9225f28ef0a",
       "zh": "选择",
       "en": "Select",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.e22c1295f04518c2c0227e32",
+      "zh": "计入门店总营收",
+      "en": "Store revenue counted",
       "sources": [
         {
           "kind": "legacy"
@@ -9789,6 +9935,16 @@
       ]
     },
     {
+      "id": "ui.e7dcb47596d8a5cc9ab3ae67",
+      "zh": "+ 记录支出",
+      "en": "Record store expense",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.e859c45b442095cadd1f7c6d",
       "zh": "请先选择「当前技师」",
       "en": "Select the current therapist first",
@@ -9812,6 +9968,16 @@
       "id": "ui.e91dbf649420755260a838fa",
       "zh": "加钱($)",
       "en": "Extra charge ($)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.e92623cf095be96144af2f0a",
+      "zh": "员工资料",
+      "en": "Profile",
       "sources": [
         {
           "kind": "legacy"
@@ -10028,6 +10194,16 @@
       "id": "ui.eed6244b4e1cc5f4399adf3b",
       "zh": "正在保存",
       "en": "Saving",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.eef4f133537d7f3a8e38620b",
+      "zh": "优惠幅度",
+      "en": "Discount rate",
       "sources": [
         {
           "kind": "legacy"
@@ -10973,17 +11149,6 @@
     },
     {
       "kind": "markup",
-      "text": "📋 查看该技师详情",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 472
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "📅 今日预约 (",
       "status": "needs-review",
       "locations": [
@@ -11083,17 +11248,6 @@
     },
     {
       "kind": "markup",
-      "text": "💸 录入支出项",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 535
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "+ 入账",
       "status": "needs-review",
       "locations": [
@@ -11105,34 +11259,12 @@
     },
     {
       "kind": "markup",
-      "text": "📈 营收、项目与门店净利润看板（点击卡片查看分项明细）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 555
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "任意时间段",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 560
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 571
         }
       ]
     },
@@ -11199,32 +11331,6 @@
         {
           "file": "index.html",
           "line": 589
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "当前技师",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 608
-        },
-        {
-          "file": "index.html",
-          "line": 630
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "💰 小费、入账与支出明细",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 623
         }
       ]
     },
@@ -11300,34 +11406,12 @@
     },
     {
       "kind": "markup",
-      "text": "员工账号管理",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 667
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "同步账号",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 667
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "员工资料",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 669
         }
       ]
     },
@@ -11383,17 +11467,6 @@
         {
           "file": "index.html",
           "line": 671
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "薪资设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 672
         }
       ]
     },
@@ -11476,34 +11549,12 @@
     },
     {
       "kind": "markup",
-      "text": "比例提成 (%)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 687
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "积分:按消费额",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 692
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "积分:固定分值",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 693
         }
       ]
     },
@@ -11531,34 +11582,12 @@
     },
     {
       "kind": "markup",
-      "text": "单价",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 704
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "提成规则",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 705
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "时长",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 706
         }
       ]
     },
@@ -11630,17 +11659,6 @@
     },
     {
       "kind": "markup",
-      "text": "👩‍⚕️ 技师业绩与明细详情",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 722
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "👑 年费会员 &amp; 充值卡 &amp; 积分中心",
       "status": "needs-review",
       "locations": [
@@ -11707,34 +11725,12 @@
     },
     {
       "kind": "markup",
-      "text": "💾 保存规则",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 743
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "➕ 开通新会员 / 年费办卡（自动生成可打印收据）",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 747
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "百分比优惠 (%)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 756
         }
       ]
     },
@@ -11757,17 +11753,6 @@
         {
           "file": "index.html",
           "line": 774
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "优惠幅度",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 776
         }
       ]
     },
@@ -11828,29 +11813,6 @@
     },
     {
       "kind": "markup",
-      "text": "计入门店总营收",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 805
-        },
-        {
-          "file": "index.html",
-          "line": 806
-        },
-        {
-          "file": "index.html",
-          "line": 807
-        },
-        {
-          "file": "index.html",
-          "line": 808
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "使用礼卡消费",
       "status": "needs-review",
       "locations": [
@@ -11873,17 +11835,6 @@
     },
     {
       "kind": "markup",
-      "text": "📊 项目统计明细（各项目成交数量与营收）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 817
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
       "status": "needs-review",
       "locations": [
@@ -11901,17 +11852,6 @@
         {
           "file": "index.html",
           "line": 837
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "+ 记录支出",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 857
         }
       ]
     },
@@ -11967,17 +11907,6 @@
         {
           "file": "index.html",
           "line": 868
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🗓️ 员工排班休息设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 873
         }
       ]
     },
@@ -12086,17 +12015,6 @@
     },
     {
       "kind": "markup",
-      "text": "分钟",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
       "status": "needs-review",
       "locations": [
@@ -12152,17 +12070,6 @@
     },
     {
       "kind": "markup",
-      "text": "Square 设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 912
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
       "status": "needs-review",
       "locations": [
@@ -12196,17 +12103,6 @@
     },
     {
       "kind": "markup",
-      "text": "连接诊断",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 924
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "Square 状态",
       "status": "needs-review",
       "locations": [
@@ -12224,17 +12120,6 @@
         {
           "file": "index.html",
           "line": 924
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "🧾 消费与充值收据预览",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 931
         }
       ]
     },
@@ -12290,28 +12175,6 @@
         {
           "file": "index.html",
           "line": 965
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "仅进行中",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 966
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "仅待结账",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 967
         }
       ]
     },

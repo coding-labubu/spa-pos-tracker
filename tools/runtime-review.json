@@ -1,5 +1,5 @@
 {
-  "entries": 1035,
+  "entries": 1055,
   "pendingPairs": [],
   "candidates": [
     {
@@ -196,18 +196,6 @@
     },
     {
       "kind": "markup",
-      "text": "📋 查看该技师详情",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 472
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "📅 今日预约 (",
       "status": "needs-review",
       "locations": [
@@ -316,18 +304,6 @@
     },
     {
       "kind": "markup",
-      "text": "💸 录入支出项",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 535
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "+ 入账",
       "status": "needs-review",
       "locations": [
@@ -340,36 +316,12 @@
     },
     {
       "kind": "markup",
-      "text": "📈 营收、项目与门店净利润看板（点击卡片查看分项明细）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 555
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "任意时间段",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 560
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 571
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -442,34 +394,6 @@
         {
           "file": "index.html",
           "line": 589
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "当前技师",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 608
-        },
-        {
-          "file": "index.html",
-          "line": 630
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "💰 小费、入账与支出明细",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 623
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -552,36 +476,12 @@
     },
     {
       "kind": "markup",
-      "text": "员工账号管理",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 667
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "同步账号",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 667
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "员工资料",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 669
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -642,18 +542,6 @@
         {
           "file": "index.html",
           "line": 671
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "薪资设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 672
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -744,36 +632,12 @@
     },
     {
       "kind": "markup",
-      "text": "比例提成 (%)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 687
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "积分:按消费额",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 692
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "积分:固定分值",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 693
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -804,36 +668,12 @@
     },
     {
       "kind": "markup",
-      "text": "单价",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 704
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "提成规则",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 705
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "时长",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 706
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -912,18 +752,6 @@
     },
     {
       "kind": "markup",
-      "text": "👩‍⚕️ 技师业绩与明细详情",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 722
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "👑 年费会员 &amp; 充值卡 &amp; 积分中心",
       "status": "needs-review",
       "locations": [
@@ -996,36 +824,12 @@
     },
     {
       "kind": "markup",
-      "text": "💾 保存规则",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 743
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "➕ 开通新会员 / 年费办卡（自动生成可打印收据）",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 747
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "百分比优惠 (%)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 756
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -1050,18 +854,6 @@
         {
           "file": "index.html",
           "line": 774
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "优惠幅度",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 776
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -1128,30 +920,6 @@
     },
     {
       "kind": "markup",
-      "text": "计入门店总营收",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 805
-        },
-        {
-          "file": "index.html",
-          "line": 806
-        },
-        {
-          "file": "index.html",
-          "line": 807
-        },
-        {
-          "file": "index.html",
-          "line": 808
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "使用礼卡消费",
       "status": "needs-review",
       "locations": [
@@ -1176,18 +944,6 @@
     },
     {
       "kind": "markup",
-      "text": "📊 项目统计明细（各项目成交数量与营收）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 817
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
       "status": "needs-review",
       "locations": [
@@ -1206,18 +962,6 @@
         {
           "file": "index.html",
           "line": 837
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "+ 记录支出",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 857
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -1278,18 +1022,6 @@
         {
           "file": "index.html",
           "line": 868
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "🗓️ 员工排班休息设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 873
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -1408,18 +1140,6 @@
     },
     {
       "kind": "markup",
-      "text": "分钟",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
       "status": "needs-review",
       "locations": [
@@ -1480,18 +1200,6 @@
     },
     {
       "kind": "markup",
-      "text": "Square 设置",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 912
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
       "status": "needs-review",
       "locations": [
@@ -1528,18 +1236,6 @@
     },
     {
       "kind": "markup",
-      "text": "连接诊断",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 924
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "Square 状态",
       "status": "needs-review",
       "locations": [
@@ -1558,18 +1254,6 @@
         {
           "file": "index.html",
           "line": 924
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "🧾 消费与充值收据预览",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 931
         }
       ],
       "reviewQueue": "markup-context-review"
@@ -1630,30 +1314,6 @@
         {
           "file": "index.html",
           "line": 965
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "仅进行中",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 966
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "仅待结账",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 967
         }
       ],
       "reviewQueue": "markup-context-review"
