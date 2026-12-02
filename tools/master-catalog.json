@@ -457,6 +457,16 @@
       ]
     },
     {
+      "id": "ui.0ac17a4018459c8637951d1b",
+      "zh": "↻ 根据昨日自动排工",
+      "en": "↻ Auto dispatch based on yesterday",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.0b16fa580f03ceb08328ad24",
       "zh": "按日",
       "en": "Daily",
@@ -2057,6 +2067,16 @@
       ]
     },
     {
+      "id": "ui.2cf91330d53f91173fb92abe",
+      "zh": "客户姓名",
+      "en": "Customer name",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.2d1993bfa9cf38e0814e3477",
       "zh": "🛎️ 服务费",
       "en": "Service fee",
@@ -2142,6 +2162,16 @@
       "id": "ui.2efa226395c23d103a1aee70",
       "zh": "兑换积分",
       "en": "Redeem points",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.2f1be4a51771794a7bee62b2",
+      "zh": "分钟",
+      "en": "Minutes",
       "sources": [
         {
           "kind": "legacy"
@@ -2501,6 +2531,16 @@
       ]
     },
     {
+      "id": "ui.345b4969df7314de5a511b63",
+      "zh": "显示当前UTC偏移",
+      "en": "UTC offsets shown for today",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.348f339bc72db6954b2a9047",
       "zh": "昨日休息",
       "en": "Returning",
@@ -2671,6 +2711,16 @@
       "id": "ui.3862adcdd89291186088e630",
       "zh": "积分已关闭",
       "en": "Points are disabled.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.38782e07a032be3396285685",
+      "zh": "请输入四位取消密码",
+      "en": "Cancellation PIN",
       "sources": [
         {
           "kind": "legacy"
@@ -4099,6 +4149,16 @@
       ]
     },
     {
+      "id": "ui.56447c18bf533a5624dbe906",
+      "zh": "日期 YYYY-MM-DD",
+      "en": "Date YYYY-MM-DD",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.56d9ccb6e6a85965282b1b44",
       "zh": "银行卡",
       "en": "Card",
@@ -4174,6 +4234,16 @@
       "id": "ui.584820daf69f11432105bd45",
       "zh": "生成配对码",
       "en": "Pair or replace device",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.58bcb0f4bb32e57dfd9e0398",
+      "zh": "时区（IANA 名称，自动适应夏令时）",
+      "en": "Time zone (IANA name, automatic daylight saving)",
       "sources": [
         {
           "kind": "legacy"
@@ -5047,6 +5117,16 @@
       ]
     },
     {
+      "id": "ui.6f55b466f90a85a1c42f28ff",
+      "zh": "复制邀请链接并私下发送给员工（7天内激活）",
+      "en": "Copy and privately send invitation link (activate within 7 days)",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.6f93d92bb454a5f6a7238cb3",
       "zh": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
       "en": "🏦 Net profit (revenue minus payroll, tips and all expenses)",
@@ -5194,6 +5274,16 @@
       "id": "ui.7293c6576f09c20ff586de3d",
       "zh": "取消关联",
       "en": "Unlink member",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.72b265681de65b6e65df865b",
+      "zh": "时区",
+      "en": "Time zone",
       "sources": [
         {
           "kind": "legacy"
@@ -5544,6 +5634,16 @@
       ]
     },
     {
+      "id": "ui.79aa3f9decd3e6e93b187402",
+      "zh": "实收现金金额",
+      "en": "Amount of cash received",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.79c02ac4dbc783e9aea3f0f3",
       "zh": "密码错误，服务继续计时",
       "en": "Incorrect PIN. The timer continues.",
@@ -5731,7 +5831,19 @@
       "en": "min",
       "sources": [
         {
-          "kind": "legacy"
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 1371
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 1379
+        },
+        {
+          "kind": "explicit-pair",
+          "file": "assets/app.mjs",
+          "line": 3977
         }
       ]
     },
@@ -6738,6 +6850,16 @@
       ]
     },
     {
+      "id": "ui.90918dd6116247a57d2e18bc",
+      "zh": "时间 HH:MM",
+      "en": "Time HH:MM",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.916adf92f3a9a4aab9584e17",
       "zh": "请先保存预约，再指定设备",
       "en": "Save the appointment before assigning equipment",
@@ -7545,6 +7667,16 @@
       ]
     },
     {
+      "id": "ui.a14d3857f3ca3c4443b2a540",
+      "zh": "手续费模式：1 = 固定金额，2 = 百分比，0 = 关闭",
+      "en": "Fee mode: 1 = fixed amount, 2 = percentage, 0 = off",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.a287f5da44dcfe238ecfba16",
       "zh": "请核对金额、签字及支票号码",
       "en": "Verify amount, signature and check number.",
@@ -7640,6 +7772,16 @@
       "id": "ui.a4485e76779dd3e2acc0303b",
       "zh": "恢复自动推荐",
       "en": "Restore automatic recommendations",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.a4878eee16c73cc92ca87a49",
+      "zh": "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。",
+      "en": "Confirm payment was received; card payments use a separate terminal and are not charged automatically.",
       "sources": [
         {
           "kind": "legacy"
@@ -7809,6 +7951,16 @@
       "id": "ui.a7cb1bef420f862f3ee313b6",
       "zh": "身份验证失败 / Verification failed:",
       "en": "Identity verification failed: ",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.a8e7b85b8c3af366460ab75a",
+      "zh": "营业日期切换：当地 00:00；排工依据：门店时间。",
+      "en": "Business day resets at local 00:00; dispatch uses store time.",
       "sources": [
         {
           "kind": "legacy"
@@ -8858,6 +9010,16 @@
       ]
     },
     {
+      "id": "ui.be82e8638c31ffd3992796ca",
+      "zh": "已付款项目保留，避免破坏支付记录。",
+      "en": "Paid services are retained to protect payment records.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.bea2ab20e89beabc70916c9b",
       "zh": "休息 / Off",
       "en": "Off duty",
@@ -8903,6 +9065,16 @@
       "id": "ui.bf95490bb07d55541e83ffdf",
       "zh": "仅当天已分配员工及项目的单人预约可以开钟",
       "en": "Only today's single-guest appointments with an assigned employee and service can be started",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.bfe3ceb35d31fb24d8a29ed4",
+      "zh": "上工 / 下工",
+      "en": "Clock in / out",
       "sources": [
         {
           "kind": "legacy"
@@ -9114,6 +9286,16 @@
       "id": "ui.c3f8744c579b9d0940d403a0",
       "zh": "云端尚未确认保存，请重试。",
       "en": "Cloud save not confirmed. Please retry.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.c43227d025cad6491cfc0372",
+      "zh": "选择时区",
+      "en": "Select time zone",
       "sources": [
         {
           "kind": "legacy"
@@ -10525,6 +10707,16 @@
       ]
     },
     {
+      "id": "ui.ded05661c34bd00d81577533",
+      "zh": "币种：USD",
+      "en": "Currency: USD",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.def56275b8e4a9b494ad76a3",
       "zh": "礼卡或订单金额已变化",
       "en": "Gift card or order amount changed.",
@@ -10953,6 +11145,16 @@
       ]
     },
     {
+      "id": "ui.e8737d1db2181f12e2f7005a",
+      "zh": "创建迁移预览",
+      "en": "Create migration preview",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.e8d13bd8e66dc15bb4de8034",
       "zh": "我已阅读并同意合同，接受电子签名",
       "en": "I have read and agree to the contract and consent to electronic signing",
@@ -11190,6 +11392,16 @@
       "id": "ui.ee462cb2344ac6117921c419",
       "zh": "＋购买年会员",
       "en": "＋Add annual membership",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.ee8b5ceac6a27cdaa6f0180a",
+      "zh": "员工登录邮箱（留空撤销）",
+      "en": "Employee email (blank to revoke)",
       "sources": [
         {
           "kind": "legacy"
@@ -12167,72 +12379,6 @@
       ]
     },
     {
-      "kind": "dialog",
-      "text": "员工登录邮箱 / Employee email (blank to revoke)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1194
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "复制邀请链接并私下发送给员工（7天内激活） / Copy and privately send invitation link (activate within 7 days)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1201
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Time zone / 时区",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Select time zone / 选择时区",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "UTC offsets shown for today / 显示当前UTC偏移",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Currency / 币种: USD",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ]
-    },
-    {
       "kind": "markup",
       "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。",
       "status": "needs-review",
@@ -12240,61 +12386,6 @@
         {
           "file": "assets/app.mjs",
           "line": 1267
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "Create migration preview / 创建迁移预览",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Minutes / 分钟",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1329
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Date YYYY-MM-DD / 日期",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1338
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Time HH:MM / 时间",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1338
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Customer name / 姓名",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1338
         }
       ]
     },
@@ -12312,17 +12403,6 @@
     {
       "kind": "markup",
       "text": "Payment: Cash / 现金",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1340
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Amount of cash received / 实收现金金额",
       "status": "needs-review",
       "locations": [
         {
@@ -12361,17 +12441,6 @@
         {
           "file": "assets/app.mjs",
           "line": 2616
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "手续费模式：1 = 固定金额，2 = 百分比，0 = 关闭",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2625
         }
       ]
     },
@@ -12498,17 +12567,6 @@
     },
     {
       "kind": "dialog",
-      "text": "请输入四位取消密码 / Cancellation PIN",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3728
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
       "text": "确认取消选中的",
       "status": "needs-review",
       "locations": [
@@ -12542,40 +12600,7 @@
     },
     {
       "kind": "markup",
-      "text": "时区（IANA 名称，自动适应夏令时）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3794
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "营业日期切换：当地 00:00；排工依据：门店时间。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3794
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "';showExtra('排工顺序管理 / Dispatch order',`",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3801
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "↻ 根据昨日自动排工",
       "status": "needs-review",
       "locations": [
         {
@@ -12620,17 +12645,6 @@
     {
       "kind": "markup",
       "text": "face))return alert(uiText(\"请核实历史余额\",\"Verify the historical balance.\"));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3916
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。",
       "status": "needs-review",
       "locations": [
         {
@@ -12713,28 +12727,6 @@
         {
           "file": "assets/app.mjs",
           "line": 4186
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "上工 / 下工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4243
-        }
-      ]
-    },
-    {
-      "kind": "markup",
-      "text": "已付款项目保留，避免破坏支付记录。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4243
         }
       ]
     },

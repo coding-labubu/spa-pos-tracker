@@ -1,10 +1,10 @@
 {
   "summary": {
     "pairs": {
-      "runtime-covered": 176
+      "runtime-covered": 179
     },
     "candidates": {
-      "needs-ui-review": 50,
+      "needs-ui-review": 30,
       "possible-code-fragment": 15
     },
     "errors": 0
@@ -145,6 +145,13 @@
     },
     {
       "file": "assets/app.mjs",
+      "line": 1371,
+      "zh": "分钟",
+      "en": "min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
       "line": 1375,
       "zh": "你好，",
       "en": "Hello, ",
@@ -225,6 +232,13 @@
       "line": 1379,
       "zh": "我的结账记录",
       "en": "My paid services",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1379,
+      "zh": "分钟",
+      "en": "min",
       "status": "runtime-covered"
     },
     {
@@ -986,6 +1000,13 @@
     {
       "file": "assets/app.mjs",
       "line": 3977,
+      "zh": "分钟",
+      "en": "min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
       "zh": "分钟沙发",
       "en": " min sofa",
       "status": "runtime-covered"
@@ -1295,86 +1316,9 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1194,
-      "kind": "dialog",
-      "text": "员工登录邮箱 / Employee email (blank to revoke)",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1201,
-      "kind": "dialog",
-      "text": "复制邀请链接并私下发送给员工（7天内激活） / Copy and privately send invitation link (activate within 7 days)",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Time zone / 时区",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Select time zone / 选择时区",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "UTC offsets shown for today / 显示当前UTC偏移",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Currency / 币种: USD",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 1267,
       "kind": "markup",
       "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Create migration preview / 创建迁移预览",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1329,
-      "kind": "dialog",
-      "text": "Minutes / 分钟",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1338,
-      "kind": "dialog",
-      "text": "Date YYYY-MM-DD / 日期",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1338,
-      "kind": "dialog",
-      "text": "Time HH:MM / 时间",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1338,
-      "kind": "dialog",
-      "text": "Customer name / 姓名",
       "status": "needs-ui-review"
     },
     {
@@ -1389,13 +1333,6 @@
       "line": 1340,
       "kind": "markup",
       "text": "Payment: Cash / 现金",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1340,
-      "kind": "dialog",
-      "text": "Amount of cash received / 实收现金金额",
       "status": "needs-ui-review"
     },
     {
@@ -1417,13 +1354,6 @@
       "line": 2616,
       "kind": "dialog",
       "text": "连接失败：",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2625,
-      "kind": "dialog",
-      "text": "手续费模式：1 = 固定金额，2 = 百分比，0 = 关闭",
       "status": "needs-ui-review"
     },
     {
@@ -1505,13 +1435,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3728,
-      "kind": "dialog",
-      "text": "请输入四位取消密码 / Cancellation PIN",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3729,
       "kind": "dialog",
       "text": "确认取消选中的",
@@ -1533,31 +1456,10 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3794,
-      "kind": "markup",
-      "text": "时区（IANA 名称，自动适应夏令时）",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3794,
-      "kind": "markup",
-      "text": "营业日期切换：当地 00:00；排工依据：门店时间。",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3801,
       "kind": "markup",
       "text": "';showExtra('排工顺序管理 / Dispatch order',`",
       "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3801,
-      "kind": "markup",
-      "text": "↻ 根据昨日自动排工",
-      "status": "needs-ui-review"
     },
     {
       "file": "assets/app.mjs",
@@ -1585,13 +1487,6 @@
       "line": 3916,
       "kind": "markup",
       "text": "face))return alert(uiText(\"请核实历史余额\",\"Verify the historical balance.\"));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3916,
-      "kind": "markup",
-      "text": "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。",
       "status": "needs-ui-review"
     },
     {
@@ -1642,20 +1537,6 @@
       "kind": "markup",
       "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t",
       "status": "possible-code-fragment"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4243,
-      "kind": "markup",
-      "text": "上工 / 下工",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4243,
-      "kind": "markup",
-      "text": "已付款项目保留，避免破坏支付记录。",
-      "status": "needs-ui-review"
     },
     {
       "file": "assets/app.mjs",

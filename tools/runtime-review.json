@@ -1,5 +1,5 @@
 {
-  "entries": 1167,
+  "entries": 1187,
   "pendingPairs": [],
   "candidates": [
     {
@@ -87,78 +87,6 @@
       "reviewQueue": "explicit-dialog-review"
     },
     {
-      "kind": "dialog",
-      "text": "员工登录邮箱 / Employee email (blank to revoke)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1194
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "复制邀请链接并私下发送给员工（7天内激活） / Copy and privately send invitation link (activate within 7 days)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1201
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
-      "kind": "markup",
-      "text": "Time zone / 时区",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "Select time zone / 选择时区",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "UTC offsets shown for today / 显示当前UTC偏移",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "Currency / 币种: USD",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
       "kind": "markup",
       "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。",
       "status": "needs-review",
@@ -169,66 +97,6 @@
         }
       ],
       "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "Create migration preview / 创建迁移预览",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1267
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "Minutes / 分钟",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1329
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "Date YYYY-MM-DD / 日期",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1338
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "Time HH:MM / 时间",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1338
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "Customer name / 姓名",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1338
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
     },
     {
       "kind": "markup",
@@ -253,18 +121,6 @@
         }
       ],
       "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "Amount of cash received / 实收现金金额",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1340
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
     },
     {
       "kind": "dialog",
@@ -298,18 +154,6 @@
         {
           "file": "assets/app.mjs",
           "line": 2616
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "手续费模式：1 = 固定金额，2 = 百分比，0 = 关闭",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2625
         }
       ],
       "reviewQueue": "explicit-dialog-review"
@@ -448,18 +292,6 @@
     },
     {
       "kind": "dialog",
-      "text": "请输入四位取消密码 / Cancellation PIN",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3728
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
-      "kind": "dialog",
       "text": "确认取消选中的",
       "status": "needs-review",
       "locations": [
@@ -496,43 +328,7 @@
     },
     {
       "kind": "markup",
-      "text": "时区（IANA 名称，自动适应夏令时）",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3794
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "营业日期切换：当地 00:00；排工依据：门店时间。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3794
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "';showExtra('排工顺序管理 / Dispatch order',`",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3801
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "↻ 根据昨日自动排工",
       "status": "needs-review",
       "locations": [
         {
@@ -581,18 +377,6 @@
     {
       "kind": "markup",
       "text": "face))return alert(uiText(\"请核实历史余额\",\"Verify the historical balance.\"));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3916
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。",
       "status": "needs-review",
       "locations": [
         {
@@ -682,30 +466,6 @@
         {
           "file": "assets/app.mjs",
           "line": 4186
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "上工 / 下工",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4243
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
-      "text": "已付款项目保留，避免破坏支付记录。",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 4243
         }
       ],
       "reviewQueue": "markup-context-review"

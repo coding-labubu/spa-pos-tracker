@@ -1,21 +1,20 @@
-Phase 5C.1K (partial)
-Build 20261202-global-05c1k. Apply over 5C.1J. Added 13 existing marked static labels to all language packs. 1073 master keys; 1167 runtime entries; 50 UI candidates and 15 possible code fragments remain. Strict audit not passed. No live browser, Firebase, Square, printing or native review. No database changes. Replace:
+Phase 5C.1L — partial. Apply over 5C.1K. 20 UI records resolved; 30 UI and 15 possible code fragments remain. 1093 master keys; 1187 runtime entries. Strict audit not passed. No live browser, Firebase, Square, printing or native review. Replace:
+index.html
 assets/app.mjs
 assets/i18n.mjs
-assets/locales/en.json
-assets/locales/es.json
-assets/locales/ja.json
-assets/locales/ko.json
-assets/locales/runtime-catalog.json
-assets/locales/th.json
-assets/locales/vi.json
-assets/locales/zh-TW.json
-assets/locales/zh.json
-index.html
-tools/localization-audit.json
 tools/localization-review.json
+tools/localization-audit.json
 tools/master-catalog.json
+tools/test-spanish-vietnamese.mjs
+tools/test-asian-localization.mjs
 tools/master-coverage.json
 tools/runtime-review.json
-tools/test-asian-localization.mjs
-tools/test-spanish-vietnamese.mjs
+assets/locales/vi.json
+assets/locales/zh-TW.json
+assets/locales/en.json
+assets/locales/ja.json
+assets/locales/es.json
+assets/locales/runtime-catalog.json
+assets/locales/th.json
+assets/locales/ko.json
+assets/locales/zh.json

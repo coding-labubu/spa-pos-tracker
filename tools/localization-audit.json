@@ -1,12 +1,12 @@
 {
   "baseline": {
-    "chineseKeys": 1012,
-    "uniqueEnglish": 920
+    "chineseKeys": 1031,
+    "uniqueEnglish": 939
   },
   "locales": {
     "zh-TW": {
-      "total": 920,
-      "present": 920,
+      "total": 939,
+      "present": 939,
       "missing": [],
       "extra": [
         "Employees",
@@ -87,6 +87,7 @@
         "Total commissions for this period",
         "View / download / send signed contract",
         "Cash service revenue",
+        "min",
         "Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.",
         "Venmo service revenue",
         "👑 Administrator",
@@ -168,8 +169,8 @@
       "unchanged": []
     },
     "es": {
-      "total": 920,
-      "present": 920,
+      "total": 939,
+      "present": 939,
       "missing": [],
       "extra": [
         "Employees",
@@ -320,6 +321,7 @@
         "Workspace",
         "custom expenses",
         "for group start",
+        "min",
         "pts",
         "records",
         "services:",
@@ -335,13 +337,12 @@
         "Color",
         "Error",
         "Base",
-        "Digital",
-        "min"
+        "Digital"
       ]
     },
     "vi": {
-      "total": 920,
-      "present": 920,
+      "total": 939,
+      "present": 939,
       "missing": [],
       "extra": [
         "Employees",
@@ -492,6 +493,7 @@
         "Workspace",
         "custom expenses",
         "for group start",
+        "min",
         "pts",
         "records",
         "services:",
@@ -501,13 +503,12 @@
         "End time"
       ],
       "unchanged": [
-        "Email",
-        "min"
+        "Email"
       ]
     },
     "ja": {
-      "total": 920,
-      "present": 920,
+      "total": 939,
+      "present": 939,
       "missing": [],
       "extra": [
         "Employees",
@@ -658,6 +659,7 @@
         "Workspace",
         "custom expenses",
         "for group start",
+        "min",
         "pts",
         "records",
         "services:",
@@ -669,8 +671,8 @@
       "unchanged": []
     },
     "ko": {
-      "total": 920,
-      "present": 920,
+      "total": 939,
+      "present": 939,
       "missing": [],
       "extra": [
         "Employees",
@@ -821,6 +823,7 @@
         "Workspace",
         "custom expenses",
         "for group start",
+        "min",
         "pts",
         "records",
         "services:",
@@ -832,8 +835,8 @@
       "unchanged": []
     },
     "th": {
-      "total": 920,
-      "present": 920,
+      "total": 939,
+      "present": 939,
       "missing": [],
       "extra": [
         "Employees",
@@ -984,6 +987,7 @@
         "Workspace",
         "custom expenses",
         "for group start",
+        "min",
         "pts",
         "records",
         "services:",
@@ -1041,75 +1045,9 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 1194,
-      "kind": "dialog",
-      "text": "员工登录邮箱 / Employee email (blank to revoke)"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1201,
-      "kind": "dialog",
-      "text": "复制邀请链接并私下发送给员工（7天内激活） / Copy and privately send invitation link (activate within 7 days)"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Time zone / 时区"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Select time zone / 选择时区"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "UTC offsets shown for today / 显示当前UTC偏移"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Currency / 币种: USD"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 1267,
       "kind": "markup",
       "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1267,
-      "kind": "markup",
-      "text": "Create migration preview / 创建迁移预览"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1329,
-      "kind": "dialog",
-      "text": "Minutes / 分钟"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1338,
-      "kind": "dialog",
-      "text": "Date YYYY-MM-DD / 日期"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1338,
-      "kind": "dialog",
-      "text": "Time HH:MM / 时间"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1338,
-      "kind": "dialog",
-      "text": "Customer name / 姓名"
     },
     {
       "file": "assets/app.mjs",
@@ -1122,12 +1060,6 @@
       "line": 1340,
       "kind": "markup",
       "text": "Payment: Cash / 现金"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1340,
-      "kind": "dialog",
-      "text": "Amount of cash received / 实收现金金额"
     },
     {
       "file": "assets/app.mjs",
@@ -1146,12 +1078,6 @@
       "line": 2616,
       "kind": "dialog",
       "text": "连接失败："
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2625,
-      "kind": "dialog",
-      "text": "手续费模式：1 = 固定金额，2 = 百分比，0 = 关闭"
     },
     {
       "file": "assets/app.mjs",
@@ -1221,12 +1147,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3728,
-      "kind": "dialog",
-      "text": "请输入四位取消密码 / Cancellation PIN"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3729,
       "kind": "dialog",
       "text": "确认取消选中的"
@@ -1245,27 +1165,9 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3794,
-      "kind": "markup",
-      "text": "时区（IANA 名称，自动适应夏令时）"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3794,
-      "kind": "markup",
-      "text": "营业日期切换：当地 00:00；排工依据：门店时间。"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3801,
       "kind": "markup",
       "text": "';showExtra('排工顺序管理 / Dispatch order',`"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3801,
-      "kind": "markup",
-      "text": "↻ 根据昨日自动排工"
     },
     {
       "file": "assets/app.mjs",
@@ -1290,12 +1192,6 @@
       "line": 3916,
       "kind": "markup",
       "text": "face))return alert(uiText(\"请核实历史余额\",\"Verify the historical balance.\"));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 3916,
-      "kind": "markup",
-      "text": "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。"
     },
     {
       "file": "assets/app.mjs",
@@ -1338,18 +1234,6 @@
       "line": 4186,
       "kind": "markup",
       "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4243,
-      "kind": "markup",
-      "text": "上工 / 下工"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 4243,
-      "kind": "markup",
-      "text": "已付款项目保留，避免破坏支付记录。"
     },
     {
       "file": "assets/app.mjs",
@@ -1505,6 +1389,12 @@
     },
     {
       "file": "assets/app.mjs",
+      "line": 1371,
+      "zh": "分钟",
+      "en": "min"
+    },
+    {
+      "file": "assets/app.mjs",
       "line": 1375,
       "zh": "你好，",
       "en": "Hello, "
@@ -1574,6 +1464,12 @@
       "line": 1379,
       "zh": "我的结账记录",
       "en": "My paid services"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1379,
+      "zh": "分钟",
+      "en": "min"
     },
     {
       "file": "assets/app.mjs",
@@ -2222,6 +2118,12 @@
       "line": 3973,
       "zh": "双人房仅同组客人可共用 · Combo 自动换床 · 清洁缓冲 0 分钟",
       "en": "Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "分钟",
+      "en": "min"
     },
     {
       "file": "assets/app.mjs",
