@@ -1,20 +1,5 @@
-Phase 5C.1L — partial. Apply over 5C.1K. 20 UI records resolved; 30 UI and 15 possible code fragments remain. 1093 master keys; 1187 runtime entries. Strict audit not passed. No live browser, Firebase, Square, printing or native review. Replace:
-index.html
-assets/app.mjs
-assets/i18n.mjs
-tools/localization-review.json
-tools/localization-audit.json
-tools/master-catalog.json
-tools/test-spanish-vietnamese.mjs
-tools/test-asian-localization.mjs
-tools/master-coverage.json
-tools/runtime-review.json
-assets/locales/vi.json
-assets/locales/zh-TW.json
-assets/locales/en.json
-assets/locales/ja.json
-assets/locales/es.json
-assets/locales/runtime-catalog.json
-assets/locales/th.json
-assets/locales/ko.json
-assets/locales/zh.json
+Phase 5C.1M — partial update
+Build 20261202-global-05c1m
+Apply over 5C.1L, preserving paths. No database or payment configuration changes.
+Nine new master keys; 1102 keys per locale. Static audit: 40 candidates (20 UI, 20 possible fragments); strict not passed. Browser, payment and native review not performed.
+Run node tools/review-localization.mjs and all tools/test-*.mjs.

@@ -1,5 +1,5 @@
 {
-  "entries": 1187,
+  "entries": 1196,
   "pendingPairs": [],
   "candidates": [
     {
@@ -40,18 +40,6 @@
     },
     {
       "kind": "markup",
-      "text": "全部付款方式 / All payments",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
       "status": "needs-review",
       "locations": [
@@ -61,18 +49,6 @@
         }
       ],
       "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "修复未完全确认，请保留备份 / Recovery not fully confirmed:",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 211
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
     },
     {
       "kind": "dialog",
@@ -100,7 +76,7 @@
     },
     {
       "kind": "markup",
-      "text": "Service Receipt / 服务收据",
+      "text": "'+escapeHTML(uiText(\"服务收据\",\"Service receipt\"))+'",
       "status": "needs-review",
       "locations": [
         {
@@ -112,7 +88,7 @@
     },
     {
       "kind": "markup",
-      "text": "Payment: Cash / 现金",
+      "text": "'+escapeHTML(uiText(\"付款方式：现金\",\"Payment: Cash\"))+'",
       "status": "needs-review",
       "locations": [
         {
@@ -123,20 +99,8 @@
       "reviewQueue": "markup-context-review"
     },
     {
-      "kind": "dialog",
-      "text": "Payment recorded / 已收款\\n",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1340
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
-    },
-    {
       "kind": "markup",
-      "text": "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。",
+      "text": "'+escapeHTML(uiText(\"新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。\",\"The new service duration must exceed elapsed service time. Select a longer service or end the session early.\"))+'",
       "status": "needs-review",
       "locations": [
         {
@@ -145,18 +109,6 @@
         }
       ],
       "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "dialog",
-      "text": "连接失败：",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2616
-        }
-      ],
-      "reviewQueue": "explicit-dialog-review"
     },
     {
       "kind": "markup",
@@ -268,18 +220,6 @@
     },
     {
       "kind": "markup",
-      "text": "姓名 / Name (optional)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3109
-        }
-      ],
-      "reviewQueue": "markup-context-review"
-    },
-    {
-      "kind": "markup",
       "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)",
       "status": "needs-review",
       "locations": [
@@ -364,7 +304,7 @@
     },
     {
       "kind": "markup",
-      "text": "正在生成 PDF…",
+      "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'",
       "status": "needs-review",
       "locations": [
         {
@@ -412,7 +352,7 @@
     },
     {
       "kind": "markup",
-      "text": "预约 / 服务时间",
+      "text": "'+escapeHTML(uiText(\"预约 / 服务时间\",\"Appointment / service time\"))+'",
       "status": "needs-review",
       "locations": [
         {

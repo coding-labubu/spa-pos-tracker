@@ -1,12 +1,12 @@
 {
   "baseline": {
-    "chineseKeys": 1031,
-    "uniqueEnglish": 939
+    "chineseKeys": 1040,
+    "uniqueEnglish": 948
   },
   "locales": {
     "zh-TW": {
-      "total": 939,
-      "present": 939,
+      "total": 948,
+      "present": 948,
       "missing": [],
       "extra": [
         "Employees",
@@ -169,8 +169,8 @@
       "unchanged": []
     },
     "es": {
-      "total": 939,
-      "present": 939,
+      "total": 948,
+      "present": 948,
       "missing": [],
       "extra": [
         "Employees",
@@ -341,8 +341,8 @@
       ]
     },
     "vi": {
-      "total": 939,
-      "present": 939,
+      "total": 948,
+      "present": 948,
       "missing": [],
       "extra": [
         "Employees",
@@ -507,8 +507,8 @@
       ]
     },
     "ja": {
-      "total": 939,
-      "present": 939,
+      "total": 948,
+      "present": 948,
       "missing": [],
       "extra": [
         "Employees",
@@ -671,8 +671,8 @@
       "unchanged": []
     },
     "ko": {
-      "total": 939,
-      "present": 939,
+      "total": 948,
+      "present": 948,
       "missing": [],
       "extra": [
         "Employees",
@@ -835,8 +835,8 @@
       "unchanged": []
     },
     "th": {
-      "total": 939,
-      "present": 939,
+      "total": 948,
+      "present": 948,
       "missing": [],
       "extra": [
         "Employees",
@@ -1023,19 +1023,7 @@
       "file": "index.html",
       "line": 893,
       "kind": "markup",
-      "text": "全部付款方式 / All payments"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 211,
-      "kind": "dialog",
-      "text": "修复未完全确认，请保留备份 / Recovery not fully confirmed:"
     },
     {
       "file": "assets/app.mjs",
@@ -1053,31 +1041,19 @@
       "file": "assets/app.mjs",
       "line": 1340,
       "kind": "markup",
-      "text": "Service Receipt / 服务收据"
+      "text": "'+escapeHTML(uiText(\"服务收据\",\"Service receipt\"))+'"
     },
     {
       "file": "assets/app.mjs",
       "line": 1340,
       "kind": "markup",
-      "text": "Payment: Cash / 现金"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1340,
-      "kind": "dialog",
-      "text": "Payment recorded / 已收款\\n"
+      "text": "'+escapeHTML(uiText(\"付款方式：现金\",\"Payment: Cash\"))+'"
     },
     {
       "file": "assets/app.mjs",
       "line": 1782,
       "kind": "markup",
-      "text": "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2616,
-      "kind": "dialog",
-      "text": "连接失败："
+      "text": "'+escapeHTML(uiText(\"新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。\",\"The new service duration must exceed elapsed service time. Select a longer service or end the session early.\"))+'"
     },
     {
       "file": "assets/app.mjs",
@@ -1135,12 +1111,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3109,
-      "kind": "markup",
-      "text": "姓名 / Name (optional)"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3144,
       "kind": "markup",
       "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)"
@@ -1185,7 +1155,7 @@
       "file": "assets/app.mjs",
       "line": 3873,
       "kind": "markup",
-      "text": "正在生成 PDF…"
+      "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'"
     },
     {
       "file": "assets/app.mjs",
@@ -1209,7 +1179,7 @@
       "file": "assets/app.mjs",
       "line": 3978,
       "kind": "markup",
-      "text": "预约 / 服务时间"
+      "text": "'+escapeHTML(uiText(\"预约 / 服务时间\",\"Appointment / service time\"))+'"
     },
     {
       "file": "assets/app.mjs",

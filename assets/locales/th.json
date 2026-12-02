@@ -1093,5 +1093,14 @@
   "↻ Auto dispatch based on yesterday": "↻ จัดคิวอัตโนมัติตามเมื่อวาน",
   "Confirm payment was received; card payments use a separate terminal and are not charged automatically.": "ยืนยันว่าได้รับเงินจริง การชำระด้วยบัตรใช้เครื่องแยกและไม่ตัดเงินอัตโนมัติ",
   "Clock in / out": "เข้างาน / ออกงาน",
-  "Paid services are retained to protect payment records.": "เก็บบริการที่ชำระแล้วเพื่อรักษาประวัติการชำระเงิน"
+  "Paid services are retained to protect payment records.": "เก็บบริการที่ชำระแล้วเพื่อรักษาประวัติการชำระเงิน",
+  "Service receipt": "ใบเสร็จค่าบริการ",
+  "Payment: Cash": "ชำระเงิน: เงินสด",
+  "Payment recorded": "บันทึกการชำระเงินแล้ว",
+  "Generating PDF…": "กำลังสร้าง PDF…",
+  "Appointment / service time": "เวลานัดหมาย / บริการ",
+  "Name (optional)": "ชื่อ (ไม่บังคับ)",
+  "All payments": "ทุกวิธีการชำระเงิน",
+  "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "ระยะเวลาบริการใหม่ต้องมากกว่าเวลาที่ผ่านไป เลือกบริการที่นานขึ้นหรือจบก่อนเวลา",
+  "Recovery not fully confirmed; keep the backup": "ยังยืนยันการกู้คืนไม่ครบถ้วน โปรดเก็บข้อมูลสำรอง"
 }

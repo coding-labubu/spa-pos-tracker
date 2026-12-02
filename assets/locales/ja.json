@@ -1093,5 +1093,14 @@
   "↻ Auto dispatch based on yesterday": "↻ 昨日の順番で自動割当",
   "Confirm payment was received; card payments use a separate terminal and are not charged automatically.": "入金を確認してください。カード決済は別端末で行い、自動請求されません。",
   "Clock in / out": "出勤 / 退勤",
-  "Paid services are retained to protect payment records.": "支払済みサービスは決済記録保護のため保持されます。"
+  "Paid services are retained to protect payment records.": "支払済みサービスは決済記録保護のため保持されます。",
+  "Service receipt": "サービス領収書",
+  "Payment: Cash": "支払い：現金",
+  "Payment recorded": "入金記録済み",
+  "Generating PDF…": "PDFを生成中…",
+  "Appointment / service time": "予約・施術時間",
+  "Name (optional)": "氏名（任意）",
+  "All payments": "すべての支払い方法",
+  "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "新しい施術時間は経過時間より長くしてください。長い施術を選ぶか早期終了してください。",
+  "Recovery not fully confirmed; keep the backup": "復旧は未確認です。バックアップを保持してください"
 }

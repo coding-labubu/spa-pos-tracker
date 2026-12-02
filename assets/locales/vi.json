@@ -1093,5 +1093,14 @@
   "↻ Auto dispatch based on yesterday": "↻ Tự động phân công theo hôm qua",
   "Confirm payment was received; card payments use a separate terminal and are not charged automatically.": "Xác nhận đã nhận tiền; thanh toán thẻ qua thiết bị riêng và không tự động trừ tiền.",
   "Clock in / out": "Chấm công vào / ra",
-  "Paid services are retained to protect payment records.": "Giữ lại dịch vụ đã thanh toán để bảo vệ hồ sơ thanh toán."
+  "Paid services are retained to protect payment records.": "Giữ lại dịch vụ đã thanh toán để bảo vệ hồ sơ thanh toán.",
+  "Service receipt": "Biên lai dịch vụ",
+  "Payment: Cash": "Thanh toán: tiền mặt",
+  "Payment recorded": "Đã ghi nhận thanh toán",
+  "Generating PDF…": "Đang tạo PDF…",
+  "Appointment / service time": "Lịch hẹn / giờ dịch vụ",
+  "Name (optional)": "Tên (không bắt buộc)",
+  "All payments": "Tất cả phương thức thanh toán",
+  "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "Thời lượng dịch vụ mới phải dài hơn thời gian đã thực hiện. Chọn dịch vụ dài hơn hoặc kết thúc sớm.",
+  "Recovery not fully confirmed; keep the backup": "Chưa xác nhận khôi phục hoàn toàn; hãy giữ bản sao lưu"
 }

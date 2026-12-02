@@ -666,6 +666,16 @@
       ]
     },
     {
+      "id": "ui.105f276e9a9efafa4866f3be",
+      "zh": "付款方式：现金",
+      "en": "Payment: Cash",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.10ca00b919342cd372ef9d76",
       "zh": "🎁 礼卡与优惠券营收计入设置",
       "en": "🎁 Gift card and coupon revenue settings",
@@ -1959,6 +1969,16 @@
           "kind": "explicit-pair",
           "file": "assets/app.mjs",
           "line": 4256
+        }
+      ]
+    },
+    {
+      "id": "ui.2a3f2516a7cf5c539580fb6d",
+      "zh": "正在生成 PDF…",
+      "en": "Generating PDF…",
+      "sources": [
+        {
+          "kind": "legacy"
         }
       ]
     },
@@ -3901,6 +3921,16 @@
       ]
     },
     {
+      "id": "ui.5093813a376c47431ad77b7e",
+      "zh": "修复未完全确认，请保留备份",
+      "en": "Recovery not fully confirmed; keep the backup",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.50af43c1fa9dcb2b8fb885c0",
       "zh": "提成",
       "en": "Commissions",
@@ -5017,6 +5047,16 @@
       ]
     },
     {
+      "id": "ui.6c41de24652739fd5f28f494",
+      "zh": "预约 / 服务时间",
+      "en": "Appointment / service time",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.6c749881cee6e52206021734",
       "zh": "选择技师 / Select staff",
       "en": "Select therapist",
@@ -5100,6 +5140,16 @@
       "id": "ui.6f2c8773c0799ba96da9a331",
       "zh": "旧版浏览器有待核对交易，请先在 Square Dashboard 人工核对，不要重新收费",
       "en": "Legacy browser has pending transactions. Reconcile manually in Square Dashboard; do not charge again.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.6f4079a2516f450cc9396c7a",
+      "zh": "全部付款方式",
+      "en": "All payments",
       "sources": [
         {
           "kind": "legacy"
@@ -5647,6 +5697,16 @@
       "id": "ui.79c02ac4dbc783e9aea3f0f3",
       "zh": "密码错误，服务继续计时",
       "en": "Incorrect PIN. The timer continues.",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.79e72aaa1fe9efb6934fca86",
+      "zh": "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。",
+      "en": "The new service duration must exceed elapsed service time. Select a longer service or end the session early.",
       "sources": [
         {
           "kind": "legacy"
@@ -6853,6 +6913,16 @@
       "id": "ui.90918dd6116247a57d2e18bc",
       "zh": "时间 HH:MM",
       "en": "Time HH:MM",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.90b16a49f7bd73dbea16cff1",
+      "zh": "服务收据",
+      "en": "Service receipt",
       "sources": [
         {
           "kind": "legacy"
@@ -9273,6 +9343,16 @@
       ]
     },
     {
+      "id": "ui.c3e3f8655b9117c4c942ede6",
+      "zh": "已收款",
+      "en": "Payment recorded",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
       "id": "ui.c3eadef02b1d0a73109ebee1",
       "zh": "保存未确认，请刷新核对后再试 / Save not confirmed:",
       "en": "Save not confirmed. Refresh and verify before retrying: ",
@@ -10608,6 +10688,16 @@
       "id": "ui.dcc09062ff07c1f20aedde6b",
       "zh": "请等待当前操作完成",
       "en": "Finish pending operations first",
+      "sources": [
+        {
+          "kind": "legacy"
+        }
+      ]
+    },
+    {
+      "id": "ui.dcd291206c4a1da1b0082081",
+      "zh": "姓名（可选）",
+      "en": "Name (optional)",
       "sources": [
         {
           "kind": "legacy"
@@ -12336,34 +12426,12 @@
     },
     {
       "kind": "markup",
-      "text": "全部付款方式 / All payments",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "index.html",
-          "line": 893
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
       "status": "needs-review",
       "locations": [
         {
           "file": "index.html",
           "line": 893
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "修复未完全确认，请保留备份 / Recovery not fully confirmed:",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 211
         }
       ]
     },
@@ -12391,7 +12459,7 @@
     },
     {
       "kind": "markup",
-      "text": "Service Receipt / 服务收据",
+      "text": "'+escapeHTML(uiText(\"服务收据\",\"Service receipt\"))+'",
       "status": "needs-review",
       "locations": [
         {
@@ -12402,18 +12470,7 @@
     },
     {
       "kind": "markup",
-      "text": "Payment: Cash / 现金",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 1340
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "Payment recorded / 已收款\\n",
+      "text": "'+escapeHTML(uiText(\"付款方式：现金\",\"Payment: Cash\"))+'",
       "status": "needs-review",
       "locations": [
         {
@@ -12424,23 +12481,12 @@
     },
     {
       "kind": "markup",
-      "text": "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。",
+      "text": "'+escapeHTML(uiText(\"新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。\",\"The new service duration must exceed elapsed service time. Select a longer service or end the session early.\"))+'",
       "status": "needs-review",
       "locations": [
         {
           "file": "assets/app.mjs",
           "line": 1782
-        }
-      ]
-    },
-    {
-      "kind": "dialog",
-      "text": "连接失败：",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 2616
         }
       ]
     },
@@ -12545,17 +12591,6 @@
     },
     {
       "kind": "markup",
-      "text": "姓名 / Name (optional)",
-      "status": "needs-review",
-      "locations": [
-        {
-          "file": "assets/app.mjs",
-          "line": 3109
-        }
-      ]
-    },
-    {
-      "kind": "markup",
       "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)",
       "status": "needs-review",
       "locations": [
@@ -12633,7 +12668,7 @@
     },
     {
       "kind": "markup",
-      "text": "正在生成 PDF…",
+      "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'",
       "status": "needs-review",
       "locations": [
         {
@@ -12677,7 +12712,7 @@
     },
     {
       "kind": "markup",
-      "text": "预约 / 服务时间",
+      "text": "'+escapeHTML(uiText(\"预约 / 服务时间\",\"Appointment / service time\"))+'",
       "status": "needs-review",
       "locations": [
         {

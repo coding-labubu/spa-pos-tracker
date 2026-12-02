@@ -1093,5 +1093,14 @@
   "↻ Auto dispatch based on yesterday": "↻ 어제 기준 자동 배정",
   "Confirm payment was received; card payments use a separate terminal and are not charged automatically.": "실제 수납을 확인하세요. 카드 결제는 별도 단말기를 사용하며 자동 청구되지 않습니다.",
   "Clock in / out": "출근 / 퇴근",
-  "Paid services are retained to protect payment records.": "결제 기록 보호를 위해 결제된 서비스는 유지됩니다."
+  "Paid services are retained to protect payment records.": "결제 기록 보호를 위해 결제된 서비스는 유지됩니다.",
+  "Service receipt": "서비스 영수증",
+  "Payment: Cash": "결제: 현금",
+  "Payment recorded": "결제 기록 완료",
+  "Generating PDF…": "PDF 생성 중…",
+  "Appointment / service time": "예약 / 서비스 시간",
+  "Name (optional)": "이름 (선택)",
+  "All payments": "모든 결제 수단",
+  "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "새 서비스 시간은 경과 시간보다 길어야 합니다. 더 긴 서비스를 선택하거나 조기 종료하세요.",
+  "Recovery not fully confirmed; keep the backup": "복구가 완전히 확인되지 않았습니다. 백업을 보관하세요"
 }

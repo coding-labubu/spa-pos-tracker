@@ -1029,5 +1029,14 @@
   "↻ 根据昨日自动排工": "↻ Auto dispatch based on yesterday",
   "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。": "Confirm payment was received; card payments use a separate terminal and are not charged automatically.",
   "上工 / 下工": "Clock in / out",
-  "已付款项目保留，避免破坏支付记录。": "Paid services are retained to protect payment records."
+  "已付款项目保留，避免破坏支付记录。": "Paid services are retained to protect payment records.",
+  "服务收据": "Service receipt",
+  "付款方式：现金": "Payment: Cash",
+  "已收款": "Payment recorded",
+  "正在生成 PDF…": "Generating PDF…",
+  "预约 / 服务时间": "Appointment / service time",
+  "姓名（可选）": "Name (optional)",
+  "全部付款方式": "All payments",
+  "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。": "The new service duration must exceed elapsed service time. Select a longer service or end the session early.",
+  "修复未完全确认，请保留备份": "Recovery not fully confirmed; keep the backup"
 }

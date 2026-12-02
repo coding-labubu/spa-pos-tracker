@@ -1093,5 +1093,14 @@
   "↻ Auto dispatch based on yesterday": "↻ Asignación automática según ayer",
   "Confirm payment was received; card payments use a separate terminal and are not charged automatically.": "Confirme el cobro; los pagos con tarjeta usan un terminal separado y no se cobran automáticamente.",
   "Clock in / out": "Entrada / salida",
-  "Paid services are retained to protect payment records.": "Se conservan los servicios pagados para proteger los registros de pago."
+  "Paid services are retained to protect payment records.": "Se conservan los servicios pagados para proteger los registros de pago.",
+  "Service receipt": "Recibo de servicio",
+  "Payment: Cash": "Pago: efectivo",
+  "Payment recorded": "Pago registrado",
+  "Generating PDF…": "Generando PDF…",
+  "Appointment / service time": "Cita / hora del servicio",
+  "Name (optional)": "Nombre (opcional)",
+  "All payments": "Todos los pagos",
+  "The new service duration must exceed elapsed service time. Select a longer service or end the session early.": "La duración del nuevo servicio debe superar el tiempo transcurrido. Elija un servicio más largo o termine antes.",
+  "Recovery not fully confirmed; keep the backup": "Recuperación no confirmada; conserve la copia de seguridad"
 }

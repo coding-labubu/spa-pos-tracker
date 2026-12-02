@@ -4,8 +4,8 @@
       "runtime-covered": 179
     },
     "candidates": {
-      "needs-ui-review": 30,
-      "possible-code-fragment": 15
+      "needs-ui-review": 20,
+      "possible-code-fragment": 20
     },
     "errors": 0
   },
@@ -1290,21 +1290,7 @@
       "file": "index.html",
       "line": 893,
       "kind": "markup",
-      "text": "全部付款方式 / All payments",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "index.html",
-      "line": 893,
-      "kind": "markup",
       "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 211,
-      "kind": "dialog",
-      "text": "修复未完全确认，请保留备份 / Recovery not fully confirmed:",
       "status": "needs-ui-review"
     },
     {
@@ -1325,36 +1311,22 @@
       "file": "assets/app.mjs",
       "line": 1340,
       "kind": "markup",
-      "text": "Service Receipt / 服务收据",
-      "status": "needs-ui-review"
+      "text": "'+escapeHTML(uiText(\"服务收据\",\"Service receipt\"))+'",
+      "status": "possible-code-fragment"
     },
     {
       "file": "assets/app.mjs",
       "line": 1340,
       "kind": "markup",
-      "text": "Payment: Cash / 现金",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 1340,
-      "kind": "dialog",
-      "text": "Payment recorded / 已收款\\n",
-      "status": "needs-ui-review"
+      "text": "'+escapeHTML(uiText(\"付款方式：现金\",\"Payment: Cash\"))+'",
+      "status": "possible-code-fragment"
     },
     {
       "file": "assets/app.mjs",
       "line": 1782,
       "kind": "markup",
-      "text": "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
-      "line": 2616,
-      "kind": "dialog",
-      "text": "连接失败：",
-      "status": "needs-ui-review"
+      "text": "'+escapeHTML(uiText(\"新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。\",\"The new service duration must exceed elapsed service time. Select a longer service or end the session early.\"))+'",
+      "status": "possible-code-fragment"
     },
     {
       "file": "assets/app.mjs",
@@ -1421,13 +1393,6 @@
     },
     {
       "file": "assets/app.mjs",
-      "line": 3109,
-      "kind": "markup",
-      "text": "姓名 / Name (optional)",
-      "status": "needs-ui-review"
-    },
-    {
-      "file": "assets/app.mjs",
       "line": 3144,
       "kind": "markup",
       "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)",
@@ -1479,8 +1444,8 @@
       "file": "assets/app.mjs",
       "line": 3873,
       "kind": "markup",
-      "text": "正在生成 PDF…",
-      "status": "needs-ui-review"
+      "text": "'+escapeHTML(uiText(\"正在生成 PDF…\",\"Generating PDF…\"))+'",
+      "status": "possible-code-fragment"
     },
     {
       "file": "assets/app.mjs",
@@ -1507,8 +1472,8 @@
       "file": "assets/app.mjs",
       "line": 3978,
       "kind": "markup",
-      "text": "预约 / 服务时间",
-      "status": "needs-ui-review"
+      "text": "'+escapeHTML(uiText(\"预约 / 服务时间\",\"Appointment / service time\"))+'",
+      "status": "possible-code-fragment"
     },
     {
       "file": "assets/app.mjs",
