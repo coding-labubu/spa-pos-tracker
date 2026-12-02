@@ -1,0 +1,2803 @@
+{
+  "summary": {
+    "pairs": {
+      "runtime-covered": 186
+    },
+    "candidates": {
+      "needs-ui-review": 197,
+      "possible-code-fragment": 15
+    },
+    "errors": 0
+  },
+  "pairs": [
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "zh": "商家默认语言",
+      "en": "Business default language",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "zh": "本设备语言",
+      "en": "This device language",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "zh": "应用界面语言",
+      "en": "Apply interface language",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1347,
+      "zh": "正在连接云端，暂时无法显示个人数据",
+      "en": "Connecting to cloud; personal data unavailable",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1351,
+      "zh": "最多200条",
+      "en": "Up to 200 records",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1352,
+      "zh": "授权工作台",
+      "en": "Authorized workspace",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1352,
+      "zh": "正在验证权限",
+      "en": "Verifying permissions",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1352,
+      "zh": "共享工作台暂不可用，请重新登录",
+      "en": "Shared workspace unavailable. Reopen the portal to retry",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1356,
+      "zh": "服务中",
+      "en": "Active sessions",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1358,
+      "zh": "提成",
+      "en": "Commissions",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1359,
+      "zh": "小费",
+      "en": "Tips",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1360,
+      "zh": "支出",
+      "en": "Expenses",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1360,
+      "zh": "工作台",
+      "en": "Workspace",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1360,
+      "zh": "我的服务",
+      "en": "My services",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1360,
+      "zh": "我的收入",
+      "en": "My earnings",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1368,
+      "zh": "已结账记录",
+      "en": "Paid services",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1368,
+      "zh": "小费",
+      "en": "Tips",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1368,
+      "zh": "提成与小费",
+      "en": "Commission and tips",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1371,
+      "zh": "已结束",
+      "en": "Ended",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1371,
+      "zh": "计划",
+      "en": "Scheduled",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1371,
+      "zh": "分钟",
+      "en": "min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1375,
+      "zh": "你好，",
+      "en": "Hello, ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1375,
+      "zh": "今日业绩",
+      "en": "Today’s performance",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1375,
+      "zh": "下一位预约",
+      "en": "Next appointment",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1375,
+      "zh": "暂无预约",
+      "en": "No appointments",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1376,
+      "zh": "我的预约与排班",
+      "en": "My appointments and schedule",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1376,
+      "zh": "暂无预约",
+      "en": "No appointments",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1376,
+      "zh": "休息安排",
+      "en": "Time off",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1376,
+      "zh": "暂无安排",
+      "en": "No scheduled time off",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1377,
+      "zh": "近7天",
+      "en": "Last 7 days",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1377,
+      "zh": "本月",
+      "en": "This month",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1378,
+      "zh": "我的收入",
+      "en": "My earnings",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1378,
+      "zh": "未含底薪、扣税；不代表实发工资。",
+      "en": "Excludes base pay and taxes; not net pay.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1379,
+      "zh": "我的结账记录",
+      "en": "My paid services",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1379,
+      "zh": "分钟",
+      "en": "min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1379,
+      "zh": "拆分支付可能产生多条记录。",
+      "en": "Split payments may create multiple records.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1380,
+      "zh": "邮箱已验证",
+      "en": "Email verified",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1381,
+      "zh": "首页",
+      "en": "Home",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1381,
+      "zh": "收入",
+      "en": "Earnings",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1381,
+      "zh": "记录",
+      "en": "Records",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1384,
+      "zh": "已退出员工工作台",
+      "en": "Signed out of staff portal",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1501,
+      "zh": "🔕 铃声:关",
+      "en": "🔕 Sound: Off",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1536,
+      "zh": "👑 店长",
+      "en": "👑 Administrator",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1536,
+      "zh": "🔒 未授权",
+      "en": "🔒 Unauthorized",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1571,
+      "zh": "业绩详情",
+      "en": "Performance details",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1581,
+      "zh": "本周期服务项目明细",
+      "en": "Services this period",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1583,
+      "zh": "方式",
+      "en": "Method",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1588,
+      "zh": "本周期小费明细",
+      "en": "Tips this period",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2283,
+      "zh": "分",
+      "en": "pts",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2514,
+      "zh": "Square 已关闭：结账直接记账",
+      "en": "Square off: checkout records directly",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2668,
+      "zh": "小费",
+      "en": "Tips",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2849,
+      "zh": "消费收据",
+      "en": "Receipt",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2850,
+      "zh": "单号:",
+      "en": "Receipt no:",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2856,
+      "zh": "实付合计",
+      "en": "Total paid",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2860,
+      "zh": "支付明细：",
+      "en": "Payments: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2862,
+      "zh": "会员信息：",
+      "en": "Member information: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2863,
+      "zh": "感谢光临",
+      "en": "Thank you for visiting!",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2874,
+      "zh": "补打服务消费收据",
+      "en": "Service receipt (reprint)",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2939,
+      "zh": "已计入总营收",
+      "en": "Included in revenue",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2939,
+      "zh": "不计入总营收",
+      "en": "Excluded from revenue",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2943,
+      "zh": "收入项目",
+      "en": "Income item",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2943,
+      "zh": "统计状态",
+      "en": "Inclusion",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2945,
+      "zh": "现金收入（项目）",
+      "en": "Cash service revenue",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2945,
+      "zh": "计入",
+      "en": "Included",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2946,
+      "zh": "银行卡收入（项目）",
+      "en": "Card service revenue",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2946,
+      "zh": "计入",
+      "en": "Included",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2947,
+      "zh": "Venmo 收入（项目）",
+      "en": "Venmo service revenue",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2947,
+      "zh": "计入",
+      "en": "Included",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2948,
+      "zh": "会员年费 / 充值入账",
+      "en": "Membership fees / top-ups",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2948,
+      "zh": "计入",
+      "en": "Included",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2949,
+      "zh": "银行卡手续费收入",
+      "en": "Card processing fee income",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2949,
+      "zh": "计入",
+      "en": "Included",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2950,
+      "zh": "服务费收入",
+      "en": "Service fee income",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2950,
+      "zh": "计入",
+      "en": "Included",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2951,
+      "zh": "礼卡收入 — 销售礼卡",
+      "en": "Gift card revenue — sales",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2952,
+      "zh": "礼卡收入 — 使用礼卡消费",
+      "en": "Gift card revenue — redemptions",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2953,
+      "zh": "优惠券 — 销售优惠券",
+      "en": "Coupons — sales",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2954,
+      "zh": "优惠券 — 使用优惠券消费",
+      "en": "Coupons — redemptions",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2955,
+      "zh": "门店总营收（按当前规则合计）",
+      "en": "Total store revenue (current rules)",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2959,
+      "zh": "修改礼卡/优惠券计入规则",
+      "en": "Edit gift card / coupon revenue rules",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2977,
+      "zh": "当前周期共完成",
+      "en": "Completed in this period",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2977,
+      "zh": "个项目：",
+      "en": "services:",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2979,
+      "zh": "当前时间段暂无项目消费记录",
+      "en": "No service purchases in this period",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3005,
+      "zh": "含项目、服务费、会员费等",
+      "en": "Includes services, service fees and memberships",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3006,
+      "zh": "在职员工固定底薪合计",
+      "en": "Total base pay for active employees",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3007,
+      "zh": "本周期订单提成合计",
+      "en": "Total commissions for this period",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3008,
+      "zh": "发放给技师的小费合计",
+      "en": "Total tips allocated to therapists",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3009,
+      "zh": "笔自定义支出",
+      "en": "custom expenses",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3094,
+      "zh": "店名",
+      "en": "Business name",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3216,
+      "zh": "云端保存未确认",
+      "en": "Cloud save not confirmed.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3217,
+      "zh": "今日服务排班",
+      "en": "Scheduled today",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3217,
+      "zh": "性别待完善",
+      "en": "Gender not set",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3217,
+      "zh": "非服务人员",
+      "en": "Non-service staff",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3217,
+      "zh": "休息 / Off",
+      "en": "Off",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3217,
+      "zh": "已登记",
+      "en": "Registered",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3217,
+      "zh": "未开通",
+      "en": "Not activated",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3406,
+      "zh": "提前结束",
+      "en": "Ended early",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3406,
+      "zh": "分钟",
+      "en": " min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3411,
+      "zh": "加钱",
+      "en": "Extra",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3417,
+      "zh": "加钟",
+      "en": "Extend",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3425,
+      "zh": "加钱/加项",
+      "en": "Add charge/item",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3480,
+      "zh": "未登记邮箱",
+      "en": "Email not registered",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3480,
+      "zh": "已授权（待员工验证）",
+      "en": "Authorized (awaiting staff verification)",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3480,
+      "zh": "未邀请",
+      "en": "Not invited",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3480,
+      "zh": "停用",
+      "en": "Disable",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3490,
+      "zh": "当前技师：",
+      "en": "Therapist: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3491,
+      "zh": "当前技师：",
+      "en": "Therapist: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3498,
+      "zh": "请先在下方添加技师",
+      "en": "Add a therapist below to get started",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3506,
+      "zh": "分",
+      "en": " min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3508,
+      "zh": "请先在下方添加服务项目",
+      "en": "Add services below to get started",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3520,
+      "zh": "点击查明细",
+      "en": "View details",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3524,
+      "zh": "点击看数量",
+      "en": "View count",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3528,
+      "zh": "点击看核算",
+      "en": "View breakdown",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3531,
+      "zh": "技师总提成",
+      "en": "Total commissions",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3568,
+      "zh": "暂无技师数据",
+      "en": "No therapist data",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3575,
+      "zh": "笔",
+      "en": "records",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3772,
+      "zh": "合并开单",
+      "en": "Group start",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3772,
+      "zh": "人）",
+      "en": " guests)",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3783,
+      "zh": "下一位：",
+      "en": "Next: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3783,
+      "zh": " · 已开 ",
+      "en": " · Started ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3783,
+      "zh": " 单",
+      "en": " services",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3783,
+      "zh": "暂无可排工员工",
+      "en": "No available therapist",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3787,
+      "zh": "第1位",
+      "en": "1st",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3787,
+      "zh": " 分钟",
+      "en": " min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3787,
+      "zh": "合并开单",
+      "en": "for group start",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3787,
+      "zh": "待结账",
+      "en": "Awaiting checkout",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3787,
+      "zh": "指定下一位",
+      "en": "Set as next",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3787,
+      "zh": "跳过",
+      "en": "Skip",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3788,
+      "zh": "门店 ",
+      "en": "Store ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3819,
+      "zh": "上传 PDF (10 MiB) 或 UTF-8 TXT (20 KB) 合同；保留历史版本。可生成签署版 PDF、下载或打开邮件草稿。支持自动邮件发送、状态查询及失败重试。",
+      "en": "Upload PDF (10 MiB) or UTF-8 TXT (20 KB) contracts. Previous versions are retained. Generate signed PDFs, download or open email drafts. Automatic email, status checks and retries are supported.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3819,
+      "zh": "停用新合同",
+      "en": "Disable new contracts",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3819,
+      "zh": "当前：",
+      "en": "Current: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3819,
+      "zh": "未设置",
+      "en": "Not configured",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3819,
+      "zh": "查看/下载/发送签署合同",
+      "en": "View / download / send signed contract",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3819,
+      "zh": "邮件状态",
+      "en": "Email status",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3819,
+      "zh": "发送/重试",
+      "en": "Send / retry",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "店名",
+      "en": "Business name",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "页脚",
+      "en": "Footer",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "纸宽 (mm)",
+      "en": "Paper width (mm)",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "58 / 80 / 110 / 216 mm；与打印机驱动匹配",
+      "en": "58 / 80 / 110 / 216 mm; match printer driver",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "项目明细",
+      "en": "Items",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "支付方式",
+      "en": "Payments",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "会员信息",
+      "en": "Member information",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "门店 Logo",
+      "en": "Business logo",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3896,
+      "zh": "Logo 设置",
+      "en": "Logo settings",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3969,
+      "zh": "顾客",
+      "en": "Guest",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3973,
+      "zh": "双人房仅同组客人可共用 · Combo 自动换床 · 清洁缓冲 0 分钟",
+      "en": "Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "分钟",
+      "en": "min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "分钟沙发",
+      "en": " min sofa",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "分钟床",
+      "en": " min bed",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "全程沙发",
+      "en": "Sofa for full session",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "全程床",
+      "en": "Bed for full session",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "分钟床",
+      "en": " min bed",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "分钟沙发",
+      "en": " min sofa",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "沙发：",
+      "en": "Sofa: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "未选择",
+      "en": "Not selected",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "按摩床：",
+      "en": "Massage bed: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "未选择",
+      "en": "Not selected",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "点击可用设备立即开钟。",
+      "en": "Select an available resource to start the timer.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "存在未分配设备的旧记录，请先处理。",
+      "en": "An older session has no assigned equipment. Please resolve it first.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": " 分钟",
+      "en": " min",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "已预留：",
+      "en": "Reserved: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3977,
+      "zh": "点击分配",
+      "en": "Click to assign",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4015,
+      "zh": "订单",
+      "en": "Order",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4015,
+      "zh": "待核对",
+      "en": "Pending reconciliation",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4032,
+      "zh": "请核对交易，勿重复收费：",
+      "en": "Reconcile the transaction; do not charge again: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4119,
+      "zh": "顾客",
+      "en": "Guest",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4121,
+      "zh": "备注",
+      "en": "Note",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4247,
+      "zh": "工资发放",
+      "en": "Payroll",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4247,
+      "zh": "开始日期",
+      "en": "From",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4248,
+      "zh": "基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。",
+      "en": "Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4248,
+      "zh": "集体平分",
+      "en": "Pool selected tips",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4248,
+      "zh": "签字 / Typed acknowledgment",
+      "en": "Signature / Typed acknowledgment",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4256,
+      "zh": "工资历史",
+      "en": "Payroll history",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "zh": "工资发放单",
+      "en": "Pay statement",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "zh": "工资发放单",
+      "en": "Pay statement",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "zh": "发放日期：",
+      "en": "Paid: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "zh": "分配小费",
+      "en": "Allocated tips",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "zh": "支票",
+      "en": "Check",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "zh": "支票编号：",
+      "en": "Check no: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "zh": "员工确认：",
+      "en": "Employee acknowledgment: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "zh": "雇主签名：",
+      "en": "Employer signature: ",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4305,
+      "zh": "开始日期",
+      "en": "From",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4323,
+      "zh": "云端保存未确认",
+      "en": "Cloud save not confirmed.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4324,
+      "zh": "云端保存未确认",
+      "en": "Cloud save not confirmed.",
+      "status": "runtime-covered"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4325,
+      "zh": "云端保存未确认",
+      "en": "Cloud save not confirmed.",
+      "status": "runtime-covered"
+    }
+  ],
+  "candidates": [
+    {
+      "file": "index.html",
+      "line": 7,
+      "kind": "markup",
+      "text": "门店收银与技师提成管理系统 / POS &amp; Commission System",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 423,
+      "kind": "markup",
+      "text": "简体中文",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 433,
+      "kind": "markup",
+      "text": "🌐 中",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 435,
+      "kind": "markup",
+      "text": "☁️ 未配置 Firebase",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 440,
+      "kind": "markup",
+      "text": "👑 年费会员 &amp; 充值卡",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 445,
+      "kind": "markup",
+      "text": "🎁 礼卡/优惠券设置",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 447,
+      "kind": "markup",
+      "text": "🔊 试听",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 448,
+      "kind": "markup",
+      "text": "👆 触控",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 450,
+      "kind": "markup",
+      "text": "标准字号",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 451,
+      "kind": "markup",
+      "text": "大字号",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 452,
+      "kind": "markup",
+      "text": "超大字号",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 454,
+      "kind": "markup",
+      "text": "🌿 护眼",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 456,
+      "kind": "markup",
+      "text": "📊 导出CSV",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 457,
+      "kind": "markup",
+      "text": "💾 导出备份",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 458,
+      "kind": "markup",
+      "text": "📂 导入恢复",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 460,
+      "kind": "markup",
+      "text": "📜 审计日志",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 472,
+      "kind": "markup",
+      "text": "📋 查看该技师详情",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 475,
+      "kind": "markup",
+      "text": "📅 今日预约 (",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 478,
+      "kind": "markup",
+      "text": "首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 485,
+      "kind": "markup",
+      "text": "👑 办卡/充值/查会员",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 495,
+      "kind": "markup",
+      "text": "⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 496,
+      "kind": "markup",
+      "text": "🔑 设置/修改结束与取消密码",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 501,
+      "kind": "markup",
+      "text": "☑️ 全选待结",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 523,
+      "kind": "markup",
+      "text": "+ 添加小费",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 526,
+      "kind": "markup",
+      "text": "快捷预设：",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 529,
+      "kind": "markup",
+      "text": "+ 设为快捷",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 535,
+      "kind": "markup",
+      "text": "💸 录入支出项",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 548,
+      "kind": "markup",
+      "text": "+ 入账",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 555,
+      "kind": "markup",
+      "text": "📈 营收、项目与门店净利润看板（点击卡片查看分项明细）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 560,
+      "kind": "markup",
+      "text": "任意时间段",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 571,
+      "kind": "markup",
+      "text": "👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 572,
+      "kind": "markup",
+      "text": "显示全部技师",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 579,
+      "kind": "markup",
+      "text": "职级",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 581,
+      "kind": "markup",
+      "text": "单数",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 582,
+      "kind": "markup",
+      "text": "工时",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 583,
+      "kind": "markup",
+      "text": "项目营业额",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 589,
+      "kind": "markup",
+      "text": "税费扣除",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 608,
+      "kind": "markup",
+      "text": "当前技师",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 623,
+      "kind": "markup",
+      "text": "💰 小费、入账与支出明细",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 630,
+      "kind": "markup",
+      "text": "当前技师",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 631,
+      "kind": "markup",
+      "text": "小费类型",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 633,
+      "kind": "markup",
+      "text": "日期/备注",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 641,
+      "kind": "markup",
+      "text": "🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 647,
+      "kind": "markup",
+      "text": "类型/渠道",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 649,
+      "kind": "markup",
+      "text": "日期/备注",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 662,
+      "kind": "markup",
+      "text": "＋ 添加员工",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 666,
+      "kind": "markup",
+      "text": "今日班次",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 667,
+      "kind": "markup",
+      "text": "员工账号管理",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 667,
+      "kind": "markup",
+      "text": "同步账号",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 669,
+      "kind": "markup",
+      "text": "员工资料",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 671,
+      "kind": "markup",
+      "text": "姓名 *",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 671,
+      "kind": "markup",
+      "text": "性别",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 671,
+      "kind": "markup",
+      "text": "职位",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 671,
+      "kind": "markup",
+      "text": "入职",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 671,
+      "kind": "markup",
+      "text": "可提供服务",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 672,
+      "kind": "markup",
+      "text": "薪资设置",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 672,
+      "kind": "markup",
+      "text": "扣除费用",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 673,
+      "kind": "markup",
+      "text": "私人档案",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 673,
+      "kind": "markup",
+      "text": "验证身份",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 673,
+      "kind": "markup",
+      "text": "地址",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 673,
+      "kind": "markup",
+      "text": "紧急联系人",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 674,
+      "kind": "markup",
+      "text": "保存员工",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 679,
+      "kind": "markup",
+      "text": "🛠️ 新增业务项目与提成/积分规则",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 687,
+      "kind": "markup",
+      "text": "比例提成 (%)",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 692,
+      "kind": "markup",
+      "text": "积分:按消费额",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 693,
+      "kind": "markup",
+      "text": "积分:固定分值",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 694,
+      "kind": "markup",
+      "text": "不加积分",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 697,
+      "kind": "markup",
+      "text": "+ 添加/保存",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 704,
+      "kind": "markup",
+      "text": "单价",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 705,
+      "kind": "markup",
+      "text": "提成规则",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 706,
+      "kind": "markup",
+      "text": "时长",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 707,
+      "kind": "markup",
+      "text": "积分规则",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 717,
+      "kind": "markup",
+      "text": "+ 新商品",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 717,
+      "kind": "markup",
+      "text": "售价",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 717,
+      "kind": "markup",
+      "text": "库存",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 717,
+      "kind": "markup",
+      "text": "图片网址",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 717,
+      "kind": "markup",
+      "text": "上架",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 722,
+      "kind": "markup",
+      "text": "👩‍⚕️ 技师业绩与明细详情",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 732,
+      "kind": "markup",
+      "text": "👑 年费会员 &amp; 充值卡 &amp; 积分中心",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 736,
+      "kind": "markup",
+      "text": "⚙️ 年费价格、优惠幅度与积分规则设置",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 739,
+      "kind": "markup",
+      "text": "单人优惠:",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 741,
+      "kind": "markup",
+      "text": "双人优惠:",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 743,
+      "kind": "markup",
+      "text": "启用积分",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 743,
+      "kind": "markup",
+      "text": "添加/修改会员等级",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 743,
+      "kind": "markup",
+      "text": "💾 保存规则",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 747,
+      "kind": "markup",
+      "text": "➕ 开通新会员 / 年费办卡（自动生成可打印收据）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 756,
+      "kind": "markup",
+      "text": "百分比优惠 (%)",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 763,
+      "kind": "markup",
+      "text": "✅ 立即办卡并打印收据",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 774,
+      "kind": "markup",
+      "text": "卡号/手机",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 776,
+      "kind": "markup",
+      "text": "优惠幅度",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 777,
+      "kind": "markup",
+      "text": "充值卡余额",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 778,
+      "kind": "markup",
+      "text": "当前积分",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 779,
+      "kind": "markup",
+      "text": "操作（充值 / 扣小费 / 调优惠）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 791,
+      "kind": "markup",
+      "text": "💰 门店总营收分项统计（当前筛选周期）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 801,
+      "kind": "markup",
+      "text": "🎁 礼卡与优惠券营收计入设置",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 805,
+      "kind": "markup",
+      "text": "计入门店总营收",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 806,
+      "kind": "markup",
+      "text": "使用礼卡消费",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 806,
+      "kind": "markup",
+      "text": "计入门店总营收",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 807,
+      "kind": "markup",
+      "text": "计入门店总营收",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 808,
+      "kind": "markup",
+      "text": "使用优惠券消费",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 808,
+      "kind": "markup",
+      "text": "计入门店总营收",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 817,
+      "kind": "markup",
+      "text": "📊 项目统计明细（各项目成交数量与营收）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 827,
+      "kind": "markup",
+      "text": "🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 837,
+      "kind": "markup",
+      "text": "💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 857,
+      "kind": "markup",
+      "text": "+ 记录支出",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 861,
+      "kind": "markup",
+      "text": "支出项目",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 868,
+      "kind": "markup",
+      "text": "为当前编辑预约指定设备",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 868,
+      "kind": "markup",
+      "text": "月历",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 868,
+      "kind": "markup",
+      "text": "日历",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 868,
+      "kind": "markup",
+      "text": "＋ 预约",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 873,
+      "kind": "markup",
+      "text": "🗓️ 员工排班休息设置",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 883,
+      "kind": "markup",
+      "text": "+ 添加休息排班",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 887,
+      "kind": "markup",
+      "text": "休息日期",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 887,
+      "kind": "markup",
+      "text": "时间段",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 887,
+      "kind": "markup",
+      "text": "原因",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 893,
+      "kind": "markup",
+      "text": "结束",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 893,
+      "kind": "markup",
+      "text": "全部付款方式 / All payments",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 893,
+      "kind": "markup",
+      "text": "记账日期",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 893,
+      "kind": "markup",
+      "text": "上钟",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 893,
+      "kind": "markup",
+      "text": "下钟",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 893,
+      "kind": "markup",
+      "text": "分钟",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 893,
+      "kind": "markup",
+      "text": "时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 901,
+      "kind": "markup",
+      "text": "＋购买年会员",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 906,
+      "kind": "markup",
+      "text": "取消关联",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 912,
+      "kind": "markup",
+      "text": "添加小费（任意支付方式）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 912,
+      "kind": "markup",
+      "text": "小费支付方式",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 912,
+      "kind": "markup",
+      "text": "Square 设置",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 916,
+      "kind": "markup",
+      "text": "🔀 方式二：拆分结账（多种支付方式组合收款）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 917,
+      "kind": "markup",
+      "text": "+ 增加一笔支付",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 922,
+      "kind": "markup",
+      "text": "下一步：确认拆分收款",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 924,
+      "kind": "markup",
+      "text": "连接诊断",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 924,
+      "kind": "markup",
+      "text": "Square 状态",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 924,
+      "kind": "markup",
+      "text": "取消 Square 请求",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 931,
+      "kind": "markup",
+      "text": "🧾 消费与充值收据预览",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 945,
+      "kind": "markup",
+      "text": "📜 敏感操作审计日志 (Audit Log)",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 950,
+      "kind": "markup",
+      "text": "操作时间",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 960,
+      "kind": "markup",
+      "text": "⚠️ 二次确认：清空账本数据",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 963,
+      "kind": "markup",
+      "text": "请选择要重置的范围（操作将记入审计日志）：",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 965,
+      "kind": "markup",
+      "text": "🧹 清空所有未结账服务",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 966,
+      "kind": "markup",
+      "text": "仅进行中",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "index.html",
+      "line": 967,
+      "kind": "markup",
+      "text": "仅待结账",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 211,
+      "kind": "dialog",
+      "text": "修复未完全确认，请保留备份 / Recovery not fully confirmed:",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 454,
+      "kind": "dialog",
+      "text": "仅初始化",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1194,
+      "kind": "dialog",
+      "text": "员工登录邮箱 / Employee email (blank to revoke)",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1201,
+      "kind": "dialog",
+      "text": "复制邀请链接并私下发送给员工（7天内激活） / Copy and privately send invitation link (activate within 7 days)",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "kind": "markup",
+      "text": "Time zone / 时区",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "kind": "markup",
+      "text": "Select time zone / 选择时区",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "kind": "markup",
+      "text": "UTC offsets shown for today / 显示当前UTC偏移",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "kind": "markup",
+      "text": "Currency / 币种: USD",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "kind": "markup",
+      "text": "Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only. / 分配角色；员工工作台暂为只读。",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1267,
+      "kind": "markup",
+      "text": "Create migration preview / 创建迁移预览",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1329,
+      "kind": "dialog",
+      "text": "Minutes / 分钟",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1338,
+      "kind": "dialog",
+      "text": "Date YYYY-MM-DD / 日期",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1338,
+      "kind": "dialog",
+      "text": "Time HH:MM / 时间",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1338,
+      "kind": "dialog",
+      "text": "Customer name / 姓名",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1340,
+      "kind": "markup",
+      "text": "Service Receipt / 服务收据",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1340,
+      "kind": "markup",
+      "text": "Payment: Cash / 现金",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1340,
+      "kind": "dialog",
+      "text": "Amount of cash received / 实收现金金额",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1340,
+      "kind": "dialog",
+      "text": "Payment recorded / 已收款\\n",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 1782,
+      "kind": "markup",
+      "text": "新项目时长必须大于已经服务的分钟数。请选更长项目，或使用提前结束流程。",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2376,
+      "kind": "markup",
+      "text": "生成编号",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2616,
+      "kind": "dialog",
+      "text": "连接失败：",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2625,
+      "kind": "dialog",
+      "text": "手续费模式：1 = 固定金额，2 = 百分比，0 = 关闭",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2976,
+      "kind": "markup",
+      "text": "' + item.count + ' ' + (activeLocale==='zh'||activeLocale==='zh-TW'?'个':'') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2977,
+      "kind": "markup",
+      "text": "' + uiText('当前周期共完成','Completed in this period') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2977,
+      "kind": "markup",
+      "text": "' + uiText('个项目：','services:') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('排名','Rank') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('项目名称','Service name') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('完成数量','Completed count') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('占比','Share') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2978,
+      "kind": "markup",
+      "text": "' + uiText('累计金额','Total amount') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 2979,
+      "kind": "markup",
+      "text": "' + uiText('当前时间段暂无项目消费记录','No service purchases in this period') + '",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3094,
+      "kind": "markup",
+      "text": "结束",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3109,
+      "kind": "markup",
+      "text": "姓名 / Name (optional)",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3144,
+      "kind": "markup",
+      "text": "x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3728,
+      "kind": "dialog",
+      "text": "请输入四位取消密码 / Cancellation PIN",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3729,
+      "kind": "dialog",
+      "text": "确认取消选中的",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3745,
+      "kind": "dialog",
+      "text": "清空或核对未完成，请检查云端状态，勿重复操作 / Reset or verification incomplete:",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3787,
+      "kind": "markup",
+      "text": "`:x.status==='待结账'?`",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3794,
+      "kind": "markup",
+      "text": "时区（IANA 名称，自动适应夏令时）",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3794,
+      "kind": "markup",
+      "text": "营业日期切换：当地 00:00；排工依据：门店时间。",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3801,
+      "kind": "markup",
+      "text": "';showExtra('排工顺序管理 / Dispatch order',`",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3801,
+      "kind": "markup",
+      "text": "↻ 根据昨日自动排工",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3818,
+      "kind": "dialog",
+      "text": "输入新增等级名称，或输入现有等级名称进行修改：\\n",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3865,
+      "kind": "dialog",
+      "text": "会员：",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3873,
+      "kind": "markup",
+      "text": "正在生成 PDF…",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3916,
+      "kind": "markup",
+      "text": "face))return alert(uiText(\"请核实历史余额\",\"Verify the historical balance.\"));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3916,
+      "kind": "markup",
+      "text": "礼卡面值",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3916,
+      "kind": "markup",
+      "text": "销售金额",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3916,
+      "kind": "markup",
+      "text": "请确认已实际收款；银行卡为独立终端收款，不会自动扣款。",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3919,
+      "kind": "markup",
+      "text": "x.id===id);if(!g)return;showExtra('礼卡核销记录',`",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3973,
+      "kind": "markup",
+      "text": "项目设备规则",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3973,
+      "kind": "markup",
+      "text": "首阶段分钟",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3973,
+      "kind": "markup",
+      "text": "新增设备",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3976,
+      "kind": "dialog",
+      "text": "输入首阶段设备编号（留空自动）\\n",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 3978,
+      "kind": "markup",
+      "text": "预约 / 服务时间",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4157,
+      "kind": "dialog",
+      "text": "有",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4174,
+      "kind": "dialog",
+      "text": "排班未确认，请刷新核对后再试 / Schedule not verified:",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4178,
+      "kind": "dialog",
+      "text": "仅清除所选员工",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4186,
+      "kind": "markup",
+      "text": "x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4243,
+      "kind": "markup",
+      "text": "上工 / 下工",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4243,
+      "kind": "markup",
+      "text": "已付款项目保留，避免破坏支付记录。",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4248,
+      "kind": "markup",
+      "text": "to)return alert(uiText(\"日期无效\",\"Invalid date.\"));const e=escapeHTML;el('v4PayRows').innerHTML=`",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4260,
+      "kind": "markup",
+      "text": "'+uiText(\"工资发放单\",\"Pay statement\")+'",
+      "status": "possible-code-fragment"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4283,
+      "kind": "dialog",
+      "text": "操作已保留，请核对后重试 / Operation retained:",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4305,
+      "kind": "markup",
+      "text": "下班 / End",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4305,
+      "kind": "markup",
+      "text": "上班人数",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4305,
+      "kind": "markup",
+      "text": "结束日期",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4305,
+      "kind": "markup",
+      "text": "按星期对应复制，包含休息日；覆盖目标日期原有班次，保留独立请假记录。最多366天。",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4312,
+      "kind": "dialog",
+      "text": "覆盖",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4318,
+      "kind": "markup",
+      "text": "门店介绍 / About",
+      "status": "needs-ui-review"
+    },
+    {
+      "file": "assets/app.mjs",
+      "line": 4322,
+      "kind": "markup",
+      "text": "a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText(\"客户关怀\",\"Customer care\"),`",
+      "status": "needs-ui-review"
+    }
+  ],
+  "strictPassed": false
+}

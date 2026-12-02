@@ -1,10 +1,10 @@
-# Phase 5C.1D — Dynamic localization cleanup
-Build: 20261202-global-05c1d
+# Phase 5C.1E — Localization review tooling
+Based on Phase 5C.1D. Development tooling only; production build remains 20261202-global-05c1d. No application or database changes.
 
-Deploy by overlaying the ZIP paths onto Phase 5C.1C. Keep all other files. No database migration, Firebase rules or Square Worker changes.
+Replace/add these files at repository root:
+- tools/review-localization.mjs
+- tools/test-localization-review.mjs
+- tools/localization-review.json
+- README.md (release notes; preserve your existing project README if desired)
 
-27 targeted source substitutions: appointment editor labels/title/placeholder, staff portal prompts, gift purchaser/email, revenue inclusion, opening hours and shift date. Existing translation keys reused; no changes to stored values or payment logic intended.
-
-Validation: 13 local test scripts passed; app and i18n syntax checked. Audit: 212 candidates, 186 legacy uncatalogued pairs, 0 errors, 978/978 master coverage for each locale. Remaining candidates require review; legacy pair count rose because explicit calls use master keys. No browser, live Firebase, Square, print or deployment test. No native-language review.
-
-Run node tools/audit-localization.mjs, node tools/build-master-catalog.mjs, node tools/build-runtime-catalog.mjs and each tools/test-*.mjs after overlay. Verify appointment editor and staff portal in all languages before production.
+Run `node tools/review-localization.mjs` and `node tools/test-localization-review.mjs`. The optional `--strict` currently exits 1 intentionally. All 14 existing/new test scripts passed locally. 186 legacy uncatalogued calls have exact runtime pairs and nonempty translations in all six extension packs; 197 candidates require UI review and 15 are possible code fragments. No candidate is waived by strict mode. Classification is heuristic, not a parser; coverage does not prove translation quality or browser rendering. No live browser, Firebase, Square, printing or deployment testing. No Firebase rules or worker changes required.
