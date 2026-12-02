@@ -22,9 +22,7 @@ function formatDateTime(value, timeZone, locale, hour12, fields) {
   try {
     return new Intl.DateTimeFormat(locale, options).format(date);
   } catch (error) {
-    if (!(error instanceof RangeError) || timeZone === 'America/Los_Angeles') {
-      throw error;
-    }
+    if (!(error instanceof RangeError) || timeZone === 'America/Los_Angeles') throw error;
     return new Intl.DateTimeFormat(locale, {
       ...options,
       timeZone: 'America/Los_Angeles'
