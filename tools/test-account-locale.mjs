@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {accountLocaleKey,readAccountLocale,writeAccountLocale} from '../assets/i18n.mjs';
+const map=new Map(), storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
+const a=accountLocaleKey('staff','store1','a'),b=accountLocaleKey('staff','store1','b'),c=accountLocaleKey('staff','store2','a'),d=accountLocaleKey('owner','store1','a');
+assert.equal(new Set([a,b,c,d]).size,4);
+assert.equal(writeAccountLocale(storage,a,'es'),true);
+assert.equal(writeAccountLocale(storage,b,'vi'),true);
+assert.equal(readAccountLocale(storage,a),'es');
+assert.equal(readAccountLocale(storage,b),'vi');
+assert.equal(readAccountLocale(storage,c),null);
+assert.equal(readAccountLocale(storage,d),null);
+assert.equal(writeAccountLocale(storage,a,'invalid'),false);
+assert.equal(readAccountLocale(storage,a),'es');
+assert.equal(accountLocaleKey('staff','','a'),null);
+assert.equal(readAccountLocale({getItem(){throw Error()}},a),null);
+console.log('11 assertions passed');

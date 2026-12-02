@@ -1,4 +1,4 @@
-import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage} from './i18n.mjs?v=20261202-global-04c2';
+import {placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-04c3';
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
@@ -304,7 +304,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     state = {
       ...state,
       ...clean,
-      lang: resolveLocale(localStorage.getItem('posPreviewLocale')||localStorage.getItem('posUILang'),clean.businessProfile?.defaultLanguage,clean.lang||state.lang)==='zh'?'zh':'en',
+      lang: resolveLocale(personalLocale(),clean.businessProfile?.defaultLanguage,clean.lang||legacyCloudLocale)==='zh'?'zh':'en',
       memberCfg: { ...state.memberCfg, ...(clean.memberCfg || {}) },
       cardFeeConfig: { ...EMPTY_STATE.cardFeeConfig, ...(clean.cardFeeConfig || {}) },
       revenueRules: { ...state.revenueRules, ...(clean.revenueRules || {}) },
@@ -314,7 +314,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
       quickTips: Array.isArray(clean.quickTips) ? clean.quickTips : state.quickTips,
       role: currentUser?.uid === ADMIN_UID ? 'boss' : null
     };
-    const inherited=resolveLocale(localStorage.getItem('posPreviewLocale')||localStorage.getItem('posUILang'),clean.businessProfile?.defaultLanguage,clean.lang||state.lang);
+    legacyCloudLocale=clean.lang||legacyCloudLocale;
+    const inherited=resolveLocale(personalLocale(),clean.businessProfile?.defaultLanguage,clean.lang||legacyCloudLocale);
     if(inherited!==activeLocale){activeLocale=inherited;loadPreview(inherited).then(()=>{if(activeLocale!==inherited)return;applyAppearance();if(!document.getElementById("appContainer").hidden)renderAll();else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal();localizeUI();});}
     ledgerRevision = Number(incoming.ledgerRevision || ledgerRevision || 0);
     lastHydratedRevision = ledgerRevision;
@@ -424,7 +425,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return includeBaseline?{report:result,baseline:root}:result;
   }
   function getCloudPayload() {
-    for(const k of Object.keys(financialGroups)){for(const row of state[k]||[]){if(k==='receipts'){row.storageId??=crypto.randomUUID();}else{row.id??=crypto.randomUUID();}}} return sanitizeStateData(state);
+    for(const k of Object.keys(financialGroups)){for(const row of state[k]||[]){if(k==='receipts'){row.storageId??=crypto.randomUUID();}else{row.id??=crypto.randomUUID();}}} const payload=sanitizeStateData(state);payload.lang=legacyCloudLocale;return payload;
   }
 
   window.addEventListener('beforeunload', e=>{if(cloudDirty||savePendingCount){e.preventDefault();e.returnValue='';}});
@@ -791,6 +792,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         ADMIN_UID = user.uid;
         activeStoreCode = user.uid === LEGACY_ADMIN_UID ? 'COMFIGLOW' : user.uid;
         FIRESTORE_DOC_PATH = ['pos_systems', user.uid === LEGACY_ADMIN_UID ? 'default_store' : 'tenant_'+user.uid];
+        localeScope=accountLocaleKey('owner',activeStoreCode,user.uid);
         await startCloudSync(user);
       });
     } catch (error) {
@@ -818,7 +820,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function clearSessionData() {
     productClose();
-    staffView = null; loggedInStaffId = null;
+    staffView = null; loggedInStaffId = null; localeScope=null; legacyCloudLocale='zh'; activeLocale=loginLang; loadPreview(loginLang).then(()=>{if(!currentUser)paintLogin();});
     timerMarkupKey = null;
     document.getElementById('timerGrid').replaceChildren();
     sessionVersion++;integrityIssues=[];
@@ -838,6 +840,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     state = structuredClone(EMPTY_STATE); state.lang=languageChoice(localStorage.getItem('posUILang')||state.lang);
   }
 
+  let localeScope=null, legacyCloudLocale='zh';
+  function personalLocale(){return readAccountLocale(localStorage,localeScope);}
   let activeLocale=resolveLocale(localStorage.getItem('posPreviewLocale')||localStorage.getItem('posUILang'),null,state.lang);
   const L=(zh,en)=>displayPair(zh,en,loginLang);
   let loginLang=resolveLocale(localStorage.getItem('posLoginLang'),null,activeLocale), loginNotice=null, staffBusy=false;
@@ -1292,6 +1296,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(!snap.exists())throw Error('staff-not-authorized');
       if(!snap.data().uid)await runTransaction(db,async tx=>{const d=await tx.get(ref);if(!d.exists())throw Error('Not authorized');if(!d.data().uid)tx.update(ref,{uid:user.uid});else if(d.data().uid!==user.uid)throw Error('Not authorized');});
       if(version!==sessionVersion)return;
+      localeScope=accountLocaleKey('staff',code,user.uid); setInterfaceLanguage(personalLocale()||loginLang,false);
       document.getElementById('loginScreen').hidden=true; document.getElementById('appContainer').hidden=true; document.getElementById('staffPortalContainer').hidden=false;
       unsubscribeCloud=onSnapshot(ref,{includeMetadataChanges:true},snap=>{
         if(version!==sessionVersion)return;
@@ -1477,7 +1482,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
   };
 
   function toggleLang(){setInterfaceLanguage(state.lang==='zh'?'en':'zh');}
-  function setInterfaceLanguage(value) { const locale=previewChoice(value); activeLocale=locale; localStorage.setItem("posPreviewLocale",locale); state.lang = languageChoice(locale=== "zh"?"zh":"en"); loadPreview(locale).then(()=>{refreshCloudBadgeLocale();paintLogin();if(!document.getElementById("appContainer").hidden)renderAll();else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal();localizeUI();}); localStorage.setItem('posUILang',state.lang); localStorage.setItem('posLoginLang',locale); loginLang=locale; document.getElementById('staffLanguage').value=locale; paintLogin(); applyAppearance(); if(!document.getElementById("appContainer").hidden)renderAll(); else if(!document.getElementById("staffPortalContainer").hidden)renderStaffPortal(); refreshCloudBadgeLocale(); localizeUI(); }
+  function setInterfaceLanguage(value,persist=true) {
+    const locale=previewChoice(value); activeLocale=locale;
+    if(persist&&localeScope)writeAccountLocale(localStorage,localeScope,locale);
+    state.lang=locale==='zh'?'zh':'en';
+    const refresh=()=>{if(activeLocale!==locale)return;refreshCloudBadgeLocale();applyAppearance();if(!document.getElementById('appContainer').hidden)renderAll();else if(!document.getElementById('staffPortalContainer').hidden)renderStaffPortal();localizeUI();};
+    loadPreview(locale).then(refresh);refresh();
+  }
+  function setLoginLocale(value){loginLang=previewChoice(value);localStorage.setItem('posLoginLang',loginLang);activeLocale=loginLang;loadPreview(loginLang).then(()=>{if(!currentUser)paintLogin();});paintLogin();}
   function applyAppearance() {
     document.body.className = [state.scale, state.eyeCare ? 'eye-care' : '', state.touchMode ? 'touch-mode' : ''].filter(Boolean).join(' ');
     document.getElementById('scaleSelect').value = state.scale || '';
@@ -4076,7 +4088,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   Object.assign(window,{squareRecover,squareCancel,squareSetup,squareTransactions});
 
   document.addEventListener('click',e=>{if(!state.paymentPending&&!squareBusy)return;const b=e.target.closest('button,input,select,textarea,[onclick]');if(!b||!b.closest('#appContainer,.modal-backdrop'))return;const action=b.getAttribute('onclick')||'';if(/^(squareRecover|squareCancel|squareTransactions|logout|closeModal)\(/.test(action))return;e.preventDefault();e.stopImmediatePropagation();},true);
-  document.getElementById('loginLocale').onchange=e=>{setInterfaceLanguage(e.target.value);};
+  document.getElementById('loginLocale').onchange=e=>{setLoginLocale(e.target.value);};
   loginEl('staffStore').value=localStorage.getItem('posStaffStore')||'';
   let v4Arrival=null;
   function scheduleInfo(emp,day){
@@ -4365,7 +4377,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return null;
   }
   const AUTO_UI_MAP = new Map([...UI_PAIRS,...AUTO_UI_PAIRS].map(([zh,en])=>[String(zh).replace(/\s+/g,' ').trim(),[zh,en]]));
-  function localizeUI(){
+  function localizeUI(markStatic=false){
     const lang=activeLocale==='zh'?'zh':'en';
     const roots=['appContainer','staffPortalContainer'].map(id=>document.getElementById(id)).filter(root=>root&&!root.hidden);
     
@@ -4379,7 +4391,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     applyMarked();
     // Translate only exact, allow-listed UI phrases. User-entered names, notes,
     // service names, room names and field values are deliberately not translated.
-    for(const root of roots){
+    for(const root of markStatic?['appContainer','staffPortalContainer'].map(id=>document.getElementById(id)).filter(Boolean):[]){
       const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
       const candidates=[]; let node;
       while((node=walker.nextNode())){
@@ -4404,8 +4416,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const attrPairs={'placeholder':'dataUiPlaceholder','title':'dataUiTitle','aria-label':'dataUiAria'};
     for(const [attr,prefix] of Object.entries(attrPairs)){
       document.querySelectorAll(`[${attr}]`).forEach(node=>{
+        if(!markStatic&&!node.dataset[prefix+'Zh'])return;
+        if(node.closest('[data-user-content],.user-data,[contenteditable]'))return;
         const key=prefix+'Zh',enKey=prefix+'En';
-        if(!node.dataset[key] || ![node.dataset[key],node.dataset[enKey],node.dataset[prefix+'Last']].includes(node.getAttribute(attr))){ delete node.dataset[key]; delete node.dataset[enKey];
+        if(!node.dataset[key] || ![node.dataset[key],node.dataset[enKey],node.dataset[prefix+'Last']].includes(node.getAttribute(attr))){ delete node.dataset[key]; delete node.dataset[enKey]; if(!markStatic)return;
           const p=catalogPair(node.getAttribute(attr))||placeholderPair(node.getAttribute(attr))||autoUiPair(node.getAttribute(attr)); if(p){node.dataset[key]=p[0];node.dataset[enKey]=p[1];}
         }
         if(node.dataset[key]){const next=displayPair(node.dataset[key],node.dataset[enKey],node.closest('#loginScreen')?loginLang:activeLocale);node.dataset[prefix+'Last']=next;if(node.getAttribute(attr)!==next)node.setAttribute(attr,next);}
@@ -4422,6 +4436,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
   document.getElementById("loginLocale").innerHTML=localeOptions(loginLang);
   document.getElementById("staffLanguage").onchange=e=>setInterfaceLanguage(e.target.value);
   paintLogin();
-  localizeUI();
+  localizeUI(true);
   Promise.all([loadCatalog(),loadPreview(activeLocale)]).then(()=>{paintLogin();applyAppearance();localizeUI();});
   initFirebaseSync();
