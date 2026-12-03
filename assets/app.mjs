@@ -824,6 +824,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function clearSessionData() {
     applyDashboardLayout('vertical');
+    el('wideSettings').replaceChildren();
+    if (el('extraBody').querySelector('.settings-body')) el('extraBody').replaceChildren();
     showDispatchBoard();
     apCloseEditor();
     el('apSettings').hidden = true;
@@ -1267,10 +1269,46 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   window.previewDatabaseMigration=previewDatabaseMigration;
 
+  function presentBusinessSettings(title, html) {
+    const wide = el('appContainer').dataset.layout === 'wide';
+    const container = document.createElement('div');
+    container.className = 'settings-body';
+    container.dataset.title = title;
+    container.innerHTML = html;
+    mountBusinessSettings(container, wide);
+    if (wide) el('appContainer').scrollIntoView({block: 'start', behavior: 'instant'});
+  }
+
+  function mountBusinessSettings(container, wide) {
+    const extra = el('extraBody');
+    const page = el('wideSettings');
+    const heading = container.querySelector('.settings-page-title');
+    if (wide) {
+      if (extra.querySelector('.settings-body')) {
+        closeModal('extraModal');
+        extra.replaceChildren();
+      }
+      page.replaceChildren(container);
+      if (!heading && container.dataset.title !== uiText('商家设置','Business settings')) {
+        const title = document.createElement('h3');
+        title.className = 'settings-page-title';
+        title.textContent = container.dataset.title;
+        container.prepend(title);
+      }
+      setWidePage('settings');
+    } else {
+      heading?.remove();
+      el('extraTitle').textContent = container.dataset.title;
+      extra.replaceChildren(container);
+      page.replaceChildren();
+      el('extraModal').classList.add('open');
+    }
+  }
+
   function openBusinessSettings(){
-    if(currentUser?.uid!==ADMIN_UID)return;
+    if(!currentUser || currentUser.uid!==ADMIN_UID)return;
     const p=state.businessProfile||{}, h=escapeHTML;
-    showExtra('商家设置 / Business settings',`<div class="account-panel"><h3><span data-ui-key=0>商家资料</span></h3><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">${uiText("时区","Time zone")}<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">${uiText("选择时区","Select time zone")}<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>${uiText("显示当前UTC偏移","UTC offsets shown for today")}</small><p>${uiText("币种：USD","Currency: USD")}</p><label class="ps-field">${uiText('商家默认语言','Business default language')}<select id="bp_language">${localeOptions(p.defaultLanguage||"zh")}</select></label><label class="ps-field">${uiText('本设备语言','This device language')}<select id="bp_ui_language">${localeOptions(activeLocale)}</select></label><button type="button" id="bp_apply_language">${uiText('应用界面语言','Apply interface language')}</button><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><h3><span data-ui-key=2>团队与邀请</span></h3><p>${uiText("在下方分配角色。授权工作台仅供只读预览；结账及业务编辑仍仅限店主。","Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.")}</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button></div><div class="account-panel">Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</div><div class="account-panel"><h3><span data-ui-key=4>数据库迁移预览</span></h3><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">${uiText("创建迁移预览","Create migration preview")}</button></div>`);
+    presentBusinessSettings(uiText('商家设置','Business settings'),`<div class="account-panel"><h3><span data-ui-key=0>商家资料</span></h3><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">${uiText("时区","Time zone")}<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">${uiText("选择时区","Select time zone")}<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>${uiText("显示当前UTC偏移","UTC offsets shown for today")}</small><p>${uiText("币种：USD","Currency: USD")}</p><label class="ps-field">${uiText('商家默认语言','Business default language')}<select id="bp_language">${localeOptions(p.defaultLanguage||"zh")}</select></label><label class="ps-field">${uiText('本设备语言','This device language')}<select id="bp_ui_language">${localeOptions(activeLocale)}</select></label><button type="button" id="bp_apply_language">${uiText('应用界面语言','Apply interface language')}</button><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><h3><span data-ui-key=2>团队与邀请</span></h3><p>${uiText("在下方分配角色。授权工作台仅供只读预览；结账及业务编辑仍仅限店主。","Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.")}</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button></div><div class="account-panel">Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</div><div class="account-panel"><h3><span data-ui-key=4>数据库迁移预览</span></h3><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">${uiText("创建迁移预览","Create migration preview")}</button></div>`);
     setupBusinessZonePicker();
     const layout = document.createElement('div');
     layout.className = 'account-panel';
@@ -1287,7 +1325,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     choice.onchange = () => {
       const key = dashboardLayoutKey();
       if (!key) return;
+      const settings = choice.closest('.settings-body');
+      const wide = choice.value === 'wide';
       applyDashboardLayout(choice.value);
+      mountBusinessSettings(settings, wide);
+      choice.focus({preventScroll: true});
       renderTimers();
       try {
         localStorage.setItem(key, choice.value);
@@ -1302,7 +1344,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   let permissionBusy=false;
   function openPermissionsCenter(){
     if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded||permissionBusy)return;
-    showExtra(uiText("权限管理中心","Permissions Center"),`<div class="account-panel"><p>${uiText("共享读取及运营编辑，默认禁止编辑。","Shared reads and delegated operations. Editing is denied by default.")}</p><label class="ps-field">${uiText("范围","Scope")}<select id="permScope"><option value="role">${uiText("角色默认","Role defaults")}</option><option value="employee">${uiText("员工单独设置","Individual employee")}</option></select></label><label class="ps-field">${uiText("角色","Role")}<select id="permRole"></select></label><label class="ps-field" id="permEmployeeLabel">${uiText("员工","Employee")}<select id="permEmployee"></select></label><div id="permFields"></div><button id="permSave" class="btn-primary"><span data-ui-key=5>保存权限</span></button> <button id="permReset"><span data-ui-key=6>恢复默认</span></button> <button onclick="openBusinessSettings()"><span data-ui-key=7>返回</span></button></div><div class="account-panel"><h3>${uiText("暂未开放","Locked")}</h3><p>${uiText("预约编辑、客户资料、结账、折扣、退款、礼卡、会员、支出编辑、导出、员工管理及支付设置需要可信后端授权。","Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.")}</p><p>${uiText("隐私、税务及权限管理仅店主可用。","Owner-only: private employee data, tax settings, role assignment and security settings.")}</p></div>`);
+    presentBusinessSettings(uiText("权限管理中心","Permissions Center"),`<div class="account-panel"><p>${uiText("共享读取及运营编辑，默认禁止编辑。","Shared reads and delegated operations. Editing is denied by default.")}</p><label class="ps-field">${uiText("范围","Scope")}<select id="permScope"><option value="role">${uiText("角色默认","Role defaults")}</option><option value="employee">${uiText("员工单独设置","Individual employee")}</option></select></label><label class="ps-field">${uiText("角色","Role")}<select id="permRole"></select></label><label class="ps-field" id="permEmployeeLabel">${uiText("员工","Employee")}<select id="permEmployee"></select></label><div id="permFields"></div><button id="permSave" class="btn-primary"><span data-ui-key=5>保存权限</span></button> <button id="permReset"><span data-ui-key=6>恢复默认</span></button> <button onclick="openBusinessSettings()"><span data-ui-key=7>返回</span></button></div><div class="account-panel"><h3>${uiText("暂未开放","Locked")}</h3><p>${uiText("预约编辑、客户资料、结账、折扣、退款、礼卡、会员、支出编辑、导出、员工管理及支付设置需要可信后端授权。","Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.")}</p><p>${uiText("隐私、税务及权限管理仅店主可用。","Owner-only: private employee data, tax settings, role assignment and security settings.")}</p></div>`);
     const scope=document.getElementById('permScope'), role=document.getElementById('permRole'), employee=document.getElementById('permEmployee'), fields=document.getElementById('permFields');
     for(const r of accessRoles)role.add(new Option(permissionLabel(roleLabels[r]),r));role.value='receptionist';
     for(const e of state.employees)employee.add(new Option(e.name,e.id));
