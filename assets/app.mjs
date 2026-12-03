@@ -2284,14 +2284,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function createMember() {
     const name = document.getElementById('memName').value.trim();
     const phone = document.getElementById('memPhone').value.trim();
-    if (!name || !phone) return alert(uiText("请输入会员姓名和手机号/卡号","Enter member name and phone or card number."));
+    if (!name || !phone) return alert(uiText("请输入会员姓名和手机号","Enter the member’s name and mobile number."));
 
     const email = el("memEmail").value.trim(), birthday = el("memBirthday").value;
-    if (!email || !el("memEmail").checkValidity() || !birthday || birthday > todayStr()) return alert(uiText("请输入有效邮箱和生日","Enter a valid email and birthday."));
+    if (email && !el("memEmail").checkValidity()) return alert(uiText("请输入有效邮箱","Enter a valid email address."));
+    if (birthday && birthday > todayStr()) return alert(uiText("生日不能晚于今天","Birthday cannot be in the future."));
     if (state.members.some(m=>m.phone===phone)) return alert(uiText("该手机号/卡号已注册","This phone or card number is already registered."));
-    const template=state.contractTemplate;
-    if(template?.format==='pdf' && el('contractPreview')?.dataset.ready!==template.version) return alert(uiText("请先打开 PDF 合同 / Open PDF first","Open the PDF contract first"));
-    if(template && (!el("contractAgree")?.checked || !el("contractSignature")?.value.trim() || !signatureInk)) return alert(uiText("请阅读合同并签字确认","Read and sign the contract to confirm"));
+    const template = state.contractTemplate;
+    const signature = el('contractSignature')?.value.trim();
+    const signed = template && el('contractAgree')?.checked && signature && signatureInk
+      && (template.format !== 'pdf' || el('contractPreview')?.dataset.ready === template.version);
     const tier = document.getElementById('memTier').value;
     const customDiscRaw = document.getElementById('memCustomDisc').value;
     const initBalance = parseFloat(document.getElementById('memInitBalance').value) || 0;
@@ -2303,7 +2305,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
     const customTier=(state.memberCfg.extraTiers||[]).find(t=>t.id===tier); if(customTier){fee=customTier.fee;defaultDisc=customTier.discount;tierLabel=customTier.name;}
     if(initBalance<0 || fee<0) return alert(uiText("金额不能为负","Amount cannot be negative."));
-    const choice = document.getElementById('memDiscType').value;
+    const choice = customDiscRaw.trim() ? el('memDiscType').value : 'default';
     const discountType = choice === 'default' ? (tier === 'single' ? state.memberCfg.singleDiscType : tier === 'double' ? state.memberCfg.doubleDiscType : customTier?.type || 'percent') || 'percent' : choice;
     const discountInput = choice === 'default' ? defaultDisc : customDiscRaw;
     if (!validMemberDiscount(discountInput, discountType)) return alert(uiText("请输入有效优惠：百分比 0–100，固定金额不得为负","Enter a valid discount: 0–100 percent or a nonnegative fixed amount."));
@@ -2316,7 +2318,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const newMem = {
       id: 'mem_' + Date.now(),
       name, phone, email, birthday, tier, tierLabel, discount, discountType,
-      contract: template ? { ...template, signature:el("contractSignature").value.trim(), signatureImage:el("signaturePad").toDataURL("image/png"), signedAt:new Date().toISOString(), memberEmail:email, ownerEmail:currentUser.email||"", delivery:"pending" } : null,
+      contract: signed ? { ...template, signature, signatureImage:el("signaturePad").toDataURL("image/png"), signedAt:new Date().toISOString(), memberEmail:email, ownerEmail:currentUser.email||"", delivery:"pending" } : null,
       balance: +initBalance.toFixed(2),
       points: initPoints,
       createdAt: dateVal, expiresAt: tier==='prepaid'?'':annualExpiry(dateVal)
@@ -2359,7 +2361,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       memberInfo: `${name} (${phone}) · 余额 $${newMem.balance.toFixed(2)} · 积分 ${newMem.points}`
     });
     if(newMem.contract){const area=el('receiptPrintArea');if(area){const button=document.createElement('button');button.textContent='下载 / 发送签署合同';button.onclick=()=>downloadContract(newMem.id);area.append(button);}}
-    if(memberSaved && newMem.contract && MAIL_ENDPOINT && legacyOwner()) sendContractMail(newMem.id).catch(e=>alert("合同邮件："+e.message));
+    if(memberSaved && email && newMem.contract && MAIL_ENDPOINT && legacyOwner()) sendContractMail(newMem.id).catch(e=>alert("合同邮件："+e.message));
   }
 
   function topupMember(memId) {
@@ -2983,7 +2985,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(frozen)state.paymentPending=null;
     const saved=await saveState();
     renderAll();
-    if(saved){showReceiptModal(receiptPayload);if(enrolled?.member.contract&&MAIL_ENDPOINT&&legacyOwner())sendContractMail(member.id).catch(e=>alert(e.message));}
+    if(saved){showReceiptModal(receiptPayload);if(enrolled?.member.contract?.memberEmail&&MAIL_ENDPOINT&&legacyOwner())sendContractMail(member.id).catch(e=>alert(e.message));}
     return saved;
   }
 
@@ -4086,7 +4088,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   window.dispatchCheckout=dispatchCheckout;
   async function quickStartService(sid,id){const n=state.timers.length;await startServiceTimer(sid,id);if(state.timers.length>n||pendingResourceStart?.serviceId===sid&&pendingResourceStart?.staffId===id)closeModal('extraModal');}
 
-  function refreshMemberExtras(){el('pointsEnabled').checked=state.memberCfg.pointsEnabled!==false;el('pointsRate').value=state.memberCfg.pointsRate||100;const select=el('memTier'),old=select.value;select.querySelectorAll('[data-custom]').forEach(x=>x.remove());for(const t of state.memberCfg.extraTiers||[]){const o=new Option(t.name,t.id);o.dataset.custom='1';select.add(o);}if([...select.options].some(o=>o.value===old))select.value=old;const t=state.contractTemplate;el('contractSign').innerHTML=t?`<details open><summary>会员合同：${escapeHTML(t.name)}</summary><pre style="white-space:pre-wrap;max-height:240px;overflow:auto">${t.format==='pdf'?'':escapeHTML(t.text)}</pre>${t.format==='pdf'?`<button id="contractPreview" onclick="previewContract()"><span data-ui-key=73>打开 PDF</span></button><div id="pdfPreviewArea"></div>`:''}</details><label><input id="contractAgree" type="checkbox">${uiText("我已阅读并同意合同，接受电子签名","I have read and agree to the contract and consent to electronic signing")}</label><input id="contractSignature" placeholder="会员本人输入完整姓名"><p>${uiText("请在下方手写签名","Sign below")}</p><canvas id="signaturePad" width="420" height="140"></canvas><button onclick="clearSignature()">${uiText("清除重签","Clear signature")}</button>`:'本店尚未设置合同';setupSignature();}
+  function refreshMemberExtras(){el('pointsEnabled').checked=state.memberCfg.pointsEnabled!==false;el('pointsRate').value=state.memberCfg.pointsRate||100;const select=el('memTier'),old=select.value;select.querySelectorAll('[data-custom]').forEach(x=>x.remove());for(const t of state.memberCfg.extraTiers||[]){const o=new Option(t.name,t.id);o.dataset.custom='1';select.add(o);}if([...select.options].some(o=>o.value===old))select.value=old;const t=state.contractTemplate;el('contractSign').innerHTML=t?`<details><summary>${uiText("会员合同与签名（选填）","Membership agreement and signature (optional)")} · ${escapeHTML(t.name)}</summary><pre style="white-space:pre-wrap;max-height:240px;overflow:auto">${t.format==='pdf'?'':escapeHTML(t.text)}</pre>${t.format==='pdf'?`<button id="contractPreview" onclick="previewContract()"><span data-ui-key=73>打开 PDF</span></button><div id="pdfPreviewArea"></div>`:''}<label><input id="contractAgree" type="checkbox">${uiText("我已阅读并同意合同，接受电子签名","I have read and agree to the contract and consent to electronic signing")}</label><input id="contractSignature" placeholder="会员本人输入完整姓名"><p>${uiText("如需保存签署版，请完成合同预览（PDF）、勾选同意，并填写姓名及手写签名。","To save a signed copy, open the PDF if applicable, confirm consent, enter your name, and sign below.")}</p><canvas id="signaturePad" width="420" height="140"></canvas><button onclick="clearSignature()">${uiText("清除重签","Clear signature")}</button></details>`:'本店尚未设置合同';setupSignature();}
   function editTier(){const list=state.memberCfg.extraTiers??=[];const key=prompt(uiText("输入新增等级名称，或输入现有等级名称进行修改：","Enter a new tier name or an existing tier name to edit:")+'\n'+list.map(t=>t.name).join(' / '));if(!key?.trim())return;const old=list.find(t=>t.name===key.trim());const f=prompt('年费 ($)',old?.fee??99),d=prompt('优惠百分比 (0–100)',old?.discount??10);if(f===null||d===null||!validMemberDiscount(d,'percent')||!validMemberDiscount(f,'fixed'))return alert(uiText("金额无效","Invalid amount."));const t={id:old?.id||crypto.randomUUID(),name:key.trim(),fee:Number(f),discount:Number(d),type:'percent'};if(old)Object.assign(old,t);else list.push(t);saveState();refreshMemberExtras();}
   function openContracts(){showExtra(uiText("会员合同管理","Membership contracts"),`<p>${uiText("上传 PDF (10 MiB) 或 UTF-8 TXT (20 KB) 合同；保留历史版本。可生成签署版 PDF、下载或打开邮件草稿。支持自动邮件发送、状态查询及失败重试。","Upload PDF (10 MiB) or UTF-8 TXT (20 KB) contracts. Previous versions are retained. Generate signed PDFs, download or open email drafts. Automatic email, status checks and retries are supported.")}</p><input type="file" accept=".pdf,application/pdf,.txt,text/plain" onchange="uploadContract(this)"><button onclick="removeContract()">${uiText("停用新合同","Disable new contracts")}</button><p>${uiText("当前：","Current: ")}${escapeHTML(state.contractTemplate?.name||uiText("未设置","Not configured"))}</p>`+state.members.filter(m=>m.contract).map(m=>`<div class="staff-line">${escapeHTML(m.name)} · ${escapeHTML(maskEmail(m.email))} · ${escapeHTML(displayStoreTime(Date.parse(m.contract.signedAt)))} <button onclick="downloadContract('${m.id}')">${uiText("查看/下载/发送签署合同","View / download / send signed contract")}</button> <button onclick="showMailStatus('${m.id}')">${uiText("邮件状态","Email status")}</button> <button onclick="sendContractMail('${m.id}')">${uiText("发送/重试","Send / retry")}</button></div>`).join(''));}
   const pdfCache=new Map();

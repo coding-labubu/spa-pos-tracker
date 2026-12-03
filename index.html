@@ -885,8 +885,10 @@
 <div class="card" style="padding:10px; margin-bottom:10px;">
 <div style="font-weight:700; margin-bottom:6px;"><span data-ui-en="➕ Create membership (printable receipt)" data-ui-zh="➕ 开通新会员 / 年费办卡（自动生成可打印收据）">➕ 开通新会员 / 年费办卡（自动生成可打印收据）</span></div>
 <div class="inline-inputs">
-<input id="memName" placeholder="会员姓名" style="width:115px;" type="text"/>
-<input id="memEmail" placeholder="邮箱" type="email"/><label><span data-ui-en="Birthday" data-ui-zh="生日">生日</span><input id="memBirthday" type="date"/></label><input id="memPhone" placeholder="手机号/卡号" style="width:125px;" type="text"/>
+<label for="memName"><span aria-hidden="true" style="color:var(--danger)">*</span> <span data-ui-en="Name" data-ui-zh="姓名">姓名</span><input id="memName" autocomplete="name" required type="text"/></label>
+<label for="memPhone"><span aria-hidden="true" style="color:var(--danger)">*</span> <span data-ui-en="Mobile number" data-ui-zh="手机号">手机号</span><input id="memPhone" autocomplete="tel" required type="tel"/></label>
+<label for="memEmail"><span data-ui-en="Email" data-ui-zh="邮箱">邮箱</span><input id="memEmail" autocomplete="email" type="email"/></label>
+<label for="memBirthday"><span data-ui-en="Birthday" data-ui-zh="生日">生日</span><input id="memBirthday" type="date"/></label>
 <select id="memTier">
 <option data-ui-en="Individual annual membership" data-ui-zh="单人年费会员" value="single">单人年费会员</option>
 <option data-ui-en="Couple annual membership" data-ui-zh="双人年费会员" value="double">双人年费会员</option>
@@ -1108,8 +1110,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261203-ocean-5').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261203-ocean-6').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261203-ocean-5 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261203-ocean-6 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
