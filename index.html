@@ -379,6 +379,9 @@
 
 .home-board-switch{border-top:1px solid var(--border);margin:12px 0;padding-top:12px}
 #appointmentView{min-width:0}
+.ap-assigned-staff{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-block.ap-short-assignment{padding-block:1px;line-height:11px}
+.ap-short-assignment b,.ap-short-assignment .ap-assigned-staff{font-size:11px}
 #apCalendar .ap-group-booking{background:#312e81!important;color:#fff;border-color:#1e1b4b;font-weight:600}
 #apCalendar .ap-group-booking.ap-block{border-left-color:#a5b4fc}
 #reportsPanel .report-section{border-top:1px solid var(--border);margin-top:16px;padding-top:16px}
@@ -1048,8 +1051,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261203-ocean-2').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261203-ocean-3').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261203-ocean-2 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261203-ocean-3 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
