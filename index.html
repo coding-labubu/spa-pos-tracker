@@ -440,6 +440,42 @@
 @media print{
   #appContainer[data-layout="wide"] .wide-only{display:none}
 }
+
+#appContainer[data-layout="wide"]{--nav-width:190px;background:linear-gradient(160deg,#e7f0ff 0,#f5f8fe 38%,#edf3fc 100%)}
+#appContainer[data-layout="wide"] .wide-nav{background:linear-gradient(155deg,#162c59,#08152f 85%);box-shadow:0 14px 32px #10295736}
+.wide-brand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin:2px 1px 10px;padding:9px 4px 14px;border-bottom:1px solid #a5c3ff30;color:#fff}
+.wide-brand-mark{width:36px;height:36px;display:grid;place-items:center;overflow:hidden;border-radius:11px;background:#e5eeff;color:#1745ae}
+.wide-brand-mark img{width:100%;height:100%;object-fit:contain}
+#wideBrandFallback{display:grid;place-items:center}
+.wide-brand-copy{min-width:0;line-height:1.25}
+.wide-brand-copy strong{display:block;font-size:1.05em;overflow-wrap:anywhere}
+.wide-brand-copy small{display:block;color:#becdea;font-size:.78em;margin-top:5px}
+#appContainer[data-layout="wide"] .dashboard-topbar{border-color:#dce6f6;box-shadow:0 5px 18px #1742760d}
+#appContainer[data-layout="wide"] #wideToolsButton{display:inline-flex;align-items:center;gap:6px}
+#wideToolsButton .wide-icon{width:16px;height:16px}
+#appContainer[data-layout="wide"] .wide-stat{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;border:1px solid #dce6f6;box-shadow:0 5px 20px #1439820d}
+.wide-stat-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#e9f0ff;color:#174bd6}
+.wide-stat:last-child .wide-stat-icon{background:#fff1d6;color:#875000}
+.wide-stat-copy{display:grid;gap:3px;color:#19304d}
+.wide-stat-copy>span{color:var(--muted)}
+#appContainer[data-layout="wide"] .vertical-timer-title{display:none}
+#appContainer[data-layout="wide"] .wide-timer-heading{display:inline-flex;align-items:center;gap:8px}
+.wide-timer-heading .wide-icon{color:#174bd6}
+#appContainer[data-layout="wide"] #timerPanel{border-color:#dce6f6;box-shadow:0 6px 24px #1439820d}
+#sqGlobalTrace:empty{display:none}
+@media(max-width:930px) and (min-width:681px){
+  #appContainer[data-layout="wide"]{--nav-width:138px}
+  .wide-brand{grid-template-columns:1fr;justify-items:start}
+}
+@media(max-width:680px){
+  .wide-brand{flex:none;margin:0 4px 0 0;padding:3px 8px 3px 3px;border:0;border-right:1px solid #a5c3ff30;max-width:170px}
+  #appContainer[data-layout="wide"] .wide-stat{gap:5px;align-items:start}
+  .wide-stat-icon{width:25px;height:25px;border-radius:7px}
+  .wide-stat-icon .wide-icon{width:15px;height:15px}
+}
+@media(max-width:420px){
+  #appContainer[data-layout="wide"] .wide-stat{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <style>.ps-panel{display:grid;gap:14px;color:var(--text)}.ps-panel h3{margin:4px 0 0;font-size:16px}.ps-panel small{display:block;color:var(--muted);font-size:12px;font-weight:400}.ps-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.ps-head strong{font-size:17px}.ps-switch{position:relative;display:inline-block;width:48px;height:28px;flex:none}.ps-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.ps-switch span{display:block;background:#94a3b8;border-radius:20px;height:28px;pointer-events:none}.ps-switch span:after{content:'';display:block;background:white;width:22px;height:22px;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .15s}.ps-switch input:checked+span{background:#16a34a}.ps-switch input:checked+span:after{transform:translateX(20px)}.ps-switch input:focus-visible+span{outline:2px solid #2563eb}.ps-device,.ps-fees{border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:12px}.ps-terminal{background:#f1f5f9;border-radius:12px;padding:5px 12px}.ps-info{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--border);padding-top:12px;line-height:1.8}.ps-pair{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border-radius:12px;padding:14px;text-align:center;font-size:16px;font-weight:600}.ps-pair:empty{display:none}.ps-actions,.ps-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ps-actions button,.ps-wide{min-height:42px;width:100%;white-space:normal}.ps-field{display:grid;gap:6px;font-weight:600}.ps-field input,.ps-field select{width:100%;min-height:40px}.ps-methods label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;border:1px solid var(--border);padding:10px;border-radius:10px}.ps-example{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px}.ps-example strong{font-size:20px;color:#166534}@media(max-width:420px){.ps-actions,.ps-methods{grid-template-columns:1fr}}</style>
 <style>.login-screen{background:radial-gradient(ellipse at top,#e0eaff,#f5f7fb 65%);align-items:safe center}.login-card{max-width:470px;padding:30px;box-shadow:0 20px 65px #233d7020}.login-languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:18px}.login-languages button{border:0;background:#f1f5f9}.login-languages .active{background:#dbeafe;color:#1d4ed8}.login-tabs{grid-template-columns:repeat(3,1fr)}.login-card h2{font-size:20px;margin:18px 0 8px}.login-help,.login-field small{color:#64748b}.login-phone{display:flex;gap:8px}.login-phone input{min-width:0;flex:1}.login-phone button,.login-phone select{flex:none}.login-remember{display:flex;gap:8px;align-items:center;margin:18px 0}.login-submit{min-height:48px}.login-logo{background:#e8efff;color:#2563eb;font-size:36px}.login-error{white-space:pre-wrap}.login-card input:focus{outline:2px solid #93c5fd}@media(max-width:480px){.login-screen{padding:12px}.login-card{padding:20px}.login-phone button{padding:6px}}</style><style>.login-card{max-width:460px;padding:32px}.login-or{display:flex;align-items:center;gap:12px;color:#64748b;margin:18px 0}.login-or:before,.login-or:after{content:"";height:1px;background:#e2e8f0;flex:1}.login-google{width:100%;min-height:46px;border:1px solid #cbd5e1;background:white}.login-card h2{font-size:24px}.account-panel{padding:16px;border:1px solid #dbe3ee;border-radius:14px;margin:12px 0;background:#f8fafc}.account-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e2e8f0}</style>
@@ -491,6 +527,11 @@
 <div class="startup-loading-card"><div class="startup-spinner"></div><strong id="startupLoadingTitle"><span data-ui-en="Loading store data securely…" data-ui-zh="正在安全加载门店数据…">正在安全加载门店数据…</span></strong><span id="startupLoadingDetail">Connecting securely to your store</span></div>
 </div>
 <nav class="wide-only wide-nav boss-only" aria-label="门店导航 / Store navigation">
+<div class="wide-brand">
+  <span class="wide-brand-mark"><img id="wideBrandLogo" alt="" hidden referrerpolicy="no-referrer"/><span id="wideBrandFallback"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19c-4-1-7-4-7-9 4 0 7 3 7 6m0 3c4-1 7-4 7-9-4 0-7 3-7 6m-3-6c0-3 3-6 3-6s3 3 3 6M5 20h14"/></svg></span></span>
+  <div class="wide-brand-copy"><strong id="wideBrandName"><span data-ui-zh="门店工作台" data-ui-en="Store workspace">门店工作台</span></strong>
+  <small><span data-ui-zh="门店运营 · 收银管理" data-ui-en="Store operations · POS">门店运营 · 收银管理</span></small></div>
+</div>
 <button type="button" data-nav-page="overview" onclick="dashboardNavigate('overview')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg><span data-ui-zh="总览" data-ui-en="Overview">总览</span></button>
 <button type="button" data-nav-page="appointments" onclick="dashboardNavigate('appointments')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16m-11 5h6"/></svg><span data-ui-zh="预约" data-ui-en="Appointments">预约</span></button>
 <button type="button" data-nav-page="dispatch" onclick="dashboardNavigate('dispatch')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span data-ui-zh="实时排工" data-ui-en="Dispatch">实时排工</span></button>
@@ -507,7 +548,7 @@
 <span class="tag tag-purple" id="roleBadge"><span data-ui-zh="👑 店长 (Boss)" data-ui-en="👑 Owner">👑 店长 (Boss)</span></span>
 <span class="tag tag-amber" id="cloudStatusBadge"><span data-ui-en="☁️ Firebase not configured" data-ui-zh="☁️ 未配置 Firebase">☁️ 未配置 Firebase</span></span>
 </h1>
-<button type="button" class="wide-only btn-outline btn-sm" id="wideToolsButton" aria-controls="dashboardTools" aria-expanded="false" onclick="toggleDashboardTools()"><span data-ui-zh="门店工具" data-ui-en="Store tools">门店工具</span></button>
+<button type="button" class="wide-only btn-outline btn-sm" id="wideToolsButton" aria-controls="dashboardTools" aria-expanded="false" onclick="toggleDashboardTools()"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4"/></svg><span data-ui-zh="门店工具" data-ui-en="Store tools">门店工具</span></button>
 <div class="toolbar" id="dashboardTools">
 <button class="btn-primary btn-sm boss-only" onclick="openBusinessSettings()"><span data-ui-en="Business settings" data-ui-zh="商家设置">商家设置</span></button><button class="btn-outline btn-sm" onclick="openStoreZone()"><span data-ui-en="⚙️ Store hours" data-ui-zh="⚙️ 门店营业设置">⚙️ 门店营业设置</span></button><span class="tag tag-blue" id="storeClock"></span><span class="tag tag-blue" id="currentUserEmail"></span>
 <button class="btn-sm logout-btn" onclick="logout()"><span data-ui-en="🚪 Sign out" data-ui-zh="🚪 退出登录">🚪 退出登录</span></button>
@@ -537,7 +578,11 @@
 </div>
 <header class="wide-only wide-overview boss-only">
 <div class="wide-page-heading"><h2 id="widePageTitle"></h2><time id="wideBusinessDate"></time></div>
-<div class="wide-metrics" id="wideOverview" data-wide-page="overview"><div class="wide-stat"><span data-ui-zh="今日营收" data-ui-en="Today’s revenue">今日营收</span><strong id="wideRevenue"></strong></div><div class="wide-stat"><span data-ui-zh="服务中" data-ui-en="In service">服务中</span><strong id="wideRunning"></strong></div><div class="wide-stat"><span data-ui-zh="待结账" data-ui-en="Awaiting checkout">待结账</span><strong id="wideAwaiting"></strong></div></div>
+<div class="wide-metrics" id="wideOverview" data-wide-page="overview">
+<div class="wide-stat"><span class="wide-stat-icon"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16v11H4zM4 10h16m-12 4h3m5 0h1"/></svg></span><div class="wide-stat-copy"><span data-ui-zh="今日营收" data-ui-en="Today’s revenue">今日营收</span><strong id="wideRevenue"></strong></div></div>
+<div class="wide-stat"><span class="wide-stat-icon"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 7v5l3 2M5 12a7 7 0 1 0 14 0 7 7 0 0 0-14 0zm5-9h4"/></svg></span><div class="wide-stat-copy"><span data-ui-zh="服务中" data-ui-en="In service">服务中</span><strong id="wideRunning"></strong></div></div>
+<div class="wide-stat"><span class="wide-stat-icon"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6m-6 4h6m-6 4h3"/></svg></span><div class="wide-stat-copy"><span data-ui-zh="待结账" data-ui-en="Awaiting checkout">待结账</span><strong id="wideAwaiting"></strong></div></div>
+</div>
 </header>
 <!-- 记账日期与当前技师快捷切换 -->
 <div class="card" id="dispatchPanel" data-wide-page="dispatch appointments">
@@ -575,7 +620,8 @@
 <!-- 服务计时看板 -->
 <div class="card non-therapist" id="timerPanel" data-wide-page="overview">
 <div class="card-title">
-<span data-i18n="timerBoardTitle"><span data-ui-zh="⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）" data-ui-en="⏱️ Service Timers (extensions, extra charges &amp; combined checkout)">⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）</span></span>
+<span class="vertical-timer-title" data-i18n="timerBoardTitle"><span data-ui-zh="⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）" data-ui-en="⏱️ Service Timers (extensions, extra charges &amp; combined checkout)">⏱️ 服务计时看板（支持任意分钟加钟 &amp; 任意加钱 &amp; 多选合并结账）</span></span>
+<div class="wide-only wide-timer-heading"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16v12H4zM6 12h3l2-3 2 6 2-3h3"/></svg><span data-ui-zh="服务计时看板" data-ui-en="Service timers">服务计时看板</span></div>
 <button class="btn-outline btn-sm boss-only" onclick="changeTimerCancelPin()"><span data-ui-en="🔑 Set/change end and cancellation PIN" data-ui-zh="🔑 设置/修改结束与取消密码">🔑 设置/修改结束与取消密码</span></button>
 <span class="tag tag-blue" id="activeTimerCount"><span data-ui-zh="0 进行中" data-ui-en="0 Active">0 进行中</span></span>
 </div>
@@ -1051,8 +1097,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261203-ocean-3').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261203-ocean-4').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261203-ocean-3 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261203-ocean-4 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>

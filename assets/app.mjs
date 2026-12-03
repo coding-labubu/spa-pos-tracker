@@ -1528,6 +1528,28 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   Object.assign(window, {dashboardNavigate, toggleDashboardTools});
 
+  function renderWideBrand() {
+    const name = String(state.businessProfile?.name || '').trim() || uiText('门店工作台','Store workspace');
+    for (const id of ['wideBrandName', 'wideStoreName']) {
+      if (el(id).textContent !== name) el(id).textContent = name;
+    }
+    const logo = el('wideBrandLogo');
+    const url = safeHttps(state.storeBrand?.logo) ? state.storeBrand.logo : '';
+    if (url === (logo.getAttribute('src') || '')) return;
+    logo.hidden = true;
+    el('wideBrandFallback').hidden = false;
+    logo.onload = () => {
+      logo.hidden = false;
+      el('wideBrandFallback').hidden = true;
+    };
+    logo.onerror = () => {
+      logo.hidden = true;
+      el('wideBrandFallback').hidden = false;
+    };
+    if (url) logo.setAttribute('src', url);
+    else logo.removeAttribute('src');
+  }
+
   function renderWideOverview() {
     if (el('appContainer').dataset.layout !== 'wide' || state.role !== 'boss') return;
     const today = todayStr();
@@ -1535,7 +1557,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       state.orders.filter(order => order.date === today),
       state.serviceFees.filter(fee => fee.date === today)
     );
-    el('wideStoreName').textContent = state.businessProfile?.name || uiText('门店工作台','Store workspace');
+    renderWideBrand();
     el('wideBusinessDate').dateTime = today;
     el('wideBusinessDate').textContent = today;
     el('wideRevenue').textContent = displayMoney(revenue.countedTotal);
@@ -4550,7 +4572,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function safeHttps(v){try{return new URL(v).protocol==='https:';}catch{return false;}}
   const brandFields=[['logo','门店 Logo'],['image','门店默认图片 / Cover'],['website','商业网站 / Website'],['shop','线上商城 / Shop'],['facebook','Facebook'],['youtube','YouTube'],['instagram','Instagram'],['tiktok','TikTok'],['xiaohongshu','小红书'],['google','Google'],['yelp','Yelp']];
   function brandOpen(){if(!canEditTimer())return;const b=state.storeBrand||{};showExtra('门店品牌与资料 / Store profile',`<div class="account-panel"><p><span data-ui-key=132>图片使用 HTTPS 图片地址</span></p>${['logo','image'].filter(k=>safeHttps(b[k])).map(k=>`<img src="${escapeHTML(b[k])}" style="max-width:150px;max-height:100px" alt="${k}">`).join('')}${brandFields.map(([k,n])=>`<label class="ps-field">${n}<input id="brand_${k}" type="url" maxlength="1000" value="${escapeHTML(b[k]||'')}"></label>`).join('')}<label class="ps-field">${escapeHTML(uiText("门店介绍 / About","About the store"))}<textarea id="brand_about" maxlength="3000">${escapeHTML(b.about||'')}</textarea></label><button class="btn-primary" onclick="brandSave()"><span data-ui-key=133>保存</span></button> <button onclick="resSettings()"><span data-ui-key=134>房间与设备</span></button> <button onclick="openBusinessSettings()"><span data-ui-key=135>基本资料</span></button></div>`);}
-  async function brandSave(){if(!canEditTimer())return;const b=Object.fromEntries(brandFields.map(([k])=>[k,el('brand_'+k).value.trim()]));if(Object.values(b).some(v=>v&&!safeHttps(v)))return alert(uiText("请输入有效 HTTPS 链接","HTTPS links required"));b.about=el('brand_about').value.trim();state.storeBrand=b;if(await saveState())brandOpen();else alert(uiText("云端保存未确认","Save not confirmed"));}
+  async function brandSave(){if(!canEditTimer())return;const b=Object.fromEntries(brandFields.map(([k])=>[k,el('brand_'+k).value.trim()]));if(Object.values(b).some(v=>v&&!safeHttps(v)))return alert(uiText("请输入有效 HTTPS 链接","HTTPS links required"));b.about=el('brand_about').value.trim();state.storeBrand=b;if(await saveState()){renderWideOverview();brandOpen();}else alert(uiText("云端保存未确认","Save not confirmed"));}
   const careDefaults={birthday:7,expiry:14,birthdayText:'Hi {name}, happy birthday from {store}! Wishing you a wonderful day.',expiryText:'Hi {name}, your membership at {store} expires on {date}. Please contact us for renewal options.'};
   function careCandidates(){const cfg={...careDefaults,...state.careConfig},today=todayStr(),out=[];for(const m of state.members||[]){const md=String(m.birthday||'').slice(-5);if(/^\d{2}-\d{2}$/.test(md)){let year=Number(today.slice(0,4));const birthday=y=>{const d=y+'-'+md;return md==='02-29'&&new Date(d+'T12:00:00Z').getUTCMonth()!==1?y+'-02-28':d;};let due=birthday(year);if(due<today)due=birthday(year+1);if(due<=scheduleDate(today,cfg.birthday))out.push({id:m.id+'|birthday|'+due,memberId:m.id,kind:'birthday',due});}const due=memberExpiry(m);if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due>=today&&due<=scheduleDate(today,cfg.expiry))out.push({id:m.id+'|expiry|'+due,memberId:m.id,kind:'expiry',due});}return out;}
   function careOpen(){if(!canEditTimer())return;const c={...careDefaults,...state.careConfig},rows=Object.values(state.careTasks||{}).sort((a,b)=>a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText("客户关怀","Customer care"),`<div class="account-panel"><h3><span data-ui-key=136>提醒设置</span></h3><label class="ps-field">${uiText("生日提前天数","Birthday reminder days")}<input id="careBD" type="number" min="0" max="365" value="${c.birthday}"></label><label class="ps-field">${uiText("会员到期提前天数","Expiry reminder days")}<input id="careED" type="number" min="0" max="365" value="${c.expiry}"></label><label class="ps-field">${uiText("生日模板","Birthday message")}<textarea id="careBT" maxlength="1000">${e(c.birthdayText)}</textarea></label><label class="ps-field">${uiText("到期模板","Expiry message")}<textarea id="careET" maxlength="1000">${e(c.expiryText)}</textarea></label><small>{name} · {store} · {date}</small><p><button onclick="careSave()"><span data-ui-key=137>保存设置</span></button> <button onclick="careGenerate()">${uiText("生成任务","Generate tasks")} (${careCandidates().filter(t=>!state.careTasks?.[t.id]).length})</button></p></div><h3><span data-ui-key=138>客勤任务</span></h3><p><span data-ui-key=139>邮件或短信由员工确认发送；系统不自动群发。</span></p><div id="careRows"></div>`);const root=el('careRows');for(const t of rows){const m=state.members.find(x=>x.id===t.memberId);if(!m)continue;const row=document.createElement('div');row.className='account-panel';const label=document.createElement('p');label.textContent=m.name+' · '+(t.kind==='birthday'?uiText('生日','Birthday'):uiText('会员到期','Expiry'))+' · '+t.due+' · '+systemStatus(t.status||'pending',activeLocale);row.append(label);for(const [n,fn] of [['邮件 / Email',()=>careMessage(t,m,'email')],['短信 / SMS',()=>careMessage(t,m,'sms')],['已联系 / Contacted',()=>careStatus(t.id,'contacted')],['完成 / Done',()=>careStatus(t.id,'done')],['失败 / Failed',()=>careStatus(t.id,'failed')]]){const b=document.createElement('button');b.textContent=systemMessage(n,activeLocale);b.onclick=fn;row.append(b);}root.append(row);}}
