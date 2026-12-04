@@ -3947,7 +3947,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const selectedEmp = state.employees.find(e => e.id === state.selectedStaffId);
     document.getElementById('selectedStaffBadge').textContent = selectedEmp ? `${uiText('当前技师：','Therapist: ')}${selectedEmp.name}` : uiText('未选技师','No therapist selected');
     document.getElementById('tipStaffBadge').textContent = selectedEmp ? `${uiText('当前技师：','Therapist: ')}${selectedEmp.name}` : uiText('未选技师','No therapist selected');
-    document.getElementById('viewCurStaffBtn').disabled = !selectedEmp;
 
     const quickStaff=scheduleOrder(todayStr()).filter(employeeProvider),offStaff=quickStaff.filter(emp=>!apStaffScheduled(emp,todayStr()));
     document.getElementById('quickStaffBar').innerHTML = quickStaff.filter(emp=>apStaffScheduled(emp,todayStr())).map(emp => {

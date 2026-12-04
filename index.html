@@ -686,7 +686,6 @@
 <input id="entryDate" onchange="renderAll()" type="date"/>
 <strong data-i18n="curTech" style="margin-left:8px;"><span data-ui-zh="👤 当前技师：" data-ui-en="👤 Current therapist:">👤 当前技师：</span></strong>
 <div class="staff-pills" id="quickStaffBar"></div><button onclick="openDispatch()"><span data-ui-en="Set today's dispatch order" data-ui-zh="设置今日排工">设置今日排工</span></button>
-<button class="btn-outline btn-sm" id="viewCurStaffBtn" onclick="openStaffDetailModal(state.selectedStaffId)"><span data-ui-en="📋 View therapist details" data-ui-zh="📋 查看该技师详情">📋 查看该技师详情</span></button>
 </div>
 <div class="inline-inputs dispatch-appointment-shortcut">
 <button class="btn-outline btn-sm" onclick="openAppointmentModal('day')"><span data-ui-en="📅 Today's appointments (" data-ui-zh="📅 今日预约 (">📅 今日预约 (</span><span id="todayApptBadge">0</span>)</button>
@@ -1227,8 +1226,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261204-web-18').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261204-web-19').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-18 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-19 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
