@@ -838,7 +838,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('apSettings').hidden = true;
     apDate = '';
     apView = 'month';
-    productClose();
+    resetProductCatalog();
     staffView = null; loggedInStaffId = null; localeScope=null; legacyCloudLocale='zh'; activeLocale=loginLang; loadPreview(loginLang).then(()=>{if(!currentUser)paintLogin();});
     timerMarkupKey = null;
     document.getElementById('timerGrid').replaceChildren();
@@ -4832,10 +4832,30 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   // Independent tenant catalog: never merged into the POS ledger.
   let productStop=null, productRows=[], productReady=false, productBusy=false, productEdit=null;
-  function productClose(){if(productBusy)return alert(uiText("正在保存，请等待","Saving, please wait"));if(productStop)productStop();productStop=null;productRows=[];productReady=false;productBusy=false;productEdit=null;el('productModal').classList.remove('open');el('productList').replaceChildren();el('productForm').reset();el('productStatus').textContent='';}
-  function productOpen(){if(productBusy)return;productClose();if(!currentUser||!ADMIN_UID||!initialCloudLoaded||state.role!=='boss')return alert(uiText("请先登录店长账号并等待云端加载","Sign in as owner and wait for cloud sync"));
-    el('productModal').classList.add('open');el('productStatus').textContent='正在连接云端 / Connecting…';const session=sessionVersion;
-    productStop=onSnapshot(collection(db,'businesses',activeStoreCode,'products'),{includeMetadataChanges:true},snap=>{if(session!==sessionVersion)return;productReady=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;productRows=snap.docs.map(d=>({id:d.id,...d.data()}));if(!productBusy)el('productStatus').textContent=productReady?'☁ 云端已同步 / Cloud synced':'等待服务器确认 / Awaiting server';productRender();},err=>{productReady=false;el('productStatus').textContent='云端错误 / Cloud error: '+err.message;productRender();});}
+  function resetProductCatalog() {
+    productStop?.();
+    productStop = null;
+    productRows = [];
+    productReady = false;
+    productBusy = false;
+    productEdit = null;
+    el('productList').replaceChildren();
+    el('productForm').reset();
+    el('productSearch').value = '';
+    el('productStatus').textContent = '';
+    el('productCount').textContent = '';
+    el('productSaveButton').disabled = true;
+  }
+
+  function productOpen() {
+    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || state.role !== 'boss') {
+      return alert(uiText('请先登录店长账号并等待云端加载','Sign in as owner and wait for cloud sync'));
+    }
+    dashboardNavigate('products');
+    if (productStop) return;
+    el('productStatus').textContent = uiText('正在连接云端…','Connecting to cloud…');
+    const session = sessionVersion;
+    productStop=onSnapshot(collection(db,'businesses',activeStoreCode,'products'),{includeMetadataChanges:true},snap=>{if(session!==sessionVersion)return;productReady=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;productRows=snap.docs.map(d=>({id:d.id,...d.data()}));if(!productBusy)el('productStatus').textContent=productReady?'☁ 云端已同步 / Cloud synced':'等待服务器确认 / Awaiting server';productRender();},err=>{if(session!==sessionVersion)return;productStop=null;productReady=false;el('productStatus').textContent='云端错误 / Cloud error: '+err.message;productRender();});}
   function productRender(){const e=escapeHTML,q=el('productSearch').value.trim().toLowerCase();const rows=productRows.filter(p=>[p.name,p.category,p.sku].some(v=>String(v||'').toLowerCase().includes(q)));el('productSaveButton').disabled=!productReady||productBusy;el('productCount').textContent=`${productRows.length} 商品 / Products · ${productRows.filter(p=>p.active).length} 上架 / Active`;el('productList').innerHTML=rows.map(p=>`<article class="product-tile">${/^https:\/\//i.test(p.image)?`<img loading="lazy" referrerpolicy="no-referrer" src="${e(p.image)}" alt="">`:'<div class="product-placeholder">📦</div>'}<div class="product-content"><span class="tag ${p.active?'tag-green':'tag-amber'}">${p.active?'上架 / Active':'下架 / Hidden'}</span><h3>${e(p.name)}</h3><small>${e(p.category)} · ${e(p.sku)}</small><strong>$${(p.priceCents/100).toFixed(2)}</strong><div>库存 / Stock: ${p.stock} ${p.stock<=5?' · ⚠ Low':''}</div><p>${e(p.description)}</p><button data-id="${e(p.id)}" onclick="productSelect(this.dataset.id)"><span data-ui-key=114>编辑</span></button></div></article>`).join('')||'<p><span data-ui-key=115>暂无商品</span></p>';}
   function productSelect(id){if(productBusy)return;const p=productRows.find(x=>x.id===id);if(!p)return;productEdit={id,revision:p.revision};for(const k of ['name','sku','category','image','description','stock'])el('productForm').elements[k].value=p[k]??'';el('productForm').elements.price.value=(p.priceCents/100).toFixed(2);el('productForm').elements.active.checked=p.active;el('productForm').scrollIntoView({block:'nearest'});}
   function productNew(){if(productBusy)return;productEdit=null;el('productForm').reset();}
@@ -4857,7 +4877,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function persistProductToCloud(event){event.preventDefault();if(!productReady||productBusy||!currentUser||!ADMIN_UID)return;const f=event.currentTarget.elements,price=Number(f.price.value),stock=Number(f.stock.value),image=f.image.value.trim();if(!f.name.value.trim()||!Number.isFinite(price)||price<0||price>1000000||!Number.isInteger(stock)||stock<0||stock>1000000||(image&&!/^https:\/\//i.test(image)))return alert(uiText("请检查商品信息","Invalid product information"));const edit=productEdit;const data={name:f.name.value.trim(),sku:f.sku.value.trim(),category:f.category.value.trim(),image,description:f.description.value.trim(),priceCents:Math.round(price*100),stock,active:f.active.checked};try{const q=currentProductQueue();if(q.read())return alert(uiText("请先处理待同步商品操作","Resolve pending product operation first"));const op={id:crypto.randomUUID(),productId:edit?.id||crypto.randomUUID(),base:edit?.revision||0,uid:currentUser.uid,store:activeStoreCode,data};q.put(op);await replayProductOperation(op,q);}catch(e){alert(e.message);}}
   Object.assign(window,{recoverProductOperation,discardProductOperation});
 
-  Object.assign(window,{productOpen,productClose,productRender,productSelect,productNew});
+  Object.assign(window,{productOpen,productRender,productSelect,productNew});
   el('productForm').addEventListener('submit',persistProductToCloud);
   {const controls=document.createElement('div');controls.innerHTML='<button type="button" onclick="recoverProductOperation()"><span data-ui-key=116>恢复待同步商品</span></button> <button type="button" onclick="recoverReceipts()"><span data-ui-key=117>核对待处理事务</span></button> <button type="button" onclick="discardProductOperation()"><span data-ui-key=118>移除本地待处理</span></button>';el('productForm').after(controls);}
 
