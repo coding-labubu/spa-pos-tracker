@@ -571,6 +571,26 @@
 .settings-tool-link{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;text-align:left;background:var(--card);color:var(--text);font-weight:750}
 .settings-tool-link::after{content:"›";font-size:1.25em;color:var(--primary)}
 .settings-tool-link:is(:hover,:focus-visible){color:var(--primary);border-color:var(--primary)}
+
+.payroll-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.payroll-roster,.payroll-detail,.payroll-statement{min-width:0;padding:14px;border:1px solid #dce6f6;border-radius:12px;background:var(--card)}
+.payroll-roster{overflow:auto}
+.payroll-roster th{background:#eaf0fa;text-align:left}
+.payroll-roster tr.payroll-selected{background:#eaf1ff}
+.payroll-status{display:inline-block;color:#003589;background:#e5edff;border-radius:14px;padding:3px 8px;white-space:nowrap}
+.payroll-status[data-status="awaiting"]{color:#805000;background:#fff0ca}
+.payroll-status[data-status="signed"],.payroll-status[data-status="paid"]{color:#125a36;background:#dff5e8}
+.payroll-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.payroll-fields input{width:100%}
+.payroll-amounts{display:grid;gap:6px;margin:12px 0}
+.payroll-amounts div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);padding:6px}
+.payroll-net{background:#e6efff;color:#1246bd;font-size:1.15em;font-weight:750}
+#staffPayslips .payroll-statement{margin:0 0 10px}
+#payrollSignatureDialog{width:min(580px,calc(100vw - 28px));border:1px solid var(--border);border-radius:12px;padding:18px;color:var(--text);background:var(--card)}
+#payrollSignatureDialog::backdrop{background:#0f172a99}
+#payrollSignatureCanvas{display:block;touch-action:none;width:100%;height:120px;border:1px dashed #6686bd;border-radius:8px;background:#fff;margin:10px 0;cursor:crosshair}
+.payroll-signed-image{display:block;max-width:100%;max-height:100px}
+@media(max-width:800px){.payroll-workspace{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>.ps-panel{display:grid;gap:14px;color:var(--text)}.ps-panel h3{margin:4px 0 0;font-size:16px}.ps-panel small{display:block;color:var(--muted);font-size:12px;font-weight:400}.ps-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.ps-head strong{font-size:17px}.ps-switch{position:relative;display:inline-block;width:48px;height:28px;flex:none}.ps-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.ps-switch span{display:block;background:#94a3b8;border-radius:20px;height:28px;pointer-events:none}.ps-switch span:after{content:'';display:block;background:white;width:22px;height:22px;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .15s}.ps-switch input:checked+span{background:#16a34a}.ps-switch input:checked+span:after{transform:translateX(20px)}.ps-switch input:focus-visible+span{outline:2px solid #2563eb}.ps-device,.ps-fees{border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:12px}.ps-terminal{background:#f1f5f9;border-radius:12px;padding:5px 12px}.ps-info{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--border);padding-top:12px;line-height:1.8}.ps-pair{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border-radius:12px;padding:14px;text-align:center;font-size:16px;font-weight:600}.ps-pair:empty{display:none}.ps-actions,.ps-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ps-actions button,.ps-wide{min-height:42px;width:100%;white-space:normal}.ps-field{display:grid;gap:6px;font-weight:600}.ps-field input,.ps-field select{width:100%;min-height:40px}.ps-methods label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;border:1px solid var(--border);padding:10px;border-radius:10px}.ps-example{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px}.ps-example strong{font-size:20px;color:#166534}@media(max-width:420px){.ps-actions,.ps-methods{grid-template-columns:1fr}}</style>
 <style>.login-screen{background:radial-gradient(ellipse at top,#e0eaff,#f5f7fb 65%);align-items:safe center}.login-card{max-width:470px;padding:30px;box-shadow:0 20px 65px #233d7020}.login-languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:18px}.login-languages button{border:0;background:#f1f5f9}.login-languages .active{background:#dbeafe;color:#1d4ed8}.login-tabs{grid-template-columns:repeat(3,1fr)}.login-card h2{font-size:20px;margin:18px 0 8px}.login-help,.login-field small{color:#64748b}.login-phone{display:flex;gap:8px}.login-phone input{min-width:0;flex:1}.login-phone button,.login-phone select{flex:none}.login-remember{display:flex;gap:8px;align-items:center;margin:18px 0}.login-submit{min-height:48px}.login-logo{background:#e8efff;color:#2563eb;font-size:36px}.login-error{white-space:pre-wrap}.login-card input:focus{outline:2px solid #93c5fd}@media(max-width:480px){.login-screen{padding:12px}.login-card{padding:20px}.login-phone button{padding:6px}}</style><style>.login-card{max-width:460px;padding:32px}.login-or{display:flex;align-items:center;gap:12px;color:#64748b;margin:18px 0}.login-or:before,.login-or:after{content:"";height:1px;background:#e2e8f0;flex:1}.login-google{width:100%;min-height:46px;border:1px solid #cbd5e1;background:white}.login-card h2{font-size:24px}.account-panel{padding:16px;border:1px solid #dbe3ee;border-radius:14px;margin:12px 0;background:#f8fafc}.account-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e2e8f0}</style>
@@ -614,7 +634,7 @@
 <button class="btn-sm logout-btn" onclick="logoutStaffPortal()"><span data-ui-en="🚪 Sign out" data-ui-zh="🚪 退出账号">🚪 退出账号</span></button>
 </div>
 </div>
-<label><span data-ui-zh="个人语言" data-ui-en="Personal language">个人语言</span> <select id="staffLanguage"><option value="zh">简体中文</option><option value="en">English</option></select></label><div id="staffPortalBody"></div>
+<label><span data-ui-zh="个人语言" data-ui-en="Personal language">个人语言</span> <select id="staffLanguage"><option value="zh">简体中文</option><option value="en">English</option></select></label><button id="staffPayslipButton" type="button" onclick="toggleStaffPayslips()"><span data-ui-zh="我的工资单" data-ui-en="My payslips">我的工资单</span></button><div id="staffPortalBody"></div><section class="card" id="staffPayslips" hidden></section>
 </div>
 <!-- Main Admin POS Dashboard -->
 <div class="container" hidden="" id="appContainer">
@@ -774,6 +794,21 @@
 </div>
 </div>
 </div>
+<section class="card boss-only" id="payrollPage" data-wide-page="payroll" data-wide-inactive>
+  <div class="card-title"><h2><span data-ui-zh="工资发放与工资条" data-ui-en="Payroll and payslips">工资发放与工资条</span></h2>
+  <button type="button" onclick="dashboardNavigate('reports')"><span data-ui-zh="返回经营报表" data-ui-en="Back to reports">返回经营报表</span></button></div>
+  <div class="inline-inputs">
+    <label><span data-ui-zh="开始日期" data-ui-en="From">开始日期</span> <input type="date" id="payrollFrom"></label>
+    <label><span data-ui-zh="结束日期" data-ui-en="To">结束日期</span> <input type="date" id="payrollTo"></label>
+    <button type="button" class="btn-primary" onclick="loadPayrollPeriod()"><span data-ui-zh="计算工资" data-ui-en="Calculate payroll">计算工资</span></button>
+    <button type="button" onclick="v4PayrollHistory()"><span data-ui-zh="旧工资记录与打印" data-ui-en="Legacy pay history and printing">旧工资记录与打印</span></button>
+  </div>
+  <p id="payrollStatus" role="status"></p>
+  <div class="payroll-workspace">
+    <div class="payroll-roster" id="payrollRoster"></div>
+    <div class="payroll-detail" id="payrollDetail"></div>
+  </div>
+</section>
 <!-- 营收、项目统计与门店净利润统计看板 (第5、6、7项) -->
 <section class="card" id="reportsPanel" data-wide-page="reports">
 <div class="card-title">
@@ -958,6 +993,19 @@
 <label><span data-ui-zh="会员折扣（减 %）" data-ui-en="Member discount (% off)">会员折扣（减 %）</span><input name="memberDiscount" type="number" min="0" max="100" step="0.01" placeholder="0"></label>
 <small class="product-discount-note" data-ui-zh="例如填 10 表示减 10%。会员享两种价格中较低的一种。" data-ui-en="Enter 10 for 10% off. Members get the lower of the two prices.">例如填 10 表示减 10%。会员享两种价格中较低的一种。</small><label><span data-ui-en="Stock" data-ui-zh="库存">库存</span><input max="1000000" min="0" name="stock" required="" step="1" type="number"/></label><label><span data-ui-en="HTTPS image URL" data-ui-zh="图片网址">图片网址</span><input maxlength="2000" name="image" type="url"/></label><label><span data-ui-en="Description" data-ui-zh="描述">描述</span><textarea maxlength="1000" name="description"></textarea></label><label><span><input checked="" name="active" type="checkbox"/><span data-ui-en="Active" data-ui-zh="上架">上架</span></span></label><button class="btn-primary" disabled="" id="productSaveButton" type="submit"><span data-ui-en="Save to cloud" data-ui-zh="保存至云端">保存至云端</span></button></form><div class="product-grid" id="productList"></div></section>
 </div>
+<dialog id="payrollSignatureDialog" aria-labelledby="payrollSignatureHeading">
+  <form id="payrollSignatureForm">
+    <h3 id="payrollSignatureHeading"></h3>
+    <div id="payrollSignatureSummary"></div>
+    <canvas id="payrollSignatureCanvas" width="640" height="160"></canvas>
+    <label><input id="payrollSignatureConsent" type="checkbox" required>
+      <span data-ui-zh="我已核对这份工资单并同意电子签名" data-ui-en="I reviewed this payslip and agree to sign electronically">我已核对这份工资单并同意电子签名</span></label>
+    <div class="inline-inputs"><button type="button" id="payrollClearSignature"><span data-ui-zh="清除" data-ui-en="Clear">清除</span></button>
+    <button type="button" id="payrollCancelSignature"><span data-ui-zh="取消" data-ui-en="Cancel">取消</span></button>
+    <button class="btn-primary" type="submit"><span data-ui-zh="签字并保存" data-ui-en="Sign and save">签字并保存</span></button></div>
+    <p id="payrollSignatureStatus" role="status"></p>
+  </form>
+</dialog>
 <dialog id="managementDeleteDialog" aria-labelledby="managementDeleteTitle">
 <form method="dialog">
 <h3 id="managementDeleteTitle"><span data-ui-zh="验证店长身份" data-ui-en="Verify owner identity">验证店长身份</span></h3>
@@ -1226,8 +1274,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261204-web-19').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261204-web-20').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-19 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-20 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>

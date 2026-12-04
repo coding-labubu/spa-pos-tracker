@@ -1,3 +1,4 @@
+import {payrollFields, payrollNet, payrollCents, payrollOverlaps, validPayrollSignature} from './payroll.mjs?v=20261204-web-20';
 import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1q';
 import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1q';
 import {buildSlotIndex} from './slot-lock.mjs';
@@ -14,7 +15,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-  import { doc, setDoc, getDocFromServer, collection, getDocsFromServer, writeBatch, runTransaction, onSnapshot, serverTimestamp, initializeFirestore, Bytes } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { doc, setDoc, getDocFromServer, collection, query, where, getDocsFromServer, writeBatch, runTransaction, onSnapshot, serverTimestamp, initializeFirestore, Bytes } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
   const FIREBASE_CONFIG = {
@@ -823,6 +824,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearSessionData() {
+    clearPayrollSession();
     giftBatch = [];
     reportIncomeFilter = '';
     reportTipFilter = '';
@@ -1411,6 +1413,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(!snap.exists())throw Error('staff-not-authorized');
       if(!snap.data().uid)await runTransaction(db,async tx=>{const d=await tx.get(ref);if(!d.exists())throw Error('Not authorized');if(!d.data().uid)tx.update(ref,{uid:user.uid});else if(d.data().uid!==user.uid)throw Error('Not authorized');});
       if(version!==sessionVersion)return;
+      staffPayrollStore = code;
       localeScope=accountLocaleKey('staff',code,user.uid); setInterfaceLanguage(personalLocale()||loginLang,false);
       document.getElementById('loginScreen').hidden=true; document.getElementById('appContainer').hidden=true; document.getElementById('staffPortalContainer').hidden=false;
       unsubscribeCloud=onSnapshot(ref,{includeMetadataChanges:true},snap=>{
@@ -1454,6 +1457,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function setStaffPeriod(t){staffPeriod=t;renderStaffPortal();}
   function staffStatusLabel(v){return systemStatus(v,activeLocale);}
   function renderStaffPortal(){
+    if (!staffView) closeStaffPayslips();
     const root=document.getElementById('staffPortalBody'); if(!staffView){root.textContent=uiText("正在连接云端，暂时无法显示个人数据","Connecting to cloud; personal data unavailable");return;}
     const role=safeRole(staffView);
     if(staffTab==='home' && (role!=='therapist'||(staffView.permissions||[]).length||staffView.workspaceStatus==='loading'||staffView.workspaceStatus==='error')){
@@ -1587,7 +1591,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       panel.toggleAttribute('data-wide-inactive', !panel.dataset.widePage.split(' ').includes(page));
     }
     for (const button of dashboard.querySelectorAll('[data-nav-page]')) {
-      if (button.dataset.navPage === page) button.setAttribute('aria-current', 'page');
+      if (button.dataset.navPage === (page === 'payroll' ? 'reports' : page)) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     }
     renderWidePageTitle();
@@ -5014,21 +5018,471 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function v4Punch(id){if(!canEditTimer())return;state.attendance??=[];const a=state.attendance.find(x=>x.staffId===id&&!x.outAt);if(a)a.outAt=Date.now();else state.attendance.push({id:crypto.randomUUID(),staffId:id,date:todayStr(),inAt:Date.now(),outAt:null});if(await saveState())openStaffDetailModal(id);}
   async function v4Gender(id,value){if(!canEditTimer())return;const e=state.employees.find(x=>x.id===id);if(e&&['','male','female'].includes(value)){e.gender=value;addAudit('修改技师性别',e.name);if(await saveState()){renderAll();openStaffDetailModal(id);}}}
   async function v4DeleteUnpaid(id){if(!canEditTimer()||!confirm(uiText("删除未付款项目？","Delete unpaid item?")))return;const t=state.timers.find(x=>x.id===id);if(!t)return;if(t.endTime>Date.now())return alert(uiText("进行中的服务请使用原取消服务功能","Use timer cancellation"));state.timers=state.timers.filter(x=>x.id!==id);if(state.dispatchRecords?.[id])state.dispatchRecords[id].cancelled=true;addAudit('删除未付款项目',id);if(await saveState()){renderAll();openStaffDetailModal(t.staffId);}}
-  function v4Payroll(){if(!canEditTimer())return;showExtra(uiText('工资发放与工资条','Payroll and payslips'),`<label>${uiText('开始日期','From')} <input type="date" id="v4From" value="${todayStr()}"></label><label>${uiText('结束日期','To')} <input type="date" id="v4To" value="${todayStr()}"></label><button onclick="v4PayrollRows()"><span data-ui-key=106>计算</span></button><div id="v4PayRows"></div><button onclick="v4PayrollHistory()"><span data-ui-key=107>历史</span></button>`);v4PayrollRows();}
-  function v4PayrollRows(){const from=el('v4From').value,to=el('v4To').value;if(!from||!to||from>to)return alert(uiText("日期无效","Invalid date."));const e=escapeHTML;el('v4PayRows').innerHTML=`<p>${uiText('基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。','Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.')}</p><label><input type="checkbox" id="v4Pool" onchange="v4PayCalc()">${uiText('集体平分','Pool selected tips')}</label>${state.employees.map(x=>{const orders=state.orders.filter(o=>o.staffId===x.id&&o.date>=from&&o.date<=to),tips=state.tips.filter(t=>t.staffId===x.id&&t.date>=from&&t.date<=to),sum=(arr,k)=>arr.reduce((n,o)=>n+Number(o[k]||0),0);return `<fieldset data-id="${e(x.id)}" onchange="v4PayCalc()"><legend>${e(x.name)}</legend><label><input class="include" type="checkbox" checked>${uiText('参与发放','Include in payout')}</label><div class="ap-fields">${[['base','基本工资',x.base||0],['commission','提成',sum(orders,'commission')],['bonus','奖励',0],['cashTip','现金小费',sum(tips.filter(t=>t.type==='现金小费'),'amount')],['cardTip','银行卡小费',sum(tips.filter(t=>t.type==='银行卡小费'),'amount')],['otherTip','其他小费',sum(tips.filter(t=>!['现金小费','银行卡小费'].includes(t.type)),'amount')],['tax','税费',0],['room','房费',0],['cash','现金发放',0],['check','支票发放',0]].map(([k,n,v])=>`<label>${uiText(n,n==='基本工资'?'Base pay':n==='提成'?'Commission':n==='奖励'?'Bonus':n==='现金小费'?'Cash tips':n==='银行卡小费'?'Card tips':n==='其他小费'?'Other tips':n==='税费'?'Tax':n==='房费'?'Room fee':n==='现金发放'?'Cash payout':'Check payout')}<input class="${k}" type="number" min="0" step=".01" value="${Number(v).toFixed(2)}"></label>`).join('')}</div><label><input class="useCash" type="checkbox">${uiText('计入现金小费','Include cash tips')}</label><label><input class="useCard" type="checkbox" checked>${uiText('计入卡小费','Include card tips')}</label><label><input class="useOther" type="checkbox" checked>${uiText('计入其他小费','Include other tips')}</label><p>${uiText('应发 / Net','Net pay')}: <b class="net"></b></p><label>${uiText('签字 / Typed acknowledgment','Signature / Typed acknowledgment')} <input class="signature"></label><label>${uiText('支票号','Check number')} <input class="checkNo"></label></fieldset>`;}).join('')}<button onclick="v4PaySave()"><span data-ui-key=108>确认已发放</span></button>`;v4PayCalc();}
+  const payrollLabels = [
+    ['base','底薪','Base pay'], ['commission','项目提成','Commission'], ['bonus','奖金','Bonus'],
+    ['cashTip','现金小费','Cash tips'], ['cardTip','银行卡小费','Card tips'], ['otherTip','其他小费','Other tips'],
+    ['tax','税费','Tax'], ['room','房费','Room fee']
+  ];
+  let payrollRoster = [], payrollSelected = null, payrollLoad = 0, payrollSaving = false;
+  let staffPayrollStore = '', staffPayrollStop = null, staffPayrollRows = [];
+  let payrollSign = null, payrollInk = false, payrollSigning = false;
+
+  function payrollCollection(store, employee) {
+    return collection(db,'businesses',store,'payrollStatements',employee,'items');
+  }
+
+  function clearPayrollSession() {
+    ++payrollLoad;
+    payrollRoster = [];
+    payrollSelected = null;
+    payrollSaving = false;
+    staffPayrollStore = '';
+    closeStaffPayslips();
+    el('payrollSignatureDialog').close();
+    payrollSign = null;
+    payrollSigning = false;
+    el('payrollRoster').replaceChildren();
+    el('payrollDetail').replaceChildren();
+    el('payrollFrom').value = '';
+    el('payrollTo').value = '';
+    el('payrollStatus').textContent = '';
+  }
+
+  function payrollStatusLabel(status) {
+    return ({
+      draft:uiText('待核对','Draft'), awaiting:uiText('待签字','Awaiting signature'),
+      signed:uiText('已签字','Signed'), paid:uiText('已发放','Paid'), superseded:uiText('已更正','Superseded')
+    })[status] || uiText('待核对','Draft');
+  }
+
+  function payrollBadge(status) {
+    return `<span class="payroll-status" data-status="${escapeHTML(status)}">${escapeHTML(payrollStatusLabel(status))}</span>`;
+  }
+
+  function payrollSummary(statement) {
+    const e = escapeHTML, money = n => e(displayMoney(Number(n || 0) / 100));
+    return `<p><strong>${e(statement.staffName)}</strong> · ${e(statement.from)} – ${e(statement.to)} · ${payrollBadge(statement.status)}</p>
+      <div class="payroll-amounts">${payrollLabels.map(([key,zh,en]) => `<div><span>${e(uiText(zh,en))}</span><strong>${money(['tax','room'].includes(key) ? -statement.amounts[key] : statement.amounts[key])}</strong></div>`).join('')}
+      <div class="payroll-net"><span>${e(uiText('实发金额','Net pay'))}</span><strong class="payroll-net-value">${money(statement.netCents)}</strong></div></div>
+      ${statement.status === 'paid' ? `<p>${e(uiText('发放日期','Paid on'))} · ${e(statement.legacyPaidDate || (statement.paidAt?.toMillis ? dayAt(statement.paidAt.toMillis()) : ''))}</p>` : ''}`;
+  }
+
+  function v4Payroll() {
+    if (!canEditTimer()) return;
+    goWorkflowPanel('payrollPage');
+    el('payrollFrom').value ||= todayStr();
+    el('payrollTo').value ||= todayStr();
+  }
+
+  function payrollDefaults(employee, from, to) {
+    const inPeriod = entry => entry.staffId === employee.id && entry.date >= from && entry.date <= to;
+    const sum = (rows,key) => rows.reduce((total,item) => total + Math.round(Number(item[key] || 0) * 100),0);
+    const tips = state.tips.filter(inPeriod);
+    return {
+      base:Math.round(Number(employee.base || 0)*100), commission:sum(state.orders.filter(inPeriod),'commission'),
+      bonus:0, cashTip:0, cardTip:sum(tips.filter(tip => tip.type === '银行卡小费'),'amount'),
+      otherTip:sum(tips.filter(tip => !['银行卡小费','现金小费'].includes(tip.type)),'amount'), tax:0, room:0
+    };
+  }
+
+  async function loadPayrollPeriod() {
+    if (!canEditTimer() || payrollSaving) return;
+    const from = el('payrollFrom').value, to = el('payrollTo').value;
+    if (!from || !to || from > to) return alert(uiText('请检查工资周期','Check the payroll period.'));
+    const request = ++payrollLoad, session = sessionVersion, store = activeStoreCode;
+    const staff = state.employees;
+    el('payrollStatus').textContent = uiText('正在读取工资单…','Loading payslips…');
+    payrollRoster = [];
+    el('payrollRoster').replaceChildren();
+    el('payrollDetail').replaceChildren();
+    try {
+      const results = await Promise.all(staff.map(async employee => {
+        const snap = await getDocsFromServer(payrollCollection(store,employee.id));
+        const records = snap.docs.map(row => ({...row.data(),id:row.id}));
+        const record = records.find(row => row.from === from && row.to === to && row.status !== 'superseded');
+        return {employee,from,to,records,record};
+      }));
+      if (session !== sessionVersion || request !== payrollLoad) return;
+      if (from !== el('payrollFrom').value || to !== el('payrollTo').value) {
+        el('payrollStatus').textContent = uiText('日期已变更，请重新计算。','Dates changed. Calculate again.');
+        return;
+      }
+      payrollRoster = results;
+      el('payrollStatus').textContent = '';
+      renderPayrollRoster();
+      const selected = results.find(row => row.employee.id === payrollSelected) || results[0];
+      if (selected) selectPayrollEmployee(selected.employee.id);
+    } catch {
+      if (session === sessionVersion && request === payrollLoad) el('payrollStatus').textContent = uiText('工资单读取失败，请检查部署的 Firestore Rules 后重试。','Could not load payslips. Check deployed Firestore Rules and retry.');
+    }
+  }
+
+  function renderPayrollRoster() {
+    const e = escapeHTML;
+    el('payrollRoster').innerHTML = `<table><thead><tr><th>${e(uiText('员工','Employee'))}</th><th>${e(uiText('实发金额','Net pay'))}</th><th>${e(uiText('状态','Status'))}</th></tr></thead><tbody>${payrollRoster.map(row => {
+      const net = row.record?.netCents ?? payrollNet(payrollDefaults(row.employee,row.from,row.to));
+      return `<tr class="${row.employee.id === payrollSelected ? 'payroll-selected' : ''}"><td><button type="button" data-id="${e(row.employee.id)}" onclick="selectPayrollEmployee(this.dataset.id)">${e(row.employee.name)}</button></td><td>${e(displayMoney(net/100))}</td><td>${payrollBadge(row.record?.status || 'draft')}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+
+  function selectPayrollEmployee(id) {
+    const row = payrollRoster.find(item => item.employee.id === id);
+    if (!row || payrollSaving) return;
+    payrollSelected = id;
+    renderPayrollRoster();
+    const e = escapeHTML;
+    const record = row.record;
+    const draft = record || {from:row.from,to:row.to,staffName:row.employee.name,status:'draft',amounts:payrollDefaults(row.employee,row.from,row.to)};
+    const fields = payrollLabels.map(([key,zh,en]) => `<label>${e(uiText(zh,en))}<input name="${key}" type="number" min="0" max="1000000" step=".01" required value="${(draft.amounts[key]/100).toFixed(2)}"></label>`).join('');
+    const cashTips = state.tips.filter(tip => tip.staffId === id && tip.type === '现金小费' && tip.date >= row.from && tip.date <= row.to)
+      .reduce((sum,tip) => sum + Number(tip.amount || 0),0);
+    const notice = cashTips ? `<small>${e(uiText('本期已记录现金小费，可按需计入。','Recorded cash tips for this period, optional to include.'))} ${e(displayMoney(cashTips))}</small>` : '';
+    const edit = draft.status === 'draft';
+    const awaiting = draft.status === 'awaiting';
+    const signed = draft.status === 'signed';
+    el('payrollDetail').innerHTML = `<h3>${e(uiText('员工工资详情','Employee payroll details'))}</h3>
+      ${payrollSummary({...draft,netCents:payrollNet(draft.amounts)})}
+      ${edit ? `<form id="payrollEditForm"><div class="payroll-fields">${fields}</div>${notice}
+        <div class="inline-inputs" style="margin-top:10px"><button type="button" onclick="savePayrollStatement('draft')">${e(uiText('保存草稿','Save draft'))}</button>
+        <button type="button" class="btn-primary" onclick="savePayrollStatement('awaiting')">${e(uiText('发给员工签字','Send to employee for signature'))}</button></div></form>` : ''}
+      ${awaiting ? `<button type="button" class="btn-primary" onclick="openSelectedPayrollSignature()">${e(uiText('在本机签字','Sign on this device'))}</button>` : ''}
+      ${awaiting || signed ? `<button type="button" onclick="revisePayrollStatement()">${e(uiText('更正并生成新版','Create corrected revision'))}</button>` : ''}
+      ${signed ? `<form id="payrollPaymentForm"><div class="payroll-fields">
+        <label>${e(uiText('现金发放','Cash payout'))}<input name="cash" type="number" min="0" step=".01" value="${(record.netCents/100).toFixed(2)}" required></label>
+        <label>${e(uiText('支票发放','Check payout'))}<input name="check" type="number" min="0" step=".01" value="0" required></label>
+        <label>${e(uiText('支票号','Check number'))}<input name="checkNo" maxlength="80"></label></div>
+        <button type="button" class="btn-primary" onclick="markPayrollPaid()">${e(uiText('确认实际已发放','Record actual payout'))}</button></form>` : ''}
+      ${record ? payrollSignatureDetails(record) : ''}
+      ${signed || draft.status === 'paid' ? `<button type="button" onclick="printPayrollStatement()">${e(uiText('打印工资单','Print payslip'))}</button>` : ''}
+      ${row.records.filter(item => item !== record).length ? `<details><summary>${e(uiText('历史与更正版本','History and superseded versions'))}</summary>${row.records.filter(item => item !== record).sort((a,b) => b.to.localeCompare(a.to)).map(item => `<details><summary>${e(item.from)} – ${e(item.to)} · ${e(payrollStatusLabel(item.status))}</summary>${payrollSummary(item)}${payrollSignatureDetails(item)}</details>`).join('')}</details>` : ''}`;
+    const editor = el('payrollEditForm');
+    if (editor) editor.oninput = () => {
+      const amounts = Object.fromEntries(payrollFields.map(key => [key,payrollCents(editor.elements[key].value)]));
+      const output = el('payrollDetail').querySelector('.payroll-net-value');
+      output.textContent = Object.values(amounts).includes(null) ? '—' : displayMoney(payrollNet(amounts)/100);
+    };
+  }
+
+  function payrollSignatureDetails(row) {
+    const e = escapeHTML;
+    if (row.legacyAcknowledgment) {
+      return `<p>${e(uiText('历史工资单确认姓名','Legacy acknowledgment name'))} · ${e(row.legacyAcknowledgment)}</p>`;
+    }
+    if (!validPayrollSignature(row.signature)) return '';
+    const stamp = row.signedAt?.toMillis?.();
+    return `<p>${e(uiText('已签字','Signed'))}${stamp ? ' · '+e(displayStoreTime(stamp)) : ''}</p><img class="payroll-signed-image" alt="${e(uiText('工资单签名','Payslip signature'))}" src="${e(row.signature)}">`;
+  }
+
+  async function withPayrollWrite(work) {
+    if (!canEditTimer() || payrollSaving) return;
+    const session = sessionVersion;
+    payrollSaving = true;
+    try {
+      await work();
+      if (session === sessionVersion) {
+        payrollSaving = false;
+        await loadPayrollPeriod();
+      }
+    } catch(error) {
+      if (session === sessionVersion) alert(uiText('工资单未保存：','Payslip was not saved: ') + error.message);
+    } finally {
+      if (session === sessionVersion) payrollSaving = false;
+    }
+  }
+
+  function currentPayrollRow() {
+    const row = payrollRoster.find(item => item.employee.id === payrollSelected);
+    return row && row.from === el('payrollFrom').value && row.to === el('payrollTo').value ? row : null;
+  }
+
+  async function savePayrollStatement(status) {
+    const row = currentPayrollRow(), form = el('payrollEditForm');
+    if (!row || !form?.reportValidity() || (row.record && row.record.status !== 'draft')) return;
+    const amounts = Object.fromEntries(payrollFields.map(key => [key,payrollCents(form.elements[key].value)]));
+    const netCents = payrollNet(amounts);
+    if (Object.values(amounts).includes(null) || netCents < 0 || netCents > 100000000) return alert(uiText('请检查工资金额','Check payroll amounts.'));
+    if (status === 'awaiting' && !confirm(uiText('确认发布给员工签字？','Send this statement to the employee for signature?'))) return;
+    await withPayrollWrite(async () => {
+      const store = activeStoreCode, session = sessionVersion;
+      const lock = doc(db,'businesses',store,'payrollStatements',row.employee.id);
+      const clock = (await getDocFromServer(lock)).data()?.revision || 0;
+      const collectionRef = payrollCollection(store,row.employee.id);
+      const existing = (await getDocsFromServer(collectionRef)).docs.map(item => ({...item.data(),id:item.id}));
+      if (existing.some(item => item.id !== row.record?.id && payrollOverlaps(item,row.from,row.to))
+        || (state.payrollRecords || []).some(item => item.staffId === row.employee.id && payrollOverlaps(item,row.from,row.to))) {
+        throw Error(uiText('已有重叠工资周期','An overlapping payroll period exists.'));
+      }
+      const target = doc(collectionRef,row.record?.id || crypto.randomUUID());
+      await runTransaction(db,async tx => {
+        const latestLock = await tx.get(lock);
+        const latest = await tx.get(target);
+        if (session !== sessionVersion || store !== activeStoreCode || (latestLock.data()?.revision || 0) !== clock
+          || (row.record ? latest.data()?.status !== 'draft' || latest.data()?.revision !== row.record.revision : latest.exists())) {
+          throw Error(uiText('工资单已变化，请重新计算','Payroll changed. Calculate again.'));
+        }
+        tx.set(target,{staffName:row.employee.name,from:row.from,to:row.to,amounts,netCents,status,
+          revision:(row.record?.revision || 0)+1,updatedAt:serverTimestamp()});
+        tx.set(lock,{revision:clock+1});
+      });
+    });
+  }
+
+  async function revisePayrollStatement() {
+    const row = currentPayrollRow(), record = row?.record;
+    if (!record || !['awaiting','signed'].includes(record.status)
+      || !confirm(uiText('生成新版并保留旧版签字记录？','Create a new draft and retain this version?'))) return;
+    await withPayrollWrite(async () => {
+      const session = sessionVersion, store = activeStoreCode;
+      const collectionRef = payrollCollection(store,row.employee.id);
+      const old = doc(collectionRef,record.id), fresh = doc(collectionRef,crypto.randomUUID());
+      const lock = doc(db,'businesses',store,'payrollStatements',row.employee.id);
+      await runTransaction(db,async tx => {
+        const latest = (await tx.get(old)).data();
+        const clock = (await tx.get(lock)).data()?.revision || 0;
+        if (session !== sessionVersion || latest?.revision !== record.revision || latest.status !== record.status) throw Error('Payslip changed');
+        const {staffName,from,to,amounts,netCents} = latest;
+        tx.update(old,{status:'superseded',updatedAt:serverTimestamp()});
+        tx.set(fresh,{staffName,from,to,amounts,netCents,status:'draft',revision:1,updatedAt:serverTimestamp()});
+        tx.set(lock,{revision:clock+1});
+      });
+    });
+  }
+
+  async function markPayrollPaid() {
+    const row = currentPayrollRow(), record = row?.record, form = el('payrollPaymentForm');
+    if (record?.status !== 'signed' || !form?.reportValidity()) return;
+    const cashCents = payrollCents(form.elements.cash.value), checkCents = payrollCents(form.elements.check.value);
+    const checkNo = form.elements.checkNo.value.trim();
+    if ([cashCents,checkCents].includes(null) || cashCents+checkCents !== record.netCents || (checkCents > 0 && !checkNo)) {
+      return alert(uiText('请核对发放金额和支票号','Check the payout amounts and check number.'));
+    }
+    if (!confirm(uiText('确认已经实际支付工资？','Confirm wages have actually been paid?'))) return;
+    await withPayrollWrite(async () => {
+      const session = sessionVersion, store = activeStoreCode;
+      const target = doc(payrollCollection(store,row.employee.id),record.id);
+      await runTransaction(db,async tx => {
+        const latest = (await tx.get(target)).data();
+        if (session !== sessionVersion || latest?.revision !== record.revision || latest.status !== 'signed') throw Error('Payslip changed');
+        tx.update(target,{status:'paid',paidAt:serverTimestamp(),cashCents,checkCents,checkNo,updatedAt:serverTimestamp()});
+      });
+    });
+  }
+
+  function openSelectedPayrollSignature() {
+    const row = currentPayrollRow();
+    if (row?.record?.status === 'awaiting') openPayrollSignature(activeStoreCode,row.employee.id,row.record,'inPerson');
+  }
+
+  function closeStaffPayslips() {
+    staffPayrollStop?.();
+    staffPayrollStop = null;
+    staffPayrollRows = [];
+    el('staffPayslips').hidden = true;
+    el('staffPayslips').replaceChildren();
+    el('staffPortalBody').hidden = false;
+    if (payrollSign?.source === 'employee') el('payrollSignatureDialog').close();
+  }
+
+  function toggleStaffPayslips() {
+    if (!el('staffPayslips').hidden) { closeStaffPayslips(); return; }
+    if (!staffView || !staffPayrollStore || !currentUser || !loggedInStaffId) return;
+    const store = staffPayrollStore, employee = loggedInStaffId, session = sessionVersion;
+    el('staffPortalBody').hidden = true;
+    el('staffPayslips').hidden = false;
+    el('staffPayslips').textContent = uiText('正在读取我的工资单…','Loading my payslips…');
+    const ownStatements = query(payrollCollection(store,employee),where('status','in',['awaiting','signed','paid','superseded']));
+    staffPayrollStop = onSnapshot(ownStatements,{includeMetadataChanges:true},snap => {
+      if (session !== sessionVersion || !staffView || el('staffPayslips').hidden) return;
+      if (snap.metadata.fromCache) {
+        staffPayrollRows = [];
+        el('staffPayslips').textContent = uiText('正在验证工资单访问权限…','Verifying payslip access…');
+        return;
+      }
+      staffPayrollRows = snap.docs.map(row => ({...row.data(),id:row.id})).sort((a,b) => b.to.localeCompare(a.to));
+      renderStaffPayslips();
+    }, () => {
+      if (session !== sessionVersion) return;
+      staffPayrollRows = [];
+      el('staffPayslips').textContent = uiText('工资单暂不可用，请联系店长。','Payslips are unavailable. Contact your manager.');
+    });
+  }
+
+  function renderStaffPayslips() {
+    const e = escapeHTML;
+    const pending = staffPayrollRows.filter(row => row.status === 'awaiting');
+    const completed = staffPayrollRows.filter(row => row.status !== 'awaiting' && (row.status !== 'superseded' || row.signature));
+    el('staffPayslips').innerHTML = `<div class="card-title"><h2>${e(uiText('我的工资单','My payslips'))}</h2><button type="button" onclick="toggleStaffPayslips()">${e(uiText('返回','Back'))}</button></div>
+      ${pending.map(row => `<div class="payroll-statement">${payrollSummary(row)}
+        <button type="button" class="btn-primary" data-id="${e(row.id)}" onclick="signOwnPayroll(this.dataset.id)">${e(uiText('核对并签字','Review and sign'))}</button></div>`).join('')}
+      <h3>${e(uiText('历史工资单','Payslip history'))}</h3>
+      ${completed.map(row => `<details class="payroll-statement"><summary>${e(row.from)} – ${e(row.to)} · ${payrollBadge(row.status)}</summary>${payrollSummary(row)}${payrollSignatureDetails(row)}</details>`).join('')
+       || `<p>${e(uiText('暂无签署记录','No signed payslips yet.'))}</p>`}`;
+  }
+
+  function signOwnPayroll(id) {
+    const statement = staffPayrollRows.find(row => row.id === id);
+    if (staffView && statement?.status === 'awaiting') openPayrollSignature(staffPayrollStore,loggedInStaffId,statement,'employee');
+  }
+
+  function openPayrollSignature(store,employee,statement,source) {
+    const dialog = el('payrollSignatureDialog'), canvas = el('payrollSignatureCanvas');
+    if (dialog.open || !store || !employee || !currentUser) return;
+    payrollSign = {store,employee,statement,source,session:sessionVersion,uid:currentUser.uid};
+    payrollInk = false;
+    el('payrollSignatureForm').reset();
+    el('payrollSignatureHeading').textContent = uiText('核对并签署工资单','Review and sign payslip');
+    el('payrollSignatureSummary').innerHTML = payrollSummary(statement);
+    el('payrollSignatureStatus').textContent = '';
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    let pointer = null;
+    const point = event => {
+      const bounds = canvas.getBoundingClientRect();
+      return [(event.clientX-bounds.left)*canvas.width/bounds.width,(event.clientY-bounds.top)*canvas.height/bounds.height];
+    };
+    canvas.onpointerdown = event => {
+      if (pointer !== null) return;
+      pointer = event.pointerId;
+      canvas.setPointerCapture(pointer);
+      ctx.beginPath();
+      ctx.moveTo(...point(event));
+    };
+    canvas.onpointermove = event => {
+      if (pointer !== event.pointerId) return;
+      ctx.lineTo(...point(event));
+      ctx.stroke();
+      payrollInk = true;
+    };
+    canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = () => { pointer = null; };
+    el('payrollClearSignature').onclick = () => {
+      if (!payrollSigning) { ctx.clearRect(0,0,canvas.width,canvas.height); payrollInk = false; }
+    };
+    el('payrollCancelSignature').onclick = () => { if (!payrollSigning) dialog.close(); };
+    dialog.oncancel = event => { if (payrollSigning) event.preventDefault(); };
+    dialog.onclose = () => {
+      payrollSign = null;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      el('payrollSignatureSummary').replaceChildren();
+    };
+    el('payrollSignatureForm').onsubmit = savePayrollSignature;
+    dialog.showModal();
+  }
+
+  async function savePayrollSignature(event) {
+    event.preventDefault();
+    const scope = payrollSign;
+    if (!scope || payrollSigning || scope.session !== sessionVersion || scope.uid !== currentUser?.uid
+      || !el('payrollSignatureConsent').checked) return;
+    const image = payrollInk && el('payrollSignatureCanvas').toDataURL('image/png');
+    const status = el('payrollSignatureStatus');
+    if (!validPayrollSignature(image)) {
+      status.textContent = uiText('请先手写签名。','Please add a handwritten signature.');
+      return;
+    }
+    const submit = el('payrollSignatureForm').querySelector('[type=submit]');
+    payrollSigning = true;
+    submit.disabled = true;
+    try {
+      const target = doc(payrollCollection(scope.store,scope.employee),scope.statement.id);
+      await runTransaction(db,async tx => {
+        const latest = (await tx.get(target)).data();
+        if (scope.session !== sessionVersion || currentUser?.uid !== scope.uid || latest?.status !== 'awaiting'
+          || latest.revision !== scope.statement.revision) throw Error('Payslip changed');
+        tx.update(target,{status:'signed',signature:image,signedBy:scope.uid,signatureSource:scope.source,
+          signedAt:serverTimestamp(),updatedAt:serverTimestamp()});
+      });
+      if (scope.session !== sessionVersion) return;
+      el('payrollSignatureDialog').close();
+      if (scope.source === 'inPerson') await loadPayrollPeriod();
+    } catch {
+      if (scope.session === sessionVersion) status.textContent = uiText('签名未保存，请刷新工资单再试。','Signature was not saved. Refresh the payslip and retry.');
+    } finally {
+      if (scope.session === sessionVersion) payrollSigning = false;
+      submit.disabled = false;
+    }
+  }
+
+  function printPayrollStatement() {
+    const statement = currentPayrollRow()?.record;
+    if (!statement || !['signed','paid'].includes(statement.status)) return;
+    const view = window.open('','_blank');
+    if (!view) return alert(uiText('请允许打印窗口','Allow the print window.'));
+    view.opener = null;
+    view.document.write(`<!doctype html><meta charset="utf-8"><title>${escapeHTML(uiText('工资单','Payslip'))}</title>
+      <style>body{font:16px system-ui;padding:28px}.payroll-amounts div{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #ccc}.payroll-signed-image{max-width:300px;max-height:100px}</style>
+      <h1>${escapeHTML(uiText('工资单','Payslip'))}</h1>${payrollSummary(statement)}${payrollSignatureDetails(statement)}`);
+    view.document.close();
+    if (view.document.readyState === 'complete') view.print();
+    else view.addEventListener('load',() => view.print(),{once:true});
+  }
+
+  Object.assign(window,{loadPayrollPeriod,selectPayrollEmployee,savePayrollStatement,revisePayrollStatement,
+    markPayrollPaid,openSelectedPayrollSignature,toggleStaffPayslips,signOwnPayroll,printPayrollStatement});
+  function openLegacyBatchPayroll(){if(!canEditTimer())return;showExtra(uiText('批量核算与小费平分','Batch payroll and tip pooling'),`<label>${uiText('开始日期','From')} <input type="date" id="v4From" value="${todayStr()}"></label><label>${uiText('结束日期','To')} <input type="date" id="v4To" value="${todayStr()}"></label><button onclick="v4PayrollRows()"><span data-ui-key=106>计算</span></button><div id="v4PayRows"></div><button onclick="v4PayrollHistory()"><span data-ui-key=107>历史</span></button>`);v4PayrollRows();}
+  function v4PayrollRows(){const from=el('v4From').value,to=el('v4To').value;if(!from||!to||from>to)return alert(uiText("日期无效","Invalid date."));const e=escapeHTML;el('v4PayRows').innerHTML=`<p>${uiText('基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。','Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.')}</p><label><input type="checkbox" id="v4Pool" onchange="v4PayCalc()">${uiText('集体平分','Pool selected tips')}</label>${state.employees.map(x=>{const orders=state.orders.filter(o=>o.staffId===x.id&&o.date>=from&&o.date<=to),tips=state.tips.filter(t=>t.staffId===x.id&&t.date>=from&&t.date<=to),sum=(arr,k)=>arr.reduce((n,o)=>n+Number(o[k]||0),0);return `<fieldset data-id="${e(x.id)}" onchange="v4PayCalc()"><legend>${e(x.name)}</legend><label><input class="include" type="checkbox" checked>${uiText('参与发放','Include in payout')}</label><div class="ap-fields">${[['base','基本工资',x.base||0],['commission','提成',sum(orders,'commission')],['bonus','奖励',0],['cashTip','现金小费',sum(tips.filter(t=>t.type==='现金小费'),'amount')],['cardTip','银行卡小费',sum(tips.filter(t=>t.type==='银行卡小费'),'amount')],['otherTip','其他小费',sum(tips.filter(t=>!['现金小费','银行卡小费'].includes(t.type)),'amount')],['tax','税费',0],['room','房费',0],['cash','现金发放',0],['check','支票发放',0]].map(([k,n,v])=>`<label>${uiText(n,n==='基本工资'?'Base pay':n==='提成'?'Commission':n==='奖励'?'Bonus':n==='现金小费'?'Cash tips':n==='银行卡小费'?'Card tips':n==='其他小费'?'Other tips':n==='税费'?'Tax':n==='房费'?'Room fee':n==='现金发放'?'Cash payout':'Check payout')}<input class="${k}" type="number" min="0" step=".01" value="${Number(v).toFixed(2)}"></label>`).join('')}</div><label><input class="useCash" type="checkbox">${uiText('计入现金小费','Include cash tips')}</label><label><input class="useCard" type="checkbox" checked>${uiText('计入卡小费','Include card tips')}</label><label><input class="useOther" type="checkbox" checked>${uiText('计入其他小费','Include other tips')}</label><p>${uiText('应发 / Net','Net pay')}: <b class="net"></b></p><label>${uiText('签字 / Typed acknowledgment','Signature / Typed acknowledgment')} <input class="signature"></label><label>${uiText('支票号','Check number')} <input class="checkNo"></label></fieldset>`;}).join('')}<p>${uiText("核算后请在新工资工作台登记发放。","Record payouts in the new payroll workspace after calculating.")}</p>`;v4PayCalc();}
   function v4PayData(){const rows=[...el('v4PayRows').querySelectorAll('fieldset')].filter(r=>r.querySelector('.include').checked),data=rows.map(r=>{const n=k=>Number(r.querySelector('.'+k).value),c=k=>r.querySelector('.'+k).checked;const d={staffId:r.dataset.id,staffName:state.employees.find(x=>x.id===r.dataset.id)?.name||'',from:el('v4From').value,to:el('v4To').value,base:n('base'),commission:n('commission'),bonus:n('bonus'),cashTip:c('useCash')?n('cashTip'):0,cardTip:c('useCard')?n('cardTip'):0,otherTip:c('useOther')?n('otherTip'):0,tax:n('tax'),room:n('room'),cash:n('cash'),check:n('check'),signature:r.querySelector('.signature').value.trim(),checkNo:r.querySelector('.checkNo').value.trim()};return d;});const pool=el('v4Pool').checked,total=Math.round(data.reduce((n,d)=>n+d.cashTip+d.cardTip+d.otherTip,0)*100);data.forEach((d,i)=>{d.tip=pool?(Math.floor(total/data.length)+(i<total%data.length?1:0))/100:d.cashTip+d.cardTip+d.otherTip;d.pool=pool;d.net=Math.round((d.base+d.commission+d.bonus+d.tip-d.tax-d.room)*100)/100;rows[i].querySelector('.net').textContent='$'+d.net.toFixed(2);});return data;}
   function v4PayCalc(){v4PayData();}
-  async function v4PaySave(){if(!canEditTimer())return;const data=v4PayData();if(!data.length||data.some(d=>!d.signature||d.net<0||Object.values(d).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v<0))||Math.round((d.cash+d.check-d.net)*100)!==0||d.check>0&&!d.checkNo))return alert(uiText("请核对金额、签字及支票号码","Verify amount, signature and check number."));state.payrollRecords??=[];if(data.some(d=>state.payrollRecords.some(x=>x.staffId===d.staffId&&x.from<=d.to&&x.to>=d.from)))return alert(uiText("已有重叠工资周期，避免重复发放","An overlapping payroll period exists; avoid duplicate payouts."));if(!confirm(uiText("确认实际已发放工资？","Confirm payroll has actually been paid?")))return;const batch=crypto.randomUUID();state.payrollRecords.push(...data.map(d=>({...d,id:crypto.randomUUID(),batch,paidAt:Date.now()})));addAudit('工资发放',batch);if(await saveState())v4PayrollHistory();}
+  Object.assign(window,{openLegacyBatchPayroll,v4PayrollRows,v4PayCalc});
   let v41From='',v41To='';
   function v41Match(d){return !!d&&(!v41From||d>=v41From)&&(!v41To||d<=v41To);}
   function v41Filter(id){const e=escapeHTML;return `<div class="inline-inputs"><label>From <input id="v41DetailFrom" type="date" value="${e(v41From)}"></label><label>To <input id="v41DetailTo" type="date" value="${e(v41To)}"></label><button data-id="${e(id)}" onclick="v41DetailApply(this.dataset.id)"><span data-ui-key=109>查询</span></button></div>`;}
   function v41DetailApply(id){const f=el('v41DetailFrom').value,t=el('v41DetailTo').value;if(f&&t&&f>t)return alert(uiText("日期无效","Invalid date."));v41From=f;v41To=t;openStaffDetailModal(id);}
-  function v4PayrollHistory(){const e=escapeHTML;showExtra(uiText('工资历史','Payroll history'),`<div class="inline-inputs"><label>From <input type="date" id="v41PayFrom"></label><label>To <input type="date" id="v41PayTo"></label><button onclick="v41PayList()"><span data-ui-key=110>筛选</span></button></div><label><input type="checkbox" onchange="document.querySelectorAll('#v41PayList input').forEach(x=>x.checked=this.checked)">${uiText("全选","Select all")}</label><div id="v41PayList"></div><button onclick="v41PrintSelected()"><span data-ui-key=111>合并打印</span></button>`);v41PayList();}
-  function v41PayList(){const f=el('v41PayFrom').value,t=el('v41PayTo').value,e=escapeHTML;if(f&&t&&f>t)return alert(uiText("日期无效","Invalid date."));el('v41PayList').innerHTML=(state.payrollRecords||[]).filter(d=>(!f||d.from>=f)&&(!t||d.to<=t)).map(d=>`<p><label><input type="checkbox" value="${e(d.id)}">${e(d.staffName)} ${e(d.from)} – ${e(d.to)} · $${Number(d.net).toFixed(2)}</label> <button data-id="${e(d.id)}" onclick="v4Print(this.dataset.id)"><span data-ui-key=112>单独打印</span></button></p>`).join('')||'暂无记录 / No records';}
+  function v4PayrollHistory(){const e=escapeHTML;showExtra(uiText('工资历史','Payroll history'),`<button type="button" onclick="openLegacyBatchPayroll()">${e(uiText("批量核算与小费平分","Batch payroll and tip pooling"))}</button><div class="inline-inputs"><label>From <input type="date" id="v41PayFrom"></label><label>To <input type="date" id="v41PayTo"></label><button onclick="v41PayList()"><span data-ui-key=110>筛选</span></button></div><label><input type="checkbox" onchange="document.querySelectorAll('#v41PayList input').forEach(x=>x.checked=this.checked)">${uiText("全选","Select all")}</label><div id="v41PayList"></div><button onclick="v41PrintSelected()"><span data-ui-key=111>合并打印</span></button>`);v41PayList();}
+  function v41PayList(){const f=el('v41PayFrom').value,t=el('v41PayTo').value,e=escapeHTML;if(f&&t&&f>t)return alert(uiText("日期无效","Invalid date."));el('v41PayList').innerHTML=(state.payrollRecords||[]).filter(d=>(!f||d.from>=f)&&(!t||d.to<=t)).map(d=>`<p><label><input type="checkbox" value="${e(d.id)}">${e(d.staffName)} ${e(d.from)} – ${e(d.to)} · $${Number(d.net).toFixed(2)}</label> <button data-id="${e(d.id)}" onclick="v4Print(this.dataset.id)"><span data-ui-key=112>单独打印</span></button> <button type="button" data-id="${e(d.id)}" onclick="publishLegacyPayslip(this.dataset.id)">${e(uiText("发布到员工账号","Publish to employee portal"))}</button></p>`).join('')||'暂无记录 / No records';}
+  async function publishLegacyPayslip(id) {
+    const entry = (state.payrollRecords || []).find(row => row.id === id);
+    if (!canEditTimer() || payrollSaving || !entry || !entry.signature || !entry.staffId) return;
+    if (!confirm(uiText('将这份历史工资单发布到该员工账号？','Publish this historical payslip to the employee portal?'))) return;
+    const amounts = Object.fromEntries(payrollFields.map(key => [key,payrollCents(entry[key] || 0)]));
+    // Historical records may use pooled tips. Preserve the amount actually used for net pay.
+    amounts.cashTip = 0;
+    amounts.cardTip = 0;
+    amounts.otherTip = payrollCents(entry.tip ?? 0);
+    const netCents = payrollCents(entry.net);
+    const cashCents = payrollCents(entry.cash || 0), checkCents = payrollCents(entry.check || 0);
+    if (Object.values(amounts).includes(null) || netCents === null || payrollNet(amounts) !== netCents
+      || cashCents === null || checkCents === null || cashCents+checkCents !== netCents) {
+      return alert(uiText('历史工资记录金额无法核对。','The historical payroll amounts could not be reconciled.'));
+    }
+    const session = sessionVersion, store = activeStoreCode;
+    const lock = doc(db,'businesses',store,'payrollStatements',entry.staffId);
+    const collectionRef = payrollCollection(store,entry.staffId);
+    const target = doc(collectionRef,'legacy_'+id);
+    payrollSaving = true;
+    try {
+      const clock = (await getDocFromServer(lock)).data()?.revision || 0;
+      const rows = await getDocsFromServer(collectionRef);
+      if (rows.docs.some(item => item.id !== target.id && payrollOverlaps(item.data(),entry.from,entry.to))) {
+        throw Error(uiText('已有重叠工资周期','An overlapping payroll period exists.'));
+      }
+      await runTransaction(db,async tx => {
+        const clockNow = (await tx.get(lock)).data()?.revision || 0;
+        const previous = await tx.get(target);
+        if (session !== sessionVersion || store !== activeStoreCode || clockNow !== clock) throw Error('Payroll changed');
+        if (previous.exists()) return;
+        tx.set(target,{
+          staffName:entry.staffName,from:entry.from,to:entry.to,amounts,netCents,status:'paid',revision:1,
+          legacyAcknowledgment:String(entry.signature).slice(0,200), legacyPaidDate:dayAt(entry.paidAt),
+          cashCents,checkCents,checkNo:String(entry.checkNo || '').slice(0,80), updatedAt:serverTimestamp()
+        });
+        tx.set(lock,{revision:clock+1});
+      });
+      if (session === sessionVersion) alert(uiText('历史工资单已发布','Historical payslip published.'));
+    } catch(error) {
+      if (session === sessionVersion) alert(uiText('历史工资单未发布：','Historical payslip was not published: ')+error.message);
+    } finally {
+      if (session === sessionVersion) payrollSaving = false;
+    }
+  }
+  window.publishLegacyPayslip = publishLegacyPayslip;
+
   function v41PrintSelected(){const ids=[...el('v41PayList').querySelectorAll('input:checked')].map(x=>x.value);if(!ids.length)return alert(uiText("请选择工资条","Select a payslip."));v4Print(ids);}
   Object.assign(window,{v41DetailApply,v41PayList,v41PrintSelected});
   function v4Print(id){const w=window.open('','_blank');if(!w)return alert(uiText("请允许弹出窗口","Allow popups"));const e=escapeHTML;w.document.write('<html><head><title>'+uiText("工资发放单","Pay statement")+'</title><style>body{font:16px Arial}section{break-after:page;padding:30px}section:last-child{break-after:auto}</style></head><body>'+(state.payrollRecords||[]).filter(d=>Array.isArray(id)?id.includes(d.id):!id||d.id===id).map(d=>`<section><h1>${uiText("工资发放单","Pay statement")}</h1><h2>${e(d.staffName)}</h2><p>${e(d.from)} – ${e(d.to)}</p><p>${uiText("发放日期：","Paid: ")}${e(dayAt(d.paidAt))}</p>${[[uiText("底薪","Base"),d.base],[uiText("提成","Commission"),d.commission],[uiText("奖金","Bonus"),d.bonus],[uiText("现金小费","Cash tips"),d.cashTip],[uiText("银行卡小费","Card tips"),d.cardTip],[uiText("其他小费","Other tips"),d.otherTip],[uiText("分配小费","Allocated tips"),d.tip],[uiText("税款","Tax"),d.tax],[uiText("房费","Room fee"),d.room],[uiText("实发工资","Net pay"),d.net],[uiText("现金","Cash"),d.cash],[uiText("支票","Check"),d.check]].map(([k,v])=>`<p>${k}: $${Number(v).toFixed(2)}</p>`).join('')}<p>${uiText("支票编号：","Check no: ")}${e(d.checkNo)}</p><p>${uiText("员工确认：","Employee acknowledgment: ")}${e(d.signature)}</p><p>${uiText("雇主签名：","Employer signature: ")}__________________</p></section>`).join('')+'</body></html>');w.document.close();w.print();}
-  Object.assign(window,{v4Group,v4GroupCommit,v4ArrivalCancel,v4Punch,v4Gender,v4DeleteUnpaid,v4Payroll,v4PayrollRows,v4PayCalc,v4PaySave,v4PayrollHistory,v4Print});
+  Object.assign(window,{v4Group,v4GroupCommit,v4ArrivalCancel,v4Punch,v4Gender,v4DeleteUnpaid,v4Payroll,v4PayrollHistory,v4Print});
 
 
   // Independent tenant catalog: never merged into the POS ledger.
