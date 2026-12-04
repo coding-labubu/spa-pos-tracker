@@ -824,6 +824,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function clearSessionData() {
     applyDashboardLayout('vertical');
+    parkManagementPanels();
     el('wideSettings').replaceChildren();
     if (el('extraBody').querySelector('.settings-body')) el('extraBody').replaceChildren();
     showDispatchBoard();
@@ -1269,12 +1270,29 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   window.previewDatabaseMigration=previewDatabaseMigration;
 
-  function presentBusinessSettings(title, html) {
+  function parkManagementPanels() {
+    el('managementPanels').append(el('employeePanel'), el('serviceSettingsPanel'));
+  }
+
+  function settingsSection(key, zh, en, content, expanded) {
+    const detail = document.createElement('details');
+    detail.className = 'settings-section';
+    detail.dataset.settingsSection = key;
+    detail.open = expanded.has(key);
+    const summary = document.createElement('summary');
+    summary.textContent = uiText(zh, en);
+    detail.append(summary, content);
+    return detail;
+  }
+
+  function presentBusinessSettings(title, html, configure) {
     const wide = el('appContainer').dataset.layout === 'wide';
     const container = document.createElement('div');
     container.className = 'settings-body';
     container.dataset.title = title;
     container.innerHTML = html;
+    parkManagementPanels();
+    configure?.(container);
     mountBusinessSettings(container, wide);
     if (wide) el('appContainer').scrollIntoView({block: 'start', behavior: 'instant'});
   }
@@ -1308,8 +1326,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function openBusinessSettings(){
     if(!currentUser || currentUser.uid!==ADMIN_UID)return;
     const p=state.businessProfile||{}, h=escapeHTML;
-    presentBusinessSettings(uiText('商家设置','Business settings'),`<div class="account-panel"><h3><span data-ui-key=0>商家资料</span></h3><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">${uiText("时区","Time zone")}<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">${uiText("选择时区","Select time zone")}<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>${uiText("显示当前UTC偏移","UTC offsets shown for today")}</small><p>${uiText("币种：USD","Currency: USD")}</p><label class="ps-field">${uiText('商家默认语言','Business default language')}<select id="bp_language">${localeOptions(p.defaultLanguage||"zh")}</select></label><label class="ps-field">${uiText('本设备语言','This device language')}<select id="bp_ui_language">${localeOptions(activeLocale)}</select></label><button type="button" id="bp_apply_language">${uiText('应用界面语言','Apply interface language')}</button><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><h3><span data-ui-key=2>团队与邀请</span></h3><p>${uiText("在下方分配角色。授权工作台仅供只读预览；结账及业务编辑仍仅限店主。","Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.")}</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button></div><div class="account-panel">Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</div><div class="account-panel"><h3><span data-ui-key=4>数据库迁移预览</span></h3><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">${uiText("创建迁移预览","Create migration preview")}</button></div>`);
-    setupBusinessZonePicker();
+    const expanded = new Set(
+      [...document.querySelectorAll('.settings-section[open]')].map(section => section.dataset.settingsSection)
+    );
+    presentBusinessSettings(uiText('商家设置','Business settings'),`<div class="account-panel"><p>Store code: ${h(activeStoreCode)}</p>${[['name','Business name / 商家名称'],['address','Address / 地址'],['phone','Phone / 电话'],['email','Email / 邮箱']].map(([k,label])=>`<label class="ps-field">${label}<input id="bp_${k}" maxlength="250" value="${h(p[k]||'')}"></label>`).join('')}<label class="ps-field">${uiText("时区","Time zone")}<input id="bp_zone_search" type="search" placeholder="Search city or time zone / 搜索城市或时区" autocomplete="off"></label><label class="ps-field">${uiText("选择时区","Select time zone")}<select id="bp_zone" required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px"></select></label><small>${uiText("显示当前UTC偏移","UTC offsets shown for today")}</small><p>${uiText("币种：USD","Currency: USD")}</p><label class="ps-field">${uiText('商家默认语言','Business default language')}<select id="bp_language">${localeOptions(p.defaultLanguage||"zh")}</select></label><label class="ps-field">${uiText('本设备语言','This device language')}<select id="bp_ui_language">${localeOptions(activeLocale)}</select></label><button type="button" id="bp_apply_language">${uiText('应用界面语言','Apply interface language')}</button><button class="btn-primary" onclick="saveBusinessProfile()"><span data-ui-key=1>保存</span></button></div><div class="account-panel"><p>${uiText("在下方分配角色。授权工作台仅供只读预览；结账及业务编辑仍仅限店主。","Assign access roles below. Delegated workspaces are read-only previews; checkout and operational edits remain owner-only.")}</p><div id="v21Team"></div><button class="btn-primary" onclick="openPermissionsCenter()"><span data-ui-key=3>权限管理中心</span></button><p>Owner: full access · Therapist: own portal · Manager / Receptionist: operational overview · Accountant: limited financial overview</p></div><div class="account-panel"><p>Owner-only snapshot. No live cutover. Sensitive legacy fields are not copied.</p><button onclick="previewDatabaseMigration()">${uiText("创建迁移预览","Create migration preview")}</button></div>`, container => {
     const layout = document.createElement('div');
     layout.className = 'account-panel';
     layout.innerHTML = `<label class="ps-field">${h(uiText('工作台版式','Dashboard layout'))}
@@ -1319,7 +1339,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </select>
     </label><small>${h(uiText('此偏好保存在当前浏览器，并按账号区分。','This preference is saved in this browser for this account.'))}</small>
     <p id="dashboardLayoutStatus" role="status"></p>`;
-    el('v21Team').closest('.account-panel').before(layout);
+      const [profile, team, migration] = container.children;
+      container.append(
+        settingsSection('profile','商家资料','Business profile',profile,expanded),
+        settingsSection('layout','工作台版式','Dashboard layout',layout,expanded),
+        settingsSection('employees','员工与账号','Employees and accounts',el('employeePanel'),expanded),
+        settingsSection('services','项目与提成／积分规则','Services, commission and points',el('serviceSettingsPanel'),expanded),
+        settingsSection('team','团队与权限','Team and permissions',team,expanded),
+        settingsSection('migration','数据库迁移预览','Database migration preview',migration,expanded)
+      );
+    });
+    setupBusinessZonePicker();
     const choice = el('dashboardLayoutChoice');
     choice.value = el('appContainer').dataset.layout || 'vertical';
     choice.onchange = () => {
@@ -4078,7 +4108,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function moveDispatch(i,d){if(dispatchSaving||i+d<0||i+d>=dispatchDraft.length)return;[dispatchDraft[i],dispatchDraft[i+d]]=[dispatchDraft[i+d],dispatchDraft[i]];dispatchDirty=true;dispatchRender();}
   async function saveDispatch(){if(dispatchSaving||!canEditTimer()||dispatchSession!==sessionVersion||dispatchViewDay!==todayStr())return;const day=dispatchViewDay,ids=[...dispatchDraft],status=el('dispatchSaveStatus');if(JSON.stringify(state.dispatchDays?.[day]??null)!==dispatchBase||!syncEqual([...ids].sort(),dispatchForDay(day).sort()))return alert(uiText("排班或顺序已变化，请重新打开","Schedule changed"));dispatchSaving=true;el('dispatchSaveBtn').disabled=true;status.textContent='正在保存 / Saving…';try{state.dispatchDays??={};state.dispatchDays[day]=ids;const ok=await saveState();if(dispatchSession!==sessionVersion)return;if(!ok)throw Error(lastCloudSaveError?.message||'Cloud save failed');const ref=doc(db,'businesses',activeStoreCode,'dispatchDays','r_'+encodeURIComponent(day));const snap=await getDocFromServer(ref);if(!snap.exists()||!syncEqual(snap.data().record,ids))throw Error('Server verification differs');dispatchBase=JSON.stringify(ids);dispatchDirty=false;status.textContent='✓ 云端已保存并核对 / Verified';renderAll();}catch(err){status.textContent='保存未确认 / '+err.message;dispatchBase=JSON.stringify(state.dispatchDays?.[day]??null);}finally{dispatchSaving=false;if(el('dispatchSaveBtn'))el('dispatchSaveBtn').disabled=false;}}
   Object.assign(window,{dispatchSwitch,dispatchAuto,moveDispatch,saveDispatch});
-  function showExtra(title,html){el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
+  function showExtra(title,html){if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
     if(v4Arrival){v4Group(id);return;}
     if(!state.employees.some(e=>e.id===id))return;
