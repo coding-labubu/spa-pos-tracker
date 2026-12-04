@@ -660,7 +660,7 @@
 <option data-ui-en="Extra large text" data-ui-zh="超大字号" value="scale-xl">超大字号</option>
 </select>
 <button class="btn-outline btn-sm" onclick="toggleTheme()"><span data-ui-en="🌿 Eye comfort" data-ui-zh="🌿 护眼">🌿 护眼</span></button>
-<button class="btn-purple btn-sm boss-only" onclick="openPayslipModal()"><span data-ui-en="🖨️ Payslips" data-ui-zh="🖨️ 工资条">🖨️ 工资条</span></button>
+
 <button class="btn-success btn-sm boss-only" onclick="exportCSV()"><span data-ui-en="📊 Export CSV" data-ui-zh="📊 导出CSV">📊 导出CSV</span></button>
 <button class="btn-outline btn-sm boss-only" onclick="exportJSON()"><span data-ui-en="💾 Export backup" data-ui-zh="💾 导出备份">💾 导出备份</span></button>
 <button class="btn-outline btn-sm boss-only" onclick="document.getElementById('importFile').click()"><span data-ui-en="📂 Restore backup" data-ui-zh="📂 导入恢复">📂 导入恢复</span></button>
@@ -686,7 +686,7 @@
 <input id="entryDate" onchange="renderAll()" type="date"/>
 <strong data-i18n="curTech" style="margin-left:8px;"><span data-ui-zh="👤 当前技师：" data-ui-en="👤 Current therapist:">👤 当前技师：</span></strong>
 <div class="staff-pills" id="quickStaffBar"></div><button onclick="openDispatch()"><span data-ui-en="Set today's dispatch order" data-ui-zh="设置今日排工">设置今日排工</span></button>
-<button class="btn-outline btn-sm" onclick="v4Payroll()"><span data-ui-en="Payroll" data-ui-zh="工资发放">工资发放</span></button><button class="btn-outline btn-sm" id="viewCurStaffBtn" onclick="openStaffDetailModal(state.selectedStaffId)"><span data-ui-en="📋 View therapist details" data-ui-zh="📋 查看该技师详情">📋 查看该技师详情</span></button>
+<button class="btn-outline btn-sm" id="viewCurStaffBtn" onclick="openStaffDetailModal(state.selectedStaffId)"><span data-ui-en="📋 View therapist details" data-ui-zh="📋 查看该技师详情">📋 查看该技师详情</span></button>
 </div>
 <div class="inline-inputs dispatch-appointment-shortcut">
 <button class="btn-outline btn-sm" onclick="openAppointmentModal('day')"><span data-ui-en="📅 Today's appointments (" data-ui-zh="📅 今日预约 (">📅 今日预约 (</span><span id="todayApptBadge">0</span>)</button>
@@ -732,7 +732,7 @@
 <div class="timer-grid" id="timerGrid"></div>
 </div>
 <section class="card boss-only" id="overviewDispatchSlot" data-wide-page="overview"></section>
-<div class="card portrait-store-tools" data-wide-page="overview"><h3 class="portrait-only"><span data-ui-zh="门店工具" data-ui-en="Store tools">门店工具</span></h3><button onclick="squareTransactions()"><span data-ui-en="Transactions" data-ui-zh="交易记录">交易记录</span></button> <button onclick="squareDiagnostics()"><span data-ui-en="Diagnostics" data-ui-zh="Square 连接诊断">Square 连接诊断</span></button><button type="button" class="portrait-only" onclick="openServiceHistory()"><span data-ui-zh="服务历史" data-ui-en="Service history">服务历史</span></button> <button type="button" class="portrait-only" onclick="openPayslipModal()"><span data-ui-zh="工资条" data-ui-en="Payslips">工资条</span></button><pre aria-live="polite" id="sqGlobalTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto"></pre><div hidden="" id="paymentNotice"><strong id="paymentNoticeText"></strong> <button onclick="squareRecover()"><span data-ui-en="Check and recover" data-ui-zh="查询并恢复">查询并恢复</span></button> <button onclick="squareCancel()"><span data-ui-en="Cancel payment" data-ui-zh="取消支付">取消支付</span></button></div></div>
+<div class="card portrait-store-tools" data-wide-page="overview"><h3 class="portrait-only"><span data-ui-zh="门店工具" data-ui-en="Store tools">门店工具</span></h3><button onclick="squareTransactions()"><span data-ui-en="Transactions" data-ui-zh="交易记录">交易记录</span></button> <button onclick="squareDiagnostics()"><span data-ui-en="Diagnostics" data-ui-zh="Square 连接诊断">Square 连接诊断</span></button><button type="button" class="portrait-only" onclick="openServiceHistory()"><span data-ui-zh="服务历史" data-ui-en="Service history">服务历史</span></button> <pre aria-live="polite" id="sqGlobalTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto"></pre><div hidden="" id="paymentNotice"><strong id="paymentNoticeText"></strong> <button onclick="squareRecover()"><span data-ui-en="Check and recover" data-ui-zh="查询并恢复">查询并恢复</span></button> <button onclick="squareCancel()"><span data-ui-en="Cancel payment" data-ui-zh="取消支付">取消支付</span></button></div></div>
 <!-- 小费与服务费/礼卡录入 -->
 <div class="grid-2 non-therapist" data-wide-page="reports">
 <div class="card">
@@ -793,6 +793,7 @@
 <button type="button" id="reportOverviewButton" aria-controls="reportOverviewView" aria-pressed="true" onclick="setReportView('overview')"><span data-ui-zh="经营总览" data-ui-en="Overview">经营总览</span></button>
 <button type="button" id="reportIncomeButton" aria-controls="reportIncomeView" aria-pressed="false" onclick="setReportView('income')"><span data-ui-zh="收支明细" data-ui-en="Income and expenses">收支明细</span></button>
 <button type="button" id="reportTipsButton" aria-controls="reportTipsView" aria-pressed="false" onclick="setReportView('tips')"><span data-ui-zh="小费入账" data-ui-en="Tips">小费入账</span></button>
+<button type="button" class="boss-only" onclick="v4Payroll()"><span data-ui-zh="工资发放与工资条" data-ui-en="Payroll and payslips">工资发放与工资条</span></button>
 </nav>
 <div id="reportOverviewView"><h3><span data-ui-en="Revenue, services and net profit" data-ui-zh="营收、项目与门店净利润">营收、项目与门店净利润</span></h3>
 <div class="stat-grid" id="statSummaryGrid"></div>
@@ -1226,8 +1227,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261204-web-17').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261204-web-18').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-17 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-18 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
