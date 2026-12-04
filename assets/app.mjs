@@ -1325,12 +1325,36 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </select>
     </label><small>${h(uiText('此偏好保存在当前浏览器，并按账号区分。','This preference is saved in this browser for this account.'))}</small>
     <p id="dashboardLayoutStatus" role="status"></p>`;
+      const hours = document.createElement('div');
+      hours.className = 'account-panel';
+      hours.innerHTML = appointmentHoursFields('settingsHours');
+      hours.querySelector('button').onclick = async () => {
+        if (await saveAppointmentHours('settingsHours')) {
+          hours.querySelector('[role=status]').textContent = uiText('营业时间已保存','Business hours saved');
+        }
+      };
+      const tools = [
+        ['房间与设备设置','Rooms and equipment',resSettings],
+        ['会员合同','Membership contracts',openContracts],
+        ['支付设置','Payment settings',openPaymentSettings],
+        ['礼卡／优惠券设置','Gift card and coupon settings',openCardCouponModal],
+        ['小票设置','Receipt settings',receiptSettings]
+      ].map(([zh,en,open]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'settings-tool-link';
+        button.textContent = uiText(zh,en);
+        button.onclick = open;
+        return button;
+      });
       const [profile, team, migration] = container.children;
       container.append(
         settingsSection('profile','商家资料','Business profile',profile,expanded),
+        settingsSection('hours','门店营业时间','Business hours',hours,expanded),
         settingsSection('layout','工作台版式','Dashboard layout',layout,expanded),
         settingsSection('employees','员工与账号','Employees and accounts',el('employeePanel'),expanded),
         settingsSection('services','项目与提成／积分规则','Services, commission and points',el('serviceSettingsPanel'),expanded),
+        ...tools,
         settingsSection('team','团队与权限','Team and permissions',team,expanded),
         settingsSection('migration','数据库迁移预览','Database migration preview',migration,expanded)
       );
@@ -3338,8 +3362,49 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function apMode(v){apView=v;renderAppointments();} function apToday(){apDate=todayStr();renderAppointments();}
   function apMove(n){let d=apDateObj(apDate);if(apView==='month'){d.setDate(1);d.setMonth(d.getMonth()+n);}else d.setDate(d.getDate()+n);apDate=apISO(d);renderAppointments();}
   function apSelect(d){apDate=d;apView='day';renderAppointments();}
-  function apSettings(){const h=apHours();el('apSettings').hidden=false;el('apSettings').className='ap-settings';el('apSettings').innerHTML=`<label>${escapeHTML(uiText("店名","Business name"))} <input id="apStore" value="${escapeHTML(h.name)}"></label> <label>${escapeHTML(uiText("开始","Start"))} <input type="time" step="900" id="apOpen" value="${h.start}"></label> <label>${escapeHTML(uiText("结束","End time"))} <input type="time" step="900" id="apClose" value="${h.end}"></label> <button onclick="apSaveHours()"><span data-ui-key=52>保存</span></button> <button onclick="document.getElementById('apSettings').hidden=true"><span data-ui-key=53>关闭</span></button>`;}
-  function apSaveHours(){if(!canEditTimer())return;const start=el('apOpen').value,end=el('apClose').value;if(!start||!end||apMin(start)%15||apMin(end)%15||apMin(end)<=apMin(start))return alert(uiText("请选择同一天内有效的15分钟营业时段","Select a valid 15-minute slot within the same business day"));state.appointmentHours={start,end,name:el('apStore').value.trim()||'门店 / Store'};saveState();el('apSettings').hidden=true;renderAppointments();}
+  function appointmentHoursFields(prefix) {
+    const hours = apHours();
+    const e = escapeHTML;
+    return `<div class="inline-inputs">
+      <label>${e(uiText('店名','Business name'))} <input id="${prefix}Name" value="${e(hours.name)}"></label>
+      <label>${e(uiText('开始','Start'))} <input type="time" step="900" id="${prefix}Start" value="${e(hours.start)}"></label>
+      <label>${e(uiText('结束','End time'))} <input type="time" step="900" id="${prefix}End" value="${e(hours.end)}"></label>
+      <button type="button" class="btn-primary">${e(uiText('保存','Save'))}</button>
+      <span id="${prefix}Status" role="status"></span>
+    </div>`;
+  }
+
+  function apSettings() {
+    const panel = el('apSettings');
+    panel.hidden = false;
+    panel.className = 'ap-settings';
+    panel.innerHTML = appointmentHoursFields('calendarHours');
+    panel.querySelector('button').onclick = apSaveHours;
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = uiText('关闭','Close');
+    close.onclick = () => { panel.hidden = true; };
+    panel.append(close);
+  }
+
+  async function saveAppointmentHours(prefix) {
+    if (!canEditTimer()) return false;
+    const start = el(prefix+'Start').value;
+    const end = el(prefix+'End').value;
+    if (!start || !end || apMin(start) % 15 || apMin(end) % 15 || apMin(end) <= apMin(start)) {
+      alert(uiText('请选择同一天内有效的15分钟营业时段','Select a valid 15-minute slot within the same business day'));
+      return false;
+    }
+    state.appointmentHours = {start,end,name:el(prefix+'Name').value.trim() || '门店 / Store'};
+    const saved = await saveState();
+    renderAppointments();
+    if (!saved) alert(uiText('云端保存未确认','Cloud save not confirmed.'));
+    return saved;
+  }
+
+  async function apSaveHours() {
+    if (await saveAppointmentHours('calendarHours')) el('apSettings').hidden = true;
+  }
   let apOffExpanded=false;
   function apRenderRoster(){const root=el('apRoster');if(!root)return;const e=escapeHTML,day=apDate||todayStr(),all=apStaffColumns(day),counts=new Map(),hoursKey=r=>r.start+'–'+r.end;for(const emp of all.filter(emp=>apStaffScheduled(emp,day))){const k=hoursKey(scheduleInfo(emp,day));counts.set(k,(counts.get(k)||0)+1);}const ranked=[...counts].sort((a,b)=>b[1]-a[1]),common=ranked.length&&(!ranked[1]||ranked[0][1]>ranked[1][1])?ranked[0][0]:null;root.innerHTML=`<div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin:8px 0"><strong>${e(day)} · 上班 ${v4Staff(day).length} 人</strong> <div class="inline-inputs" style="margin-top:8px">${all.map(emp=>{const r=scheduleInfo(emp,day),on=apStaffScheduled(emp,day),label=on&&hoursKey(r)!==common?hoursKey(r):'',status=on?'上班 / Working':r.kind==='leave'?'假期 / Leave':'休息 / Off';return `<button data-staff="${e(emp.id)}" title="${e(status+(on?' · '+hoursKey(r):''))}" aria-label="${e(emp.name+' · '+status+(on?' · '+hoursKey(r):''))}" style="background:${on?'#dcfce7':r.kind==='leave'?'#dbeafe':'#ffedd5'};color:${on?'#166534':r.kind==='leave'?'#1d4ed8':'#9a3412'}" ${on?'onclick="apStaffBooking(this.dataset.staff)"':'disabled'}>${e(emp.name)}${label?` <small>${e(label)}</small>`:''}</button>`;}).join('')}</div><small><span data-ui-key=54>门店列为未分配预约；员工列为已分配预约。灰色时段不可预约。</span></small></div>`;}
   window.apDateValue=()=>apDate||todayStr();
