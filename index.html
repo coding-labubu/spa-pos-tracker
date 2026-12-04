@@ -551,6 +551,16 @@
 }
 .dispatch-next-highlight{color:#166534;font-weight:700;margin:0 0 8px}
 #overviewDispatchSlot .wide-step{margin:0 0 10px}
+.report-navigation{margin:10px 0 14px;border-bottom:1px solid var(--border)}
+.report-navigation button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent}
+.report-navigation button[aria-pressed="true"]{border-bottom-color:var(--primary);color:var(--primary);font-weight:700}
+.report-income-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.report-income-grid button{display:grid;gap:8px;text-align:left;min-width:0;padding:14px;background:var(--card);color:var(--text);border:1px solid var(--border);overflow-wrap:anywhere}
+.report-income-grid button strong{font-size:1.25em}
+.report-income-grid button[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 -3px var(--primary)}
+.report-income-grid button:last-child strong{color:var(--danger)}
+#reportIncomeView h3{margin-bottom:8px}
+@media(max-width:650px){.report-income-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>.ps-panel{display:grid;gap:14px;color:var(--text)}.ps-panel h3{margin:4px 0 0;font-size:16px}.ps-panel small{display:block;color:var(--muted);font-size:12px;font-weight:400}.ps-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.ps-head strong{font-size:17px}.ps-switch{position:relative;display:inline-block;width:48px;height:28px;flex:none}.ps-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.ps-switch span{display:block;background:#94a3b8;border-radius:20px;height:28px;pointer-events:none}.ps-switch span:after{content:'';display:block;background:white;width:22px;height:22px;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .15s}.ps-switch input:checked+span{background:#16a34a}.ps-switch input:checked+span:after{transform:translateX(20px)}.ps-switch input:focus-visible+span{outline:2px solid #2563eb}.ps-device,.ps-fees{border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:12px}.ps-terminal{background:#f1f5f9;border-radius:12px;padding:5px 12px}.ps-info{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--border);padding-top:12px;line-height:1.8}.ps-pair{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border-radius:12px;padding:14px;text-align:center;font-size:16px;font-weight:600}.ps-pair:empty{display:none}.ps-actions,.ps-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ps-actions button,.ps-wide{min-height:42px;width:100%;white-space:normal}.ps-field{display:grid;gap:6px;font-weight:600}.ps-field input,.ps-field select{width:100%;min-height:40px}.ps-methods label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;border:1px solid var(--border);padding:10px;border-radius:10px}.ps-example{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px}.ps-example strong{font-size:20px;color:#166534}@media(max-width:420px){.ps-actions,.ps-methods{grid-template-columns:1fr}}</style>
 <style>.login-screen{background:radial-gradient(ellipse at top,#e0eaff,#f5f7fb 65%);align-items:safe center}.login-card{max-width:470px;padding:30px;box-shadow:0 20px 65px #233d7020}.login-languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:18px}.login-languages button{border:0;background:#f1f5f9}.login-languages .active{background:#dbeafe;color:#1d4ed8}.login-tabs{grid-template-columns:repeat(3,1fr)}.login-card h2{font-size:20px;margin:18px 0 8px}.login-help,.login-field small{color:#64748b}.login-phone{display:flex;gap:8px}.login-phone input{min-width:0;flex:1}.login-phone button,.login-phone select{flex:none}.login-remember{display:flex;gap:8px;align-items:center;margin:18px 0}.login-submit{min-height:48px}.login-logo{background:#e8efff;color:#2563eb;font-size:36px}.login-error{white-space:pre-wrap}.login-card input:focus{outline:2px solid #93c5fd}@media(max-width:480px){.login-screen{padding:12px}.login-card{padding:20px}.login-phone button{padding:6px}}</style><style>.login-card{max-width:460px;padding:32px}.login-or{display:flex;align-items:center;gap:12px;color:#64748b;margin:18px 0}.login-or:before,.login-or:after{content:"";height:1px;background:#e2e8f0;flex:1}.login-google{width:100%;min-height:46px;border:1px solid #cbd5e1;background:white}.login-card h2{font-size:24px}.account-panel{padding:16px;border:1px solid #dbe3ee;border-radius:14px;margin:12px 0;background:#f8fafc}.account-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e2e8f0}</style>
@@ -769,7 +779,11 @@
 <input id="statEnd" onchange="renderAll()" style="display:none;" type="date">
 </input></div>
 </div>
-<h3><span data-ui-en="Revenue, services and net profit" data-ui-zh="营收、项目与门店净利润">营收、项目与门店净利润</span></h3>
+<nav class="inline-inputs report-navigation" aria-label="经营报表导航 / Business reports">
+<button type="button" id="reportOverviewButton" aria-controls="reportOverviewView" aria-pressed="true" onclick="setReportView('overview')"><span data-ui-zh="经营总览" data-ui-en="Overview">经营总览</span></button>
+<button type="button" id="reportIncomeButton" aria-controls="reportIncomeView" aria-pressed="false" onclick="setReportView('income')"><span data-ui-zh="收支明细" data-ui-en="Income and expenses">收支明细</span></button>
+</nav>
+<div id="reportOverviewView"><h3><span data-ui-en="Revenue, services and net profit" data-ui-zh="营收、项目与门店净利润">营收、项目与门店净利润</span></h3>
 <div class="stat-grid" id="statSummaryGrid"></div>
 
 <!-- 技师业绩与实发汇总 -->
@@ -823,10 +837,9 @@
 </table>
 </div>
 </section>
-</section>
-<div class="card" data-wide-page="reports">
+<section class="report-section">
 <div class="card-title">
-<span><span data-ui-en="💰 Tips, payments and expenses" data-ui-zh="💰 小费、入账与支出明细">💰 小费、入账与支出明细</span></span>
+<span><span data-ui-en="💰 Tips details" data-ui-zh="💰 小费明细">💰 小费明细</span></span>
 <span class="tag tag-green" id="tipTotalTag"><span data-ui-zh="卡$0 | V$0 | 现$0" data-ui-en="Card $0 | Venmo $0 | Cash $0">卡$0 | V$0 | 现$0</span></span>
 </div>
 <div style="overflow-x:auto; margin-bottom:12px;">
@@ -843,9 +856,9 @@
 <tbody id="tipDetailBody"></tbody>
 </table>
 </div>
-<div class="card-title">
-<span><span data-ui-en="🛎️ Fees, memberships, gift card revenue and expenses" data-ui-zh="🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细">🛎️ 服务费、会员费、礼卡入账 &amp; 💸 门店支出明细</span></span>
-</div>
+</section></div>
+<div id="reportIncomeView" hidden><div class="report-income-grid" id="reportIncomeCards"></div>
+<h3 id="reportIncomeTitle"></h3><button type="button" class="btn-outline btn-sm" onclick="setReportIncomeFilter('')"><span data-ui-zh="显示全部明细" data-ui-en="Show all entries">显示全部明细</span></button>
 <div style="overflow-x:auto;">
 <table>
 <thead>
@@ -860,6 +873,7 @@
 </table>
 </div>
 </div>
+</section>
 <!-- 员工与项目管理（仅店长可见） -->
 <div id="managementPanels" hidden>
 <div class="card" id="employeePanel">
@@ -1188,8 +1202,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261204-web-10').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261204-web-11').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-10 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-11 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>

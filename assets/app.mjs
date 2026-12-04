@@ -823,6 +823,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearSessionData() {
+    reportIncomeFilter = '';
+    setReportView('overview');
     returnToOverviewAfterStart = false;
     el('managementDeleteDialog').close('cancel');
     applyDashboardLayout('vertical');
@@ -1720,6 +1722,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     saveState();
     renderAll();
 
+    setReportView('overview');
     goWorkflowPanel('detailSection');
 
     if (openPopup) openStaffDetailModal(staffId);
@@ -3239,12 +3242,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
     renderAll();
   }
 
-  function deleteExpense(id) {
-    state.expenses = state.expenses.filter(x => x.id !== id);
+  async function deleteExpense(id) {
+    const expense = state.expenses.find(entry => entry.id === id);
+    if (!expense || !await verifyManagementRemoval(uiText('删除这笔门店支出？','Delete this store expense?'))) return;
+    if (state.expenses.find(entry => entry.id === id) !== expense) return;
+    state.expenses = state.expenses.filter(entry => entry.id !== id);
     addAudit('删除门店支出', id);
-    saveState();
+    const saved = await saveState();
     renderExpenses();
     renderAll();
+    if (!saved) alert(uiText('云端保存未确认','Cloud save not confirmed.'));
   }
 
   function renderExpenses() {
@@ -3968,19 +3975,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </tr>
     `).join('') || '<tr><td colspan="5">暂无小费记录</td></tr>';
 
-    const combinedFeed = [
-      ...fees.map(f => ({ kind: 'in', id: f.id, title: `${f.category || '服务费'} (${f.payMethod})`, amount: f.amount, date: f.date, note: f.note })),
-      ...expenses.map(ex => ({ kind: 'out', id: ex.id, title: `支出: ${ex.category} (${ex.payMethod})`, amount: ex.amount, date: ex.date, note: ex.note }))
-    ];
-
-    document.getElementById('sfDetailBody').innerHTML = combinedFeed.map(row => `
-      <tr>
-        <td><span class="tag ${row.kind === 'in' ? 'tag-green' : 'tag-red'}">${escapeHTML(row.title)}</span></td>
-        <td style="color:${row.kind === 'in' ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">${row.kind === 'in' ? '+' : '-'}$${Number(row.amount).toFixed(2)}</td>
-        <td>${escapeHTML(row.date)}${row.note ? ' · ' + escapeHTML(row.note) : ''}</td>
-        <td><button class="btn-danger btn-sm" onclick="${row.kind === 'in' ? `deleteServiceFee('${row.id}')` : `deleteExpense('${row.id}')`}">删</button></td>
-      </tr>
-    `).join('') || '<tr><td colspan="4"><span data-ui-zh="暂无入账或支出记录" data-ui-en="No income or expense records">暂无入账或支出记录</span></td></tr>';
+    renderReportIncome(fees, expenses);
 
     employeeRender();
 
@@ -4018,12 +4013,73 @@ import { createCollectionObserver } from './collection-sync.mjs';
     renderAll();
   }
 
-  function deleteServiceFee(id) {
-    if (state.role !== 'boss') return alert(uiText("仅店长可删除入账","Only the owner can delete ledger entries."));
-    if(state.serviceFees.some(f=>f.id===id&&f.giftCode))return alert(uiText("礼卡记录不可删除","Gift card records cannot be deleted."));state.serviceFees = state.serviceFees.filter(f => f.id !== id);
+  let reportIncomeFilter = '';
+
+  function setReportView(view) {
+    const income = view === 'income';
+    el('reportOverviewView').hidden = income;
+    el('reportIncomeView').hidden = !income;
+    el('reportOverviewButton').setAttribute('aria-pressed', String(!income));
+    el('reportIncomeButton').setAttribute('aria-pressed', String(income));
+  }
+
+  function setReportIncomeFilter(category) {
+    reportIncomeFilter = reportIncomeFilter === category ? '' : category;
+    renderReportIncome(
+      state.serviceFees.filter(entry => matchPeriod(entry.date)),
+      state.expenses.filter(entry => matchPeriod(entry.date))
+    );
+  }
+
+  function renderReportIncome(fees, expenses) {
+    const categories = [
+      ['gift',uiText('礼卡','Gift cards')],
+      ['membership',uiText('会员费','Membership fees')],
+      ['service',uiText('服务费','Service fees')],
+      ['expense',uiText('门店支出','Store expenses')]
+    ];
+    const rows = [
+      ...fees.map(entry => {
+        const type = entry.category || '服务费';
+        const category = type === '销售礼卡' ? 'gift' : type === '会员费' ? 'membership'
+          : type === '服务费' ? 'service' : '';
+        return {entry, type, category};
+      }),
+      ...expenses.map(entry => ({entry, type: entry.category || uiText('支出','Expense'), category:'expense'}))
+    ].sort((a,b) => String(b.entry.date ?? '').localeCompare(String(a.entry.date ?? '')));
+    const e = escapeHTML;
+    el('reportIncomeCards').innerHTML = categories.map(([key, label]) => {
+      const total = rows.filter(row => row.category === key).reduce((sum, row) => sum + (Number(row.entry.amount) || 0), 0);
+      return `<button type="button" aria-controls="sfDetailBody" aria-pressed="${reportIncomeFilter === key}" onclick="setReportIncomeFilter('${key}')"><span>${e(label)}</span><strong>${e(displayMoney(total))}</strong></button>`;
+    }).join('');
+    el('reportIncomeTitle').textContent = categories.find(([key]) => key === reportIncomeFilter)?.[1]
+      || uiText('全部收支记录','All income and expenses');
+    el('sfDetailBody').innerHTML = rows.filter(row => !reportIncomeFilter || row.category === reportIncomeFilter).map(({entry,type,category}) => {
+      const expense = category === 'expense';
+      const action = expense ? 'deleteExpense' : 'deleteServiceFee';
+      const button = entry.giftCode && !expense ? e(uiText('礼卡中心管理','Manage in gift cards'))
+        : `<button type="button" class="btn-danger btn-sm" data-entry-id="${e(entry.id)}" onclick="${action}(this.dataset.entryId)">${e(uiText('删除','Delete'))}</button>`;
+      return `<tr>
+        <td><span class="tag ${expense ? 'tag-red' : 'tag-green'}">${e(uiTerm(type))} · ${e(uiTerm(entry.payMethod || ''))}</span></td>
+        <td>${e(displayMoney((expense ? -1 : 1) * (Number(entry.amount) || 0)))}</td>
+        <td>${e(entry.date)}${entry.note ? ' · ' + e(entry.note) : ''}</td>
+        <td>${button}</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="4">${e(uiText('当前时段暂无记录','No entries in this period'))}</td></tr>`;
+  }
+  Object.assign(window, {setReportView, setReportIncomeFilter});
+
+  async function deleteServiceFee(id) {
+    const fee = state.serviceFees.find(entry => entry.id === id);
+    if (!fee) return;
+    if (fee.giftCode) return alert(uiText('请到礼卡中心管理此记录','Manage this record in the gift card center.'));
+    if (!await verifyManagementRemoval(uiText('删除这笔入账记录？','Delete this income record?'))) return;
+    if (state.serviceFees.find(entry => entry.id === id) !== fee || fee.giftCode) return;
+    state.serviceFees = state.serviceFees.filter(entry => entry.id !== id);
     addAudit('删除入账记录', id);
-    saveState();
+    const saved = await saveState();
     renderAll();
+    if (!saved) alert(uiText('云端保存未确认','Cloud save not confirmed.'));
   }
 
   function openAuditModal() {
