@@ -823,6 +823,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearSessionData() {
+    giftBatch = [];
     reportIncomeFilter = '';
     reportTipFilter = '';
     closeReportTipEditor();
@@ -2568,7 +2569,26 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function editPurchaseGift(i,k,v){const g=purchaseGifts[i];g[k]=['giftFace','amount'].includes(k)?Number(v):v;if(k==='giftFace')g.amount=g.giftFace;if(k==='giftServiceId'&&g.giftKind==='service'){const srv=state.services.find(x=>x.id===v);if(srv)g.amount=g.giftFace=Number(srv.price);}renderPurchaseGifts();updateCheckoutTotalDisplay();}
   function removePurchaseGift(i){purchaseGifts.splice(i,1);renderPurchaseGifts();updateCheckoutTotalDisplay();}
   function renderPurchaseGifts(){const e=escapeHTML;el('purchaseGiftRows').innerHTML=purchaseGifts.map((g,i)=>`<div class="card" style="margin:8px 0"><strong>${escapeHTML(uiText("礼卡","Gift card"))} ${i+1}</strong> <button onclick="removePurchaseGift(${i})"><span data-ui-key=26>删除</span></button><div class="inline-inputs"><select onchange="editPurchaseGift(${i},'giftType',this.value)"><option value="paper" ${g.giftType==='paper'?'selected':''}>${escapeHTML(uiText("纸质","Paper"))}</option><option value="digital" ${g.giftType==='digital'?'selected':''}>${escapeHTML(uiText("电子","Digital"))}</option></select><select onchange="editPurchaseGift(${i},'giftKind',this.value)"><option value="money" ${g.giftKind==='money'?'selected':''}>${escapeHTML(uiText("金额","Amount"))}</option><option value="service" ${g.giftKind==='service'?'selected':''}>${escapeHTML(uiText("项目","Service"))}</option></select>${g.giftKind==='service'?`<select onchange="editPurchaseGift(${i},'giftServiceId',this.value)"><option value="">${escapeHTML(uiText("选择项目","Select a service"))}</option>${state.services.map(x=>`<option value="${e(x.id)}" ${x.id===g.giftServiceId?'selected':''}>${e(x.name)}</option>`).join('')}</select>`:''}</div><label>${escapeHTML(uiText("编号","Code"))} <input maxlength="100" value="${e(g.giftCode)}" onchange="editPurchaseGift(${i},'giftCode',this.value)"></label><button onclick="editPurchaseGift(${i},'giftCode','GC-'+crypto.randomUUID())">${escapeHTML(uiText("生成编号","Generate code"))}</button><div><label>${escapeHTML(uiText("面值 ($)","Face value ($)"))} <input type="number" min="0.01" step="0.01" value="${g.giftFace||''}" onchange="editPurchaseGift(${i},'giftFace',this.value)"></label><label>${escapeHTML(uiText("售价 ($)","Unit price ($)"))} <input type="number" min="0.01" step="0.01" value="${g.amount||''}" onchange="editPurchaseGift(${i},'amount',this.value)"></label></div><label>${escapeHTML(uiText("购买人","Purchaser"))} <input value="${e(g.giftBuyer)}" onchange="editPurchaseGift(${i},'giftBuyer',this.value)"></label><label>${escapeHTML(uiText("Email","Email"))} <input type="email" value="${e(g.giftEmail)}" onchange="editPurchaseGift(${i},'giftEmail',this.value)"></label></div>`).join('');}
-  function validPurchases(rows){const codes=new Set(state.serviceFees.filter(g=>g.giftCode).map(g=>g.giftCode.trim().toLowerCase()));for(const g of rows){const code=g.giftCode.trim().toLowerCase();if(!code||codes.has(code)||![g.amount,g.giftFace].every(v=>Number.isFinite(v)&&v>0&&Math.abs(v*100-Math.round(v*100))<1e-6)|| (g.giftKind==='service'&&!state.services.some(x=>x.id===g.giftServiceId)))return false;codes.add(code);}return true;}
+  function giftCodeKey(value) { return String(value ?? '').trim().toLowerCase(); }
+
+  function existingGiftCodes() {
+    return new Set(state.serviceFees.map(entry => giftCodeKey(entry.giftCode)).filter(Boolean));
+  }
+
+  function validGiftAmount(amount) {
+    return Number.isFinite(amount) && amount > 0 && Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-6;
+  }
+
+  function validPurchases(rows) {
+    const codes = existingGiftCodes();
+    for (const gift of rows) {
+      const code = giftCodeKey(gift.giftCode);
+      if (!code || code.length > 100 || codes.has(code) || ![gift.amount,gift.giftFace].every(validGiftAmount)
+        || (gift.giftKind === 'service' && !state.services.some(service => service.id === gift.giftServiceId))) return false;
+      codes.add(code);
+    }
+    return true;
+  }
   function allocatePurchases(payments,rows){const available=payments.filter(p=>['现金','银行卡','Venmo'].includes(p.method)).map(p=>({...p,left:Math.round(p.amount*100)}));const sales=[];for(const g of rows){let need=Math.round(g.amount*100);const parts=[];for(const p of available){const take=Math.min(need,p.left);if(take){parts.push({method:p.method,amount:take/100});p.left-=take;need-=take;}}if(need)return null;sales.push({...g,payments:parts});}const remaining=payments.map(p=>({...p,amount:Math.round(p.amount*100)}));for(const sale of sales)for(const part of sale.payments){let need=Math.round(part.amount*100);for(const p of remaining.filter(p=>p.method===part.method)){const take=Math.min(need,p.amount);p.amount-=take;need-=take;}}return {sales,servicePayments:remaining.filter(p=>p.amount>0).map(p=>({...p,amount:p.amount/100}))};}
   Object.assign(window,{openGiftPurchase,addPurchaseGift,editPurchaseGift,removePurchaseGift});
   function showCheckoutModal() {enrollment=null;renderEnrollment();el("coTipMethod").value="银行卡";purchaseGifts=[];renderPurchaseGifts();
@@ -4444,15 +4464,134 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function giftLookupChanged(){clearCheckoutConfirmation();const g=findGift();el('giftLookupResult').textContent=g?`${g.giftCode} · ${g.giftType==='paper'?'纸质':'电子'} · ${g.giftVoid?'已作废':giftBalance(g)>0?'余额 $'+giftBalance(g).toFixed(2):'已核销'}${g.giftKind==='service'?' · 指定项目':''}`:'未找到礼卡';el('giftDebitInput').value=g&&!g.giftVoid?Math.min(giftBalance(g),serviceSubtotal()).toFixed(2):'';renderCheckoutSummary();}
   window.giftLookupChanged=giftLookupChanged;
   function giftBalance(g){return Math.max(0,Math.round((Number(g.giftFace)-(g.giftRedemptions||[]).reduce((n,x)=>n+Number(x.amount),0))*100)/100);}
+  let giftBatch = [];
+
+  function giftBatchMarkup() {
+    const e = escapeHTML;
+    return `<details class="card" id="giftBatchPanel">
+      <summary><strong>${e(uiText('批量售卡','Batch gift card sale'))}</strong></summary>
+      <form class="inline-inputs" style="margin:12px 0" onsubmit="addGiftBatchRow(event)">
+        <label>${e(uiText('默认面值 ($)','Default face value ($)'))} <input id="giftBatchDefault" type="number" min="0.01" step="0.01" required></label>
+        <label>${e(uiText('扫描或输入卡号，按 Enter 添加','Scan or type a code, then press Enter'))}
+          <input id="giftBatchCode" type="text" maxlength="100" autocomplete="off" required>
+        </label>
+        <button type="submit" class="btn-outline">${e(uiText('加入清单','Add to batch'))}</button>
+      </form>
+      <p id="giftBatchInputError" role="status"></p>
+      <div style="overflow:auto"><table>
+        <thead><tr><th>${e(uiText('礼卡编号','Gift card code'))}</th><th>${e(uiText('面值与售价 ($)','Face value and price ($)'))}</th><th>${e(uiText('操作','Actions'))}</th></tr></thead>
+        <tbody id="giftBatchRows"></tbody>
+      </table></div>
+      <div class="inline-inputs" style="margin-top:10px">
+        <strong id="giftBatchTotal"></strong>
+        <button type="button" class="btn-primary" id="giftBatchCheckout" onclick="checkoutGiftBatch()" disabled>${e(uiText('整批去结账','Check out batch'))}</button>
+      </div>
+    </details>`;
+  }
+
+  function updateGiftBatch() {
+    const knownCodes = existingGiftCodes();
+    const counts = new Map();
+    for (const row of giftBatch) {
+      const code = giftCodeKey(row.giftCode);
+      counts.set(code, (counts.get(code) || 0) + 1);
+    }
+    giftBatch.forEach((row, index) => {
+      const code = giftCodeKey(row.giftCode);
+      const message = !code ? uiText('请输入编号','Enter a code')
+        : knownCodes.has(code) ? uiText('此编号已登记','This code is already registered')
+        : counts.get(code) > 1 ? uiText('批次内编号重复','Duplicate code in this batch')
+        : !validGiftAmount(row.amount) ? uiText('请输入有效金额','Enter a valid amount') : '';
+      const codeInput = el('giftBatchRowCode'+index);
+      codeInput.setAttribute('aria-invalid', String(!code || knownCodes.has(code) || counts.get(code) > 1));
+      el('giftBatchRowAmount'+index).setAttribute('aria-invalid', String(!validGiftAmount(row.amount)));
+      el('giftBatchRowError'+index).textContent = message;
+    });
+    const total = giftPurchaseTotal(giftBatch);
+    el('giftBatchTotal').textContent = uiText(`共 ${giftBatch.length} 张 · `,`${giftBatch.length} card(s) · `) + displayMoney(total);
+    el('giftBatchCheckout').disabled = !giftBatch.length || !validPurchases(giftBatch);
+  }
+
+  function renderGiftBatch() {
+    const e = escapeHTML;
+    el('giftBatchRows').innerHTML = giftBatch.map((row,index) => `<tr>
+      <td><input id="giftBatchRowCode${index}" aria-label="${e(uiText('礼卡编号','Gift card code'))}" maxlength="100" value="${e(row.giftCode)}" oninput="editGiftBatchRow(${index},'giftCode',this.value)">
+      <small id="giftBatchRowError${index}" class="gift-batch-error"></small></td>
+      <td><input id="giftBatchRowAmount${index}" aria-label="${e(uiText('礼卡金额','Gift card amount'))}" type="number" min="0.01" step="0.01" value="${row.amount || ''}" oninput="editGiftBatchRow(${index},'amount',this.value)"></td>
+      <td><button type="button" class="btn-outline btn-sm" onclick="removeGiftBatchRow(${index})">${e(uiText('移除','Remove'))}</button></td>
+    </tr>`).join('');
+    updateGiftBatch();
+  }
+
+  function addGiftBatchRow(event) {
+    event.preventDefault();
+    const input = el('giftBatchCode');
+    const code = input.value.trim();
+    const key = giftCodeKey(code);
+    const amount = Number(el('giftBatchDefault').value);
+    if (!key || code.length > 100 || !validGiftAmount(amount)) {
+      el('giftBatchInputError').textContent = uiText('请填写有效编号和默认面值。','Enter a valid code and default amount.');
+      return;
+    }
+    if (existingGiftCodes().has(key) || giftBatch.some(row => giftCodeKey(row.giftCode) === key)) {
+      el('giftBatchInputError').textContent = uiText('编号已登记或已在清单中。','This code is already registered or in the batch.');
+      input.select();
+      return;
+    }
+    giftBatch.push({
+      id:crypto.randomUUID(), giftCode:code, giftType:'paper', giftKind:'money', giftServiceId:'',
+      giftFace:amount, amount, giftEmail:'', giftBuyer:''
+    });
+    input.value = '';
+    el('giftBatchInputError').textContent = '';
+    renderGiftBatch();
+    input.focus();
+  }
+
+  function editGiftBatchRow(index, field, value) {
+    const row = giftBatch[index];
+    if (!row) return;
+    if (field === 'giftCode') row.giftCode = value;
+    else if (field === 'amount') row.amount = row.giftFace = Number(value);
+    updateGiftBatch();
+  }
+
+  function removeGiftBatchRow(index) {
+    giftBatch.splice(index,1);
+    renderGiftBatch();
+  }
+
+  function checkoutGiftBatch() {
+    if (!currentUser || !canEditTimer() || el('checkoutModal').classList.contains('open')) {
+      return alert(uiText('请确认云端已连接，并完成当前结账。','Check cloud connectivity and complete the current checkout first.'));
+    }
+    if (!giftBatch.length || !validPurchases(giftBatch)) {
+      updateGiftBatch();
+      return;
+    }
+    const batch = giftBatch.map(row => ({...row, giftCode:row.giftCode.trim()}));
+    closeModal('extraModal');
+    checkoutCart = [];
+    showCheckoutModal();
+    purchaseGifts = batch;
+    giftBatch = [];
+    renderPurchaseGifts();
+    updateCheckoutTotalDisplay();
+  }
+
+  Object.assign(window,{addGiftBatchRow,editGiftBatchRow,removeGiftBatchRow,checkoutGiftBatch});
+
   function giftStats(){
     const rows=state.serviceFees.filter(x=>x.category==='销售礼卡'||x.giftCode);
     const sum=r=>r.reduce((n,x)=>n+Number(x.amount||0),0).toFixed(2);
     const period=rows.filter(x=>matchPeriod(x.date));
     const e=escapeHTML;
     showExtra('🎁 礼卡销售与管理中心',`<div class="stat-grid">${[['当前周期',period],['纸质礼卡',period.filter(x=>x.giftType==='paper')],['电子礼卡',period.filter(x=>x.giftType==='digital')],['历史未分类',period.filter(x=>!x.giftType)],['全部历史',rows]].map(([n,r])=>`<div class="stat-box"><div class="stat-label">${n} · ${r.length}笔</div><div class="stat-val">$${sum(r)}</div></div>`).join('')}</div>
-    <button class="btn-success" onclick="openGiftPurchase()"><span data-ui-key=76>＋购买礼卡</span></button><div class="card"><strong>${uiText("＋ 登记已收款礼卡","Register paid gift card")}</strong><form onsubmit="recordGiftSale(event)" style="display:grid;gap:9px;margin-top:10px"><label><input type="checkbox" id="gsHistorical" onchange="el('gsAmount').required=!this.checked;el('gsAmount').disabled=this.checked;el('gsRemaining').hidden=!this.checked"> ${uiText("历史礼卡补录（不计收入）","Record historical gift card (no revenue)")}</label><label id="gsRemaining" hidden>${uiText("已核实剩余余额","Verified remaining balance")} <input id="gsBalance" type="number" min="0" step="0.01"></label><label>${uiText("用途","Purpose")} <select id="gsKind"><option value="money">${uiText("金额卡","Value card")}</option><option value="service">${uiText("指定项目卡","Service-specific card")}</option></select></label><label>${uiText("指定项目","Specified service")} <select id="gsService"><option value="">${uiText("请选择","Select a service")}</option>${state.services.map(x=>`<option value="${e(x.id)}">${e(x.name)}</option>`).join('')}</select></label><label>${uiText("购买人","Purchaser")} <input id="gsBuyer"></label><label>${uiText("电话","Phone")} <input id="gsPhone"></label><label>Email <input id="gsEmail" type="email"></label><label>${uiText("类型","Type")} <select id="gsType"><option value="paper">${uiText("纸质礼卡","Paper gift card")}</option><option value="digital">${uiText("电子礼卡（已在外部平台付款）","Digital gift card (paid externally)")}</option></select></label><label>${uiText("销售日期","Sale date")} <input id="gsDate" type="date" required value="${e(el('entryDate').value||todayStr())}"></label><label>${uiText("面值 ($)","Face value ($)")} <input id="gsFace" type="number" min="0.01" step="0.01" required></label><label>${uiText("实收 ($)","Amount received ($)")} <input id="gsAmount" type="number" min="0.01" step="0.01" required></label><label>${uiText("礼卡编号 / 外部订单号","Gift card code / external order ID")} <input id="gsCode" required maxlength="100"></label><label>${uiText("支付方式","Payment method")} <select id="gsPay"><option value="现金">${uiText("现金","Cash")}</option><option value="银行卡">${uiText("银行卡","Card")}</option><option>Venmo</option></select></label><label>${uiText("备注","Notes")} <input id="gsNote" maxlength="200"></label><div id="gsReview" style="background:#f8fafc;border-radius:12px;padding:12px"></div><button class="btn-success" type="submit"><span data-ui-key=77>核对销售金额</span></button></form></div>
+    <button class="btn-success" onclick="openGiftPurchase()"><span data-ui-key=76>＋购买礼卡</span></button>${giftBatchMarkup()}<div class="card"><strong>${uiText("＋ 登记已收款礼卡","Register paid gift card")}</strong><form onsubmit="recordGiftSale(event)" style="display:grid;gap:9px;margin-top:10px"><label><input type="checkbox" id="gsHistorical" onchange="el('gsAmount').required=!this.checked;el('gsAmount').disabled=this.checked;el('gsRemaining').hidden=!this.checked"> ${uiText("历史礼卡补录（不计收入）","Record historical gift card (no revenue)")}</label><label id="gsRemaining" hidden>${uiText("已核实剩余余额","Verified remaining balance")} <input id="gsBalance" type="number" min="0" step="0.01"></label><label>${uiText("用途","Purpose")} <select id="gsKind"><option value="money">${uiText("金额卡","Value card")}</option><option value="service">${uiText("指定项目卡","Service-specific card")}</option></select></label><label>${uiText("指定项目","Specified service")} <select id="gsService"><option value="">${uiText("请选择","Select a service")}</option>${state.services.map(x=>`<option value="${e(x.id)}">${e(x.name)}</option>`).join('')}</select></label><label>${uiText("购买人","Purchaser")} <input id="gsBuyer"></label><label>${uiText("电话","Phone")} <input id="gsPhone"></label><label>Email <input id="gsEmail" type="email"></label><label>${uiText("类型","Type")} <select id="gsType"><option value="paper">${uiText("纸质礼卡","Paper gift card")}</option><option value="digital">${uiText("电子礼卡（已在外部平台付款）","Digital gift card (paid externally)")}</option></select></label><label>${uiText("销售日期","Sale date")} <input id="gsDate" type="date" required value="${e(el('entryDate').value||todayStr())}"></label><label>${uiText("面值 ($)","Face value ($)")} <input id="gsFace" type="number" min="0.01" step="0.01" required></label><label>${uiText("实收 ($)","Amount received ($)")} <input id="gsAmount" type="number" min="0.01" step="0.01" required></label><label>${uiText("礼卡编号 / 外部订单号","Gift card code / external order ID")} <input id="gsCode" required maxlength="100"></label><label>${uiText("支付方式","Payment method")} <select id="gsPay"><option value="现金">${uiText("现金","Cash")}</option><option value="银行卡">${uiText("银行卡","Card")}</option><option>Venmo</option></select></label><label>${uiText("备注","Notes")} <input id="gsNote" maxlength="200"></label><div id="gsReview" style="background:#f8fafc;border-radius:12px;padding:12px"></div><button class="btn-success" type="submit"><span data-ui-key=77>核对销售金额</span></button></form></div>
     <div class="card"><strong>${uiText("电子礼卡在线购买","Buy digital gift cards online")}</strong><p>${uiText("使用支付平台提供的公开礼卡购买页面；付款后在上方登记。外部付款需人工确认；本站登记的礼卡可在本站结账核销，外部平台余额不会自动同步。","Use the public gift card purchase page provided by your payment platform. Register the card above after payment. Verify external payments manually. Cards registered here can be redeemed at checkout; external balances do not sync automatically.")}</p><input id="giftURL" type="url" placeholder="https://..." value="${e(state.giftURL||'')}"><button onclick="saveGiftURL()">${uiText("保存链接","Save link")}</button>${/^https:\/\//i.test(state.giftURL||'')?`<p><a href="${e(state.giftURL)}" target="_blank" rel="noopener">${uiText("打开电子礼卡购买页面","Open digital gift card purchase page")}</a></p>`:''}</div>
     <strong><span data-ui-key=78>全部礼卡</span></strong><div class="inline-inputs"><input placeholder="搜索编号" oninput="filterGiftRows()" id="gsSearch"><select id="gsFilter" onchange="filterGiftRows()"><option value="">${uiText("全部类型","All types")}</option><option value="paper">${uiText("纸质","Paper")}</option><option value="digital">${uiText("电子","Digital")}</option></select></div><div style="overflow:auto"><table><thead><tr><th><span data-ui-key=79>日期</span></th><th><span data-ui-key=80>类型</span></th><th>${uiText("编号","Code")}</th><th>${uiText("面值","Face value")}</th><th>${uiText("余额 / 状态","Balance / status")}</th><th><span data-ui-key=81>实收</span></th><th>${uiText("支付","Payment")}</th><th><span data-ui-key=82>备注</span></th></tr></thead><tbody>${rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr class="gift-record" data-code="${e(x.giftCode||'')}" data-type="${e(x.giftType||'')}"><td>${e(x.date)}</td><td>${x.giftType==='paper'?'纸质':x.giftType==='digital'?'电子':'未分类'}</td><td>${e(x.giftCode||'—')}</td><td>${x.giftFace==null?'—':'$'+Number(x.giftFace).toFixed(2)}</td><td>${x.giftFace==null?'未核实':giftBalance(x)>0?'$'+giftBalance(x).toFixed(2):'已核销'}</td><td>$${Number(x.amount).toFixed(2)}</td><td>${e(x.payMethod)}</td><td>${e(x.note||'')} ${x.giftCode?`<button onclick="giftHistory('${e(x.id)}')">${uiText("核销记录","Redemption history")}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">暂无记录</td></tr>'}</tbody></table></div>`);
+    el('giftBatchPanel').open = giftBatch.length > 0;
+    renderGiftBatch();
     el('gsFace').addEventListener('input',()=>{el('gsAmount').value=el('gsFace').value;});
   }
   async function recordGiftSale(event){event.preventDefault();if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return alert(uiText("请先确认管理员登录及云端同步状态","Verify owner login and cloud sync first."));const historical=el('gsHistorical').checked,kind=el('gsKind').value,service=el('gsService').value,remaining=Number(el('gsBalance').value);const code=el('gsCode').value.trim(),face=Number(el('gsFace').value),amount=historical?0:Number(el('gsAmount').value),date=el('gsDate').value;if(kind==='service'&&!service)return alert(uiText("请选择项目","Select a service."));if(historical&&(!el('gsBalance').value||remaining<0||remaining>face))return alert(uiText("请核实历史余额","Verify the historical balance."));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face<=0||(!historical&&amount<=0))return alert(uiText("请输入有效信息","Enter valid information."));if(state.serviceFees.some(x=>x.giftCode&&x.giftCode.toLowerCase()===code.toLowerCase()))return alert(uiText("编号已存在，请勿重复登记","Number already exists. Do not register twice."));const method=el('gsPay').value;if(!methodEnabled(method)||state.paymentPending||squareBusy)return alert(uiText("当前无法收款","Payment unavailable."));const serviceFee=cardFeeFor({method,amount});const signature=JSON.stringify([code,face,amount,date,method,serviceFee,el('gsType').value,el('gsNote').value,historical,remaining,kind,service,el('gsBuyer').value,el('gsPhone').value,el('gsEmail').value]);const form=event.target;if(form.dataset.confirm!==signature){form.dataset.confirm=signature;el('gsReview').innerHTML=`<div class="co-summary"><div><span>${escapeHTML(uiText("礼卡面值","Gift card face value"))}</span><b>$${face.toFixed(2)}</b></div><div><span>${escapeHTML(uiText("销售金额","Sales amount"))}</span><b>$${amount.toFixed(2)}</b></div><div><span><span data-ui-key=83>服务费</span></span><b>$${serviceFee.toFixed(2)}</b></div><div class="co-total"><span><span data-ui-key=84>实收</span></span><span>$${(amount+serviceFee).toFixed(2)}</span></div></div><p>${uiText("请确认已实际收款；银行卡为独立终端收款，不会自动扣款。","Confirm payment was received; card payments use a separate terminal and are not charged automatically.")}</p>`;form.querySelector('button').textContent='确认已收款并发行礼卡';return;}if(!historical)recordManualFee(serviceFee,date,'礼卡 '+code);const btn=event.target.querySelector('button');btn.disabled=true;state.serviceFees.push({id:'sf_gift_'+crypto.randomUUID(),category:historical?'历史礼卡补录':'销售礼卡',date,payMethod:historical?'历史补录':el('gsPay').value,giftKind:kind,giftServiceId:service,giftBuyer:el('gsBuyer').value,giftPhone:el('gsPhone').value,giftEmail:el('gsEmail').value,giftRedemptions:historical&&remaining<face?[{amount:+(face-remaining).toFixed(2),date,note:'历史已使用金额'}]:[],amount:+amount.toFixed(2),giftFace:+face.toFixed(2),giftType:el('gsType').value,giftCode:code,note:el('gsNote').value.trim()});addAudit('登记礼卡销售',code);const ok=await saveState();renderAll();giftStats();if(!ok)alert(uiText("云端保存未确认，请检查同步状态，勿重复登记","Cloud save not confirmed. Check sync; do not register again."));}
