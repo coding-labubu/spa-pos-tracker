@@ -558,7 +558,7 @@
 .report-income-grid button{display:grid;gap:8px;text-align:left;min-width:0;padding:14px;background:var(--card);color:var(--text);border:1px solid var(--border);overflow-wrap:anywhere}
 .report-income-grid button strong{font-size:1.25em}
 .report-income-grid button[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 -3px var(--primary)}
-.report-income-grid button:last-child strong{color:var(--danger)}
+.report-income-grid:not(.report-tip-grid) button:last-child strong{color:var(--danger)}
 #reportIncomeView h3{margin-bottom:8px}
 @media(max-width:650px){.report-income-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -777,11 +777,12 @@
 <input id="statDate" onchange="renderAll()" type="date"/>
 <input id="statStart" onchange="renderAll()" style="display:none;" type="date"/>
 <input id="statEnd" onchange="renderAll()" style="display:none;" type="date">
-</input></div>
+<label><span data-ui-zh="技师筛选" data-ui-en="Therapist filter">技师筛选</span> <select id="reportStaffFilter" onchange="setReportStaffFilter(this.value)"></select></label></div>
 </div>
 <nav class="inline-inputs report-navigation" aria-label="经营报表导航 / Business reports">
 <button type="button" id="reportOverviewButton" aria-controls="reportOverviewView" aria-pressed="true" onclick="setReportView('overview')"><span data-ui-zh="经营总览" data-ui-en="Overview">经营总览</span></button>
 <button type="button" id="reportIncomeButton" aria-controls="reportIncomeView" aria-pressed="false" onclick="setReportView('income')"><span data-ui-zh="收支明细" data-ui-en="Income and expenses">收支明细</span></button>
+<button type="button" id="reportTipsButton" aria-controls="reportTipsView" aria-pressed="false" onclick="setReportView('tips')"><span data-ui-zh="小费入账" data-ui-en="Tips">小费入账</span></button>
 </nav>
 <div id="reportOverviewView"><h3><span data-ui-en="Revenue, services and net profit" data-ui-zh="营收、项目与门店净利润">营收、项目与门店净利润</span></h3>
 <div class="stat-grid" id="statSummaryGrid"></div>
@@ -837,11 +838,21 @@
 </table>
 </div>
 </section>
-<section class="report-section">
-<div class="card-title">
-<span><span data-ui-en="💰 Tips details" data-ui-zh="💰 小费明细">💰 小费明细</span></span>
-<span class="tag tag-green" id="tipTotalTag"><span data-ui-zh="卡$0 | V$0 | 现$0" data-ui-en="Card $0 | Venmo $0 | Cash $0">卡$0 | V$0 | 现$0</span></span>
 </div>
+<div id="reportTipsView" hidden><div class="report-income-grid report-tip-grid" id="reportTipCards"></div><h3><span data-ui-zh="小费明细" data-ui-en="Tip details">小费明细</span></h3><form id="reportTipEditor" class="card" hidden onsubmit="saveReportTip(event)">
+<div class="card-title"><span data-ui-zh="编辑小费" data-ui-en="Edit tip">编辑小费</span></div>
+<div class="inline-inputs">
+<label><span data-ui-zh="日期" data-ui-en="Date">日期</span> <input id="reportTipDate" type="date" required></label>
+<label><span data-ui-zh="时间（选填）" data-ui-en="Time (optional)">时间（选填）</span> <input id="reportTipTime" type="time"></label>
+<label><span data-ui-zh="技师" data-ui-en="Therapist">技师</span> <select id="reportTipStaff" required></select></label>
+<label><span data-ui-zh="小费类型" data-ui-en="Tip type">小费类型</span> <select id="reportTipType" required></select></label>
+<label><span data-ui-zh="金额" data-ui-en="Amount">金额</span> <input id="reportTipAmount" type="number" min="0.01" step="0.01" required></label>
+<label><span data-ui-zh="备注" data-ui-en="Note">备注</span> <input id="reportTipNote" type="text" maxlength="500"></label>
+</div>
+<div class="inline-inputs" style="margin-top:10px">
+<button type="submit" class="btn-primary"><span data-ui-zh="验证并保存" data-ui-en="Verify and save">验证并保存</span></button>
+<button type="button" onclick="closeReportTipEditor()"><span data-ui-zh="取消" data-ui-en="Cancel">取消</span></button>
+</div></form>
 <div style="overflow-x:auto; margin-bottom:12px;">
 <table>
 <thead>
@@ -856,7 +867,8 @@
 <tbody id="tipDetailBody"></tbody>
 </table>
 </div>
-</section></div>
+</div>
+
 <div id="reportIncomeView" hidden><div class="report-income-grid" id="reportIncomeCards"></div>
 <h3 id="reportIncomeTitle"></h3><button type="button" class="btn-outline btn-sm" onclick="setReportIncomeFilter('')"><span data-ui-zh="显示全部明细" data-ui-en="Show all entries">显示全部明细</span></button>
 <div style="overflow-x:auto;">
@@ -1202,8 +1214,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261204-web-11').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261204-web-12').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-11 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-12 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>

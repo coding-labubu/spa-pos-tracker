@@ -824,6 +824,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function clearSessionData() {
     reportIncomeFilter = '';
+    reportTipFilter = '';
+    closeReportTipEditor();
     setReportView('overview');
     returnToOverviewAfterStart = false;
     el('managementDeleteDialog').close('cancel');
@@ -3960,20 +3962,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </tr>
     `).join('') || '<tr><td colspan="7"><span data-ui-zh="暂无订单记录" data-ui-en="No order records">暂无订单记录</span></td></tr>';
 
-    const cardSum = filteredTips.filter(t => t.type === '银行卡小费').reduce((s, t) => s + Number(t.amount || 0), 0);
-    const venmoSum = filteredTips.filter(t => t.type === 'Venmo小费').reduce((s, t) => s + Number(t.amount || 0), 0);
-    const cashSum = filteredTips.filter(t => t.type === '现金小费').reduce((s, t) => s + Number(t.amount || 0), 0);
-    document.getElementById('tipTotalTag').textContent = `卡$${cardSum.toFixed(0)} | V$${venmoSum.toFixed(0)} | 现$${cashSum.toFixed(0)}`;
-
-    document.getElementById('tipDetailBody').innerHTML = filteredTips.map(t => `
-      <tr>
-        <td>${escapeHTML(t.staffName)}</td>
-        <td>${escapeHTML(uiTerm(t.type))}</td>
-        <td>$${Number(t.amount).toFixed(2)}</td>
-        <td>${escapeHTML(t.date)}${t.note ? ' · ' + escapeHTML(t.note) : ''}</td>
-        <td><button class="btn-danger btn-sm" onclick="deleteTip('${t.id}')">删</button></td>
-      </tr>
-    `).join('') || '<tr><td colspan="5">暂无小费记录</td></tr>';
+    renderReportStaffFilter();
+    renderReportTips(filteredTips);
 
     renderReportIncome(fees, expenses);
 
@@ -4005,22 +3995,134 @@ import { createCollectionObserver } from './collection-sync.mjs';
     renderAll();
   }
 
-  function deleteTip(id) {
-    if (state.role !== 'boss') return alert(uiText("仅店长可删除小费","Only the owner can delete tips."));
-    state.tips = state.tips.filter(t => t.id !== id);
-    addAudit('删除小费', id);
-    saveState();
+  let reportTipFilter = '';
+  let reportTipDraft = null;
+  const reportTipTypes = [
+    ['银行卡小费','银行卡小费','Card tips'],
+    ['现金小费','现金小费','Cash tips'],
+    ['Venmo小费','Venmo 小费','Venmo tips']
+  ];
+
+  function renderReportStaffFilter() {
+    const select = el('reportStaffFilter');
+    const entries = [['',uiText('全部技师','All therapists')], ...state.employees.map(employee => [employee.id,employee.name])];
+    const key = JSON.stringify(entries);
+    if (select.dataset.options !== key) {
+      select.replaceChildren(...entries.map(([id,name]) => new Option(name,id)));
+      select.dataset.options = key;
+    }
+    select.value = state.filterStaffId || '';
+  }
+
+  function setReportStaffFilter(id) {
+    state.filterStaffId = id || null;
     renderAll();
   }
+
+  function filteredReportTips() {
+    return state.tips.filter(entry => matchPeriod(entry.date)
+      && (!state.filterStaffId || entry.staffId === state.filterStaffId));
+  }
+
+  function setReportTipFilter(type) {
+    reportTipFilter = reportTipFilter === type ? '' : type;
+    renderReportTips(filteredReportTips());
+  }
+
+  function renderReportTips(tips) {
+    const e = escapeHTML;
+    const sum = rows => rows.reduce((total, row) => total + (Number(row.amount) || 0), 0);
+    const types = [...reportTipTypes, ['', '小费总数','Total tips']];
+    el('reportTipCards').innerHTML = types.map(([type,zh,en]) => {
+      const amount = sum(type ? tips.filter(entry => entry.type === type) : tips);
+      return `<button type="button" aria-controls="tipDetailBody" aria-pressed="${reportTipFilter === type}" data-tip-type="${e(type)}" onclick="setReportTipFilter(this.dataset.tipType)"><span>${e(uiText(zh,en))}</span><strong>${e(displayMoney(amount))}</strong></button>`;
+    }).join('');
+    el('tipDetailBody').innerHTML = tips.filter(entry => !reportTipFilter || entry.type === reportTipFilter)
+      .sort((a,b) => `${b.date}T${b.time || ''}`.localeCompare(`${a.date}T${a.time || ''}`))
+      .map(entry => `<tr>
+        <td>${e(state.employees.find(employee => employee.id === entry.staffId)?.name || entry.staffName)}</td>
+        <td>${e(uiTerm(entry.type))}</td><td>${e(displayMoney(Number(entry.amount)))}</td>
+        <td>${e([entry.date,entry.time,entry.note].filter(Boolean).join(' · '))}</td>
+        <td><button type="button" class="btn-outline btn-sm" data-tip-id="${e(entry.id)}" onclick="editReportTip(this.dataset.tipId)">${e(uiText('编辑','Edit'))}</button>
+        <button type="button" class="btn-danger btn-sm" data-tip-id="${e(entry.id)}" onclick="deleteTip(this.dataset.tipId)">${e(uiText('删除','Delete'))}</button></td>
+      </tr>`).join('') || `<tr><td colspan="5">${e(uiText('当前筛选暂无小费记录','No tips match the current filters'))}</td></tr>`;
+  }
+
+  function editReportTip(id) {
+    const tip = state.tips.find(entry => entry.id === id);
+    if (!tip || state.role !== 'boss') return;
+    reportTipDraft = structuredClone(tip);
+    const employees = state.employees.map(employee => [employee.id,employee.name]);
+    if (!employees.some(([key]) => key === tip.staffId)) employees.unshift([tip.staffId,tip.staffName || tip.staffId]);
+    el('reportTipStaff').replaceChildren(...employees.map(([key,name]) => new Option(name,key)));
+    const types = reportTipTypes.map(([key,zh,en]) => new Option(uiText(zh,en),key));
+    if (!reportTipTypes.some(([key]) => key === tip.type)) types.push(new Option(uiTerm(tip.type),tip.type));
+    el('reportTipType').replaceChildren(...types);
+    for (const [field,value] of Object.entries({Date:tip.date,Time:tip.time,Staff:tip.staffId,Type:tip.type,Amount:tip.amount,Note:tip.note})) {
+      el('reportTip'+field).value = value ?? '';
+    }
+    el('reportTipEditor').hidden = false;
+    el('reportTipDate').focus();
+  }
+
+  function closeReportTipEditor() {
+    reportTipDraft = null;
+    el('reportTipEditor').hidden = true;
+  }
+
+  async function saveReportTip(event) {
+    event.preventDefault();
+    const base = reportTipDraft;
+    const form = el('reportTipEditor');
+    if (!base || state.role !== 'boss' || !form.reportValidity()) return;
+    const staffId = el('reportTipStaff').value;
+    const employee = state.employees.find(item => item.id === staffId);
+    if (!employee && staffId !== base.staffId) return;
+    const amount = Number(el('reportTipAmount').value);
+    if (!Number.isFinite(amount) || amount < 0.01) return;
+    const changes = {
+      staffId, staffName:employee?.name || base.staffName,
+      date:el('reportTipDate').value, time:el('reportTipTime').value,
+      type:el('reportTipType').value, amount:+amount.toFixed(2), note:el('reportTipNote').value.trim()
+    };
+    if (!await verifyManagementRemoval(uiText('修改这笔小费入账？','Edit this tip entry?'))) return;
+    const tip = state.tips.find(entry => entry.id === base.id);
+    if (reportTipDraft !== base || !tip || !syncEqual(tip,base)) {
+      return alert(uiText('小费记录已变化，请重新打开。','This tip has changed. Reopen it first.'));
+    }
+    Object.assign(tip,changes);
+    addAudit('修改小费',tip.id);
+    closeReportTipEditor();
+    const saved = await saveState();
+    renderAll();
+    if (!saved) alert(uiText('云端保存未确认','Cloud save not confirmed.'));
+  }
+
+  async function deleteTip(id) {
+    if (state.role !== 'boss') return;
+    const tip = state.tips.find(entry => entry.id === id);
+    if (!tip) return;
+    const base = structuredClone(tip);
+    if (!await verifyManagementRemoval(uiText('删除这笔小费入账？','Delete this tip entry?'))) return;
+    const current = state.tips.find(entry => entry.id === id);
+    if (!current || !syncEqual(current,base)) return;
+    state.tips = state.tips.filter(entry => entry.id !== id);
+    if (reportTipDraft?.id === id) closeReportTipEditor();
+    addAudit('删除小费',id);
+    const saved = await saveState();
+    renderAll();
+    if (!saved) alert(uiText('云端保存未确认','Cloud save not confirmed.'));
+  }
+  Object.assign(window,{setReportStaffFilter,setReportTipFilter,editReportTip,saveReportTip,closeReportTipEditor});
 
   let reportIncomeFilter = '';
 
   function setReportView(view) {
-    const income = view === 'income';
-    el('reportOverviewView').hidden = income;
-    el('reportIncomeView').hidden = !income;
-    el('reportOverviewButton').setAttribute('aria-pressed', String(!income));
-    el('reportIncomeButton').setAttribute('aria-pressed', String(income));
+    for (const [key, suffix] of [['overview','Overview'],['income','Income'],['tips','Tips']]) {
+      const selected = view === key;
+      el('report'+suffix+'View').hidden = !selected;
+      el('report'+suffix+'Button').setAttribute('aria-pressed',String(selected));
+    }
   }
 
   function setReportIncomeFilter(category) {
