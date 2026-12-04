@@ -823,6 +823,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearSessionData() {
+    el('managementDeleteDialog').close('cancel');
     applyDashboardLayout('vertical');
     parkManagementPanels();
     el('wideSettings').replaceChildren();
@@ -3452,7 +3453,80 @@ import { createCollectionObserver } from './collection-sync.mjs';
     let emp=state.employees.find(e=>e.id===id);if(id&&(!emp||!syncEqual(emp,moduleEmployeeEditBase)))return alert('Employee changed; reopen');if(emp&&!serviceProvider&&employeeProvider(emp)&&employeeHasWork(emp.id))return alert(uiText("请先处理未完成服务及未来预约","Resolve outstanding services and appointments"));
     if(!emp){emp={id:'emp_'+crypto.randomUUID(),leaves:[],portalDisabled:true};state.employees.push(emp);el('editEmpId').value=emp.id;}Object.assign(emp,{name,gender,phone,role,base,tax,serviceProvider,hireDate});if(sensitiveUnlocked)Object.assign(emp,{address:el('empAddress').value.trim(),emergency:el('empEmergency').value.trim()});addAudit('员工资料更新',name);employeeSaving=true;el('employeeSaveButton').disabled=true;el('employeeSaveStatus').textContent='正在同步 / Syncing';try{const ok=await saveModule('employee');renderAll();el('employeeSaveStatus').textContent=ok?'已保存 / Saved':'云端保存未确认，请检查同步状态 / Not confirmed';if(ok){employeeSaving=false;employeeClose();}}finally{employeeSaving=false;el('employeeSaveButton').disabled=false;}}
   function employeeHasWork(id){return state.timers.some(t=>t.staffId===id)||state.appointments.some(a=>a.staffId===id&&a.date>=todayStr()&&!['已取消','已完成','cancelled','completed'].includes(a.status));}
-  async function deleteEmployee(id){if(!moduleReady())return;if(employeeSaving||currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return;const emp=state.employees.find(e=>e.id===id);if(!emp)return;if(!emp.archived&&employeeHasWork(id))return alert(uiText("请先处理未结账服务及未来预约","Resolve unpaid services and future appointments first."));if(!confirm(emp.archived?'恢复在职？账号需单独启用。':'离职归档？历史记录保留，账号停用。'))return;emp.archived=!emp.archived;if(emp.archived){emp.portalDisabled=true;if(state.selectedStaffId===id)state.selectedStaffId=null;}addAudit(emp.archived?'员工离职':'恢复在职',emp.name);employeeSaving=true;try{const ok=await saveModule('employee');renderAll();if(!ok)alert(uiText("云端保存未确认","Cloud save not confirmed."));else{employeeSaving=false;employeeClose();}}finally{employeeSaving=false;}}
+  let managementVerificationBusy = false;
+
+  async function verifyManagementRemoval(message) {
+    const user = currentUser;
+    const session = sessionVersion;
+    if (!user || user.uid !== ADMIN_UID || !initialCloudLoaded || managementVerificationBusy) return false;
+    managementVerificationBusy = true;
+    try {
+      if (user.providerData.some(provider => provider.providerId === 'password')) {
+        const dialog = el('managementDeleteDialog');
+        const input = el('managementDeletePassword');
+        input.value = '';
+        el('managementDeleteMessage').textContent = message;
+        dialog.returnValue = '';
+        const password = await new Promise(resolve => {
+          dialog.showModal();
+          dialog.addEventListener('close', () => {
+            const value = dialog.returnValue === 'verify' ? input.value : null;
+            input.value = '';
+            resolve(value);
+          }, {once: true});
+        });
+        if (!password || session !== sessionVersion) return false;
+        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+      } else if (user.providerData.some(provider => provider.providerId === 'google.com')) {
+        if (!confirm(message + '\n' + uiText('请通过 Google 重新验证身份。','Verify your identity with Google.'))) return false;
+        await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      } else {
+        return false;
+      }
+      return session === sessionVersion && currentUser?.uid === user.uid && user.uid === ADMIN_UID && initialCloudLoaded;
+    } catch {
+      if (session === sessionVersion) alert(uiText('店长身份验证失败，操作未执行。','Owner verification failed. No change was made.'));
+      return false;
+    } finally {
+      managementVerificationBusy = false;
+    }
+  }
+
+  async function deleteEmployee(id) {
+    if (!moduleReady() || employeeSaving || !currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded) return;
+    const original = state.employees.find(employee => employee.id === id);
+    if (!original) return;
+    if (original.archived) {
+      if (!confirm(uiText('恢复在职？账号需单独启用。','Restore this employee? The account must be enabled separately.'))) return;
+    } else {
+      if (employeeHasWork(id)) return alert(uiText('请先处理未结账服务及未来预约','Resolve unpaid services and future appointments first.'));
+      const verified = await verifyManagementRemoval(uiText(
+        `归档「${original.name}」？历史记录保留，账号将停用。`,
+        `Archive ${original.name}? Their history will be kept and their account will be disabled.`
+      ));
+      if (!verified || employeeSaving || !moduleReady()) return;
+    }
+
+    const employee = state.employees.find(item => item.id === id);
+    if (employee !== original || (!employee.archived && employeeHasWork(id))) {
+      return alert(uiText('员工状态已变化，请重新检查。','Employee status has changed. Check again.'));
+    }
+    employee.archived = !employee.archived;
+    if (employee.archived) {
+      employee.portalDisabled = true;
+      if (state.selectedStaffId === id) state.selectedStaffId = null;
+    }
+    addAudit(employee.archived ? '员工离职' : '恢复在职', employee.name);
+    employeeSaving = true;
+    try {
+      const ok = await saveModule('employee');
+      renderAll();
+      if (!ok) alert(uiText('云端保存未确认','Cloud save not confirmed.'));
+      else { employeeSaving = false; employeeClose(); }
+    } finally {
+      employeeSaving = false;
+    }
+  }
   function employeeRender() {
     const query = el('employeeSearch').value.trim().toLowerCase();
     const filter = el('employeeFilter').value;
@@ -3536,11 +3610,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
     document.getElementById('editSrvId').value = srv.id;
   }
 
-  function deleteService(id) {
-    if (state.role !== 'boss') return alert(uiText("仅店长可删除项目","Only the owner can delete services."));
-    if (!confirm(uiText("确定删除该项目？","Delete this service?"))) return;
-    state.services = state.services.filter(s => s.id !== id);
-    saveState();
+  async function deleteService(id) {
+    if (state.role !== 'boss') return alert(uiText('仅店长可删除项目','Only the owner can delete services.'));
+    const service = state.services.find(item => item.id === id);
+    if (!service || !await verifyManagementRemoval(uiText(
+      `删除项目「${service.name}」？`, `Delete the service “${service.name}”?`
+    ))) return;
+    if (state.services.find(item => item.id === id) !== service) {
+      return alert(uiText('项目已变化，请重新检查。','The service has changed. Check again.'));
+    }
+    state.services = state.services.filter(item => item.id !== id);
+    await saveState();
     renderAll();
   }
 
