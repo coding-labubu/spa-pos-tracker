@@ -4309,10 +4309,29 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const offRows=rest.filter(x=>!apStaffScheduled(x.e,todayStr())&&!['服务中','待结账'].includes(x.status));const visible=[...eligible,...rest.filter(x=>!offRows.includes(x)),...(offDispatchOpen?offRows:[])];const html=visible.map(x=>{const rank=eligible.indexOf(x),id=escapeHTML(x.e.id),duty=dutyInfo(x.e,todayStr(),storeHour()),status=uiTerm(x.status),source=uiTerm(duty.rule.source),reason=uiTerm(duty.reason),rankLabel=rank<0?'—':rank===0?uiText('第1位','1st'):uiText(`第${rank+1}位`,`${rank+1}th`),idle=x.status!=='空闲'?'—':x.last?`${Math.max(0,Math.floor((Date.now()-x.last)/60000))}${uiText(' 分钟',' min')}`:uiText('未开工','Not started');return `<tr class="${rank===0?'dispatch-first':x.status==='服务中'?'dispatch-busy':rank<0?'dispatch-inactive':''}"><td><input type="checkbox" class="dispatch-group-check" data-staff-id="${id}" onchange="groupStaffToggle(this)" ${groupStaffSelection.has(String(x.e.id))?'checked':''} ${x.status!=='空闲'?'disabled':''} aria-label="${escapeHTML(uiText('选择','Select'))} ${escapeHTML(x.e.name)} ${escapeHTML(uiText('合并开单','for group start'))}"></td><td><button class="dispatch-name ${rank===0?'dispatch-bold':''}" onclick="quickStart('${id}')">${escapeHTML(x.e.name)}</button></td><td>${x.count}</td><td>${rankLabel}</td><td>${x.status==='服务中'?`<span class="tag tag-blue">${escapeHTML(uiText('服务中','In service'))} · ${countdown(x.remaining)}</span>`:x.status==='待结账'?`<button class="btn-warning" onclick="dispatchCheckout('${id}')"><span>${escapeHTML(uiText('待结账','Awaiting checkout'))}</span></button>`:escapeHTML(status)}${skipped.includes(x.e.id)?` · ${escapeHTML(uiText('已跳过','Skipped'))}`:''}</td><td><small>${escapeHTML(duty.rule.start+'–'+duty.rule.end+' · '+source)}<br>${escapeHTML(reason)}</small></td><td>${escapeHTML(idle)}</td><td><button class="btn-sm" onclick="overrideDispatch('${id}')" ${x.status!=='空闲'?'disabled':''}>${escapeHTML(uiText('指定下一位','Set as next'))}</button> <button class="btn-sm" onclick="skipDispatch('${id}')" ${x.status!=='空闲'?'disabled':''}>${escapeHTML(uiText('跳过','Skip'))}</button></td></tr>`}).join('')+(offRows.length?`<tr><td colspan="8"><button onclick="toggleOffDispatch()" aria-expanded="${offDispatchOpen}">${offDispatchOpen?'▾':'▸'} ${escapeHTML(uiText('今日休息','Off duty'))} (${offRows.length})</button></td></tr>`:'');
     if(el('dispatchBoard').dataset.markup!==html){el('dispatchBoard').innerHTML=html;el('dispatchBoard').dataset.markup=html;}el('storeClock').textContent=uiText('门店 ','Store ')+displayStoreTime(Date.now())+' · '+zone();
   }
-  function resetDispatch(){if(!canEditTimer()||!confirm(uiText("仅重置今日排工统计？营业及工资记录不变。","Reset only today's dispatch statistics? Sales and payroll records remain unchanged.")))return;Object.assign(control(),{resetAt:Date.now(),override:null,skipped:[]});saveState();renderDispatch();}
+  async function updateVerifiedDispatch(reset) {
+    if (!canEditTimer()) return;
+    const day = todayStr();
+    const message = reset
+      ? uiText('重置今日排工统计？','Reset today’s dispatch statistics?')
+      : uiText('清除手动推荐和跳过标记，恢复自动推荐？','Clear manual recommendations and skips to resume automatic dispatch?');
+    if (!await verifyManagementRemoval(message) || !canEditTimer()) return;
+    if (day !== todayStr()) {
+      return alert(uiText('门店日期已变更，请重新操作。','The store date changed. Start the operation again.'));
+    }
+    const settings = control();
+    settings.override = null;
+    settings.skipped = [];
+    if (reset) settings.resetAt = Date.now();
+    const saved = await saveState();
+    renderDispatch();
+    if (!saved) alert(uiText('云端保存未确认','Cloud save not confirmed.'));
+  }
+
+  function resetDispatch() { return updateVerifiedDispatch(true); }
   function overrideDispatch(id){if(!canEditTimer())return;const c=control();c.override=id;c.skipped=c.skipped.filter(x=>x!==id);saveState();renderDispatch();}
   function skipDispatch(id){if(!canEditTimer())return;const c=control();if(!c.skipped.includes(id))c.skipped.push(id);if(c.override===id)c.override=null;saveState();renderDispatch();}
-  function clearDispatchOverride(){if(!canEditTimer())return;Object.assign(control(),{override:null,skipped:[]});saveState();renderDispatch();}
+  function clearDispatchOverride() { return updateVerifiedDispatch(false); }
   function openStoreZone(){showExtra('门店营业设置',`<p>${uiText("时区（IANA 名称，自动适应夏令时）","Time zone (IANA name, automatic daylight saving)")}</p><input id="zoneInput" value="${escapeHTML(zone())}" list="zoneOptions"><datalist id="zoneOptions">${['America/Los_Angeles','America/New_York','America/Chicago','America/Denver','Asia/Shanghai','Asia/Tokyo','Pacific/Honolulu'].map(z=>`<option value="${z}">`).join('')}</datalist><p>${uiText("营业日期切换：当地 00:00；排工依据：门店时间。","Business day resets at local 00:00; dispatch uses store time.")}</p><button onclick="saveStoreZone()"><span data-ui-key=68>保存</span></button>`);}
   function saveStoreZone(){if(!canEditTimer())return;const z=el('zoneInput').value.trim();try{new Intl.DateTimeFormat('en-US',{timeZone:z});}catch{return alert(uiText("无效时区","Invalid time zone."));}if(!confirm(uiText("修改时区仅影响后续日期及显示，历史账目不迁移。继续？","Changing time zone affects future dates and display only; historical accounts are not migrated. Continue?")))return;state.storeZone=z;for(const id of ['entryDate','statDate','apptDate','leaveDate'])if(el(id))el(id).value=todayStr();saveState();closeModal('extraModal');renderAll();}
   Object.assign(window,{resetDispatch,overrideDispatch,skipDispatch,clearDispatchOverride,openStoreZone,saveStoreZone});
