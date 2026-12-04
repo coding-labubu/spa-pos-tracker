@@ -823,6 +823,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearSessionData() {
+    returnToOverviewAfterStart = false;
     el('managementDeleteDialog').close('cancel');
     applyDashboardLayout('vertical');
     parkManagementPanels();
@@ -1549,6 +1550,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function setWidePage(page) {
     const dashboard = el('appContainer');
     dashboard.dataset.page = page;
+    const dispatchView = el('dispatchView');
+    const dispatchSlot = el(page === 'overview' ? 'overviewDispatchSlot' : 'dispatchBoardSlot');
+    if (dispatchView.parentElement !== dispatchSlot) dispatchSlot.append(dispatchView);
+    if (page === 'overview') showDispatchBoard();
     for (const panel of dashboard.querySelectorAll('[data-wide-page]')) {
       panel.toggleAttribute('data-wide-inactive', !panel.dataset.widePage.split(' ').includes(page));
     }
@@ -1766,6 +1771,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
      第2项 & 第3项：计时任意加钟、任意加钱随结账一起结、合并结账
   ========================================================= */
   let pendingResourceStart = null;
+  let returnToOverviewAfterStart = false;
+
+  function finishDispatchStart() {
+    const returnToOverview = returnToOverviewAfterStart;
+    returnToOverviewAfterStart = false;
+    if (returnToOverview) dashboardNavigate('overview');
+    else goWorkflowPanel('dispatchPanel');
+  }
   function goWorkflowPanel(id) {
     const panel = el(id);
     if (!panel) return;
@@ -1890,7 +1903,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     });
     trackTimer(state.timers.at(-1)); const c=control(); c.override=null;c.skipped=[];
     });
-    if(ok){pendingResourceStart=null;if(appointment){apCloseEditor();showDispatchBoard();}renderTimers();renderDispatch();renderResources();goWorkflowPanel("dispatchPanel");}
+    if(ok){pendingResourceStart=null;if(appointment){apCloseEditor();showDispatchBoard();}renderTimers();renderDispatch();renderResources();finishDispatchStart();}
   }
 
   function openChangeTimerService(timerId) {
@@ -4159,6 +4172,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function quickStart(id){
     if(v4Arrival){v4Group(id);return;}
     if(!state.employees.some(e=>e.id===id))return;
+    returnToOverviewAfterStart = el('appContainer').dataset.page === 'overview';
     groupDraft=null;pendingGroupStart=null;renderGroupEntry();pendingResourceStart=null;state.selectedStaffId=id;state.filterStaffId=id;renderAll();goWorkflowPanel('orderEntryPanel');
   }
   function dispatchCheckout(id){const due=state.timers.filter(t=>t.staffId===id&&t.endTime<=Date.now());if(due.length){checkoutCart=due.map(buildCartItemFromTimer);showCheckoutModal();}}
@@ -4581,7 +4595,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function apNamedDrop(ev){if(!moduleReady())return;ev.preventDefault();if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===ev.dataTransfer.getData('text/plain'));if(!a||a.status==='已开钟')return;const staffId=ev.currentTarget.dataset.staff,emp=state.employees.find(x=>x.id===staffId),time=apTime(apMin(apHours().start)+Math.max(0,Math.round((ev.clientY-ev.currentTarget.getBoundingClientRect().top-(apDrag?.offset||0))/28))*15);apDrag=null;const next={...a,date:apDate,time,staffId,staffName:emp?.name||'待分配'};if(staffId&&(!emp||!v4Eligible(emp,next)))return alert(uiText("员工不符合预约要求或该时段未上班","Staff unavailable or ineligible"));const err=apValidate(next);if(err)return alert(err);Object.assign(a,next);renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert(uiText("预约尚未确认云端保存","Cloud save not confirmed"));}
   Object.assign(window,{apNamedClick,apNamedDrop});
 
-  function startApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!canEditTimer()||!a||a.status!=='已预约'||a.date!==todayStr())return alert(uiText("仅当天预约可开钟","Only today’s appointments can be started."));v4Arrival=null;groupStaffSelection.clear();groupDraft=null;pendingGroupStart=null;pendingResourceStart=null;renderGroupEntry();if(apCount(a)===1&&a.staffId&&a.serviceId){const emp=state.employees.find(e=>e.id===a.staffId);if(!emp||!v4Eligible(emp,{...a,time:storeHour()})||!staffAvailable(emp))return alert(uiText("指定技师当前不可用","Assigned therapist unavailable"));startServiceTimer(a.serviceId,a.staffId,a);return;}v4Arrival=id;renderDispatch();apCloseEditor();showDispatchBoard();goWorkflowPanel('dispatchPanel');}
+  function startApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!canEditTimer()||!a||a.status!=='已预约'||a.date!==todayStr())return alert(uiText("仅当天预约可开钟","Only today’s appointments can be started."));returnToOverviewAfterStart=false;v4Arrival=null;groupStaffSelection.clear();groupDraft=null;pendingGroupStart=null;pendingResourceStart=null;renderGroupEntry();if(apCount(a)===1&&a.staffId&&a.serviceId){const emp=state.employees.find(e=>e.id===a.staffId);if(!emp||!v4Eligible(emp,{...a,time:storeHour()})||!staffAvailable(emp))return alert(uiText("指定技师当前不可用","Assigned therapist unavailable"));startServiceTimer(a.serviceId,a.staffId,a);return;}v4Arrival=id;renderDispatch();apCloseEditor();showDispatchBoard();goWorkflowPanel('dispatchPanel');}
   let pendingGroupStart=null, groupDraft=null, groupStarting=false;
   function v4Group(first){
     if(!canEditTimer()||groupStarting)return;
@@ -4590,6 +4604,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const ids=dispatchList().filter(x=>groupStaffSelection.has(String(x.e.id))&&staffAvailable(x.e)&&(!a||apGenderSlots(a).some(g=>v4Eligible(x.e,{...g,time:storeHour()})))).map(x=>x.e.id);
     if(!ids.length){if(a){goWorkflowPanel('dispatchPanel');return;}return alert(uiText("请先勾选空闲技师","Select available therapists first."));}
     if(a&&(ids.length!==apCount(a)||!apMatchGuests({...a,time:storeHour()},state.employees.filter(e=>ids.includes(e.id))))){goWorkflowPanel('dispatchPanel');return alert('请选择 '+apCount(a)+' 位符合预约要求的技师');}
+    returnToOverviewAfterStart = el('appContainer').dataset.page === 'overview';
     pendingResourceStart=null;pendingGroupStart=null;
     groupDraft={appointmentId:a?.id||null,mode:'same',items:ids.map(id=>({staffId:id,serviceId:a?.serviceId||'',chair:'',bed:''}))};
     renderGroupEntry();renderResources();goWorkflowPanel('orderEntryPanel');
@@ -4612,9 +4627,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function v4GroupCommit(auto=false){if(!canEditTimer()||!pendingGroupStart||groupStarting)return;const d=pendingGroupStart,a=state.appointments.find(x=>x.id===d.appointmentId),now=Date.now(),group=crypto.randomUUID(),plans=[];if(d.appointmentId&&(!a||a.status!=='已预约'||a.date!==todayStr()||apCount(a)!==d.items.length))return alert(uiText("预约状态已变化","Appointment status has changed."));
     if(a&&!apMatchGuests({...a,time:storeHour()},state.employees.filter(e=>d.items.some(i=>i.staffId===e.id))))return alert(uiText("技师组合不符合顾客偏好","Staff selection does not match guest preferences"));
     try{for(const i of [...d.items].sort((x,y)=>Number(!auto&&!!(y.chair||y.bed))-Number(!auto&&!!(x.chair||x.bed))||Number(resRule(state.services.find(s=>s.id===x.serviceId))==='either')-Number(resRule(state.services.find(s=>s.id===y.serviceId))==='either'))){const emp=state.employees.find(x=>x.id===i.staffId),srv=state.services.find(x=>x.id===i.serviceId);if(!emp||!srv||!staffAvailable(emp)||(a&&!apGenderSlots(a).some(g=>v4Eligible(emp,{...g,time:storeHour()}))))throw Error('技师或项目状态已变化，请重新选择');const mins=Number(srv.duration)||60,rule=resRule(srv),allocation=resAllocate({serviceId:srv.id,start:now,end:now+mins*60000,group,exclude:a?[a.id]:[],additional:plans.flatMap(x=>x.plan),preferred:auto?'':rule==='bed'?i.bed:i.chair,preferredBed:auto?'':i.bed,comboMode:rule==='combo'?'split':''});if(allocation.error)throw Error(emp.name+'：'+allocation.error);plans.push({emp,srv,mins,plan:allocation.plan});}}catch(err){return alert(err.message);}
-    groupStarting=true;renderResources();try{const ok=await confirmedStart(()=>{const a=state.appointments.find(x=>x.id===d.appointmentId);if(a){a.status='已开钟';a.arrivedAt??=now;a.actualStartAt=now;}for(const {emp,srv,mins,plan} of plans){const t={id:'tm_'+crypto.randomUUID(),staffId:emp.id,staffName:emp.name,serviceId:srv.id,serviceName:srv.name,price:Number(srv.price||0),extraCharge:0,extraNote:'',durationMins:mins,startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:plan,resourceGroup:group,appointmentId:a?.id||null,bellPlayed:false,checked:false};state.timers.push(t);trackTimer(t);}const c=control();c.override=null;c.skipped=[];addAudit('合并开单',group);});if(!ok)return;pendingGroupStart=null;groupDraft=null;v4Arrival=null;groupStaffSelection.clear();renderGroupEntry();renderAll();goWorkflowPanel('dispatchPanel');}finally{groupStarting=false;renderResources();}}
+    groupStarting=true;renderResources();try{const ok=await confirmedStart(()=>{const a=state.appointments.find(x=>x.id===d.appointmentId);if(a){a.status='已开钟';a.arrivedAt??=now;a.actualStartAt=now;}for(const {emp,srv,mins,plan} of plans){const t={id:'tm_'+crypto.randomUUID(),staffId:emp.id,staffName:emp.name,serviceId:srv.id,serviceName:srv.name,price:Number(srv.price||0),extraCharge:0,extraNote:'',durationMins:mins,startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:plan,resourceGroup:group,appointmentId:a?.id||null,bellPlayed:false,checked:false};state.timers.push(t);trackTimer(t);}const c=control();c.override=null;c.skipped=[];addAudit('合并开单',group);});if(!ok)return;pendingGroupStart=null;groupDraft=null;v4Arrival=null;groupStaffSelection.clear();renderGroupEntry();renderAll();finishDispatchStart();}finally{groupStarting=false;renderResources();}}
   function v4GroupCancelPending(){pendingGroupStart=null;renderResources();renderGroupEntry();goWorkflowPanel('orderEntryPanel');}
-  function v4ArrivalCancel(){groupStaffSelection.clear();v4Arrival=null;pendingGroupStart=null;groupDraft=null;renderGroupEntry();renderDispatch();renderResources();goWorkflowPanel('dispatchPanel');}
+  function v4ArrivalCancel(){groupStaffSelection.clear();v4Arrival=null;pendingGroupStart=null;groupDraft=null;renderGroupEntry();renderDispatch();renderResources();finishDispatchStart();}
   function v4GroupCount(){} function v4GroupSelectAll(){}
   Object.assign(window,{groupMode,groupPick,groupResourcePick,v4GroupPrepare,v4GroupCommit,v4GroupCancelPending});
   function v4Detail(emp){const e=escapeHTML,id=e(emp.id),a=(state.attendance||[]).filter(x=>x.staffId===emp.id&&v41Match(x.date));return `<h4><span data-ui-key=104>打卡</span></h4>${a.map(x=>`<p>${e(displayStoreTime(x.inAt))} – ${x.outAt?e(displayStoreTime(x.outAt)):'在岗'}</p>`).join('')}<button data-id="${id}" onclick="v4Punch(this.dataset.id)">${uiText("上工 / 下工","Clock in / out")}</button><p>性别 / Gender: ${emp.gender==='male'?'男':emp.gender==='female'?'女':'待完善'}（在员工管理修改）</p><h4><span data-ui-key=105>待结账</span></h4>${state.timers.filter(t=>t.staffId===emp.id&&v41Match(dayAt(t.startTime))).map(t=>`<p>${e(t.serviceName)} · ${e(displayStoreTime(t.startTime))} – ${e(displayStoreTime(t.endTime))} <button data-id="${e(t.id)}" onclick="v4DeleteUnpaid(this.dataset.id)">${t.endTime<=Date.now()?'删除未付款项目':'取消服务'}</button></p>`).join('')}<p>${uiText("已付款项目保留，避免破坏支付记录。","Paid services are retained to protect payment records.")}</p>`;}
