@@ -488,6 +488,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(id==='memberModal'){enrollmentMode=false;el(id).style.zIndex='';el(id).classList.remove('checkout-enroll-mode');el('memberEnrollSubmit').textContent='✅ 立即办卡并打印收据';}
     if(id==='extraModal'&&el('scGrid')&&scSaving)return;
     document.getElementById(id).classList.remove('open');
+    if (id === 'memberModal') renderCheckoutAddons();
   }
 
   function isRetryableCloudError(error) {
@@ -2325,12 +2326,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   let enrollment=null, enrollmentMode=false;
-  function checkoutEnroll(){openMemberModal();enrollmentMode=true;el('memberModal').classList.add('checkout-enroll-mode');el('memberModal').style.zIndex='1200';el('memTier').value=enrollment?.member.tier||'single';el('memInitBalance').value='';el('memName').value=enrollment?.member.name||'';el('memPhone').value=enrollment?.member.phone||'';el('memEmail').value=enrollment?.member.email||'';el('memBirthday').value=enrollment?.member.birthday||'';el('memDiscType').value='default';el('memCustomDisc').disabled=true;el('memberEnrollSubmit').textContent='加入本次结账 / Add to checkout';}
+  function checkoutEnroll(){openMemberModal();enrollmentMode=true;el('memberModal').classList.add('checkout-enroll-mode');el('memberModal').style.zIndex='1200';el('memTier').value=enrollment?.member.tier||'single';el('memInitBalance').value='';el('memName').value=enrollment?.member.name||'';el('memPhone').value=enrollment?.member.phone||'';el('memEmail').value=enrollment?.member.email||'';el('memBirthday').value=enrollment?.member.birthday||'';el('memDiscType').value='default';el('memCustomDisc').disabled=true;el('memberEnrollSubmit').textContent='加入本次结账 / Add to checkout';renderCheckoutAddons();el('memName').focus();}
   function removeCheckoutEnrollment(){enrollment=null;renderEnrollment();updateCheckoutTotalDisplay();}
   Object.assign(window,{checkoutEnroll,removeCheckoutEnrollment});
   function enrollmentRows(e){return e?[{id:e.member.id,amount:e.fee}]:[];}
   function enrollmentTotal(e=enrollment){return e?e.fee:0;}
-  function renderEnrollment(){el('checkoutEnrollment').innerHTML=enrollment?`<p>${escapeHTML(enrollment.member.name)} · ${escapeHTML(enrollment.member.tierLabel)} · $${enrollment.fee.toFixed(2)} <button onclick="removeCheckoutEnrollment()"><span data-ui-key=20>移除</span></button></p>`:'';}
+  function renderEnrollment(){el('checkoutEnrollment').innerHTML=enrollment?`<p>${escapeHTML(enrollment.member.name)} · ${escapeHTML(enrollment.member.tierLabel)} · $${enrollment.fee.toFixed(2)} <button onclick="removeCheckoutEnrollment()"><span data-ui-key=20>移除</span></button></p>`:'';renderCheckoutAddons();}
   async function createMember() {
     const name = document.getElementById('memName').value.trim();
     const phone = document.getElementById('memPhone').value.trim();
@@ -2593,10 +2594,61 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const giftPurchaseTotal=(rows=purchaseGifts)=>Math.round(rows.reduce((n,g)=>n+Number(g.amount||0),0)*100)/100;
   const serviceSubtotal=(cart=checkoutCart)=>Math.round(cart.reduce((n,i)=>n+Number(i.finalPrice??i.price??0),0)*100)/100;
   function openGiftPurchase(){closeModal('extraModal');checkoutCart=[];showCheckoutModal();addPurchaseGift();}
-  function addPurchaseGift(){purchaseGifts.push({id:crypto.randomUUID(),giftCode:'',giftType:'paper',giftKind:'money',giftServiceId:'',giftFace:0,amount:0,giftEmail:'',giftBuyer:''});renderPurchaseGifts();updateCheckoutTotalDisplay();}
-  function editPurchaseGift(i,k,v){const g=purchaseGifts[i];g[k]=['giftFace','amount'].includes(k)?Number(v):v;if(k==='giftFace')g.amount=g.giftFace;if(k==='giftServiceId'&&g.giftKind==='service'){const srv=state.services.find(x=>x.id===v);if(srv)g.amount=g.giftFace=Number(srv.price);}renderPurchaseGifts();updateCheckoutTotalDisplay();}
+  function addPurchaseGift(focusCode = false) {
+    purchaseGifts.push({id:crypto.randomUUID(),giftCode:'',giftType:'paper',giftKind:'money',giftServiceId:'',
+      giftFace:0,amount:0,giftEmail:'',giftBuyer:''});
+    renderPurchaseGifts();
+    updateCheckoutTotalDisplay();
+    if (focusCode) {
+      el('purchaseGiftRows').lastElementChild?.querySelector('[data-gift-code]')?.focus();
+      el('checkoutAddonAnnouncement').textContent = uiText('已打开礼卡资料','Gift card details opened');
+    }
+  }
+
+  function editPurchaseGift(index, key, value) {
+    const gift = purchaseGifts[index];
+    if (!gift) return;
+    gift[key] = ['giftFace','amount'].includes(key) ? Number(value) : value;
+    if (key === 'giftFace') {
+      gift.amount = gift.giftFace;
+      const amountInput = el('purchaseGiftRows').children[index]?.querySelector('[data-gift-amount]');
+      if (amountInput) amountInput.value = gift.amount || '';
+    }
+    if (key === 'giftServiceId' && gift.giftKind === 'service') {
+      const service = state.services.find(item => item.id === value);
+      if (service) gift.amount = gift.giftFace = Number(service.price);
+    }
+    if (['giftType','giftKind','giftServiceId'].includes(key)) renderPurchaseGifts();
+    else renderCheckoutAddons();
+    updateCheckoutTotalDisplay();
+  }
+
+  function generatePurchaseGiftCode(index) {
+    const code = 'GC-'+crypto.randomUUID();
+    editPurchaseGift(index,'giftCode',code);
+    const input = el('purchaseGiftRows').children[index]?.querySelector('[data-gift-code]');
+    if (input) input.value = code;
+  }
+  window.generatePurchaseGiftCode = generatePurchaseGiftCode;
+
+  function renderCheckoutAddons() {
+    const gift = el('checkoutGiftAction'), member = el('checkoutMemberAction');
+    if (!gift || !member) return;
+    const count = purchaseGifts.length;
+    const giftReady = count > 0 && validPurchases(purchaseGifts);
+    gift.dataset.state = giftReady ? 'added' : count ? 'active' : 'idle';
+    gift.setAttribute('aria-expanded', String(count > 0));
+    el('checkoutGiftState').textContent = giftReady
+      ? uiText(`${count} 张已加入 · `,`${count} added · `) + displayMoney(giftPurchaseTotal())
+      : count ? uiText(`${count} 张 · 待填资料`,`${count} · Details needed`) : uiText('添加礼卡','Add a card');
+    member.dataset.state = enrollmentMode ? 'active' : enrollment ? 'added' : 'idle';
+    member.setAttribute('aria-expanded', String(enrollmentMode));
+    el('checkoutMemberState').textContent = enrollmentMode ? uiText('正在填写','Editing details')
+      : enrollment ? uiText('已加入 · ','Added · ') + displayMoney(enrollment.fee) : uiText('添加年会员','Add a membership');
+  }
+
   function removePurchaseGift(i){purchaseGifts.splice(i,1);renderPurchaseGifts();updateCheckoutTotalDisplay();}
-  function renderPurchaseGifts(){const e=escapeHTML;el('purchaseGiftRows').innerHTML=purchaseGifts.map((g,i)=>`<div class="card" style="margin:8px 0"><strong>${escapeHTML(uiText("礼卡","Gift card"))} ${i+1}</strong> <button onclick="removePurchaseGift(${i})"><span data-ui-key=26>删除</span></button><div class="inline-inputs"><select onchange="editPurchaseGift(${i},'giftType',this.value)"><option value="paper" ${g.giftType==='paper'?'selected':''}>${escapeHTML(uiText("纸质","Paper"))}</option><option value="digital" ${g.giftType==='digital'?'selected':''}>${escapeHTML(uiText("电子","Digital"))}</option></select><select onchange="editPurchaseGift(${i},'giftKind',this.value)"><option value="money" ${g.giftKind==='money'?'selected':''}>${escapeHTML(uiText("金额","Amount"))}</option><option value="service" ${g.giftKind==='service'?'selected':''}>${escapeHTML(uiText("项目","Service"))}</option></select>${g.giftKind==='service'?`<select onchange="editPurchaseGift(${i},'giftServiceId',this.value)"><option value="">${escapeHTML(uiText("选择项目","Select a service"))}</option>${state.services.map(x=>`<option value="${e(x.id)}" ${x.id===g.giftServiceId?'selected':''}>${e(x.name)}</option>`).join('')}</select>`:''}</div><label>${escapeHTML(uiText("编号","Code"))} <input maxlength="100" value="${e(g.giftCode)}" onchange="editPurchaseGift(${i},'giftCode',this.value)"></label><button onclick="editPurchaseGift(${i},'giftCode','GC-'+crypto.randomUUID())">${escapeHTML(uiText("生成编号","Generate code"))}</button><div><label>${escapeHTML(uiText("面值 ($)","Face value ($)"))} <input type="number" min="0.01" step="0.01" value="${g.giftFace||''}" onchange="editPurchaseGift(${i},'giftFace',this.value)"></label><label>${escapeHTML(uiText("售价 ($)","Unit price ($)"))} <input type="number" min="0.01" step="0.01" value="${g.amount||''}" onchange="editPurchaseGift(${i},'amount',this.value)"></label></div><label>${escapeHTML(uiText("购买人","Purchaser"))} <input value="${e(g.giftBuyer)}" onchange="editPurchaseGift(${i},'giftBuyer',this.value)"></label><label>${escapeHTML(uiText("Email","Email"))} <input type="email" value="${e(g.giftEmail)}" onchange="editPurchaseGift(${i},'giftEmail',this.value)"></label></div>`).join('');}
+  function renderPurchaseGifts(){const e=escapeHTML;el('purchaseGiftRows').innerHTML=purchaseGifts.map((g,i)=>`<div class="card" style="margin:8px 0"><strong>${escapeHTML(uiText("礼卡","Gift card"))} ${i+1}</strong> <button onclick="removePurchaseGift(${i})"><span data-ui-key=26>删除</span></button><div class="inline-inputs"><select onchange="editPurchaseGift(${i},'giftType',this.value)"><option value="paper" ${g.giftType==='paper'?'selected':''}>${escapeHTML(uiText("纸质","Paper"))}</option><option value="digital" ${g.giftType==='digital'?'selected':''}>${escapeHTML(uiText("电子","Digital"))}</option></select><select onchange="editPurchaseGift(${i},'giftKind',this.value)"><option value="money" ${g.giftKind==='money'?'selected':''}>${escapeHTML(uiText("金额","Amount"))}</option><option value="service" ${g.giftKind==='service'?'selected':''}>${escapeHTML(uiText("项目","Service"))}</option></select>${g.giftKind==='service'?`<select onchange="editPurchaseGift(${i},'giftServiceId',this.value)"><option value="">${escapeHTML(uiText("选择项目","Select a service"))}</option>${state.services.map(x=>`<option value="${e(x.id)}" ${x.id===g.giftServiceId?'selected':''}>${e(x.name)}</option>`).join('')}</select>`:''}</div><label>${escapeHTML(uiText("编号","Code"))} <input data-gift-code maxlength="100" value="${e(g.giftCode)}" onchange="editPurchaseGift(${i},'giftCode',this.value)"></label><button onclick="generatePurchaseGiftCode(${i})">${escapeHTML(uiText("生成编号","Generate code"))}</button><div><label>${escapeHTML(uiText("面值 ($)","Face value ($)"))} <input type="number" min="0.01" step="0.01" value="${g.giftFace||''}" onchange="editPurchaseGift(${i},'giftFace',this.value)"></label><label>${escapeHTML(uiText("售价 ($)","Unit price ($)"))} <input type="number" min="0.01" step="0.01" data-gift-amount value="${g.amount||''}" onchange="editPurchaseGift(${i},'amount',this.value)"></label></div><label>${escapeHTML(uiText("购买人","Purchaser"))} <input value="${e(g.giftBuyer)}" onchange="editPurchaseGift(${i},'giftBuyer',this.value)"></label><label>${escapeHTML(uiText("Email","Email"))} <input type="email" value="${e(g.giftEmail)}" onchange="editPurchaseGift(${i},'giftEmail',this.value)"></label></div>`).join('');renderCheckoutAddons();}
   function giftCodeKey(value) { return String(value ?? '').trim().toLowerCase(); }
 
   function existingGiftCodes() {
@@ -2619,7 +2671,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   function allocatePurchases(payments,rows){const available=payments.filter(p=>['现金','银行卡','Venmo'].includes(p.method)).map(p=>({...p,left:Math.round(p.amount*100)}));const sales=[];for(const g of rows){let need=Math.round(g.amount*100);const parts=[];for(const p of available){const take=Math.min(need,p.left);if(take){parts.push({method:p.method,amount:take/100});p.left-=take;need-=take;}}if(need)return null;sales.push({...g,payments:parts});}const remaining=payments.map(p=>({...p,amount:Math.round(p.amount*100)}));for(const sale of sales)for(const part of sale.payments){let need=Math.round(part.amount*100);for(const p of remaining.filter(p=>p.method===part.method)){const take=Math.min(need,p.amount);p.amount-=take;need-=take;}}return {sales,servicePayments:remaining.filter(p=>p.amount>0).map(p=>({...p,amount:p.amount/100}))};}
   Object.assign(window,{openGiftPurchase,addPurchaseGift,editPurchaseGift,removePurchaseGift});
-  function showCheckoutModal() {enrollment=null;renderEnrollment();el("coTipMethod").value="银行卡";purchaseGifts=[];renderPurchaseGifts();
+  function showCheckoutModal() {enrollment=null;renderEnrollment();el("coTipMethod").value="银行卡";purchaseGifts=[];renderPurchaseGifts();el('checkoutAddonAnnouncement').textContent='';
     selectedCheckoutMethod = '银行卡'; el('giftLookup').value='';el('giftDebitInput').value='';el('giftLookupResult').textContent=''; clearCheckoutConfirmation(); el('checkoutTips').innerHTML=[...new Map(checkoutCart.map(x=>[x.staffId,x.staffName]))].map(([id,name])=>`<label style="display:block;margin:6px">${escapeHTML(name)} <input class="co-tip" data-id="${escapeHTML(id)}" type="number" min="0" step="0.01" oninput="updateCheckoutTotalDisplay()"></label>`).join('');
     el('checkoutMemberSelect').replaceChildren(new Option('非会员',''));
     el('checkoutMemberSearch').value = '';
