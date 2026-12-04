@@ -16,7 +16,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
   import { doc, setDoc, getDocFromServer, collection, query, where, getDocsFromServer, writeBatch, runTransaction, onSnapshot, serverTimestamp, initializeFirestore, Bytes } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
-  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, reauthenticateWithCredential, reauthenticateWithPopup, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
   const FIREBASE_CONFIG = {
     apiKey: 'AIzaSyCwcwtECiFjZYiny6RruwV0qt7D6kGPcjU',
@@ -3346,7 +3346,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   async function deleteExpense(id) {
     const expense = state.expenses.find(entry => entry.id === id);
-    if (!expense || !await verifyManagementRemoval(uiText('删除这笔门店支出？','Delete this store expense?'))) return;
+    if (!expense || !await verifyOperationPin(uiText('删除这笔门店支出？','Delete this store expense?'))) return;
     if (state.expenses.find(entry => entry.id === id) !== expense) return;
     state.expenses = state.expenses.filter(entry => entry.id !== id);
     addAudit('删除门店支出', id);
@@ -3523,14 +3523,19 @@ import { createCollectionObserver } from './collection-sync.mjs';
   /* =========================================================
      第11项：员工管理（排班休息 + 密码保护敏感信息：地址/SSN/紧急联系人）
   ========================================================= */
-  async function toggleSensitiveStaffLock(){
-    if(!currentUser||currentUser.uid!==ADMIN_UID||!initialCloudLoaded)return;
-    if(sensitiveUnlocked){employeeLock();return;}
-    const version=sessionVersion,id=el('editEmpId').value,user=currentUser;
-    try{if(user.providerData.some(p=>p.providerId==='password')){const password=prompt('请重新输入管理员密码 / Re-enter administrator password');if(password===null)return;await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,password));}else if(user.providerData.some(p=>p.providerId==='google.com'))await reauthenticateWithPopup(user,new GoogleAuthProvider());else throw Error('Unsupported verification provider');
-    if(version!==sessionVersion||id!==el('editEmpId').value||el('employeeEditor').hidden)return;
-    sensitiveUnlocked=true;el('sensitiveInputRow').style.display='flex';el('unlockSensitiveBtn').textContent='隐藏 / Hide';const emp=state.employees.find(e=>e.id===id);el('empAddress').value=emp?.address||'';el('empEmergency').value=emp?.emergency||'';
-    }catch(e){alert('身份验证失败 / Verification failed: '+e.message);}}
+  async function toggleSensitiveStaffLock() {
+    if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded) return;
+    if (sensitiveUnlocked) { employeeLock(); return; }
+    const id = el('editEmpId').value;
+    if (!await verifyOperationPin(uiText('查看员工私人资料？','Unlock private employee information?'))
+      || id !== el('editEmpId').value || el('employeeEditor').hidden) return;
+    sensitiveUnlocked = true;
+    el('sensitiveInputRow').style.display = 'flex';
+    el('unlockSensitiveBtn').textContent = uiText('隐藏','Hide');
+    const employee = state.employees.find(item => item.id === id);
+    el('empAddress').value = employee?.address || '';
+    el('empEmergency').value = employee?.emergency || '';
+  }
   function employeeLock(){sensitiveUnlocked=false;el('sensitiveInputRow').style.display='none';el('unlockSensitiveBtn').textContent='验证身份 / Verify identity';for(const id of ['empAddress','empSSN','empEmergency'])el(id).value='';}
   function openStaffLeaveModal(empId) {
     const emp = state.employees.find(e => e.id === empId);
@@ -3590,39 +3595,39 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function employeeHasWork(id){return state.timers.some(t=>t.staffId===id)||state.appointments.some(a=>a.staffId===id&&a.date>=todayStr()&&!['已取消','已完成','cancelled','completed'].includes(a.status));}
   let managementVerificationBusy = false;
 
-  async function verifyManagementRemoval(message) {
+  async function verifyOperationPin(message) {
     const user = currentUser;
     const session = sessionVersion;
     if (!user || user.uid !== ADMIN_UID || !initialCloudLoaded || managementVerificationBusy) return false;
+    if (!/^\d{4}$/.test(state.timerCancelPin)) {
+      alert(uiText('请先在服务计时看板点击「设置／修改结束与取消密码」。',
+        'Set the four-digit PIN from the Service Timers board first.'));
+      return false;
+    }
+    const dialog = el('managementDeleteDialog');
+    const input = el('managementDeletePassword');
     managementVerificationBusy = true;
     try {
-      if (user.providerData.some(provider => provider.providerId === 'password')) {
-        const dialog = el('managementDeleteDialog');
-        const input = el('managementDeletePassword');
-        input.value = '';
-        el('managementDeleteMessage').textContent = message;
-        dialog.returnValue = '';
-        const password = await new Promise(resolve => {
-          dialog.showModal();
-          dialog.addEventListener('close', () => {
-            const value = dialog.returnValue === 'verify' ? input.value : null;
-            input.value = '';
-            resolve(value);
-          }, {once: true});
-        });
-        if (!password || session !== sessionVersion) return false;
-        await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
-      } else if (user.providerData.some(provider => provider.providerId === 'google.com')) {
-        if (!confirm(message + '\n' + uiText('请通过 Google 重新验证身份。','Verify your identity with Google.'))) return false;
-        await reauthenticateWithPopup(user, new GoogleAuthProvider());
-      } else {
+      input.value = '';
+      el('managementDeleteMessage').textContent = message;
+      dialog.returnValue = '';
+      const pin = await new Promise(resolve => {
+        dialog.showModal();
+        dialog.addEventListener('close', () => {
+          const value = dialog.returnValue === 'verify' ? input.value : null;
+          input.value = '';
+          resolve(value);
+        }, {once: true});
+      });
+      if (pin === null || session !== sessionVersion || currentUser?.uid !== user.uid
+        || user.uid !== ADMIN_UID || !initialCloudLoaded) return false;
+      if (!/^\d{4}$/.test(pin) || pin !== state.timerCancelPin) {
+        alert(uiText('四位数密码错误，操作未执行。','Incorrect four-digit PIN. No change was made.'));
         return false;
       }
-      return session === sessionVersion && currentUser?.uid === user.uid && user.uid === ADMIN_UID && initialCloudLoaded;
-    } catch {
-      if (session === sessionVersion) alert(uiText('店长身份验证失败，操作未执行。','Owner verification failed. No change was made.'));
-      return false;
+      return true;
     } finally {
+      input.value = '';
       managementVerificationBusy = false;
     }
   }
@@ -3635,7 +3640,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if (!confirm(uiText('恢复在职？账号需单独启用。','Restore this employee? The account must be enabled separately.'))) return;
     } else {
       if (employeeHasWork(id)) return alert(uiText('请先处理未结账服务及未来预约','Resolve unpaid services and future appointments first.'));
-      const verified = await verifyManagementRemoval(uiText(
+      const verified = await verifyOperationPin(uiText(
         `归档「${original.name}」？历史记录保留，账号将停用。`,
         `Archive ${original.name}? Their history will be kept and their account will be disabled.`
       ));
@@ -3748,7 +3753,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function deleteService(id) {
     if (state.role !== 'boss') return alert(uiText('仅店长可删除项目','Only the owner can delete services.'));
     const service = state.services.find(item => item.id === id);
-    if (!service || !await verifyManagementRemoval(uiText(
+    if (!service || !await verifyOperationPin(uiText(
       `删除项目「${service.name}」？`, `Delete the service “${service.name}”?`
     ))) return;
     if (state.services.find(item => item.id === id) !== service) {
@@ -4225,7 +4230,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       date:el('reportTipDate').value, time:el('reportTipTime').value,
       type:el('reportTipType').value, amount:+amount.toFixed(2), note:el('reportTipNote').value.trim()
     };
-    if (!await verifyManagementRemoval(uiText('修改这笔小费入账？','Edit this tip entry?'))) return;
+    if (!await verifyOperationPin(uiText('修改这笔小费入账？','Edit this tip entry?'))) return;
     const tip = state.tips.find(entry => entry.id === base.id);
     if (reportTipDraft !== base || !tip || !syncEqual(tip,base)) {
       return alert(uiText('小费记录已变化，请重新打开。','This tip has changed. Reopen it first.'));
@@ -4243,7 +4248,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const tip = state.tips.find(entry => entry.id === id);
     if (!tip) return;
     const base = structuredClone(tip);
-    if (!await verifyManagementRemoval(uiText('删除这笔小费入账？','Delete this tip entry?'))) return;
+    if (!await verifyOperationPin(uiText('删除这笔小费入账？','Delete this tip entry?'))) return;
     const current = state.tips.find(entry => entry.id === id);
     if (!current || !syncEqual(current,base)) return;
     state.tips = state.tips.filter(entry => entry.id !== id);
@@ -4315,7 +4320,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const fee = state.serviceFees.find(entry => entry.id === id);
     if (!fee) return;
     if (fee.giftCode) return alert(uiText('请到礼卡中心管理此记录','Manage this record in the gift card center.'));
-    if (!await verifyManagementRemoval(uiText('删除这笔入账记录？','Delete this income record?'))) return;
+    if (!await verifyOperationPin(uiText('删除这笔入账记录？','Delete this income record?'))) return;
     if (state.serviceFees.find(entry => entry.id === id) !== fee || fee.giftCode) return;
     state.serviceFees = state.serviceFees.filter(entry => entry.id !== id);
     addAudit('删除入账记录', id);
@@ -4453,7 +4458,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const message = reset
       ? uiText('重置今日排工统计？','Reset today’s dispatch statistics?')
       : uiText('清除手动推荐和跳过标记，恢复自动推荐？','Clear manual recommendations and skips to resume automatic dispatch?');
-    if (!await verifyManagementRemoval(message) || !canEditTimer()) return;
+    if (!await verifyOperationPin(message) || !canEditTimer()) return;
     if (day !== todayStr()) {
       return alert(uiText('门店日期已变更，请重新操作。','The store date changed. Start the operation again.'));
     }

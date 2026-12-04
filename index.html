@@ -1025,10 +1025,10 @@
 </dialog>
 <dialog id="managementDeleteDialog" aria-labelledby="managementDeleteTitle">
 <form method="dialog">
-<h3 id="managementDeleteTitle"><span data-ui-zh="验证店长身份" data-ui-en="Verify owner identity">验证店长身份</span></h3>
+<h3 id="managementDeleteTitle"><span data-ui-zh="输入四位数操作密码" data-ui-en="Enter the four-digit operation PIN">输入四位数操作密码</span></h3>
 <p id="managementDeleteMessage"></p>
-<label class="ps-field"><span data-ui-zh="店长登录密码" data-ui-en="Owner sign-in password">店长登录密码</span>
-<input id="managementDeletePassword" type="password" autocomplete="current-password" required autofocus></label>
+<label class="ps-field"><span data-ui-zh="结束与取消密码" data-ui-en="End and cancellation PIN">结束与取消密码</span>
+<input id="managementDeletePassword" type="password" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required autofocus></label>
 <div class="inline-inputs" style="margin-top:14px">
 <button type="submit" value="cancel" formnovalidate><span data-ui-zh="取消" data-ui-en="Cancel">取消</span></button>
 <button type="submit" value="verify" class="btn-danger"><span data-ui-zh="验证并继续" data-ui-en="Verify and continue">验证并继续</span></button>
@@ -1306,8 +1306,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261204-web-21').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261204-web-23').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-21 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261204-web-23 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
