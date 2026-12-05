@@ -638,6 +638,34 @@
 .ap-booking-error{color:#a52121;margin:8px 12px;font-weight:650}
 .ap-guest-count{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .ap-guest-count select{min-width:68px}
+
+/* Keep the close action in the scrollport of the dialog that owns it. */
+.modal-backdrop > .modal,
+.ap-editor > .ap-booking-form {
+  --dialog-header-inset:20px;
+  padding-top:0!important;
+  scroll-padding-top:84px;
+  isolation:isolate;
+}
+#checkoutModal > .modal {--dialog-header-inset:26px}
+#serviceHistoryModal > .modal {--dialog-header-inset:22px}
+.modal-backdrop > .modal > .card-title:first-child,
+.ap-editor > .ap-booking-form > .card-title:first-child {
+  position:sticky;
+  top:0;
+  z-index:30;
+  background:#fff;
+  margin-inline:calc(-1 * var(--dialog-header-inset));
+  padding:var(--dialog-header-inset) var(--dialog-header-inset) 10px;
+  flex-wrap:nowrap;
+  border-bottom:1px solid var(--border);
+}
+.modal-backdrop > .modal > .card-title:first-child > button,
+.ap-editor > .ap-booking-form > .card-title:first-child > button {
+  flex:none;
+  min-width:40px;
+  min-height:40px;
+}
 </style>
 <style>.ps-panel{display:grid;gap:14px;color:var(--text)}.ps-panel h3{margin:4px 0 0;font-size:16px}.ps-panel small{display:block;color:var(--muted);font-size:12px;font-weight:400}.ps-head{display:flex;align-items:center;justify-content:space-between;gap:14px}.ps-head strong{font-size:17px}.ps-switch{position:relative;display:inline-block;width:48px;height:28px;flex:none}.ps-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.ps-switch span{display:block;background:#94a3b8;border-radius:20px;height:28px;pointer-events:none}.ps-switch span:after{content:'';display:block;background:white;width:22px;height:22px;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .15s}.ps-switch input:checked+span{background:#16a34a}.ps-switch input:checked+span:after{transform:translateX(20px)}.ps-switch input:focus-visible+span{outline:2px solid #2563eb}.ps-device,.ps-fees{border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:12px}.ps-terminal{background:#f1f5f9;border-radius:12px;padding:5px 12px}.ps-info{white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid var(--border);padding-top:12px;line-height:1.8}.ps-pair{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;border-radius:12px;padding:14px;text-align:center;font-size:16px;font-weight:600}.ps-pair:empty{display:none}.ps-actions,.ps-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ps-actions button,.ps-wide{min-height:42px;width:100%;white-space:normal}.ps-field{display:grid;gap:6px;font-weight:600}.ps-field input,.ps-field select{width:100%;min-height:40px}.ps-methods label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;border:1px solid var(--border);padding:10px;border-radius:10px}.ps-example{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px}.ps-example strong{font-size:20px;color:#166534}@media(max-width:420px){.ps-actions,.ps-methods{grid-template-columns:1fr}}</style>
 <style>.login-screen{background:radial-gradient(ellipse at top,#e0eaff,#f5f7fb 65%);align-items:safe center}.login-card{max-width:470px;padding:30px;box-shadow:0 20px 65px #233d7020}.login-languages{display:flex;justify-content:flex-end;gap:4px;margin-bottom:18px}.login-languages button{border:0;background:#f1f5f9}.login-languages .active{background:#dbeafe;color:#1d4ed8}.login-tabs{grid-template-columns:repeat(3,1fr)}.login-card h2{font-size:20px;margin:18px 0 8px}.login-help,.login-field small{color:#64748b}.login-phone{display:flex;gap:8px}.login-phone input{min-width:0;flex:1}.login-phone button,.login-phone select{flex:none}.login-remember{display:flex;gap:8px;align-items:center;margin:18px 0}.login-submit{min-height:48px}.login-logo{background:#e8efff;color:#2563eb;font-size:36px}.login-error{white-space:pre-wrap}.login-card input:focus{outline:2px solid #93c5fd}@media(max-width:480px){.login-screen{padding:12px}.login-card{padding:20px}.login-phone button{padding:6px}}</style><style>.login-card{max-width:460px;padding:32px}.login-or{display:flex;align-items:center;gap:12px;color:#64748b;margin:18px 0}.login-or:before,.login-or:after{content:"";height:1px;background:#e2e8f0;flex:1}.login-google{width:100%;min-height:46px;border:1px solid #cbd5e1;background:white}.login-card h2{font-size:24px}.account-panel{padding:16px;border:1px solid #dbe3ee;border-radius:14px;margin:12px 0;background:#f8fafc}.account-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #e2e8f0}</style>
@@ -1070,7 +1098,7 @@
 <div class="modal">
 <div class="card-title">
 <span id="staffDetailTitle"><span data-ui-en="👩‍⚕️ Therapist performance details" data-ui-zh="👩‍⚕️ 技师业绩与明细详情">👩‍⚕️ 技师业绩与明细详情</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('staffDetailModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('staffDetailModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div id="staffDetailContent"></div>
 </div>
@@ -1080,7 +1108,7 @@
 <div class="modal" style="max-width:860px;">
 <div class="card-title">
 <span><span data-ui-en="👑 Annual memberships, prepaid cards and rewards" data-ui-zh="👑 年费会员 &amp; 充值卡 &amp; 积分中心">👑 年费会员 &amp; 充值卡 &amp; 积分中心</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('memberModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('memberModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div class="member-highlight">
 <div style="font-weight:700; margin-bottom:6px;"><span data-ui-en="⚙️ Membership pricing, discounts and points rules" data-ui-zh="⚙️ 年费价格、优惠幅度与积分规则设置">⚙️ 年费价格、优惠幅度与积分规则设置</span></div>
@@ -1141,7 +1169,7 @@
 <div class="modal">
 <div class="card-title">
 <span><span data-ui-en="💰 Store revenue breakdown (selected period)" data-ui-zh="💰 门店总营收分项统计（当前筛选周期）">💰 门店总营收分项统计（当前筛选周期）</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('revenueBreakdownModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('revenueBreakdownModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div id="revenueBreakdownBody"></div>
 </div>
@@ -1151,7 +1179,7 @@
 <div class="modal">
 <div class="card-title">
 <span><span data-ui-en="🎁 Gift card and coupon revenue settings" data-ui-zh="🎁 礼卡与优惠券营收计入设置">🎁 礼卡与优惠券营收计入设置</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('cardCouponModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('cardCouponModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
 <label><input id="cfgCountGiftCardSale" type="checkbox"/> 🎁 <strong><span data-ui-en="Sell gift card" data-ui-zh="销售礼卡">销售礼卡</span></strong><span data-ui-en="Include in total revenue" data-ui-zh="计入门店总营收">计入门店总营收</span></label>
@@ -1167,7 +1195,7 @@
 <div class="modal">
 <div class="card-title">
 <span><span data-ui-en="📊 Service sales and revenue details" data-ui-zh="📊 项目统计明细（各项目成交数量与营收）">📊 项目统计明细（各项目成交数量与营收）</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('projectStatsModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('projectStatsModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div id="projectStatsBody"></div>
 </div>
@@ -1177,7 +1205,7 @@
 <div class="modal">
 <div class="card-title">
 <span><span data-ui-en="🏦 Net profit (revenue minus payroll, tips and all expenses)" data-ui-zh="🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）">🏦 门店净利润核算明细（收入 - 工资提成小费 - 水电购物等一切支出）</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('netProfitModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('netProfitModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div id="netProfitBody"></div>
 </div>
@@ -1187,7 +1215,7 @@
 <div class="modal">
 <div class="card-title">
 <span><span data-ui-en="💸 Store expenses (utilities, supplies, rent and other costs)" data-ui-zh="💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）">💸 门店日常支出录入（水电 / 购物耗材 / 房租 / 任意支出项）</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('expenseModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('expenseModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div class="inline-inputs" style="margin-bottom:12px;">
 <input id="expCategoryInput" list="expCategoryPresets" placeholder="支出项目名称（可自定义）" data-ui-placeholder-zh="支出项目名称（可自定义）" data-ui-placeholder-en="Expense category (customizable)" style="width:185px;" type="text"/>
@@ -1221,7 +1249,7 @@
 <div class="modal">
 <div class="card-title">
 <span id="staffLeaveTitle"><span data-ui-en="🗓️ Staff schedule and leave" data-ui-zh="🗓️ 员工排班休息设置">🗓️ 员工排班休息设置</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('staffLeaveModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('staffLeaveModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <input id="leaveEmpId" type="hidden"/>
 <div class="inline-inputs" style="margin-bottom:12px;">
@@ -1240,13 +1268,13 @@
 </div>
 </div>
 </div>
-<div class="modal-backdrop" id="serviceHistoryModal"><div class="modal" style="max-width:1400px;width:98%;padding:22px"><div class="card-title"><span style="font-size:1.3em"><span data-ui-en="📋 Service History" data-ui-zh="📋 服务历史">📋 服务历史</span></span><button onclick="closeModal('serviceHistoryModal')">✕</button></div><div class="inline-inputs" style="margin-bottom:14px"><label><span data-ui-en="From" data-ui-zh="开始">开始</span><input id="histFrom" onchange="renderServiceHistory()" type="date"/></label><label><span data-ui-en="To" data-ui-zh="结束">结束</span><input id="histTo" onchange="renderServiceHistory()" type="date"/></label><button onclick="historyToday()"><span data-ui-en="Today" data-ui-zh="今日">今日</span></button><button onclick="historyAll()"><span data-ui-en="All" data-ui-zh="全部">全部</span></button><select aria-label="选择技师 / Select staff" id="histStaff" onchange="renderServiceHistory()" style="flex:1;min-width:180px"><option data-ui-en="All staff" data-ui-zh="全部技师" value="">全部技师 / All staff</option></select><select id="histPay" onchange="renderServiceHistory()"><option data-ui-en="All payments" data-ui-zh="全部付款方式" value="">全部付款方式</option><option data-ui-en="Cash" data-ui-zh="现金" value="现金">现金</option><option data-ui-en="Card" data-ui-zh="银行卡" value="银行卡">银行卡</option><option>Venmo</option><option data-ui-en="Prepaid membership card" data-ui-zh="会员充值卡" value="会员充值卡">会员充值卡</option><option data-ui-en="Gift card" data-ui-zh="礼品卡" value="礼品卡">礼品卡</option><option data-ui-en="Coupon" data-ui-zh="优惠券" value="优惠券">优惠券</option></select></div><div class="stat-grid" id="histSummary"></div><div style="overflow:auto"><table style="font-size:16px;white-space:nowrap"><thead><tr><th><span data-ui-en="Date" data-ui-zh="记账日期">记账日期</span></th><th><span data-ui-en="Staff" data-ui-zh="技师">技师</span></th><th><span data-ui-en="Service" data-ui-zh="项目">项目</span></th><th><span data-ui-en="Start" data-ui-zh="上钟">上钟</span></th><th><span data-ui-en="End" data-ui-zh="下钟">下钟</span></th><th><span data-ui-en="Paid at" data-ui-zh="结账">结账</span></th><th><span data-ui-en="Min" data-ui-zh="分钟">分钟</span></th><th><span data-ui-en="Payment" data-ui-zh="付款方式">付款方式</span></th><th><span data-ui-en="Member" data-ui-zh="会员">会员</span></th><th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th></tr></thead><tbody id="histRows"></tbody></table></div><p class="co-muted"><span data-ui-en="Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees." data-ui-zh="时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。">时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。</span></p></div></div>
+<div class="modal-backdrop" id="serviceHistoryModal"><div class="modal" style="max-width:1400px;width:98%;padding:22px"><div class="card-title"><span style="font-size:1.3em"><span data-ui-en="📋 Service History" data-ui-zh="📋 服务历史">📋 服务历史</span></span><button onclick="closeModal('serviceHistoryModal')" aria-label="关闭 / Close">✕</button></div><div class="inline-inputs" style="margin-bottom:14px"><label><span data-ui-en="From" data-ui-zh="开始">开始</span><input id="histFrom" onchange="renderServiceHistory()" type="date"/></label><label><span data-ui-en="To" data-ui-zh="结束">结束</span><input id="histTo" onchange="renderServiceHistory()" type="date"/></label><button onclick="historyToday()"><span data-ui-en="Today" data-ui-zh="今日">今日</span></button><button onclick="historyAll()"><span data-ui-en="All" data-ui-zh="全部">全部</span></button><select aria-label="选择技师 / Select staff" id="histStaff" onchange="renderServiceHistory()" style="flex:1;min-width:180px"><option data-ui-en="All staff" data-ui-zh="全部技师" value="">全部技师 / All staff</option></select><select id="histPay" onchange="renderServiceHistory()"><option data-ui-en="All payments" data-ui-zh="全部付款方式" value="">全部付款方式</option><option data-ui-en="Cash" data-ui-zh="现金" value="现金">现金</option><option data-ui-en="Card" data-ui-zh="银行卡" value="银行卡">银行卡</option><option>Venmo</option><option data-ui-en="Prepaid membership card" data-ui-zh="会员充值卡" value="会员充值卡">会员充值卡</option><option data-ui-en="Gift card" data-ui-zh="礼品卡" value="礼品卡">礼品卡</option><option data-ui-en="Coupon" data-ui-zh="优惠券" value="优惠券">优惠券</option></select></div><div class="stat-grid" id="histSummary"></div><div style="overflow:auto"><table style="font-size:16px;white-space:nowrap"><thead><tr><th><span data-ui-en="Date" data-ui-zh="记账日期">记账日期</span></th><th><span data-ui-en="Staff" data-ui-zh="技师">技师</span></th><th><span data-ui-en="Service" data-ui-zh="项目">项目</span></th><th><span data-ui-en="Start" data-ui-zh="上钟">上钟</span></th><th><span data-ui-en="End" data-ui-zh="下钟">下钟</span></th><th><span data-ui-en="Paid at" data-ui-zh="结账">结账</span></th><th><span data-ui-en="Min" data-ui-zh="分钟">分钟</span></th><th><span data-ui-en="Payment" data-ui-zh="付款方式">付款方式</span></th><th><span data-ui-en="Member" data-ui-zh="会员">会员</span></th><th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th></tr></thead><tbody id="histRows"></tbody></table></div><p class="co-muted"><span data-ui-en="Times use the store time zone. — means not recorded. Older orders may lack service times or member details. Direct checkout does not infer service times. Group checkout retains each service; split payments are combined into one row. Amounts exclude separate tips and fees." data-ui-zh="时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。">时间按门店时区显示；— 表示未记录。旧订单可能缺少上钟、下钟或会员信息。直接结账不推算服务时间。合并结账保留每项服务，拆分支付合并为一行。金额沿用项目账目，不含独立小费及手续费。</span></p></div></div>
 <!-- 10. 结账模态框（含合并结账、会员卡扣款、拆分结账、打印收据） -->
 <div class="modal-backdrop" id="checkoutModal">
 <div class="modal">
 <div class="card-title">
 <span><span data-ui-en="Checkout" data-ui-zh="收款结账">收款结账</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('checkoutModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('checkoutModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div id="checkoutItemsList" style="margin-bottom:10px;"></div><section class="split-box checkout-addons">
 <h3><span data-ui-zh="加购项目" data-ui-en="Add to this checkout">加购项目</span></h3>
@@ -1294,7 +1322,7 @@
 <div class="modal" style="max-width:440px;">
 <div class="card-title">
 <span><span data-ui-en="🧾 Receipt preview" data-ui-zh="🧾 消费与充值收据预览">🧾 消费与充值收据预览</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('receiptModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('receiptModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div class="receipt-paper" id="receiptPrintArea"></div>
 <div class="inline-inputs" style="justify-content:center; margin-top:14px;">
@@ -1308,7 +1336,7 @@
 <div class="modal">
 <div class="card-title">
 <span><span data-ui-en="📜 Sensitive action audit log" data-ui-zh="📜 敏感操作审计日志 (Audit Log)">📜 敏感操作审计日志 (Audit Log)</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('auditModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('auditModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <div style="overflow-x:auto;">
 <table>
@@ -1323,7 +1351,7 @@
 <div class="modal">
 <div class="card-title">
 <span><span data-ui-en="⚠️ Confirm ledger reset" data-ui-zh="⚠️ 二次确认：清空账本数据">⚠️ 二次确认：清空账本数据</span></span>
-<button class="btn-outline btn-sm" onclick="closeModal('resetModal')">✕</button>
+<button class="btn-outline btn-sm" onclick="closeModal('resetModal')" aria-label="关闭 / Close">✕</button>
 </div>
 <p><span data-ui-en="Select reset scope (recorded in audit log):" data-ui-zh="请选择要重置的范围（操作将记入审计日志）：">请选择要重置的范围（操作将记入审计日志）：</span></p>
 <div class="inline-inputs">
@@ -1336,8 +1364,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261206-web-29').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261206-web-30').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-web-29 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-web-30 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
