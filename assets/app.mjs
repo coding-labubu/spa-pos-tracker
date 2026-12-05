@@ -3474,8 +3474,56 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return name ? uiText('指定员工','Assigned staff') + ': ' + name : '';
   }
 
-  function renderAppointments(){if(el('appointmentView').hidden)return;apDate=apDate||todayStr();el('apDay').value=apDate;el('apHeading').textContent=apView==='month'?apDate.slice(0,7)+' · 3个月 / 3 months':apDate;const e=escapeHTML, all=state.appointments.filter(apActive);const root=el('apCalendar');apRenderRoster();if(apView==='resources'){resCalendar();return;}if(apView==='month'){let htmlAll='';for(let offset=0;offset<3;offset++){let d=apDateObj(apDate);d.setDate(1);d.setMonth(d.getMonth()+offset);const monthLabel=apISO(d).slice(0,7);const month=d.getMonth();d.setDate(1-d.getDay());let html='<section style="margin-bottom:24px"><h3 style="margin:12px 0">'+monthLabel+'</h3><div style="overflow-x:auto"><div class="ap-month">'+['日 Sun','一 Mon','二 Tue','三 Wed','四 Thu','五 Fri','六 Sat'].map(x=>`<div class="ap-week">${x}</div>`).join('');for(let i=0;i<42;i++,d.setDate(d.getDate()+1)){if(d.getMonth()!==month){html+='<div class="ap-out" style="cursor:default"></div>';continue;}const day=apISO(d),rows=all.filter(a=>a.date===day).sort((a,b)=>a.time.localeCompare(b.time));html+=`<div class="${d.getMonth()!==month?'ap-out':''} ${day===todayStr()?'ap-today':''}" onclick="apSelect('${day}')"><b>${d.getDate()}</b> <small>${rows.reduce((n,a)=>n+apCount(a),0)}人预约 · ${v4Staff(day).length}人上班</small>${rows.slice(0,5).map(a=>{const staffLabel=appointmentStaffLabel(a);return `<span class="ap-chip${apGroupClass(a)}" style="background:${apColor(a)}" title="${e(staffLabel)}">${e(a.time)} ${e(a.custName)} · ${apCount(a)}人${staffLabel?'<span class="ap-assigned-staff">'+e(staffLabel)+'</span>':''}</span>`;}).join('')}${rows.length>5?`<small>+${rows.length-5} 更多</small>`:''}</div>`;}htmlAll+=html+'</div></div></section>';}root.innerHTML=htmlAll;return;}
-  v4Calendar(root,rowsForDay(all));}
+  function appointmentCountdownText(start, now, running = false) {
+    const seconds = Math.ceil((start - now) / 1000);
+    if (seconds <= 0) return running ? uiText('待结账','Awaiting checkout') : uiText('已到预约时间','Due now');
+    const pad = value => String(value).padStart(2,'0');
+    const minutes = pad(Math.floor(seconds / 60) % 60);
+    const hours = Math.floor(seconds / 3600);
+    const clock = (hours ? pad(hours)+':' : '') + minutes + ':' + pad(seconds % 60);
+    return running ? uiText('剩 ','Left ') + clock : clock;
+  }
+
+  function appointmentCountdownMarkup(appointment) {
+    const scheduled = appointment.date === todayStr() && ['已预约','已到店'].includes(appointment.status)
+      && /^([01]\d|2[0-3]):[0-5]\d$/.test(appointment.time);
+    if (!scheduled && appointment.status !== '已开钟') return '';
+    const start = scheduled ? resEpoch(appointment.date,appointment.time) : '';
+    return `<span class="ap-countdown" data-ap-id="${escapeHTML(appointment.id)}" data-ap-start="${start}" hidden></span>`;
+  }
+
+  function updateAppointmentCountdowns() {
+    if (el('appointmentView').hidden || el('appContainer').dataset.page !== 'appointments') return;
+    const badges = el('apCalendar').querySelectorAll('[data-ap-id]');
+    if (!badges.length) return;
+    const ends = new Map();
+    for (const timer of state.timers) {
+      const end = Number(timer.endTime);
+      if (timer.appointmentId && end > 0 && Number.isFinite(end)) {
+        const key = String(timer.appointmentId);
+        ends.set(key, Math.max(ends.get(key) || 0, end));
+      }
+    }
+    const now = Date.now();
+    for (const badge of badges) {
+      const serviceEnd = ends.get(badge.dataset.apId);
+      const running = serviceEnd !== undefined;
+      const target = serviceEnd ?? Number(badge.dataset.apStart);
+      badge.hidden = !target;
+      if (!target) continue;
+      const value = appointmentCountdownText(target,now,running);
+      const due = String(target <= now);
+      const mode = running ? 'service' : 'appointment';
+      const title = running ? uiText('服务剩余时间','Service time remaining') : uiText('距预约开始','Time until appointment');
+      if (badge.textContent !== value) badge.textContent = value;
+      if (badge.dataset.due !== due) badge.dataset.due = due;
+      if (badge.dataset.mode !== mode) badge.dataset.mode = mode;
+      if (badge.title !== title) badge.title = title;
+    }
+  }
+
+  function renderAppointments(){if(el('appointmentView').hidden)return;apDate=apDate||todayStr();el('apDay').value=apDate;el('apHeading').textContent=apView==='month'?apDate.slice(0,7)+' · 3个月 / 3 months':apDate;const e=escapeHTML, all=state.appointments.filter(apActive);const root=el('apCalendar');apRenderRoster();if(apView==='resources'){resCalendar();return;}if(apView==='month'){let htmlAll='';for(let offset=0;offset<3;offset++){let d=apDateObj(apDate);d.setDate(1);d.setMonth(d.getMonth()+offset);const monthLabel=apISO(d).slice(0,7);const month=d.getMonth();d.setDate(1-d.getDay());let html='<section style="margin-bottom:24px"><h3 style="margin:12px 0">'+monthLabel+'</h3><div style="overflow-x:auto"><div class="ap-month">'+['日 Sun','一 Mon','二 Tue','三 Wed','四 Thu','五 Fri','六 Sat'].map(x=>`<div class="ap-week">${x}</div>`).join('');for(let i=0;i<42;i++,d.setDate(d.getDate()+1)){if(d.getMonth()!==month){html+='<div class="ap-out" style="cursor:default"></div>';continue;}const day=apISO(d),rows=all.filter(a=>a.date===day).sort((a,b)=>a.time.localeCompare(b.time));html+=`<div class="${d.getMonth()!==month?'ap-out':''} ${day===todayStr()?'ap-today':''}" onclick="apSelect('${day}')"><b>${d.getDate()}</b> <small>${rows.reduce((n,a)=>n+apCount(a),0)}人预约 · ${v4Staff(day).length}人上班</small>${rows.slice(0,5).map(a=>{const staffLabel=appointmentStaffLabel(a);return `<span class="ap-chip${apGroupClass(a)}" style="background:${apColor(a)}" title="${e(staffLabel)}">${e(a.time)} ${e(a.custName)} · ${apCount(a)}人${appointmentCountdownMarkup(a)}${staffLabel?'<span class="ap-assigned-staff">'+e(staffLabel)+'</span>':''}</span>`;}).join('')}${rows.length>5?`<small>+${rows.length-5} 更多</small>`:''}</div>`;}htmlAll+=html+'</div></div></section>';}root.innerHTML=htmlAll;updateAppointmentCountdowns();return;}
+  v4Calendar(root,rowsForDay(all));updateAppointmentCountdowns();}
 
   function apLaneClick(ev,j){if(ev.target!==ev.currentTarget)return;const t=apMin(apHours().start)+Math.floor((ev.clientY-ev.currentTarget.getBoundingClientRect().top)/28)*15;if(j>=scheduleCapacity(apDate,t))return;apEdit(null,apTime(t),'');}
   function apDragStart(ev){apDrag={id:ev.currentTarget.dataset.id,offset:ev.clientY-ev.currentTarget.getBoundingClientRect().top};ev.dataTransfer.setData('text/plain',apDrag.id);ev.dataTransfer.effectAllowed='move';}
@@ -4749,6 +4797,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (currentUser && currentUser.uid === ADMIN_UID && initialCloudLoaded && cloudEnabled) {
       const d=todayStr();if(window.lastStoreDay&&window.lastStoreDay!==d){for(const id of ["entryDate","statDate"])if(el(id).value===window.lastStoreDay)el(id).value=d;renderAll();}window.lastStoreDay=d;
       renderTimers(); renderDispatch(); renderResources(true);
+      updateAppointmentCountdowns();
     }
   }, 1000);
 
@@ -5026,7 +5075,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       for(const a of list){if(apMin(a.time)<lo||apMin(a.time)+apDuration(a)>hi){outside.push(a);continue;}let track=tracks.find(l=>l.every(x=>apMin(x.time)+apDuration(x)<=apMin(a.time)));if(!track){track=[];tracks.push(track);}track.push(a);}
       html+=`<div class="ap-lane ${off?'ap-lane-off':''}" data-staff="${e(c.id)}" style="height:${height}px;min-width:${Math.max(190,tracks.length*115)}px" ${off?'aria-disabled="true"':'onclick="apNamedClick(event)" ondragover="event.preventDefault()" ondrop="apNamedDrop(event)"'}>`;
       if(c.id&&!off)for(let t=lo;t<hi;t+=15)if(apStaffLeaveAt(c,apDate,apTime(t),15))html+=`<div style="position:absolute;top:${(t-lo)/15*28}px;height:28px;width:100%;background:#e2e8f0;pointer-events:none"></div>`;
-      tracks.forEach((track,j)=>track.forEach(a=>{const w=100/Math.max(1,tracks.length),staffLabel=appointmentStaffLabel(a);html+=`<div class="ap-block${apGroupClass(a)}${staffLabel&&apDuration(a)===15?' ap-short-assignment':''}" title="${e([a.custName,staffLabel,a.custPhone,a.time,a.serviceName,...apBlockDetails(a)].filter(Boolean).join('\n'))}" draggable="${!off&&a.status!=='已开钟'}" data-id="${e(a.id)}" ${off?'':'ondragstart="apDragStart(event)" onclick="event.stopPropagation();apEdit(this.dataset.id)"'} style="top:${(apMin(a.time)-lo)/15*28}px;height:${Math.max(26,apDuration(a)/15*28-2)}px;left:${j*w}%;width:calc(${w}% - 3px);background:${apColor(a)};${off?'opacity:.65;cursor:not-allowed':''}"><b>${e(a.custName||'未知')} · ${apCount(a)}人</b>${staffLabel?'<span class="ap-assigned-staff">'+e(staffLabel)+'</span>':''}${a.custPhone?'<br>'+e(a.custPhone):''}${staffLabel&&!a.custPhone?'':'<br>'}${e(a.time)} · ${e(a.serviceName||'待定')}<br>${e(a.status)}${a.groupId?' · #'+e(a.groupIndex||''):''}${apBlockDetails(a).map(line=>'<br><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+e(line)+'</span>').join('')}</div>`; }));html+='</div>';
+      tracks.forEach((track,j)=>track.forEach(a=>{const w=100/Math.max(1,tracks.length),staffLabel=appointmentStaffLabel(a),countdown=appointmentCountdownMarkup(a);html+=`<div class="ap-block${apGroupClass(a)}${staffLabel&&apDuration(a)===15?' ap-short-assignment':''}" title="${e([a.custName,staffLabel,a.custPhone,a.time,a.serviceName,...apBlockDetails(a)].filter(Boolean).join('\n'))}" draggable="${!off&&a.status!=='已开钟'}" data-id="${e(a.id)}" ${off?'':'ondragstart="apDragStart(event)" onclick="event.stopPropagation();apEdit(this.dataset.id)"'} style="top:${(apMin(a.time)-lo)/15*28}px;height:${Math.max(26,apDuration(a)/15*28-2)}px;left:${j*w}%;width:calc(${w}% - 3px);background:${apColor(a)};${off?'opacity:.65;cursor:not-allowed':''}"><div class="ap-block-heading"><b>${e(a.custName||'未知')} · ${apCount(a)}人</b>${countdown}</div>${staffLabel?'<span class="ap-assigned-staff">'+e(staffLabel)+'</span>':''}${a.custPhone?e(a.custPhone)+'<br>':''}${e(a.time)} · ${e(a.serviceName||'待定')}<br>${e(a.status)}${a.groupId?' · #'+e(a.groupIndex||''):''}${apBlockDetails(a).map(line=>'<br><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+e(line)+'</span>').join('')}</div>`; }));html+='</div>';
     }
     outside.push(...rows.filter(a=>a.staffId&&!cols.some(c=>c.id===a.staffId)));root.innerHTML=html+'</div></div>'+outside.map(a=>`<button data-id="${e(a.id)}" onclick="apEdit(this.dataset.id)">需核对 / Review: ${e(a.time)} ${e(a.custName)}</button>`).join('');
   }
