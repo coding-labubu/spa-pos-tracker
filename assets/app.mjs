@@ -3558,6 +3558,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <label>${label('会员（选填）','Member (optional)')} <select id="aeMember" onchange="apMemberChanged()">${opt('',uiText('非会员／未知','No member selected'),a.memberId)}${state.members.map(item=>opt(item.id,(item.name||'')+' · '+(item.phone||''),a.memberId)).join('')}</select></label>
       </div></section>
       <section><div class="ap-guest-heading"><h3 id="aeStaffTitle"></h3>
+        <label id="aeGuestCountLabel" class="ap-guest-count" hidden>${label('预约人数','Number of guests')}
+          <select id="aeGuestCount" onchange="setAppointmentGuestCount(this.value)">
+            ${Array.from({length:29},(_,i)=>`<option value="${i+2}">${i+2}</option>`).join('')}
+          </select>
+        </label>
         <button type="button" class="btn-outline" id="aeAddGuest" onclick="addAppointmentGuest()">＋ ${label('添加顾客','Add guest')}</button></div>
         <p id="aeStaffHelp"></p><div id="aeStaffRows" class="ap-guest-list"></div></section>
       <details class="ap-booking-options"><summary>${label('更多安排：排除技师、颜色与备注','More: excluded staff, color and notes')}</summary><div class="ap-fields">
@@ -3568,7 +3573,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       <p id="apBookingError" class="ap-booking-error" role="alert" hidden></p>
       <div class="ap-booking-actions inline-inputs">${a.status==='已开钟'?label('已开钟，不可修改','Started; editing unavailable'):`
         <button type="button" onclick="apCloseEditor()">${label('关闭','Close')}</button>
-        <button class="btn-primary" id="aeSave" onclick="addAppointment()"></button>
+        <button class="btn-primary" id="aeSave" onclick="addAppointment()"></button><span id="aeGuestTotal" hidden></span>
         ${id && apCount(a)>1 ? `<button type="button" onclick="apSplit()">${label('拆分已有预约','Split existing appointment')}</button>` : ''}
         ${id ? `<button class="btn-danger" onclick="apCancelCurrent()">${label('取消预约','Cancel appointment')}</button>
         <button class="btn-success" onclick="apStartCurrent()"><span data-ui-key="55">立即开单（可提前）</span></button>` : ''}`}
@@ -3612,6 +3617,20 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return {staffId:'',serviceId:'',duration:60,room:'',gender:''};
   }
 
+  function setAppointmentGuestCount(value) {
+    const size = Number(value);
+    if (el('apEditor').dataset.bookingMode !== 'group' || !Number.isInteger(size) || size < 2 || size > 30) return;
+    captureAppointmentGuests();
+    const removed = appointmentGuestDrafts.slice(size);
+    if (removed.some(guest => guest.staffId || guest.serviceId || guest.room || guest.gender)
+      && !confirm(uiText('减少人数会移除最后几位顾客的安排。继续？','Reducing the count removes the last guests and their arrangements. Continue?'))) {
+      el('aeGuestCount').value = String(appointmentGuestDrafts.length);
+      return;
+    }
+    appointmentGuestDrafts = Array.from({length:size},(_,index) => appointmentGuestDrafts[index] || blankAppointmentGuest());
+    renderAppointmentGuests();
+  }
+
   function addAppointmentGuest() {
     if (el('apEditor').dataset.bookingMode !== 'group' || appointmentGuestDrafts.length >= 30) return;
     captureAppointmentGuests();
@@ -3635,6 +3654,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('aeCommonTitle').textContent = group ? uiText('共同资料','Shared details') : uiText('预约与顾客资料','Booking and customer details');
     el('aeNameLabel').textContent = group ? uiText('联系人（选填）','Contact (optional)') : uiText('顾客姓名（选填）','Customer name (optional)');
     el('aeStaffTitle').textContent = group ? uiText('逐位安排','Individual arrangements') : uiText('服务安排','Service details');
+    el('aeGuestCountLabel').hidden = !group;
+    el('aeGuestCount').value = group ? String(appointmentGuestDrafts.length) : '2';
+    const total = el('aeGuestTotal');
+    if (total) {
+      total.hidden = !group;
+      total.textContent = group ? uiText(`共 ${appointmentGuestDrafts.length} 位顾客`,`${appointmentGuestDrafts.length} guests`) : '';
+    }
     el('aeAddGuest').hidden = !group;
     el('aeAddGuest').disabled = appointmentGuestDrafts.length >= 30;
     el('aeStaffHelp').textContent = group
@@ -3699,7 +3725,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     });
   }
 
-  Object.assign(window,{setAppointmentMode,addAppointmentGuest,removeAppointmentGuest,changeAppointmentGuestService});
+  Object.assign(window,{setAppointmentMode,setAppointmentGuestCount,addAppointmentGuest,removeAppointmentGuest,changeAppointmentGuestService});
   function resManualCurrent(){if(apEditing)resManual(apEditing,'appointment');else alert(uiText("请先保存预约，再指定设备","Save the appointment before assigning equipment"));} Object.assign(window,{resManualCurrent});
   function apCloseEditor(){el('apEditor').hidden=true;apEditing=null;}function apMemberChanged(){const m=state.members.find(x=>x.id===el('aeMember').value);if(m){el('aeName').value=m.name||'';el('aePhone').value=m.phone||'';}}
 
