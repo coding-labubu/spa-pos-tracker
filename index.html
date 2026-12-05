@@ -611,7 +611,7 @@
 .ap-block-heading{display:flex;align-items:center;gap:4px;justify-content:space-between;min-width:0}
 .ap-block-heading b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ap-countdown{display:inline-block;color:#174185;background:#edf5ff;border-radius:4px;padding:0 3px;font-size:10px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
-.ap-countdown[data-mode="service"]{color:#07543b;background:#def5e8}
+.ap-countdown[data-mode="service"]{color:#07543b;background:#def5e8;padding:1px 4px;box-shadow:inset 0 0 0 1px #91cfb2}
 .ap-countdown[data-due="true"]{color:#794700;background:#ffefc8}
 .ap-chip .ap-countdown{display:table;margin-top:2px}
 .ap-block .ap-countdown{flex:none}
@@ -1334,8 +1334,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261206-web-27').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261206-web-28').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-web-27 · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-web-28 · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>

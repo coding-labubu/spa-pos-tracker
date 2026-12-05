@@ -3481,7 +3481,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const minutes = pad(Math.floor(seconds / 60) % 60);
     const hours = Math.floor(seconds / 3600);
     const clock = (hours ? pad(hours)+':' : '') + minutes + ':' + pad(seconds % 60);
-    return running ? uiText('剩 ','Left ') + clock : clock;
+    return running ? uiText('距结束 ','Ends in ') + clock : clock;
   }
 
   function appointmentCountdownMarkup(appointment) {
@@ -3493,7 +3493,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function updateAppointmentCountdowns() {
-    if (el('appointmentView').hidden || el('appContainer').dataset.page !== 'appointments') return;
+    if (el('appContainer').hidden || el('appointmentView').hidden || el('appContainer').dataset.page !== 'appointments') return;
     const badges = el('apCalendar').querySelectorAll('[data-ap-id]');
     if (!badges.length) return;
     const ends = new Map();
@@ -3514,7 +3514,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const value = appointmentCountdownText(target,now,running);
       const due = String(target <= now);
       const mode = running ? 'service' : 'appointment';
-      const title = running ? uiText('服务剩余时间','Service time remaining') : uiText('距预约开始','Time until appointment');
+      const title = running ? uiText('服务预计结束：','Service ends at: ') + displayStoreTime(target) : uiText('距预约开始','Time until appointment');
       if (badge.textContent !== value) badge.textContent = value;
       if (badge.dataset.due !== due) badge.dataset.due = due;
       if (badge.dataset.mode !== mode) badge.dataset.mode = mode;
@@ -5030,8 +5030,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (currentUser && currentUser.uid === ADMIN_UID && initialCloudLoaded && cloudEnabled) {
       const d=todayStr();if(window.lastStoreDay&&window.lastStoreDay!==d){for(const id of ["entryDate","statDate"])if(el(id).value===window.lastStoreDay)el(id).value=d;renderAll();}window.lastStoreDay=d;
       renderTimers(); renderDispatch(); renderResources(true);
-      updateAppointmentCountdowns();
     }
+    updateAppointmentCountdowns();
   }, 1000);
 
 
@@ -5306,7 +5306,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(c.id&&!off)for(let t=lo;t<hi;t+=15)if(apStaffLeaveAt(c,apDate,apTime(t),15))html+=`<div style="position:absolute;top:${(t-lo)/15*28}px;height:28px;width:100%;background:#e2e8f0;pointer-events:none"></div>`;
       tracks.forEach((track,j)=>track.forEach(a=>{const w=100/Math.max(1,tracks.length),staffLabel=appointmentStaffLabel(a),countdown=appointmentCountdownMarkup(a);html+=`<div class="ap-block${apGroupClass(a)}${staffLabel&&apDuration(a)===15?' ap-short-assignment':''}" title="${e([a.custName,staffLabel,a.custPhone,a.time,a.serviceName,...apBlockDetails(a)].filter(Boolean).join('\n'))}" draggable="${!off&&a.status!=='已开钟'}" data-id="${e(a.id)}" ${off?'':'ondragstart="apDragStart(event)" onclick="event.stopPropagation();apEdit(this.dataset.id)"'} style="top:${(apMin(a.time)-lo)/15*28}px;height:${Math.max(26,apDuration(a)/15*28-2)}px;left:${j*w}%;width:calc(${w}% - 3px);background:${apColor(a)};${off?'opacity:.65;cursor:not-allowed':''}"><div class="ap-block-heading"><b>${e(a.custName||'未知')} · ${apCount(a)}人</b>${countdown}</div>${staffLabel?'<span class="ap-assigned-staff">'+e(staffLabel)+'</span>':''}${a.custPhone?e(a.custPhone)+'<br>':''}${e(a.time)} · ${e(a.serviceName||'待定')}<br>${e(a.status)}${a.groupId?' · #'+e(a.groupIndex||''):''}${apBlockDetails(a).map(line=>'<br><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+e(line)+'</span>').join('')}</div>`; }));html+='</div>';
     }
-    outside.push(...rows.filter(a=>a.staffId&&!cols.some(c=>c.id===a.staffId)));root.innerHTML=html+'</div></div>'+outside.map(a=>`<button data-id="${e(a.id)}" onclick="apEdit(this.dataset.id)">需核对 / Review: ${e(a.time)} ${e(a.custName)}</button>`).join('');
+    outside.push(...rows.filter(a=>a.staffId&&!cols.some(c=>c.id===a.staffId)));root.innerHTML=html+'</div></div>'+outside.map(a=>`<button data-id="${e(a.id)}" onclick="apEdit(this.dataset.id)">需核对 / Review: ${e(a.time)} ${e(a.custName)} ${appointmentCountdownMarkup(a)}</button>`).join('');
   }
   function apNamedClick(ev){if(ev.target!==ev.currentTarget||!canEditTimer())return;const id=ev.currentTarget.dataset.staff,t=apMin(apHours().start)+Math.floor((ev.clientY-ev.currentTarget.getBoundingClientRect().top)/28)*15;if(t<apMin(apHours().start)||t>=apMin(apHours().end))return;const emp=state.employees.find(x=>x.id===id);if(id&&(!emp||!apStaffScheduled(emp,apDate)||apStaffLeaveAt(emp,apDate,apTime(t),15)))return; if(!id&&!scheduleCapacity(apDate,t))return;apEdit(null,apTime(t),id);}
   async function apNamedDrop(ev){if(!moduleReady())return;ev.preventDefault();if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===ev.dataTransfer.getData('text/plain'));if(!a||a.status==='已开钟')return;const staffId=ev.currentTarget.dataset.staff,emp=state.employees.find(x=>x.id===staffId),time=apTime(apMin(apHours().start)+Math.max(0,Math.round((ev.clientY-ev.currentTarget.getBoundingClientRect().top-(apDrag?.offset||0))/28))*15);apDrag=null;const next={...a,date:apDate,time,staffId,staffName:emp?.name||'待分配'};if(staffId&&(!emp||!v4Eligible(emp,next)))return alert(uiText("员工不符合预约要求或该时段未上班","Staff unavailable or ineligible"));const err=apValidate(next);if(err)return alert(err);Object.assign(a,next);renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert(uiText("预约尚未确认云端保存","Cloud save not confirmed"));}
