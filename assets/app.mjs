@@ -3529,16 +3529,90 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function apDragStart(ev){apDrag={id:ev.currentTarget.dataset.id,offset:ev.clientY-ev.currentTarget.getBoundingClientRect().top};ev.dataTransfer.setData('text/plain',apDrag.id);ev.dataTransfer.effectAllowed='move';}
   async function apDrop(ev,j){if(!moduleReady())return;ev.preventDefault();const a=state.appointments.find(x=>x.id===ev.dataTransfer.getData('text/plain'));if(!a||a.status==='已开钟'||!canEditTimer())return;const time=apTime(apMin(apHours().start)+Math.max(0,Math.round((ev.clientY-ev.currentTarget.getBoundingClientRect().top-(apDrag?.offset||0))/28))*15),staffId=a.staffId||'';apDrag=null;const next={...a,date:apDate,time,staffId,staffName:state.employees.find(e=>e.id===staffId)?.name||'待分配'};const err=apValidate(next);if(err)return alert(err);Object.assign(a,next);await saveModule('appointment');renderAll();}
   function apValidate(a){const start=apMin(a.time),end=start+apDuration(a),h=apHours();if(!a.date||!a.time||start%15||start<apMin(h.start)||end>apMin(h.end))return '预约必须在营业时间内，开始时间为15分钟倍数';if(a.staffId&&apCount(a)>1)return '多人预约请先拆分，再分配员工';if(a.staffId){const emp=state.employees.find(e=>e.id===a.staffId);if(!emp)return '员工不存在';if(!apStaffScheduled(emp,a.date)||apStaffOffAllDay(emp,a.date))return '该员工当天未排班 / Employee is off duty';if((emp.leaves||[]).some(l=>l.date===a.date&&start<apMin(l.end)&&end>apMin(l.start)))return '该员工在预约期间休息';if(state.appointments.some(x=>x.id!==a.id&&apActive(x)&&x.date===a.date&&x.staffId===a.staffId&&start<apMin(x.time)+apDuration(x)&&end>apMin(x.time)))return '该员工已有重叠预约';}const capacity=v4Capacity(a);if(capacity)return capacity;if(!state.services.some(x=>x.id===a.serviceId))return '请选择服务项目';if(!apRoomPrefs(a).some(Boolean)){a.resourcePlan=[];return '';}return resAssignAppointment(a);}
-  function apEdit(id=null,time=null,staffId=''){const a=state.appointments.find(x=>x.id===id)||{date:apDate,time:time||apHours().start,staffId,clientCount:1,duration:60};apEditing=id;moduleAppointmentEditBase=id?structuredClone(a):null;const e=escapeHTML,opt=(v,n,sel)=>`<option value="${e(v)}" ${String(v)===String(sel)?'selected':''}>${e(n)}</option>`;el('apEditor').hidden=false;el('apEditor').className='ap-editor';el('apEditor').innerHTML=`<div class="ap-form"><div class="card-title">${id?uiText("编辑预约","Edit appointment"):uiText("新增预约","New appointment")}<button onclick="apCloseEditor()">✕</button></div><div class="ap-fields"><label>${escapeHTML(uiText("日期","Date"))}<input id="aeDate" type="date" value="${e(a.date)}" onchange="apRefreshStaffOptions()"></label><label>${escapeHTML(uiText("开始时间","Start time"))}<input id="aeTime" type="time" step="900" value="${e(a.time)}" onchange="apRefreshStaffOptions()"></label><label>${escapeHTML(uiText("姓名（可选）","Name (optional)"))}<input id="aeName" placeholder="${e(uiText('未知','Unknown'))}" value="${e(a.custName||'')}"></label><label>${escapeHTML(uiText("电话","Phone"))}<input id="aePhone" type="tel" value="${e(a.custPhone)}"></label><label>${escapeHTML(uiText("人数","Guests"))}<input id="aeCount" oninput="apGenderResize();apRoomResize()" type="number" min="1" max="30" value="${apCount(a)}"></label><label>时长（分钟）<input id="aeDuration" type="number" min="15" max="720" value="${apDuration(a)}" onchange="apRefreshStaffOptions()"></label><label>${escapeHTML(uiText("员工","Employee"))}<select id="aeStaff">${opt('','门店 / 未分配',a.staffId)}${a.staffId&&!apStaffColumns(a.date).some(x=>x.id===a.staffId)?opt(a.staffId,'原分配需核对 / Previous assignment needs review',a.staffId):''}${apStaffColumns(a.date).map(x=>{const scheduled=apStaffScheduled(x,a.date),leave=apStaffLeaveAt(x,a.date,a.time,apDuration(a)),off=apStaffOffAllDay(x,a.date);const suffix=!scheduled||off?' · 休息 / 未排班':leave?' · 该时段休息':' · 上班';return `<option value="${e(x.id)}" ${String(x.id)===String(a.staffId)?'selected':''} ${(!scheduled||off||leave)?'disabled':''}>${e(x.name)}${suffix}</option>`;}).join('')}</select></label><div id="aeRoomRows" style="grid-column:1/-1"></div><div id="aeGenderRows" style="grid-column:1/-1"></div><label>排除技师 / Exclude<select id="aeExclude" multiple>${state.employees.map(x=>`<option value="${e(x.id)}" ${(a.excludedStaffIds||[]).includes(x.id)?'selected':''}>${e(x.name)}</option>`).join('')}</select></label><label>${escapeHTML(uiText("项目","Service"))}<select id="aeService" onchange="apServiceChanged()">${opt('',uiText('待定','To be determined'),a.serviceId)}${state.services.map(x=>opt(x.id,x.name,a.serviceId)).join('')}</select></label><label>会员（可选）<select id="aeMember" onchange="apMemberChanged()">${opt('','非会员 / 未知',a.memberId)}${state.members.map(x=>opt(x.id,(x.name||'')+' · '+(x.phone||''),a.memberId)).join('')}</select></label><label>${escapeHTML(uiText("颜色","Color"))}<select id="aeColor">${apColors.map((c,i)=>opt(c,['蓝色','绿色','黄色','紫色','粉色','橙色'][i],apColor(a))).join('')}</select></label><label style="grid-column:1/-1">${escapeHTML(uiText("备注","Notes"))}<textarea id="aeNote">${e(a.note)}</textarea></label></div><div class="inline-inputs" style="margin-top:16px">${a.status==='已开钟'?'<strong>已开钟，不可修改</strong>':`<button class="btn-primary" onclick="addAppointment()">${escapeHTML(uiText("保存预约","Save appointment"))}</button>${id&&apCount(a)>1?'<button onclick="apSplit()">拆分预约</button>':''}${id?'<button class="btn-danger" onclick="apCancelCurrent()">取消预约</button><button class="btn-success" onclick="apStartCurrent()"><span data-ui-key=55>立即开单（可提前）</span></button>':''}`}</div></div>`;apGenderResize(apGenderSlots(a).map(x=>x.genderPreference));apRoomResize(apRoomPrefs(a));}
-  function apRefreshStaffOptions(){
-    const select=el('aeStaff');if(!select)return;
-    const day=el('aeDate')?.value||apDate,time=el('aeTime')?.value||apHours().start,duration=Number(el('aeDuration')?.value)||60,selected=select.value,e=escapeHTML;
-    select.innerHTML='<option value="">门店 / 未分配</option>'+apStaffColumns(day).map(emp=>{
-      const scheduled=apStaffScheduled(emp,day),leave=apStaffLeaveAt(emp,day,time,duration),off=apStaffOffAllDay(emp,day);
-      const suffix=!scheduled||off?' · 休息 / 未排班':leave?' · 该时段休息':' · 上班';
-      return `<option value="${e(emp.id)}" ${String(emp.id)===String(selected)?'selected':''} ${(!scheduled||off||leave)?'disabled':''}>${e(emp.name)}${suffix}</option>`;
-    }).join('');
+  function apEdit(id=null, time=null, staffId='') {
+    const a = state.appointments.find(item => item.id === id)
+      || {date:apDate,time:time || apHours().start,staffId,clientCount:1,duration:60};
+    apEditing = id;
+    moduleAppointmentEditBase = id ? structuredClone(a) : null;
+    const e = escapeHTML, label = (zh,en) => e(uiText(zh,en));
+    const opt = (value,name,selected) => `<option value="${e(value)}" ${String(value) === String(selected) ? 'selected' : ''}>${e(name)}</option>`;
+    const editor = el('apEditor');
+    editor.hidden = false;
+    editor.className = 'ap-editor';
+    editor.innerHTML = `<div class="ap-form ap-booking-form" role="dialog" aria-modal="true" aria-labelledby="apBookingTitle">
+      <div class="card-title"><h2 id="apBookingTitle">${id ? label('编辑预约','Edit appointment') : label('新增预约','New appointment')}</h2>
+      <button type="button" onclick="apCloseEditor()" aria-label="${label('关闭','Close')}">✕</button></div>
+      <section><h3>${label('时间与项目','Time and service')}</h3><div class="ap-fields">
+        <label>${label('日期','Date')} <input id="aeDate" type="date" value="${e(a.date)}" onchange="apRefreshStaffOptions()"></label>
+        <label>${label('开始时间','Start time')} <input id="aeTime" type="time" step="900" value="${e(a.time)}" onchange="apRefreshStaffOptions()"></label>
+        <label>${label('项目','Service')} <select id="aeService" onchange="apServiceChanged()">${opt('',uiText('选择项目','Select service'),a.serviceId)}${state.services.map(item=>opt(item.id,item.name,a.serviceId)).join('')}</select></label>
+        <label>${label('时长（分钟）','Duration (min)')} <input id="aeDuration" type="number" min="15" max="720" value="${apDuration(a)}" onchange="apRefreshStaffOptions()"></label>
+        <label>${label('人数','Guests')} <input id="aeCount" type="number" min="1" max="30" value="${apCount(a)}" oninput="apResizeGuests()" ${a.groupIndex ? 'readonly' : ''}></label>
+      </div></section>
+      <section><h3>${label('顾客资料','Customer details')}</h3><div class="ap-fields">
+        <label>${label('姓名（选填）','Name (optional)')} <input id="aeName" value="${e(a.custName || '')}"></label>
+        <label>${label('电话（选填）','Phone (optional)')} <input id="aePhone" type="tel" value="${e(a.custPhone || '')}"></label>
+        <label>${label('会员（选填）','Member (optional)')} <select id="aeMember" onchange="apMemberChanged()">${opt('',uiText('非会员／未知','No member selected'),a.memberId)}${state.members.map(item=>opt(item.id,(item.name||'')+' · '+(item.phone||''),a.memberId)).join('')}</select></label>
+      </div></section>
+      <section><h3>${label('安排技师','Assign therapists')}</h3><p id="aeStaffHelp"></p><div id="aeStaffRows" class="ap-guest-staff"></div></section>
+      <details class="ap-booking-options"><summary>${label('更多安排：房间、偏好、颜色与备注','More: rooms, preferences, color and notes')}</summary><div class="ap-fields">
+        <div id="aeRoomRows" style="grid-column:1/-1"></div><div id="aeGenderRows" style="grid-column:1/-1"></div>
+        <label>${label('排除技师','Exclude therapists')} <select id="aeExclude" multiple>${state.employees.map(item=>`<option value="${e(item.id)}" ${(a.excludedStaffIds||[]).includes(item.id)?'selected':''}>${e(item.name)}</option>`).join('')}</select></label>
+        <label>${label('颜色','Color')} <select id="aeColor">${apColors.map((c,i)=>opt(c,['蓝色','绿色','黄色','紫色','粉色','橙色'][i],apColor(a))).join('')}</select></label>
+        <label style="grid-column:1/-1">${label('备注','Notes')} <textarea id="aeNote">${e(a.note || '')}</textarea></label>
+      </div></details>
+      <div class="ap-booking-actions inline-inputs">${a.status==='已开钟'?label('已开钟，不可修改','Started; editing unavailable'):`
+        <button class="btn-primary" onclick="addAppointment()">${label('保存预约','Save appointment')}</button>
+        ${id && apCount(a)>1 ? `<button type="button" onclick="apSplit()">${label('拆分已有预约','Split existing appointment')}</button>` : ''}
+        ${id ? `<button class="btn-danger" onclick="apCancelCurrent()">${label('取消预约','Cancel appointment')}</button>
+        <button class="btn-success" onclick="apStartCurrent()"><span data-ui-key="55">立即开单（可提前）</span></button>` : ''}`}
+      </div>
+    </div>`;
+    apRefreshStaffOptions([a.staffId || '']);
+    apGenderResize(apGenderSlots(a).map(item => item.genderPreference));
+    apRoomResize(apRoomPrefs(a));
   }
+
+  function apResizeGuests() {
+    apRefreshStaffOptions();
+    apGenderResize();
+    apRoomResize();
+  }
+
+  function apRefreshStaffOptions(initial) {
+    const root = el('aeStaffRows');
+    if (!root) return;
+    const selects = Array.from(root.querySelectorAll('select'));
+    const focused = selects.indexOf(document.activeElement);
+    const selected = initial || selects.map(select => select.value);
+    const count = Math.min(30, Math.max(1, Math.floor(Number(el('aeCount').value) || 1)));
+    const day = el('aeDate').value || apDate;
+    const time = el('aeTime').value || apHours().start;
+    const duration = Number(el('aeDuration').value) || 60;
+    const e = escapeHTML;
+    const staff = apStaffColumns(day);
+    el('aeStaffHelp').textContent = count > 1
+      ? uiText('每位顾客须指定不同技师。保存后将在相应技师列显示同组预约。','Choose a different therapist for each guest. The linked appointments appear in their therapist columns.')
+      : uiText('单人预约可先不指定技师。','A single guest may be booked without a therapist.');
+    root.innerHTML = Array.from({length:count}, (_,index) => {
+      const current = selected[index] || '';
+      const options = staff.map(employee => {
+        const unavailable = !apStaffScheduled(employee,day) || apStaffLeaveAt(employee,day,time,duration)
+          || state.appointments.some(item => item.id !== apEditing && apActive(item) && item.date === day
+            && item.staffId === employee.id && apMin(time) < apMin(item.time)+apDuration(item)
+            && apMin(time)+duration > apMin(item.time));
+        const taken = selected.slice(0,count).some((id,guest) => guest !== index && id === employee.id);
+        return `<option value="${e(employee.id)}" ${employee.id===current?'selected':''} ${(unavailable || taken) && employee.id !== current?'disabled':''}>
+          ${e(employee.name)}${unavailable ? ' · '+e(uiText('该时段不可用','Unavailable')) : taken ? ' · '+e(uiText('已为同组选择','Assigned in this group')) : ''}</option>`;
+      }).join('');
+      const missing = current && !staff.some(employee => employee.id === current)
+        ? `<option value="${e(current)}" selected>${e(uiText('原分配需核对','Check previous assignment'))}</option>` : '';
+      return `<label><span>${e(count > 1 ? uiText('顾客','Guest')+' '+(index+1) : uiText('技师','Therapist'))}</span>
+        <select ${index===0?'id="aeStaff"':''} ${count>1?'required':''} onchange="apRefreshStaffOptions()">${`<option value="">${e(count>1?uiText('选择技师','Select therapist'):uiText('待分配','Unassigned'))}</option>`}${missing}${options}</select></label>`;
+    }).join('');
+    if (focused >= 0) root.querySelectorAll('select')[focused]?.focus({preventScroll:true});
+  }
+  window.apResizeGuests = apResizeGuests;
   function resManualCurrent(){if(apEditing)resManual(apEditing,'appointment');else alert(uiText("请先保存预约，再指定设备","Save the appointment before assigning equipment"));} Object.assign(window,{resManualCurrent});
   function apCloseEditor(){el('apEditor').hidden=true;apEditing=null;}function apServiceChanged(){const s=state.services.find(x=>x.id===el('aeService').value);if(s)el('aeDuration').value=s.duration||60;apRefreshStaffOptions();}function apMemberChanged(){const m=state.members.find(x=>x.id===el('aeMember').value);if(m){el('aeName').value=m.name||'';el('aePhone').value=m.phone||'';}}
 
@@ -3563,7 +3637,41 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }catch(e){if(session===sessionVersion){alert('保存未确认，请刷新核对后再试 / Save not confirmed: '+e.message);setCloudBadge('⚠️ 保存未确认 / Not confirmed','tag-amber');}return false;}
     finally{if(session===sessionVersion){confirmedStartBusy=false;remoteRefreshRequested=true;refreshCloudFromServer(session);}}
   }
-  async function addAppointment(){if(!moduleReady())return;if(!canEditTimer())return;const old=state.appointments.find(x=>x.id===apEditing);if(old?.status==='已开钟')return;if(apEditing&&(!old||!syncEqual(old,moduleAppointmentEditBase)))return alert(uiText("预约已变化，请重新打开 / Reopen changed appointment","Appointment changed. Reopen it."));const v=id=>el(id).value,staffId=v('aeStaff'),serviceId=v('aeService'),count=Number(v('aeCount')),duration=Number(v('aeDuration'));if(!Number.isInteger(count)||count<1||count>30||!Number.isInteger(duration)||duration<15||duration>720)return alert(uiText("请填写姓名、有效人数和时长","Enter a name, valid guest count and duration"));const a={...old,id:old?.id||'appt_'+crypto.randomUUID(),date:v('aeDate'),time:v('aeTime'),custName:v('aeName').trim()||'未知 / Unknown',genderPreference:count===1?el('aeGenderRows').querySelector('select').value:'',genderPreferences:[...el('aeGenderRows').querySelectorAll('select')].map(x=>x.value),excludedStaffIds:[...el('aeExclude').selectedOptions].map(x=>x.value),custPhone:v('aePhone').trim(),staffId,staffName:state.employees.find(x=>x.id===staffId)?.name||'待分配',serviceId,serviceName:state.services.find(x=>x.id===serviceId)?.name||'待定',memberId:v('aeMember'),clientCount:count,duration,color:v('aeColor'),note:v('aeNote'),showNoteOnBlock:true,status:'已预约'};a.resourcePreferences=[...el('aeRoomRows').querySelectorAll('select')].map(x=>x.value);a.resourcePreferred=a.resourcePreferences[0]||'';const err=apValidate(a);if(err)return alert(err);if(!apRoomPrefs(a).some(Boolean))a.resourcePlan=[];if(old)Object.assign(old,a);else state.appointments.push(a);apDate=a.date;apView='day';apCloseEditor();await saveModule('appointment');renderAll();}
+  async function addAppointment(){if(!moduleReady())return;if(!canEditTimer())return;const old=state.appointments.find(x=>x.id===apEditing);if(old?.status==='已开钟')return;if(apEditing&&(!old||!syncEqual(old,moduleAppointmentEditBase)))return alert(uiText("预约已变化，请重新打开 / Reopen changed appointment","Appointment changed. Reopen it."));const v=id=>el(id).value,staffId=v('aeStaff'),serviceId=v('aeService'),count=Number(v('aeCount')),duration=Number(v('aeDuration'));if(!Number.isInteger(count)||count<1||count>30||!Number.isInteger(duration)||duration<15||duration>720)return alert(uiText("请填写姓名、有效人数和时长","Enter a name, valid guest count and duration"));const a={...old,id:old?.id||'appt_'+crypto.randomUUID(),date:v('aeDate'),time:v('aeTime'),custName:v('aeName').trim()||'未知 / Unknown',genderPreference:count===1?el('aeGenderRows').querySelector('select').value:'',genderPreferences:[...el('aeGenderRows').querySelectorAll('select')].map(x=>x.value),excludedStaffIds:[...el('aeExclude').selectedOptions].map(x=>x.value),custPhone:v('aePhone').trim(),staffId,staffName:state.employees.find(x=>x.id===staffId)?.name||'待分配',serviceId,serviceName:state.services.find(x=>x.id===serviceId)?.name||'待定',memberId:v('aeMember'),clientCount:count,duration,color:v('aeColor'),note:v('aeNote'),showNoteOnBlock:true,status:'已预约'};a.resourcePreferences=[...el('aeRoomRows').querySelectorAll('select')].map(x=>x.value);a.resourcePreferred=a.resourcePreferences[0]||'';const staffIds = [...el('aeStaffRows').querySelectorAll('select')].map(select => select.value);
+    if (count > 1 && (staffIds.length !== count || staffIds.some(id => !id) || new Set(staffIds).size !== count)) {
+      return alert(uiText('请为每位顾客指定不同技师。','Choose a different therapist for each guest.'));
+    }
+    const rows = count === 1 ? [a] : staffIds.map((id,index) => ({
+      ...a, id:index===0?a.id:'appt_'+crypto.randomUUID(), groupId:a.groupId||a.id, groupIndex:index+1,
+      clientCount:1, staffId:id, staffName:state.employees.find(employee=>employee.id===id)?.name || '',
+      genderPreference:a.genderPreferences[index]||'', genderPreferences:[a.genderPreferences[index]||''],
+      resourcePreferred:a.resourcePreferences[index]||'', resourcePreferences:[a.resourcePreferences[index]||'']
+    }));
+    const original = state.appointments;
+    const validated = original.filter(item => item.id !== old?.id);
+    let error = '';
+    try {
+      state.appointments = validated;
+      for (const row of rows) {
+        const employee = state.employees.find(item => item.id === row.staffId);
+        error = row.staffId && (!employee || !v4Eligible(employee,row))
+          ? uiText('指定技师不符合偏好或该时段不可用','The assigned therapist does not match preferences or is unavailable.')
+          : apValidate(row);
+        if (error) break;
+        validated.push(row);
+      }
+    } finally {
+      state.appointments = original;
+    }
+    if (error) return alert(error);
+    state.appointments = validated;
+    apDate = a.date;
+    apView = 'day';
+    apCloseEditor();
+    const saved = await saveModule('appointment');
+    renderAll();
+    if (!saved) alert(uiText('预约尚未确认云端保存。','The cloud has not confirmed the booking.'));
+  }
   async function apSplit(){if(!moduleReady())return;if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)<2||!confirm(uiText("按已保存的预约拆分为单人预约？未保存的修改不会应用。","Split this saved appointment into individual appointments? Unsaved changes will be discarded.")))return;const n=apCount(a),group=a.groupId||a.id;state.appointments=state.appointments.filter(x=>x.id!==a.id);for(let i=0;i<n;i++)state.appointments.push({...a,id:'appt_'+crypto.randomUUID(),groupId:group,groupIndex:i+1,clientCount:1,genderPreference:apGenderSlots(a)[i].genderPreference,genderPreferences:[apGenderSlots(a)[i].genderPreference],resourcePreferred:apRoomPrefs(a)[i]||'',resourcePreferences:[apRoomPrefs(a)[i]||''],resourcePlan:Array.isArray(a.resourcePlan)?a.resourcePlan.filter(p=>p.person===i).map(p=>({...p,person:0})):null,staffId:'',staffName:'待分配'});apCloseEditor();await saveModule('appointment');renderAll();}
   async function deleteAppointment(id){if(!moduleReady())return;if(!canEditTimer())return alert(uiText("请先连接云端并登录店长账号 / Connect to cloud and sign in as admin","Connect to the cloud and sign in as the owner first."));const a=state.appointments.find(x=>x.id===id);if(!a)return alert(uiText("预约不存在 / Appointment not found","Appointment not found"));if(a.status==='已开钟')return alert(uiText("已开钟的预约不可取消","Started appointments cannot be cancelled."));if(a.status==='已取消')return alert(uiText("预约已取消","Appointment cancelled."));if(!confirm(uiText("确认取消预约？ / Cancel this appointment?","Cancel this appointment?")))return;a.status='已取消';apCloseEditor();renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert(uiText("取消状态尚未同步到云端，请检查连接及保存状态。 / Cancellation not synced. Check cloud status.","Cancellation has not synced to the cloud. Check connection and save status."));}
   function oldStartApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!a||a.status!=='已预约'||!canEditTimer())return;if(a.date!==todayStr()||apCount(a)!==1||!a.staffId||!a.serviceId)return alert(uiText("仅当天已分配员工及项目的单人预约可以开钟","Only today's single-guest appointments with an assigned employee and service can be started"));const before=state.timers.length;startServiceTimer(a.serviceId,a.staffId,a);if(state.timers.length===before)return;const t=state.timers.at(-1);t.appointmentId=a.id;t.durationMins=apDuration(a);t.endTime=t.startTime+t.durationMins*60000;trackTimer(t);a.status='已开钟';saveState();apCloseEditor();showDispatchBoard();renderAll();}
