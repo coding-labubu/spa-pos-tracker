@@ -1,4 +1,4 @@
-export function renderMerchantBilling(panel,{text,call,isCurrent,navigate}) {
+export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verifyOwner}) {
   const element = (tag,value,className)=>{
     const node = document.createElement(tag);
     if (value) node.textContent = value;
@@ -62,6 +62,31 @@ export function renderMerchantBilling(panel,{text,call,isCurrent,navigate}) {
     }
   }
 
+  async function verifyEmail() {
+    if (busy || !current()) return;
+    disable(true);
+    status.textContent = text('正在检查店主邮箱…','Checking the owner email…');
+    try {
+      const result = await verifyOwner();
+      if (!current()) return;
+      if (result==='verified') {
+        disable(false);
+        await load();
+        return;
+      }
+      status.textContent = text('验证邮件已发送。打开邮件里的链接，完成后退出 POS，再用原账号登录。',
+        'Verification email sent. Open the link in the email, then sign out of POS and sign back in with the same account.');
+    } catch (error) {
+      if (!current()) return;
+      status.textContent = error.code==='auth/too-many-requests'
+        ? text('发送次数过多，请稍后重试。','Too many requests. Try again later.')
+        : text('暂时无法发送验证邮件。请确认店主账号有邮箱，并在重新登录后重试。',
+          'Could not send the verification email. Confirm the owner account has an email, then sign in again and retry.');
+    } finally {
+      if (current()) disable(false);
+    }
+  }
+
   async function load() {
     if (busy || !current()) return;
     actions.replaceChildren();
@@ -84,7 +109,12 @@ export function renderMerchantBilling(panel,{text,call,isCurrent,navigate}) {
       }
       if (data.canManage) button(text('管理订阅与账单','Manage subscription and invoices'),()=>go('portal'));
     } catch (error) {
-      if (current()) status.textContent = failure(error);
+      if (current()) {
+        status.textContent = failure(error);
+        if (error.message==='verified-owner-required' && verifyOwner) {
+          button(text('发送验证邮件','Send verification email'),verifyEmail,true);
+        }
+      }
     } finally {
       if (current()) {
         button(text('刷新状态','Refresh status'),load);

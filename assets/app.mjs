@@ -1,4 +1,4 @@
-import {renderMerchantBilling} from './merchant-billing.mjs?v=20261206-merchant-billing';
+import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-owner-email';
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
 import {parseBookingText} from './booking-text.mjs?v=20261206-booking-confirmation';
 import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows,bookingOptionChanges} from './booking-assistant.mjs?v=20261206-booking-confirmation';
@@ -1426,7 +1426,20 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const load = renderMerchantBilling(container.firstElementChild,{
         text:uiText,call:async data=>(await callable(data)).data,
         isCurrent:()=>sessionVersion===session && currentUser?.uid===ADMIN_UID,
-        navigate:url=>location.assign(url)
+        navigate:url=>location.assign(url),
+        verifyOwner:async ()=>{
+          const user = auth?.currentUser;
+          const stillOwner = ()=>sessionVersion===session && user?.uid===ADMIN_UID && auth.currentUser?.uid===user?.uid;
+          if (!user?.email || !stillOwner()) throw new Error('owner-session-changed');
+          await user.reload();
+          if (!stillOwner()) throw new Error('owner-session-changed');
+          if (user.emailVerified) {
+            await user.getIdToken(true);
+            return 'verified';
+          }
+          await sendEmailVerification(user);
+          return 'sent';
+        }
       });
       queueMicrotask(load);
     });
