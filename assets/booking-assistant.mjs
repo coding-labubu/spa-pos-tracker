@@ -6,9 +6,10 @@ export function normalizeBookingRequest(input) {
       || !Array.isArray(input.arrangements) || input.arrangements.length<1 || input.arrangements.length>30) return null;
 
   const arrangements = input.arrangements.map((guest,index)=>({
-    index,serviceId:String(guest.serviceId || ''),duration:Number(guest.duration),staffId:String(guest.staffId || '')
+    index,genderPreference:guest.genderPreference==='*' ? '' : String(guest.genderPreference || ''),
+    serviceId:String(guest.serviceId || ''),duration:Number(guest.duration),staffId:String(guest.staffId || '')
   }));
-  if (arrangements.some(guest=>!guest.serviceId || !Number.isInteger(guest.duration) || guest.duration<15 || guest.duration>720)) return null;
+  if (arrangements.some(guest=>!['','male','female'].includes(guest.genderPreference) || !guest.serviceId || !Number.isInteger(guest.duration) || guest.duration<15 || guest.duration>720)) return null;
   const [hours,minutes] = time.split(':').map(Number);
   const maxWait = input.maxWait==null ? 180 : Number(input.maxWait);
   if (!Number.isInteger(maxWait) || maxWait<0 || maxWait>180) return null;
@@ -79,14 +80,35 @@ export function suggestBookings(request,{check,open,close,today,horizon=7}) {
   return {problem:exact.reason,options};
 }
 
-export function recheckBookingOption(option,check) {
-  const confirmed = [];
+function inspectBookingOption(option,check) {
+  const confirmed = [], changes = [];
   for (const wave of option.sessions) {
     const current = check(wave,confirmed);
-    if (!current.ok || current.planKey!==wave.planKey) return null;
+    if (!current.ok) {
+      const affected = current.guestIndexes?.length ? current.guestIndexes : [null];
+      changes.push(...affected.map(index=>({wave,index,reason:current.reason})));
+      break;
+    }
+    if (current.planKey!==wave.planKey) {
+      const resources = (plan,person)=>plan.filter(segment=>segment.person===person)
+        .map(({resourceId,start,end})=>[resourceId,start,end]);
+      const guests = wave.booking.guestArrangements;
+      const changed = guests.filter((guest,person)=>guest.staffId!==current.booking.guestArrangements[person].staffId
+        || JSON.stringify(resources(wave.plan,person))!==JSON.stringify(resources(current.plan,person)));
+      changes.push(...(changed.length ? changed.map(guest=>({wave,index:guest.index})) : [{wave}]));
+    }
     confirmed.push(current);
   }
-  return confirmed;
+  return {confirmed,changes};
+}
+
+export function recheckBookingOption(option,check) {
+  const {confirmed,changes} = inspectBookingOption(option,check);
+  return changes.length ? null : confirmed;
+}
+
+export function bookingOptionChanges(option,check) {
+  return inspectBookingOption(option,check).changes;
 }
 
 // Convert every confirmed wave into ordinary appointment records before one commit.
@@ -98,7 +120,7 @@ export function assistantBookingRows(waves,{id,contact,phone}) {
     const plan = wave.plan.map(segment=>({...segment,group:appointmentId}));
     const arrangements = guests.map((guest,person)=>({
       staffId:guest.staffId,staffName:guest.staffName,requestedStaffId:guest.requestedStaffId,
-      duration:guest.duration,serviceId:guest.serviceId,serviceName:guest.serviceName,genderPreference:'',
+      duration:guest.duration,serviceId:guest.serviceId,serviceName:guest.serviceName,genderPreference:guest.genderPreference || '',
       resourcePreferred:plan.find(segment=>segment.person===person)?.resourceId || ''
     }));
     const first = arrangements[0], group = arrangements.length>1;

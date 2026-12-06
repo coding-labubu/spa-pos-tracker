@@ -1,6 +1,6 @@
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
-import {parseBookingText} from './booking-text.mjs?v=20261206-voice-booking';
-import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows} from './booking-assistant.mjs?v=20261206-text-booking';
+import {parseBookingText} from './booking-text.mjs?v=20261206-booking-confirmation';
+import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows,bookingOptionChanges} from './booking-assistant.mjs?v=20261206-booking-confirmation';
 import {payrollFields, payrollNet, payrollCents, payrollOverlaps, validPayrollSignature, bookingRequestReward, bookingRequestRewardRows, bookingRequestRewardTotal} from './payroll.mjs?v=20261206-request-rewards';
 import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1q';
 import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1q';
@@ -496,7 +496,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function closeModal(id) {
     if(id==='memberModal'){enrollmentMode=false;el(id).style.zIndex='';el(id).classList.remove('checkout-enroll-mode');el('memberEnrollSubmit').textContent='✅ 立即办卡并打印收据';}
-    if(id==='extraModal'&&el('scGrid')&&scSaving)return;
+    if(id==='extraModal'&&((el('scGrid')&&scSaving)||(el('assistantSaveStatus')?.textContent&&confirmedStartBusy)))return;
     if(id==='extraModal') closeBookingVoice();
     document.getElementById(id).classList.remove('open');
     if (id === 'memberModal') renderCheckoutAddons();
@@ -623,6 +623,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         setCloudBadge('☁️ 云端已同步 / Cloud synced', 'tag-green');
         setDashboardLocked(false);
         renderAll();
+        return true;
       } else remoteRefreshRequested=true;
     } catch (error) {
       console.error('Remote refresh failed:', error.code, error.message);
@@ -3885,12 +3886,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const {rows,staff} = forDay(date);
       const commitments = rows.concat(prior.filter(wave=>wave.date===date).map(wave=>wave.booking));
       const named = commitments.flatMap(apGenderSlots).filter(slot=>slot.staffId);
-      const eligibleStaff = guest=>staff.filter(employee=>!apStaffLeaveAt(employee,date,time,guest.duration)
+      const eligibleStaff = guest=>staff.filter(employee=>(!guest.genderPreference || guest.genderPreference===employee.gender) && !apStaffLeaveAt(employee,date,time,guest.duration)
         && !named.some(slot=>slot.staffId===employee.id && apMin(slot.time)<minute+guest.duration && minute<apMin(slot.time)+apDuration(slot)));
       const candidates = new Map(arrangements.map(guest=>[guest.index,eligibleStaff(guest)]));
       const availableRequests = arrangements.filter(guest=>guest.staffId
         && candidates.get(guest.index).some(employee=>employee.id===guest.staffId)).map(guest=>guest.index);
-      if (availableRequests.length!==arrangements.filter(guest=>guest.staffId).length) return {...fail('named'),availableRequests};
+      if (availableRequests.length!==arrangements.filter(guest=>guest.staffId).length) return {...fail('named'),availableRequests,guestIndexes:arrangements.filter(guest=>guest.staffId&&!availableRequests.includes(guest.index)).map(guest=>guest.index)};
       const booking = {id:'assistant:'+date+':'+time,date,time,serviceId:arrangements[0].serviceId,duration,
         clientCount:arrangements.length,status:'已预约'};
       const eligible = (employee,guest)=>(!guest.staffId||guest.staffId===employee.id) && candidates.get(guest.index).includes(employee);
@@ -3907,7 +3908,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
         const proposed = {...booking,staffId:'',guestArrangements:slots};
         if (!v4Capacity(proposed,commitments,staff)) {chosen=proposed;break;}
       }
-      if (!chosen) return {...fail('staff'),availableRequests};
+      if (!chosen) return {...fail('staff'),availableRequests,
+        guestIndexes:arrangements.filter(guest=>!candidates.get(guest.index).length).map(guest=>guest.index)};
       const start = resEpoch(date,time,clock), plan = [];
       const inheritedPlan = prior.flatMap(wave=>wave.plan);
       const allocationOrder = [...arrangements.keys()].sort((a,b)=>{
@@ -3918,7 +3920,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         const guest = arrangements[person];
         const allocation = resAllocate({serviceId:guest.serviceId,start,end:start+guest.duration*60000,
           group:booking.id,additional:inheritedPlan.concat(plan),availability:resourceState});
-        if (allocation.error) return fail('rooms');
+        if (allocation.error) return {...fail('rooms'),guestIndexes:[guest.index]};
         plan.push(...allocation.plan.map(segment=>({...segment,person})));
       }
       const planKey = JSON.stringify([chosen.guestArrangements.map(guest=>[guest.index,guest.staffId]),
@@ -3957,7 +3959,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
           <button type="button" id="assistantInterpret" class="btn-outline">${label('解析并填入表单','Fill form from text')}</button>
           <div id="assistantTextReview" role="status"></div>
         </div>
-        <div class="payroll-fields">
+        <fieldset id="assistantConfirmation" class="assistant-guest">
+          <legend>${label('核对预约需求','Review booking details')}</legend>
+          <div class="payroll-fields">
           <label class="ps-field">${label('人数','Guests')}<input name="guests" type="number" min="1" max="30" value="2" required></label>
           <label class="ps-field">${label('日期','Date')}<input name="date" type="date" min="${todayStr()}" value="${day}" required></label>
           <label class="ps-field">${label('开始时间','Start time')}<input name="time" type="time" value="${e(apHours().start)}" required></label>
@@ -3968,8 +3972,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <div id="assistantGuestRows"></div>
         <button type="button" id="assistantCopyService" class="btn-outline">${label('所有顾客使用第一位的项目与时长','Use first guest’s service and duration for all')}</button>
         <small>${label('时间按门店时区。只有实际点名的顾客才需要选择技师。','Times use the store time zone. Select a therapist only for guests who requested one.')}</small>
+        </fieldset>
         <button type="submit" name="search" class="btn-primary">${label('查找可做方案','Check availability')}</button>
       </form>
+      <p id="assistantSaveStatus" role="status"></p>
       <section id="bookingAssistantResults" aria-live="polite"></section>`);
     const form = el('bookingAssistantForm'), list = el('assistantGuestRows');
     const textInput = el('assistantBookingText'), review = el('assistantTextReview');
@@ -4024,7 +4030,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const staff = row.querySelector('[data-input="staff"]').value;
       return {serviceId:row.querySelector('[data-input="service"]').value,
         duration:row.querySelector('[data-input="duration"]').value,
-        staffId:staff==='*' ? '' : staff,reviewStaff:staff===''};
+        staffId:staff==='*' ? '' : staff,reviewStaff:staff==='',
+        genderPreference:row.querySelector('[data-input="gender"]').value || 'review'};
     });
     function renderGuests(seed) {
       const size = Number(form.elements.guests.value) || seed?.length;
@@ -4045,6 +4052,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
               ${apOption('*',uiText('不限技师','Any therapist'),guest.reviewStaff?'':guest.staffId || '*')}
               ${employees.map(employee=>apOption(employee.id,employee.name,guest.staffId)).join('')}
             </select></label>
+            <label class="ps-field">${label('技师性别偏好','Therapist gender preference')}<select data-input="gender" required>
+              ${guest.genderPreference==='review' ? apOption('',uiText('请核对性别偏好','Review gender preference'),'') : ''}
+              ${apOption('*',uiText('无偏好','Any'),guest.genderPreference || '*')}
+              ${apOption('male',uiText('男技师','Male therapist'),guest.genderPreference)}
+              ${apOption('female',uiText('女技师','Female therapist'),guest.genderPreference)}
+            </select></label>
           </div></fieldset>`;
       }).join('');
     }
@@ -4062,9 +4075,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const details = guests.map((guest,index)=>{
         const service = state.services.find(item=>item.id===guest.serviceId)?.name || '';
         const name = employees.find(employee=>employee.id===guest.staffId)?.name;
+        const preference = guest.genderPreference==='male' ? (chinese?'男技师':'male therapist')
+          : guest.genderPreference==='female' ? (chinese?'女技师':'female therapist') : '';
         return chinese
-          ? `第 ${index+1} 位，${service}，${guest.duration} 分钟，${name?'点名 '+name:'不限技师'}。`
-          : `Guest ${index+1}, ${service}, ${guest.duration} minutes, ${name?'requested therapist '+name:'any available therapist'}.`;
+          ? `第 ${index+1} 位，${service}，${guest.duration} 分钟，${name?'点名 '+name:preference||'不限技师'}。`
+          : `Guest ${index+1}, ${service}, ${guest.duration} minutes, ${name?'requested therapist '+name:preference||'any available therapist'}.`;
       });
       const wait = fields.maxWait.value;
       voice.speak([intro,...details,chinese
@@ -4095,6 +4110,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         guests:['顾客总人数','the total number of guests'],maxWait:['最多等待多少分钟（0–180）','the maximum wait in minutes (0–180)'],
         service:['项目','service'],staff:['点名技师','requested therapist'],duration:['时长','duration']
       };
+      messages.gender = ['哪几位顾客有技师性别偏好','which guests have a therapist gender preference'];
       const questions = [...new Set(result.issues.map(issue=>(issue.index===undefined?'':uiText('顾客','Guest')+' '+(issue.index+1)+' · ')
         +uiText(...messages[issue.field])))];
       review.innerHTML = questions.length
@@ -4129,14 +4145,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
         el('bookingAssistantResults').textContent = uiText('请检查顾客人数、项目和预约时间。','Check guests, services, and time.');
         return;
       }
-      const result = suggestBookings(request,{
-        check:bookingAssistantAvailability(),open:apMin(apHours().start),close:apMin(apHours().end),today:todayStr()
-      });
-      renderBookingAssistantResults(result,{contact:input.contact.trim() || '未知 / Unknown',phone:input.phone.trim()});
+      renderBookingAssistantResults(request,{contact:input.contact.trim() || '未知 / Unknown',phone:input.phone.trim()});
     };
   }
 
-  function renderBookingAssistantResults(result,contact) {
+  function renderBookingAssistantResults(request,contact,conflicts=[]) {
+    const options = {check:bookingAssistantAvailability(),open:apMin(apHours().start),close:apMin(apHours().end),today:todayStr()};
+    const result = suggestBookings(request,options);
+    const form = el('bookingAssistantForm');
     const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
     const reasons = {
       setup:['项目尚未设置设备规则，请先在房间与设备设置配置。','Configure equipment rules for this service first.'],
@@ -4152,7 +4168,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
       sameDay:['同日改时间','Change time on the same day'],otherDay:['改到其他日期','Try another date'],split:['同日分批服务','Split into waves on the same day']
     };
     const root = el('bookingAssistantResults');
-    root.innerHTML = (result.problem ? `<p><strong>${label(...reasons[result.problem])}</strong></p>`:'')
+    root.innerHTML = (conflicts.length ? `<div role="status"><strong>${label('原方案已变化，请核对更新后的推荐。','The original option changed. Review the updated suggestions.')}</strong>
+      <ul>${conflicts.map(({wave,index,reason})=>`<li>${e(wave.date)} · ${e(apTime(wave.minute))}
+        ${index==null?'':` · ${label('顾客','Guest')} ${index+1}`} · ${label(...(reasons[reason]||['技师或房间安排已变化','Therapist or room assignment changed']))}</li>`).join('')}</ul></div>`:'')
+      +(result.problem ? `<p><strong>${label(...reasons[result.problem])}</strong></p>`:'')
       +result.options.map((option,index)=>`<div class="card assistant-result">
         <strong>${label(...kinds[option.kind])}</strong>
         ${option.sessions.map((wave,part)=>`<div class="assistant-wave">
@@ -4183,16 +4202,33 @@ import { createCollectionObserver } from './collection-sync.mjs';
       });
       bookingVoice.speak(parts);
     };
-    for (const button of root.querySelectorAll('[data-plan]')) button.onclick = async ()=>{
-      const option = result.options[Number(button.dataset.plan)];
-      if (!option || !moduleReady()) return;
-      if (lastHydratedRevision!==ledgerRevision) {
-        alert(uiText('账本正在同步，请刷新后再查。','The ledger is syncing. Refresh and search again.'));
+    async function recommendAgain(option,session) {
+      form.inert = true;
+      const refreshed = await refreshCloudFromServer(session);
+      if (session!==sessionVersion || !root.isConnected) return;
+      form.inert = false;
+      if (!el('extraModal').classList.contains('open')) return;
+      if (!refreshed) {
+        root.innerHTML = `<p role="status">${label('暂时无法确认最新空位，预约资料已保留。','Current availability could not be verified. Your form entries are still here.')}</p>
+          <button type="button" class="btn-outline">${label('重试查询','Retry availability check')}</button>`;
+        root.querySelector('button').onclick = async event=>{
+          event.currentTarget.disabled = true;
+          await recommendAgain(option,session);
+        };
         return;
       }
-      const waves = recheckBookingOption(option,bookingAssistantAvailability());
+      const conflicts = bookingOptionChanges(option,bookingAssistantAvailability());
+      const [wave] = option.sessions;
+      renderBookingAssistantResults(request,contact,conflicts.length ? conflicts : [{wave}]);
+    }
+    for (const button of root.querySelectorAll('[data-plan]')) button.onclick = async ()=>{
+      const option = result.options[Number(button.dataset.plan)];
+      if (!option || bookingVoice?.isListening() || form.inert || !moduleReady()) return;
+      const session = sessionVersion;
+      const waves = lastHydratedRevision===ledgerRevision && recheckBookingOption(option,bookingAssistantAvailability());
       if (!waves) {
-        root.textContent = uiText('技师或设备已变化，请重新查询方案。','Therapist or room availability changed. Search again.');
+        for (const control of root.querySelectorAll('button')) control.disabled = true;
+        await recommendAgain(option,session);
         return;
       }
       if (button.hasAttribute('data-edit')) {
@@ -4204,7 +4240,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         apEdit(null,apTime(wave.minute));
         appointmentGuestDrafts = wave.booking.guestArrangements.map((guest,index)=>({
           staffId:guest.staffId,requestedStaffId:guest.requestedStaffId,serviceId:guest.serviceId,duration:guest.duration,
-          gender:'',room:wave.plan.find(segment=>segment.person===index)?.resourceId || ''
+          gender:guest.genderPreference,room:wave.plan.find(segment=>segment.person===index)?.resourceId || ''
         }));
         el('apEditor').dataset.bookingMode = appointmentGuestDrafts.length>1 ? 'group' : 'single';
         if (contact.contact!=='未知 / Unknown') el('aeName').value = contact.contact;
@@ -4213,20 +4249,85 @@ import { createCollectionObserver } from './collection-sync.mjs';
         return;
       }
       for (const control of root.querySelectorAll('button')) control.disabled = true;
-      const session = sessionVersion;
+      bookingVoice?.stopSpeech();
+      form.inert = true;
       const bookings = assistantBookingRows(waves,{...contact,id:()=> 'appt_'+crypto.randomUUID()});
       state.appointments = state.appointments.concat(bookings);
-      const saved = await saveModule('appointment');
+      const outcome = {};
+      const store = activeStoreCode;
+      const finish = ()=>{
+        apDate = waves[0].date;
+        apView = 'day';
+        agendaStaffFilter = '*';
+        renderAppointments();
+        if (root.isConnected) showBookingAssistantReceipt(waves,root,form);
+      };
+      el('assistantSaveStatus').textContent = uiText('正在确认整组预约…','Confirming the entire booking…');
+      const saved = await saveModule('appointment',outcome);
       if (session!==sessionVersion) return;
-      if (!saved) {
-        if (root.isConnected) root.textContent = uiText('整组未获保存确认，请核对日历和同步状态后再查。','The booking was not confirmed. Check the calendar and sync status before searching again.');
+      if (!saved && !outcome.committed) {
+        if (!root.isConnected) return;
+        el('assistantSaveStatus').textContent = '';
+        if (outcome.conflict) {
+          await recommendAgain(option,session);
+          return;
+        }
+        root.innerHTML = `<p role="status">${label('整组预约尚未得到保存确认。请核对云端记录后再决定是否重订。','The booking has not been confirmed. Check the server records before booking again.')}</p>
+          <button type="button" class="btn-outline">${label('核对预约结果','Check booking status')}</button>`;
+        root.querySelector('button').onclick = async event=>{
+          const check = event.currentTarget;
+          check.disabled = true;
+          const receipt = await getDocFromServer(doc(db,'businesses',store,'operationReceipts',outcome.operationId))
+            .then(snapshot=>snapshot.exists() ? snapshot.data() : null)
+            .catch(()=>null);
+          if (session!==sessionVersion || !root.isConnected || !el('extraModal').classList.contains('open')) return;
+          if (receipt?.id===outcome.operationId && receipt.kind==='appointment') {
+            finish();
+            refreshCloudFromServer(session);
+            return;
+          }
+          root.querySelector('p').textContent = uiText('仍无法确认这笔预约，请到预约中心核对后再重订。','This booking is still unconfirmed. Check the appointment calendar before rebooking.');
+          check.disabled = false;
+        };
         return;
       }
-      if (root.isConnected) closeModal('extraModal');
-      apDate = waves[0].date;
-      apView = 'day';
-      agendaStaffFilter = '*';
-      renderAppointments();
+      finish();
+    };
+  }
+
+  function showBookingAssistantReceipt(waves,root,form) {
+    const e = escapeHTML;
+    const locale = activeLocale.startsWith('zh');
+    const guests = waves.reduce((total,wave)=>total+wave.arrangements.length,0);
+    const receipt = [
+      uiText('预约已确认','Booking confirmed'),
+      `${guests} ${uiText('位顾客','guest(s)')} · ${zone()}`,
+      ...waves.flatMap((wave,index)=>[
+        `${waves.length>1 ? (locale?`第 ${index+1} 批 · `:`Wave ${index+1} · `):''}${wave.date} · ${apTime(wave.minute)}`,
+        ...wave.booking.guestArrangements.map(guest=>`${uiText('顾客','Guest')} ${guest.index+1} · ${guest.serviceName} · ${guest.duration} ${uiText('分钟','min')}`)
+      ])
+    ].join('\n');
+    form.hidden = true;
+    el('assistantSaveStatus').textContent = '';
+    root.innerHTML = `<div class="card assistant-result">
+      <h3 tabindex="-1">${e(uiText('预约回执','Booking receipt'))}</h3>
+      <label class="ps-field">${e(uiText('可发送给顾客的确认内容','Confirmation to share with the guest'))}
+        <textarea readonly rows="8">${e(receipt)}</textarea>
+      </label>
+      <button type="button" class="btn-primary">${e(uiText('复制回执','Copy confirmation'))}</button>
+      <p role="status"></p>
+    </div>`;
+    root.querySelector('h3').focus();
+    root.querySelector('button').onclick = async ()=>{
+      const field = root.querySelector('textarea'), status = root.querySelector('p');
+      try {
+        await navigator.clipboard.writeText(receipt);
+        status.textContent = uiText('已复制。','Copied.');
+      } catch {
+        field.focus();
+        field.select();
+        status.textContent = uiText('已选中回执，请使用设备的复制功能。','The confirmation is selected. Use your device’s copy command.');
+      }
     };
   }
 
@@ -4515,11 +4616,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   let moduleEmployeeEditBase=null,moduleAppointmentEditBase=null;
   function moduleReady(){if(!canEditTimer()||!navigator.onLine||cloudDirty||savePendingCount||confirmedStartBusy||squareBusy||state.paymentPending||remoteRefreshRunning||!lastSyncedState||state.employeeSchema!==1||state.operationalSchema!==1){alert(uiText("请先完成云端同步 / Finish cloud sync first","Wait for cloud sync to finish first"));return false;}return true;}
-  async function saveModule(kind){
+  async function saveModule(kind,outcome=null){
     const session=sessionVersion,store=activeStoreCode,target=cloudDocRef,base=lastSyncedState,rev=ledgerRevision;
     const key=kind==='employee'?'employees':'appointments';
     const before=syncClone(base[key]),after=syncClone(state[key]);
     const audit=syncClone(base.auditLogs||[]); const operationId=crypto.randomUUID();
+    if(outcome) outcome.operationId=operationId;
     const validationState=kind==='appointment'?syncClone(state):null;
     state[key]=before;state.auditLogs=audit;confirmedStartBusy=true;
     try{
@@ -4528,11 +4630,29 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const changes=[...new Set([...a.keys(),...b.keys()])].filter(k=>!syncEqual(a.get(k)?.data,b.get(k)?.data)).map(k=>{const x=b.get(k)||a.get(k);return {ref:doc(db,'businesses',store,x.group,x.id),before:a.get(k)?.data,after:b.get(k)?.data};});
       if(!changes.length)return true;
       const ids=kind==='employee'?after.map(e=>e.id):next.map(e=>e.id);
-      await trackReceipt(kind,operationId,()=>commitModule({run:fn=>runTransaction(db,fn),target,receipt:doc(db,'businesses',store,'operationReceipts',operationId),operationId,kind,changes,ids,expectedRevision:rev,equal:syncEqual,timestamp:serverTimestamp,lockRef:key=>doc(db,'businesses',store,'appointmentLockRevisions',key),validateAppointment:()=>{const previous=state;try{state=validationState;const changed=after.filter(a=>!syncEqual(before.find(b=>b.id===a.id),a));validateReservations({appointments:after,changed,resources:resources(),timers:state.timers,capacity:v4Capacity});}finally{state=previous;}},authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID}));
+      await trackReceipt(kind,operationId,async()=>{
+        const revision = await commitModule({run:fn=>runTransaction(db,fn),target,receipt:doc(db,'businesses',store,'operationReceipts',operationId),operationId,kind,changes,ids,expectedRevision:rev,equal:syncEqual,timestamp:serverTimestamp,lockRef:key=>doc(db,'businesses',store,'appointmentLockRevisions',key),validateAppointment:()=>{const previous=state;try{state=validationState;const changed=after.filter(a=>!syncEqual(before.find(b=>b.id===a.id),a));validateReservations({appointments:after,changed,resources:resources(),timers:state.timers,capacity:v4Capacity});}finally{state=previous;}},authorized:()=>session===sessionVersion&&store===activeStoreCode&&currentUser?.uid===ADMIN_UID});
+        if(outcome) outcome.committed=true;
+        return revision;
+      });
       if(session!==sessionVersion)return false;
       const latest=await hydrateLedger(target);if(session!==sessionVersion)return false;mergeStateData(latest);renderAll();return true;
-    }catch(e){if(session===sessionVersion){alert('保存未确认，请刷新核对后再试 / Save not confirmed: '+e.message);setCloudBadge('⚠️ 保存未确认 / Not confirmed','tag-amber');}return false;}
-    finally{if(session===sessionVersion){confirmedStartBusy=false;remoteRefreshRequested=true;refreshCloudFromServer(session);}}
+    }catch(e){
+      if(session===sessionVersion){
+        if(outcome) {
+          outcome.conflict = !outcome.committed && ['Ledger changed; reload before saving','Record conflict','Staff reservation conflict','Resource reservation conflict'].includes(e.message);
+        } else alert('保存未确认，请刷新核对后再试 / Save not confirmed: '+e.message);
+        if (!outcome?.committed) setCloudBadge('⚠️ 保存未确认 / Not confirmed','tag-amber');
+      }
+      return false;
+    }
+    finally{
+      if(session===sessionVersion){
+        confirmedStartBusy=false;
+        remoteRefreshRequested=true;
+        if(!outcome?.conflict) refreshCloudFromServer(session);
+      }
+    }
   }
   function showAppointmentGuestError(message,index) {
     const error = el('aeStaffRows').querySelectorAll('[data-guest-error]')[index] || el('apBookingError');

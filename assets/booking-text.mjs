@@ -189,5 +189,10 @@ export function parseBookingText(input,{today,services=[],employees=[]}) {
     issues.push({field:'service',index:arrangements.length});
     arrangements.push({serviceId:'',duration:'',staffId:''});
   }
+  // Require manual assignment when gender preferences appear in speech or notes.
+  if (/[男女](?:技师|按摩师|师傅)|\b(?:female|male|woman|man)\s+(?:therapists?|masseuses?|masseurs?)\b/.test(text)) {
+    issues.push({field:'gender'});
+    for (const guest of arrangements) guest.genderPreference = 'review';
+  }
   return {date,time,guests,arrangements,maxWait:wait.value,issues};
 }
