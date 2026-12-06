@@ -1,3 +1,4 @@
+import {normalizeBookingRequest,suggestBookings} from './booking-assistant.mjs?v=20261206-booking-assistant';
 import {payrollFields, payrollNet, payrollCents, payrollOverlaps, validPayrollSignature, bookingRequestReward, bookingRequestRewardRows, bookingRequestRewardTotal} from './payroll.mjs?v=20261206-request-rewards';
 import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1q';
 import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1q';
@@ -3835,6 +3836,189 @@ import { createCollectionObserver } from './collection-sync.mjs';
     root.innerHTML = months.join('');
   }
 
+  function bookingAssistantAvailability() {
+    const snapshots = new Map();
+    const resourceState = resExisting();
+    const zoneFormatter = new Intl.DateTimeFormat('en-GB',{timeZone:zone(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const now = Date.now(), today = todayStr();
+    const clock = new Intl.DateTimeFormat('en-GB',{timeZone:zone(),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    const business = apHours();
+    function forDay(date) {
+      if (!snapshots.has(date)) {
+        const dayStart = resEpoch(date,'00:00',clock), nextDay = resEpoch(scheduleDate(date,1),'00:00',clock);
+        const active = state.timers.filter(timer=>timer.endTime>now && timer.endTime>dayStart && timer.startTime<nextDay)
+          .map(timer=>{
+            const startEpoch = Math.max(now,dayStart,timer.startTime);
+            const endEpoch = Math.min(nextDay,timer.endTime);
+            const start = Math.floor(apMin(zoneFormatter.format(startEpoch))/15)*15;
+            const end = endEpoch===nextDay ? 1440 : (Math.floor(apMin(zoneFormatter.format(endEpoch-1))/15)+1)*15;
+            return {id:'timer:'+timer.id,date,time:apTime(start),duration:Math.max(15,end-start),clientCount:1,
+              staffId:timer.staffId,genderPreference:'',status:'已预约'};
+          });
+        const rows = state.appointments.filter(row=>row.date===date&&row.status==='已预约').concat(active);
+        snapshots.set(date,{rows,staff:v4Staff(date)});
+      }
+      return snapshots.get(date);
+    }
+    return (candidate,prior=[])=>{
+      const fail = reason=>({ok:false,reason});
+      const {date,minute,duration,guests,staffIds,serviceId} = candidate;
+      const time = apTime(minute);
+      if (minute%15) return fail('interval');
+      if (minute<apMin(business.start)||minute+duration>apMin(business.end)) return fail('hours');
+      if (date<today || (date===today && minute<apMin(zoneFormatter.format(now)))) return fail('past');
+      const {rows,staff} = forDay(date);
+      const commitments = rows.concat(prior.filter(wave=>wave.date===date).map(wave=>wave.booking));
+      const blocked = new Set(commitments.flatMap(apGenderSlots)
+        .filter(slot=>slot.staffId && apMin(slot.time)<minute+duration && minute<apMin(slot.time)+apDuration(slot))
+        .map(slot=>slot.staffId));
+      const free = staff.filter(employee=>!blocked.has(employee.id) && !apStaffLeaveAt(employee,date,time,duration));
+      const availableRequests = staffIds.filter(id=>free.some(employee=>employee.id===id));
+      if (availableRequests.length!==staffIds.length) return {...fail('named'),availableRequests};
+      if (free.length<guests) return fail('staff');
+      const booking = {id:'assistant:'+date+':'+time,date,time,serviceId,duration,clientCount:guests,status:'已预约',
+        guestArrangements:Array.from({length:guests},(_,index)=>({staffId:staffIds[index] || '',duration,serviceId}))};
+      // The suggested therapist stays with the guest for the whole session. Validate the
+      // concrete suggestion against the existing capacity rules for unassigned bookings.
+      const freePool = free.filter(employee=>!staffIds.includes(employee.id));
+      let arrangement;
+      for (let startIndex=0;startIndex<Math.max(1,freePool.length);startIndex++) {
+        const ordered = freePool.slice(startIndex).concat(freePool.slice(0,startIndex));
+        const slots = booking.guestArrangements.map((guest,index)=>({...guest,staffId:guest.staffId || ordered[index-staffIds.length].id}));
+        const proposed = {...booking,guestArrangements:slots};
+        if (!v4Capacity(proposed,commitments,staff)) {arrangement=proposed;break;}
+        if (staffIds.length===guests) break;
+      }
+      if (!arrangement) return fail('staff');
+      const start = resEpoch(date,time,clock);
+      const allocation = resAllocate({serviceId,start,end:start+duration*60000,count:guests,group:booking.id,
+        additional:prior.flatMap(wave=>wave.plan),availability:resourceState});
+      if (allocation.error) return fail('rooms');
+      return {...candidate,ok:true,booking:arrangement,plan:allocation.plan};
+    };
+  }
+
+  function namedBookingStaff(input) {
+    const key = text=>String(text).normalize('NFKC').trim().toLocaleLowerCase();
+    const names = input.split(/[,，、;；\n]+/).map(key).filter(Boolean);
+    const ids = [];
+    for (const name of names) {
+      const roster = state.employees.filter(employeeProvider);
+      const exact = roster.filter(employee=>key(employee.name)===name);
+      const matches = exact.length ? exact : roster.filter(employee=>key(employee.name).includes(name));
+      if (matches.length!==1) return {name,ambiguous:matches.length>1};
+      if (!ids.includes(matches[0].id)) ids.push(matches[0].id);
+      else return {name,duplicate:true};
+    }
+    return {ids};
+  }
+
+  function openBookingAssistant() {
+    if (state.role!=='boss' || !canEditTimer()) return;
+    const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
+    const day = apDate && apDate>=todayStr() ? apDate : todayStr();
+    showExtra(uiText('智能预约助手','Booking assistant'),`
+      <form id="bookingAssistantForm" class="account-panel">
+        <div class="payroll-fields">
+          <label class="ps-field">${label('人数','Guests')}<input name="guests" type="number" min="1" max="30" value="2" required></label>
+          <label class="ps-field">${label('按摩项目','Service')}<select name="serviceId" required>
+            <option value="">${label('选择项目','Select a service')}</option>
+            ${state.services.map(service=>`<option value="${e(service.id)}">${e(service.name)}</option>`).join('')}
+          </select></label>
+          <label class="ps-field">${label('日期','Date')}<input name="date" type="date" min="${todayStr()}" value="${day}" required></label>
+          <label class="ps-field">${label('开始时间','Start time')}<input name="time" type="time" value="${e(apHours().start)}" required></label>
+          <label class="ps-field">${label('每位时长（分钟）','Minutes per guest')}<input name="duration" type="number" min="15" max="720" value="60" required></label>
+          <label class="ps-field">${label('指定技师姓名（选填）','Requested therapists (optional)')}<input name="staff" maxlength="500"
+            placeholder="${label('多位技师用逗号隔开','Separate names with commas')}"></label>
+        </div>
+        <small>${label('时间按门店时区。未指定的顾客可由其他技师服务。','Times use the store time zone. Guests without a request can see any available therapist.')}</small>
+        <button type="submit" name="search" class="btn-primary">${label('查找可做方案','Check availability')}</button>
+      </form>
+      <section id="bookingAssistantResults" aria-live="polite"></section>`);
+    const form = el('bookingAssistantForm');
+    form.elements.serviceId.onchange = ()=>{
+      const service = state.services.find(item=>item.id===form.elements.serviceId.value);
+      if (service) form.elements.duration.value = Math.max(15,Number(service.duration)||60);
+    };
+    form.onsubmit = event=>{
+      event.preventDefault();
+      if (!form.isConnected || !form.reportValidity() || !canEditTimer()) return;
+      const input = Object.fromEntries(new FormData(form));
+      const names = namedBookingStaff(input.staff || '');
+      if (!names.ids) {
+        el('bookingAssistantResults').textContent = uiText(
+          names.duplicate?'技师姓名重复':names.ambiguous?'有同名技师，请输入可区分的完整姓名':'找不到技师',
+          names.duplicate?'Repeated therapist name':names.ambiguous?'Multiple matching therapists. Enter a unique full name.':'Therapist not found')+' · '+names.name;
+        return;
+      }
+      const request = normalizeBookingRequest({...input,staffIds:names.ids});
+      if (!request) {
+        el('bookingAssistantResults').textContent = uiText('请检查人数、技师人数、项目和预约时间。','Check guests, requested therapists, service, and time.');
+        return;
+      }
+      const service = state.services.find(item=>item.id===request.serviceId);
+      const result = service && resRule(service) ? suggestBookings(request,{
+        check:bookingAssistantAvailability(),open:apMin(apHours().start),close:apMin(apHours().end),today:todayStr()
+      }) : {problem:'setup',options:[]};
+      renderBookingAssistantResults(result);
+    };
+  }
+
+  function renderBookingAssistantResults(result) {
+    const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
+    const reasons = {
+      setup:['项目尚未设置设备规则，请先在房间与设备设置配置。','Configure equipment rules for this service first.'],
+      interval:['预约以 15 分钟为单位。','Appointments start on 15-minute increments.'],
+      hours:['该时段超出营业时间。','That slot falls outside business hours.'],
+      past:['该开始时间已过。','That start time has passed.'],
+      named:['有指定技师在该时段不可用。','A requested therapist is unavailable at that time.'],
+      staff:['该时段可全程服务的技师不足。','Too few therapists are available for the full session.'],
+      rooms:['现有房间或设备无法安排整组服务。','Available rooms or equipment cannot accommodate the full group.']
+    };
+    const kinds = {
+      exact:['原时间可安排','Original time is available'],replace:['保留时间，改由其他可用技师服务','Keep the time and use available therapists'],
+      sameDay:['同日改时间','Change time on the same day'],otherDay:['改到其他日期','Try another date'],split:['同日分批服务','Split into waves on the same day']
+    };
+    const root = el('bookingAssistantResults');
+    root.innerHTML = (result.problem ? `<p><strong>${label(...reasons[result.problem])}</strong></p>`:'')
+      +result.options.map((option,index)=>`<div class="card assistant-result">
+        <strong>${label(...kinds[option.kind])}</strong>
+        ${option.sessions.map((wave,part)=>`<div class="assistant-wave">
+          <div><strong>${e(wave.date)} · ${e(apTime(wave.minute))}–${e(apTime(wave.minute+wave.duration))}</strong>
+          <br>${wave.guests} ${label('位顾客','guests')} · ${e(wave.booking.guestArrangements.map(guest=>
+            state.employees.find(employee=>employee.id===guest.staffId)?.name || guest.staffId).join(' / '))}</div>
+          <button type="button" class="btn-outline" data-plan="${index}" data-part="${part}">
+            ${option.kind==='split'?label('带入本批','Use this wave'):label('带入预约','Use this option')}</button></div>`).join('')}
+      </div>`).join('')
+      +(result.options.some(option=>option.kind==='split')?`<p>${label('分批方案需分别确认和保存每一批。','Confirm and save each wave separately.')}</p>`:'')
+      +(result.options.length?`<small>${label('方案尚未占位；正式保存时会重新检查。','Suggestions do not reserve a slot. Availability is checked again when saving.')}</small>`
+        :result.problem==='setup'?'':`<p>${label('所查日期及接下来 7 天内没有找到符合条件的方案。可调整项目、人数、日期或指定技师后再查。','No matching option in the requested date and next 7 days. Try changing the service, guests, date, or therapists.')}</p>`);
+    for (const button of root.querySelectorAll('[data-plan]')) button.onclick = ()=>{
+      const wave = result.options[Number(button.dataset.plan)]?.sessions[Number(button.dataset.part)];
+      if (!wave || !canEditTimer()) return;
+      const fresh = bookingAssistantAvailability()(wave);
+      if (!fresh.ok) {
+        alert(uiText('该方案已变化，请重新查询。','Availability changed. Search again.'));
+        return;
+      }
+      closeModal('extraModal');
+      apDate = fresh.date;
+      apView = 'day';
+      agendaStaffFilter = '*';
+      renderAppointments();
+      apEdit(null,apTime(fresh.minute));
+      appointmentGuestDrafts = fresh.booking.guestArrangements.map((guest,index)=>({
+        staffId:guest.staffId,requestedStaffId:fresh.staffIds.includes(guest.staffId)?guest.staffId:'',
+        serviceId:fresh.serviceId,duration:fresh.duration,gender:'',
+        room:fresh.plan.find(resource=>resource.person===index)?.resourceId || ''
+      }));
+      el('apEditor').dataset.bookingMode = fresh.guests>1 ? 'group' : 'single';
+      renderAppointmentGuests();
+    };
+  }
+
+  window.openBookingAssistant = openBookingAssistant;
+
   function renderAppointments() {
     if (el('appointmentView').hidden) return;
     apDate ||= todayStr();
@@ -5724,11 +5908,19 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const resDefaults=()=>[...Array.from({length:4},(_,i)=>({id:'F0'+(i+1),name:'足疗沙发 '+(i+1),type:'chair',room:'foot',enabled:true})),{id:'CA',name:'双人房 A床',type:'bed',room:'couple',enabled:true},{id:'CB',name:'双人房 B床',type:'bed',room:'couple',enabled:true},...Array.from({length:2},(_,i)=>({id:'R0'+(i+1),name:'单人房 '+(i+1),type:'bed',room:'private'+i,enabled:true}))];
   const resources=()=>state.resources||resDefaults();
   function resRule(s){if(s&&Object.hasOwn(s,'resourceRule'))return s.resourceRule;const n=s?.name||'';if((/combo|组合/i.test(n)||(/foot|足疗|脚/i.test(n)&&/body|身体|全身/i.test(n)))&&Number(s.duration)===90)return 'combo';if(/foot|reflexology|足疗|足底/i.test(n))return 'chair';if(/body|swedish|deep tissue|全身|按摩床|couple|双人/i.test(n))return 'bed';return '';}
-  function resEpoch(date,time){let target=Date.parse(date+'T'+time+':00Z'),v=target;for(let i=0;i<4;i++){const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone(),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(v).map(x=>[x.type,x.value]));v+=target-Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`);}return v;}
+  function resEpoch(date,time,clock=new Intl.DateTimeFormat('en-GB',{timeZone:zone(),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})) {
+    const target = Date.parse(date+'T'+time+':00Z');
+    let resolved = target;
+    for (let i=0;i<4;i++) {
+      const p = Object.fromEntries(clock.formatToParts(resolved).map(part=>[part.type,part.value]));
+      resolved += target-Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`);
+    }
+    return resolved;
+  }
   const resOverlap=(a,b)=>a.start<b.end&&b.start<a.end;
   function resExisting(exclude=[]){const rows=[],unknown=[];for(const a of state.appointments){if(a.status==='已取消'||a.status==='已开钟'||exclude.includes(a.id))continue;const start=resEpoch(a.date,a.time),end=start+apDuration(a)*60000;if(Array.isArray(a.resourcePlan))rows.push(...a.resourcePlan.map(p=>({...p,label:a.custName,owner:a.id})));else unknown.push({start,end,label:a.custName});}for(const t of state.timers){if(exclude.includes(t.id)||t.endTime<=Date.now())continue;if(Array.isArray(t.resourcePlan))rows.push(...t.resourcePlan.map(p=>({...p,end:Math.min(p.end,t.endTime),label:t.staffName,owner:t.id})).filter(p=>p.end>p.start));else unknown.push({start:t.startTime,end:t.endTime,label:t.staffName});}return {rows,unknown};}
   const resFirst=s=>Math.max(1,Number(s?.resourceFirstMins)||45);
-  function resAllocate({serviceId,start,end,count=1,group,exclude=[],preferred='',ruleOverride='',comboMode='',preferredBed='',additional=[]}){const srv=state.services.find(s=>s.id===serviceId),first=resFirst(srv);const rule=ruleOverride||resRule(srv);if(!rule)return {error:'请先在房间设备设置中为该项目配置设备类型；待定预约需先选项目。'};if(rule==='none')return {plan:[]};const {rows,unknown}=resExisting(exclude);rows.push(...additional);if(unknown.some(p=>resOverlap(p,{start,end})))return {error:'该时段有旧预约或服务尚未分配设备，请先补充设备安排。'};const plan=[];const list=resources();const find=(type,a,b,person,preferredId='')=>{let choices=list.filter(r=>r.enabled!==false&&(type==='either'?['chair','bed'].includes(r.type):r.type===type)&&(!preferredId||r.id===preferredId));choices.sort((x,y)=>Number(x.room==='couple')-Number(y.room==='couple'));for(const r of choices){const p={resourceId:r.id,start:a,end:b,group,person};if(![...rows,...plan].some(q=>resOverlap(p,q)&&(q.resourceId===r.id||(r.room==='couple'&&list.find(z=>z.id===q.resourceId)?.room==='couple'&&q.group!==group))))return p;}return null;};for(let i=0;i<count;i++){let p;if(rule==='combo'&&!['chair','bed'].includes(comboMode)&&end-start>first*60000){const mid=start+first*60000;p=find(comboMode==='reverse'?'bed':'chair',start,mid,i,comboMode==='reverse'?preferredBed:preferred);if(p){plan.push(p);const bed=find(comboMode==='reverse'?'chair':'bed',mid,end,i,comboMode==='reverse'?preferred:preferredBed);if(bed){plan.push(bed);continue;}plan.pop();}if(['split','reverse'].includes(comboMode))return {error:'所选沙发或按摩床在对应时段不可用'};p=find('chair',start,end,i,preferred);}else p=find(rule==='combo'?(comboMode==='bed'?'bed':'chair'):rule,start,end,i,preferred);if(!p)return {error:'设备不足或双人房隐私冲突：'+storeTime(start)+' – '+storeTime(end)};plan.push(p);}return {plan};}
+  function resAllocate({serviceId,start,end,count=1,group,exclude=[],preferred='',ruleOverride='',comboMode='',preferredBed='',additional=[],availability=null}){const srv=state.services.find(s=>s.id===serviceId),first=resFirst(srv);const rule=ruleOverride||resRule(srv);if(!rule)return {error:'请先在房间设备设置中为该项目配置设备类型；待定预约需先选项目。'};if(rule==='none')return {plan:[]};const occupied=availability || resExisting(exclude),rows=occupied.rows.concat(additional);if(occupied.unknown.some(p=>resOverlap(p,{start,end})))return {error:'该时段有旧预约或服务尚未分配设备，请先补充设备安排。'};const plan=[];const list=resources();const find=(type,a,b,person,preferredId='')=>{let choices=list.filter(r=>r.enabled!==false&&(type==='either'?['chair','bed'].includes(r.type):r.type===type)&&(!preferredId||r.id===preferredId));choices.sort((x,y)=>Number(x.room==='couple')-Number(y.room==='couple'));for(const r of choices){const p={resourceId:r.id,start:a,end:b,group,person};if(![...rows,...plan].some(q=>resOverlap(p,q)&&(q.resourceId===r.id||(r.room==='couple'&&list.find(z=>z.id===q.resourceId)?.room==='couple'&&q.group!==group))))return p;}return null;};for(let i=0;i<count;i++){let p;if(rule==='combo'&&!['chair','bed'].includes(comboMode)&&end-start>first*60000){const mid=start+first*60000;p=find(comboMode==='reverse'?'bed':'chair',start,mid,i,comboMode==='reverse'?preferredBed:preferred);if(p){plan.push(p);const bed=find(comboMode==='reverse'?'chair':'bed',mid,end,i,comboMode==='reverse'?preferred:preferredBed);if(bed){plan.push(bed);continue;}plan.pop();}if(['split','reverse'].includes(comboMode))return {error:'所选沙发或按摩床在对应时段不可用'};p=find('chair',start,end,i,preferred);}else p=find(rule==='combo'?(comboMode==='bed'?'bed':'chair'):rule,start,end,i,preferred);if(!p)return {error:'设备不足或双人房隐私冲突：'+storeTime(start)+' – '+storeTime(end)};plan.push(p);}return {plan};}
   function apRoomPrefs(a){return Array.from({length:apCount(a)},(_,i)=>Array.isArray(a.resourcePreferences)?(a.resourcePreferences[i]||''):(a.resourcePlan||[]).find(p=>p.person===i)?.resourceId||(i===0?a.resourcePreferred||'':''));}
   function resAssignAppointment(a) {
     const start = resEpoch(a.date,a.time), plan = [];
@@ -6011,9 +6203,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function scSetAllWork(){scKeys().forEach(k=>scDraft.set(k,'work'));scRender();}
   function scUndo(){scDraft.clear();scSelected.clear();scRender();}
   Object.assign(window,{openStaffSchedule,scheduleMove,scheduleCell,scheduleSave,scheduleCopy,scClick,scToggle,scKeys,scApply,scSave,scRender,scheduleOrder,scheduleDate,scKey,scSetMulti,scClearSelection,scSetAllWork,scUndo});
-  function v4Capacity(a) {
-    const rows = state.appointments.filter(x => x.id!==a.id && x.date===a.date && x.status==='已预约').concat(a);
-    const staff = v4Staff(a.date);
+  function v4Capacity(a,appointments=state.appointments,staff=v4Staff(a.date)) {
+    const rows = appointments.filter(x => x.id!==a.id && x.date===a.date && x.status==='已预约').concat(a);
     const slots = rows.flatMap(apGenderSlots);
     for (let t=apMin(a.time); t<apMin(a.time)+apDuration(a); t+=15) {
       const concurrent = slots.filter(x => apMin(x.time)<=t && apMin(x.time)+apDuration(x)>t);
