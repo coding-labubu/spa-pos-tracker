@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title data-ui-en="POS &amp; Commission System" data-ui-zh="门店收银与技师提成管理系统">门店收银与技师提成管理系统</title>
 <link href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;💆&lt;/text&gt;&lt;/svg&gt;" rel="icon"/>
 <style>
@@ -680,7 +680,125 @@
 .startup-spinner{width:34px;height:34px;border:3px solid #dbeafe;border-top-color:#2563eb;border-radius:50%;animation:startup-spin .8s linear infinite}
 @keyframes startup-spin{to{transform:rotate(360deg)}}
 </style>
-<style>.product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0}.product-form label{display:grid;gap:5px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-tile{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.product-tile img,.product-placeholder{width:100%;height:150px;object-fit:cover;background:#f1f5f9}.product-placeholder{display:grid;place-items:center;font-size:42px}.product-content{padding:14px;display:grid;gap:6px;overflow-wrap:anywhere}.product-content h3,.product-content p{margin:0}.product-content strong{font-size:22px}</style><style>.shift-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}.shift-layout aside{display:grid;align-content:start;gap:9px;border-right:1px solid var(--border);padding-right:14px}.shift-layout aside label{display:grid;gap:4px}.shift-layout aside input{width:100%}.shift-layout .sc-table button:disabled{opacity:1;cursor:default}#extraModal .modal:has(.shift-layout){max-width:1350px}@media(max-width:700px){.shift-layout{grid-template-columns:1fr}.shift-layout aside{border:0}}</style><style>.dispatch-new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.dispatch-new-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;margin:7px 0;background:var(--card)}.dispatch-new-row small{display:block;color:var(--success)}.dispatch-rank{background:#e0e7ff;color:#3730a3;padding:6px 10px;border-radius:8px}</style><style>#checkoutModal .pay-btn[data-method="银行卡"]{order:-1}#srvName{box-sizing:border-box}</style><style>#quickStaffBar .staff-off{background:#e5e7eb;color:#64748b;border-color:#cbd5e1;opacity:1;cursor:not-allowed}</style><style>#memberModal.checkout-enroll-mode .member-highlight,#memberModal.checkout-enroll-mode #memInitBalance,#memberModal.checkout-enroll-mode #memPayMethod,#memberModal.checkout-enroll-mode #memberSearchInput,#memberModal.checkout-enroll-mode .modal>div:has(#memberTableBody),#memberModal.checkout-enroll-mode #memTier option[value="prepaid"]{display:none!important} #memberModal.checkout-enroll-mode .modal{max-width:760px}</style></head>
+<style>.product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px 0}.product-form label{display:grid;gap:5px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.product-tile{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.product-tile img,.product-placeholder{width:100%;height:150px;object-fit:cover;background:#f1f5f9}.product-placeholder{display:grid;place-items:center;font-size:42px}.product-content{padding:14px;display:grid;gap:6px;overflow-wrap:anywhere}.product-content h3,.product-content p{margin:0}.product-content strong{font-size:22px}</style><style>.shift-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px}.shift-layout aside{display:grid;align-content:start;gap:9px;border-right:1px solid var(--border);padding-right:14px}.shift-layout aside label{display:grid;gap:4px}.shift-layout aside input{width:100%}.shift-layout .sc-table button:disabled{opacity:1;cursor:default}#extraModal .modal:has(.shift-layout){max-width:1350px}@media(max-width:700px){.shift-layout{grid-template-columns:1fr}.shift-layout aside{border:0}}</style><style>.dispatch-new-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.dispatch-new-row{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;margin:7px 0;background:var(--card)}.dispatch-new-row small{display:block;color:var(--success)}.dispatch-rank{background:#e0e7ff;color:#3730a3;padding:6px 10px;border-radius:8px}</style><style>#checkoutModal .pay-btn[data-method="银行卡"]{order:-1}#srvName{box-sizing:border-box}</style><style>#quickStaffBar .staff-off{background:#e5e7eb;color:#64748b;border-color:#cbd5e1;opacity:1;cursor:not-allowed}</style><style>#memberModal.checkout-enroll-mode .member-highlight,#memberModal.checkout-enroll-mode #memInitBalance,#memberModal.checkout-enroll-mode #memPayMethod,#memberModal.checkout-enroll-mode #memberSearchInput,#memberModal.checkout-enroll-mode .modal>div:has(#memberTableBody),#memberModal.checkout-enroll-mode #memTier option[value="prepaid"]{display:none!important} #memberModal.checkout-enroll-mode .modal{max-width:760px}</style><style>
+/* Calendar views share one bounded grid scrollport. The agenda uses page scroll. */
+#appointmentView, #apCalendar, #apRoster, #dispatchPanel { min-inline-size:0; }
+#apCalendar { overflow:visible; }
+.ap-toolbar { display:grid; gap:12px; margin-bottom:14px; }
+.ap-toolbar-row,.ap-date-controls,.ap-view-switch,.ap-toolbar-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; }
+.ap-toolbar-row { justify-content:space-between; }
+.ap-toolbar-actions { justify-content:flex-end; }
+.ap-view-switch { background:#e8effa; padding:4px; border-radius:11px; }
+.ap-view-switch button { border:0; background:transparent; color:#17345e; }
+.ap-view-switch button[aria-pressed="true"] { background:#174bd6; color:white; }
+.ap-toolbar button,.ap-toolbar input,.ap-toolbar summary,.ap-agenda-filter { min-height:42px; }
+.ap-date-controls input { min-width:0; max-width:100%; }
+.ap-toolbar strong#apHeading { flex:none; font-size:1rem; }
+.ap-more { position:relative; }
+.ap-more summary { display:grid; place-items:center; padding:7px 12px; cursor:pointer; border:1px solid var(--border); border-radius:8px; background:var(--card); }
+.ap-more summary::-webkit-details-marker { display:none; }
+.ap-more-actions { position:absolute; inset:calc(100% + 5px) 0 auto auto; z-index:12; width:min(240px,80vw); display:grid; gap:5px; padding:8px; border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 20px #15274a28; background:var(--card); }
+.ap-more-actions button { text-align:start; white-space:normal; }
+.ap-scroll { max-height:min(70vh,720px); max-height:min(68dvh,720px); overscroll-behavior:contain; border-radius:12px; scrollbar-width:thin; }
+.ap-scroll:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.ap-grid { --ap-rail:62px; --ap-col:151px; grid-template-columns:var(--ap-rail) repeat(var(--ap-lanes), minmax(var(--ap-col),1fr)); }
+.ap-grid .ap-head:first-child { inset-inline-start:0; z-index:8; }
+.ap-head { padding:10px 5px; }
+.ap-lane { min-width:0; }
+.ap-roster { margin:0 0 12px; border:1px solid var(--border); border-radius:10px; padding:8px 12px; }
+.ap-roster summary { cursor:pointer; min-height:30px; padding:4px 0; font-weight:700; }
+.ap-month { grid-template-columns:repeat(7,minmax(0,1fr)); }
+.ap-month :is(.ap-week,.ap-month-day,.ap-out) { min-width:0; }
+.ap-month .ap-month-day { min-height:92px; padding:6px; border:0; border-radius:0; text-align:start; background:#fff; color:var(--text); }
+.ap-month .ap-month-day:hover { background:#f4f8ff; }
+.ap-month .ap-month-day:focus-visible { outline:2px solid #174bd6; outline-offset:-2px; }
+.ap-month-mobile-count { display:none; }
+.ap-agenda { display:grid; gap:9px; }
+.ap-agenda-tools { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:2px; }
+.ap-agenda-filter { max-width:65%; }
+.ap-agenda-entry { width:100%; min-width:0; display:grid; grid-template-columns:68px minmax(0,1fr); gap:11px; padding:12px; text-align:left; border:1px solid var(--border); border-inline-start:4px solid var(--ap-tint,#93c5fd); background:var(--card); }
+.ap-agenda-entry.ap-group-booking { background:#eef0ff!important; color:#182757!important; border-inline-start-color:#6465c5; }
+.ap-agenda-entry:hover { border-color:#2563eb; }
+.ap-agenda-entry span { min-width:0; overflow-wrap:anywhere; }
+.ap-agenda-time,.ap-agenda-detail { display:grid; gap:3px; align-content:start; }
+.ap-agenda-time small,.ap-agenda-detail small,.ap-agenda-empty { color:var(--muted); }
+.ap-agenda-detail .ap-countdown { justify-self:start; }
+.ap-review-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.ap-review-list button { max-width:100%; overflow-wrap:anywhere; white-space:normal; }
+
+/* The form has one scroll area. The heading and action row are outside it. */
+html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
+.ap-editor { inset:var(--ap-vv-top,0px) 0 auto; height:100vh; height:var(--ap-vv-height,100dvh); overflow:hidden; overscroll-behavior:contain; }
+.ap-editor > .ap-booking-form { display:grid; grid-template-rows:auto minmax(0,1fr) auto; max-height:100%; width:min(860px,100%); min-height:0; padding:0!important; overflow:hidden; }
+.ap-editor > .ap-booking-form > .card-title:first-child { position:static; margin:0; padding:13px 18px; gap:10px; }
+.ap-editor > .ap-booking-form > .card-title:first-child > button { min-width:44px; min-height:44px; }
+.ap-booking-scroll { min-height:0; overflow:auto; overscroll-behavior:contain; padding:12px 18px; scroll-padding:12px; }
+.ap-booking-form > .ap-booking-actions { position:static; margin:0; border-top:1px solid var(--border); padding:9px 18px; gap:6px; }
+.ap-booking-form button { min-height:42px; }
+.ap-booking-form :is(input,select,textarea) { min-width:0; max-width:100%; }
+.ap-guest-card input[type="checkbox"] { width:auto; }
+.ap-booking-form .ap-fields label { min-width:0; }
+.modal-backdrop > .modal { max-height:calc(100dvh - 28px); overscroll-behavior:contain; }
+.modal-backdrop > .modal > .card-title:first-child { gap:6px; }
+.modal-backdrop > .modal > .card-title:first-child > :first-child { min-width:0; overflow-wrap:anywhere; }
+
+@media (max-width:1100px) {
+  .ap-grid { --ap-col:145px; --ap-rail:52px; }
+  .ap-scroll { max-height:65dvh; }
+  .ap-block:not(.ap-short-assignment) .ap-block-heading { display:grid; justify-content:stretch; }
+  .ap-block:not(.ap-short-assignment) .ap-countdown { justify-self:start; }
+}
+@media (max-width:700px), (max-height:500px) and (hover:none) and (pointer:coarse) {
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) { padding:0 12px calc(74px + env(safe-area-inset-bottom,0px)); min-height:100dvh; }
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); position:fixed; inset:auto 0 0; overflow:visible; width:auto; margin:0; padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px)); gap:0; border-radius:0; background:#fff; color:#24334e; z-index:21; box-shadow:0 -2px 10px #15274a18; }
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav .wide-brand { display:none; }
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav button { display:grid; justify-items:center; justify-content:stretch; align-content:center; min-width:0; min-height:54px; padding:4px 1px; gap:3px; font-size:11px; text-align:center; line-height:1.12; color:#24334e; border:0; border-radius:8px; white-space:normal; overflow-wrap:anywhere; }
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav button[aria-current="page"] { color:#174bd6; background:#eaf1ff; }
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .dashboard-topbar { margin:0 0 8px; padding:8px 0 0; }
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .dashboard-topbar h1 { position:static; }
+  #appContainer[data-page="appointments"] #dispatchPanel { padding:11px; }
+  #appContainer[data-page="appointments"] #dispatchPanel > .card-title { display:none; }
+  .ap-toolbar { gap:8px; }
+  .ap-toolbar-row { gap:7px; }
+  .ap-toolbar button,.ap-toolbar summary,.ap-toolbar input,.ap-agenda-filter,.ap-roster summary { min-height:44px; }
+  .ap-toolbar button { padding:7px 9px; }
+  .ap-toolbar strong#apHeading { display:none; }
+  .ap-date-controls { flex-wrap:nowrap; width:100%; }
+  .ap-date-controls input { flex:1; font-size:16px; width:0; }
+  .ap-toolbar-actions { margin-inline-start:auto; }
+  .ap-month .ap-month-day,.ap-month>div.ap-out { padding:3px 1px; min-height:47px; text-align:center; }
+  .ap-month .ap-week { padding:2px 0; font-size:11px; }
+  .ap-month :is(.ap-month-desktop,.ap-chip) { display:none; }
+  .ap-month-mobile-count { display:block; font-size:10px; font-weight:700; color:#174bd6; }
+  .ap-editor { padding:0; }
+  .ap-editor > .ap-booking-form { height:100%; border-radius:0; }
+  .ap-editor > .ap-booking-form > .card-title:first-child { padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px; }
+  .ap-booking-scroll { padding:10px 12px; }
+  .ap-booking-form > .ap-booking-actions { padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px)); }
+  .ap-booking-form :is(input:not([type="checkbox"]),select,textarea), .ap-agenda-filter { font-size:16px; }
+  .ap-booking-form .ap-fields { grid-template-columns:minmax(0,1fr); }
+  .ap-booking-form > .ap-booking-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .ap-booking-actions button { min-width:0; padding:6px 4px; font-size:12px; line-height:1.2; }
+  .ap-booking-actions .ap-footer-close,.ap-booking-actions #aeGuestTotal { display:none; }
+  .ap-booking-form #aeSave { grid-column:1/-1; font-size:15px; }
+  .ap-booking-actions .ap-readonly-status { grid-column:1/-1; }
+  .ap-scroll { max-height:60dvh; }
+  .grid-2 > *, .card, .settings-body, .payroll-workspace > * { min-width:0; }
+  .timer-grid { grid-template-columns:minmax(0,1fr); }
+  .ap-form button { white-space:normal; }
+  #buildInfo { display:none; }
+}
+@media (min-width:500px) and (max-height:500px) and (hover:none) and (pointer:coarse) {
+  .ap-booking-form .ap-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ap-booking-form > .ap-booking-actions { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .ap-booking-form #aeSave { grid-column:auto; }
+}
+@media(max-height:450px) and (orientation:landscape) {
+  .ap-editor > .ap-booking-form > .card-title:first-child { padding-block:4px; }
+  .ap-booking-form > .ap-booking-actions { padding-block:4px; }
+}
+</style>
+</head>
 <body>
 <div class="login-screen" id="loginScreen"><div class="login-card">
 <div class="login-languages"><select id="loginLocale" aria-label="Language"></select></div>
@@ -796,7 +914,34 @@
 </div>
 <div id="dispatchBoardSlot"><div id="dispatchView"><div id="dispatchNext" class="dispatch-next-highlight"></div><h3 class="wide-only wide-step"><span data-ui-zh="实时排工看板" data-ui-en="Live dispatch board">实时排工看板</span></h3><div class="inline-inputs"><button class="btn-purple" id="groupStartBtn" onclick="v4Group()"><span data-ui-en="Group start" data-ui-zh="合并开单">合并开单</span></button><button onclick="resetDispatch()"><span data-ui-en="Reset today's dispatch" data-ui-zh="重置今日排工">重置今日排工</span></button><button onclick="clearDispatchOverride()"><span data-ui-en="Restore automatic assignment" data-ui-zh="恢复自动推荐">恢复自动推荐</span></button></div><p style="color:var(--muted)"><span data-ui-en="Before the first service, use today's queue. Then prioritize fewer services, queue order, and longer idle time. Cancelled services do not count." data-ui-zh="首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。">首次开钟前按今日排工顺序；之后按今日单数少 → 今日设定排工顺序 → 空闲时间长。取消服务不计单。</span></p><div style="overflow:auto"><table class="dispatch-table"><thead><tr><th><span data-ui-en="Select" data-ui-zh="选择">选择</span></th><th><span data-ui-en="Therapist" data-ui-zh="技师">技师</span></th><th><span data-ui-en="Today's services" data-ui-zh="今日单数">今日单数</span></th><th><span data-ui-en="Queue position" data-ui-zh="排工顺位">排工顺位</span></th><th><span data-ui-en="Status" data-ui-zh="当前状态">当前状态</span></th><th><span data-ui-en="Effective shift / Reason" data-ui-zh="生效班表 / 原因">生效班表 / 原因</span></th><th><span data-ui-en="Idle time" data-ui-zh="空闲时间">空闲时间</span></th><th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th></tr></thead><tbody id="dispatchBoard"></tbody></table></div></div>
 </div>
-<div id="appointmentView" hidden><div class="ap-toolbar"><button onclick="apMode('resources')"><span data-ui-en="Equipment calendar" data-ui-zh="设备日历">设备日历</span></button><button onclick="resSettings()"><span data-ui-en="Equipment settings" data-ui-zh="设备设置">设备设置</span></button><button onclick="resManualCurrent()"><span data-ui-en="Assign equipment to current appointment" data-ui-zh="为当前编辑预约指定设备">为当前编辑预约指定设备</span></button><button onclick="apMove(-1)">‹</button><button onclick="apToday()"><span data-ui-en="Today" data-ui-zh="今天">今天</span></button><button onclick="apMove(1)">›</button><input id="apDay" onchange="apSetDate(this.value)" type="date"/><strong id="apHeading"></strong><button onclick="apMode('month')"><span data-ui-en="Month" data-ui-zh="月历">月历</span></button><button onclick="apMode('day')"><span data-ui-en="Day" data-ui-zh="日历">日历</span></button><button class="btn-primary" onclick="apEdit()"><span data-ui-en="＋ Appointment" data-ui-zh="＋ 预约">＋ 预约</span></button><button onclick="apSettings()"><span data-ui-en="Hours" data-ui-zh="营业时间">营业时间</span></button></div><div hidden="" id="apSettings"></div><div id="apRoster"></div><div id="apCalendar"></div><div hidden="" id="apEditor"></div></div>
+<div id="appointmentView" hidden><div class="ap-toolbar">
+  <div class="ap-toolbar-row">
+    <div class="ap-view-switch" role="group">
+      <button type="button" data-ap-mode="day" onclick="apMode('day')"><span data-ui-zh="日程" data-ui-en="Day">日程</span></button>
+      <button type="button" data-ap-mode="month" onclick="apMode('month')"><span data-ui-zh="月历" data-ui-en="Month">月历</span></button>
+      <button type="button" data-ap-mode="resources" onclick="apMode('resources')"><span data-ui-zh="设备" data-ui-en="Rooms">设备</span></button>
+    </div>
+    <div class="ap-toolbar-actions">
+      <button type="button" class="btn-primary" onclick="apEdit()"><span data-ui-zh="＋ 预约" data-ui-en="＋ Book">＋ 预约</span></button>
+      <details class="ap-more" id="apMore"><summary><span data-ui-zh="更多" data-ui-en="More">更多</span></summary>
+        <div class="ap-more-actions">
+          <button type="button" onclick="this.closest('details').open=false;apSettings()"><span data-ui-zh="营业时间" data-ui-en="Hours">营业时间</span></button>
+          <button type="button" onclick="this.closest('details').open=false;resSettings()"><span data-ui-zh="设备设置" data-ui-en="Equipment settings">设备设置</span></button>
+          <button type="button" onclick="this.closest('details').open=false;resManualCurrent()"><span data-ui-zh="为当前预约指定设备" data-ui-en="Assign equipment to current appointment">为当前预约指定设备</span></button>
+        </div>
+      </details>
+    </div>
+  </div>
+  <div class="ap-toolbar-row">
+    <div class="ap-date-controls">
+      <button type="button" onclick="apMove(-1)" aria-label="上一日或月 / Previous day or month">‹</button>
+      <input id="apDay" onchange="apSetDate(this.value)" type="date" aria-label="预约日期 / Appointment date"/>
+      <button type="button" onclick="apMove(1)" aria-label="下一日或月 / Next day or month">›</button>
+      <button type="button" onclick="apToday()"><span data-ui-en="Today" data-ui-zh="今天">今天</span></button>
+    </div>
+    <strong id="apHeading"></strong>
+  </div>
+</div><div hidden="" id="apSettings"></div><div id="apRoster"></div><div id="apCalendar"></div><div hidden="" id="apEditor"></div></div>
 </div>
 <!-- 录入订单 -->
 <div class="card non-therapist" id="orderEntryPanel" data-wide-page="dispatch">
@@ -1370,8 +1515,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261206-booking-request-rewards').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261206-responsive-calendar').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-booking-request-rewards · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-responsive-calendar · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
