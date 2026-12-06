@@ -3512,10 +3512,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function apRememberOff(v){apOffExpanded=v;}
   Object.assign(window,{apStaffBooking,apRememberOff});
   function appointmentStaffLabel(appointment) {
-    if (!appointment?.staffId) return '';
-    const name = state.employees.find(employee => employee.id === appointment.staffId)?.name
-      || appointment.staffName;
-    return name ? uiText('指定员工','Assigned staff') + ': ' + name : '';
+    const names = apGenderSlots(appointment).filter(slot => slot.staffId).map(slot =>
+      state.employees.find(employee => employee.id===slot.staffId)?.name || slot.staffName).filter(Boolean);
+    return names.length ? uiText('指定员工','Assigned staff') + ': ' + names.join(' · ') : '';
   }
 
   function appointmentCountdownText(start, now, running = false) {
@@ -3620,13 +3619,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <button class="btn-primary" id="aeSave" onclick="addAppointment()"></button><span id="aeGuestTotal" hidden></span>
         ${id && apCount(a)>1 ? `<button type="button" onclick="apSplit()">${label('拆分已有预约','Split existing appointment')}</button>` : ''}
         ${id ? `<button class="btn-danger" onclick="apCancelCurrent()">${label('取消预约','Cancel appointment')}</button>
-        <button class="btn-success" onclick="apStartCurrent()"><span data-ui-key="55">立即开单（可提前）</span></button>` : ''}`}
+        <button class="btn-success" onclick="apStartCurrent()">${apCount(a)>1
+          ? label('整组开钟','Start group service')
+          : '<span data-ui-key="55">立即开单（可提前）</span>'}</button>` : ''}`}
       </div>
     </div>`;
-    const rooms = apRoomPrefs(a);
-    appointmentGuestDrafts = apGenderSlots(a).map((slot,index) => ({
-      staffId:index ? '' : a.staffId || '', serviceId:a.serviceId || '', duration:apDuration(a),
-      room:rooms[index] || '', gender:slot.genderPreference
+    appointmentGuestDrafts = apGenderSlots(a).map(slot => ({
+      staffId:slot.staffId || '', serviceId:slot.serviceId || '', duration:apDuration(slot),
+      room:slot.resourcePreferred, gender:slot.genderPreference
     }));
     editor.dataset.bookingMode = apCount(a) > 1 ? 'group' : 'single';
     renderAppointmentGuests();
@@ -3755,7 +3755,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
         const unavailable = !apStaffScheduled(employee,day) || apStaffLeaveAt(employee,day,time,duration)
           || excluded.includes(employee.id) || (gender && gender !== employee.gender)
           || state.appointments.some(item => item.id !== apEditing && apActive(item) && item.date === day
-            && item.staffId === employee.id && apMin(time) < apMin(item.time)+apDuration(item) && end > apMin(item.time));
+            && apGenderSlots(item).some(slot => slot.staffId === employee.id
+              && apMin(time) < apMin(slot.time)+apDuration(slot) && end > apMin(slot.time)));
         const taken = ids.some((staffId,guest) => guest !== index && staffId === employee.id);
         const suffix = unavailable ? uiText(' · 该时段不可用',' · Unavailable') : taken ? uiText(' · 已为同组选择',' · Assigned in this group') : '';
         const option = new Option(employee.name + suffix,employee.id,false,employee.id===id);
@@ -3834,31 +3835,34 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const common = {date,time,custName:v('aeName').trim() || '未知 / Unknown',custPhone:v('aePhone').trim(),
       memberId:v('aeMember'),color:v('aeColor'),note:v('aeNote'),showNoteOnBlock:true,status:'已预约',
       excludedStaffIds:[...el('aeExclude').selectedOptions].map(option => option.value)};
-    const rows = guests.map((guest,index) => ({
-      ...(index === 0 ? old : null), ...common, id:index === 0 ? id : 'appt_'+crypto.randomUUID(),
-      ...(group ? {groupId:old?.groupId || id,groupIndex:index+1} : {}),
-      clientCount:1, duration:Number(guest.duration), serviceId:guest.serviceId,
-      serviceName:state.services.find(service => service.id === guest.serviceId)?.name || '',
+    const arrangements = guests.map(guest => ({
+      duration:Number(guest.duration), serviceId:guest.serviceId,
+      serviceName:state.services.find(service => service.id === guest.serviceId).name,
       staffId:guest.staffId, staffName:state.employees.find(employee => employee.id === guest.staffId)?.name || '待分配',
-      genderPreference:guest.gender,genderPreferences:[guest.gender],
-      resourcePreferred:guest.room,resourcePreferences:[guest.room]
+      genderPreference:guest.gender, resourcePreferred:guest.room
     }));
-    const original = state.appointments;
-    const validated = original.filter(item => item.id !== old?.id);
-    try {
-      state.appointments = validated;
-      for (const [index,row] of rows.entries()) {
-        const employee = state.employees.find(item => item.id === row.staffId);
-        const error = row.staffId && (!employee || !v4Eligible(employee,row))
-          ? uiText('指定技师不符合偏好或该时段不可用。','The selected therapist is unavailable or does not match preferences.')
-          : apValidate(row);
-        if (error) return showAppointmentGuestError(error,index);
-        validated.push(row);
-      }
-    } finally {
-      state.appointments = original;
+    const booking = {
+      ...old, ...common, ...arrangements[0], id, clientCount:guests.length,
+      guestArrangements:group ? arrangements : [],
+      genderPreferences:arrangements.map(guest => guest.genderPreference),
+      resourcePreferences:arrangements.map(guest => guest.resourcePreferred)
+    };
+    if (group) {
+      booking.staffId = '';
+      booking.staffName = '待分配';
+      booking.duration = Math.max(...arrangements.map(guest => guest.duration));
+      booking.serviceName = [...new Set(arrangements.map(guest => guest.serviceName))].join(' · ');
     }
-    state.appointments = validated;
+    for (const [index,slot] of apGenderSlots(booking).entries()) {
+      if (!slot.staffId) continue;
+      const employee = state.employees.find(item => item.id === slot.staffId);
+      if (!employee || !v4Eligible(employee,slot)) {
+        return showAppointmentGuestError(uiText('指定技师不符合偏好或该时段不可用。','The selected therapist is unavailable or does not match preferences.'),index);
+      }
+    }
+    const error = apValidate(booking);
+    if (error) return showAppointmentGuestError(error);
+    state.appointments = state.appointments.filter(item => item.id !== id).concat(booking);
     apDate = date;
     apView = 'day';
     apCloseEditor();
@@ -3866,7 +3870,27 @@ import { createCollectionObserver } from './collection-sync.mjs';
     renderAll();
   }
 
-  async function apSplit(){if(!moduleReady())return;if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===apEditing);if(!a||a.status!=='已预约'||apCount(a)<2||!confirm(uiText("按已保存的预约拆分为单人预约？未保存的修改不会应用。","Split this saved appointment into individual appointments? Unsaved changes will be discarded.")))return;const n=apCount(a),group=a.groupId||a.id;state.appointments=state.appointments.filter(x=>x.id!==a.id);for(let i=0;i<n;i++)state.appointments.push({...a,id:'appt_'+crypto.randomUUID(),groupId:group,groupIndex:i+1,clientCount:1,genderPreference:apGenderSlots(a)[i].genderPreference,genderPreferences:[apGenderSlots(a)[i].genderPreference],resourcePreferred:apRoomPrefs(a)[i]||'',resourcePreferences:[apRoomPrefs(a)[i]||''],resourcePlan:Array.isArray(a.resourcePlan)?a.resourcePlan.filter(p=>p.person===i).map(p=>({...p,person:0})):null,staffId:'',staffName:'待分配'});apCloseEditor();await saveModule('appointment');renderAll();}
+  async function apSplit() {
+    if (!moduleReady()) return;
+    const a = state.appointments.find(item => item.id === apEditing);
+    if (!a || a.status !== '已预约' || apCount(a) < 2) return;
+    if (!syncEqual(a,moduleAppointmentEditBase)) {
+      return alert(uiText('预约已变化，请重新打开','Appointment changed. Reopen it.'));
+    }
+    if (!confirm(uiText('按已保存的预约拆分为单人预约？未保存的修改不会应用。',
+      'Split this saved appointment into individual appointments? Unsaved changes will be discarded.'))) return;
+    const split = apGenderSlots(a).map((slot,index) => ({
+      ...slot, id:'appt_'+crypto.randomUUID(), groupId:a.groupId || a.id, groupIndex:index+1, clientCount:1,
+      guestArrangements:[], genderPreferences:[slot.genderPreference],
+      resourcePreferences:[slot.resourcePreferred],
+      resourcePlan:Array.isArray(a.resourcePlan)
+        ? a.resourcePlan.filter(p => p.person === index).map(p => ({...p,person:0})) : null
+    }));
+    state.appointments = state.appointments.filter(item => item.id !== a.id).concat(split);
+    apCloseEditor();
+    await saveModule('appointment');
+    renderAll();
+  }
   async function deleteAppointment(id){if(!moduleReady())return;if(!canEditTimer())return alert(uiText("请先连接云端并登录店长账号 / Connect to cloud and sign in as admin","Connect to the cloud and sign in as the owner first."));const a=state.appointments.find(x=>x.id===id);if(!a)return alert(uiText("预约不存在 / Appointment not found","Appointment not found"));if(a.status==='已开钟')return alert(uiText("已开钟的预约不可取消","Started appointments cannot be cancelled."));if(a.status==='已取消')return alert(uiText("预约已取消","Appointment cancelled."));if(!confirm(uiText("确认取消预约？ / Cancel this appointment?","Cancel this appointment?")))return;a.status='已取消';apCloseEditor();renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert(uiText("取消状态尚未同步到云端，请检查连接及保存状态。 / Cancellation not synced. Check cloud status.","Cancellation has not synced to the cloud. Check connection and save status."));}
   function oldStartApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!a||a.status!=='已预约'||!canEditTimer())return;if(a.date!==todayStr()||apCount(a)!==1||!a.staffId||!a.serviceId)return alert(uiText("仅当天已分配员工及项目的单人预约可以开钟","Only today's single-guest appointments with an assigned employee and service can be started"));const before=state.timers.length;startServiceTimer(a.serviceId,a.staffId,a);if(state.timers.length===before)return;const t=state.timers.at(-1);t.appointmentId=a.id;t.durationMins=apDuration(a);t.endTime=t.startTime+t.durationMins*60000;trackTimer(t);a.status='已开钟';saveState();apCloseEditor();showDispatchBoard();renderAll();}
   Object.assign(window,{apCancelCurrent:()=>deleteAppointment(apEditing),apStartCurrent:()=>startApptTimer(apEditing),apMode,apToday,apMove,apSelect,apSettings,apSaveHours,apLaneClick,apDragStart,apDrop,apEdit,apCloseEditor,apMemberChanged,apRefreshStaffOptions,apSplit,apSetDate:v=>{apDate=v;renderAppointments();}});
@@ -3942,7 +3966,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(!name||!['male','female'].includes(gender)||!Number.isFinite(base)||!Number.isFinite(tax)||base<0||tax<0)return alert(uiText("请填写姓名、性别及有效薪资 / Complete required fields","Enter a name, gender and valid pay details"));if(phone&&(!normalizePhone(phone)||state.employees.some(e=>e.id!==id&&normalizePhone(e.phone)===normalizePhone(phone))))return alert(uiText("手机号无效或重复","Phone number is invalid or already in use"));
     let emp=state.employees.find(e=>e.id===id);if(id&&(!emp||!syncEqual(emp,moduleEmployeeEditBase)))return alert('Employee changed; reopen');if(emp&&!serviceProvider&&employeeProvider(emp)&&employeeHasWork(emp.id))return alert(uiText("请先处理未完成服务及未来预约","Resolve outstanding services and appointments"));
     if(!emp){emp={id:'emp_'+crypto.randomUUID(),leaves:[],portalDisabled:true};state.employees.push(emp);el('editEmpId').value=emp.id;}Object.assign(emp,{name,gender,phone,role,base,tax,serviceProvider,hireDate});if(sensitiveUnlocked)Object.assign(emp,{address:el('empAddress').value.trim(),emergency:el('empEmergency').value.trim()});addAudit('员工资料更新',name);employeeSaving=true;el('employeeSaveButton').disabled=true;el('employeeSaveStatus').textContent='正在同步 / Syncing';try{const ok=await saveModule('employee');renderAll();el('employeeSaveStatus').textContent=ok?'已保存 / Saved':'云端保存未确认，请检查同步状态 / Not confirmed';if(ok){employeeSaving=false;employeeClose();}}finally{employeeSaving=false;el('employeeSaveButton').disabled=false;}}
-  function employeeHasWork(id){return state.timers.some(t=>t.staffId===id)||state.appointments.some(a=>a.staffId===id&&a.date>=todayStr()&&!['已取消','已完成','cancelled','completed'].includes(a.status));}
+  function employeeHasWork(id){return state.timers.some(t=>t.staffId===id)||state.appointments.some(a=>a.date>=todayStr()&&!['已取消','已完成','cancelled','completed'].includes(a.status)&&apGenderSlots(a).some(slot=>slot.staffId===id));}
   let managementVerificationBusy = false;
 
   async function verifyOperationPin(message) {
@@ -5162,7 +5186,25 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const resFirst=s=>Math.max(1,Number(s?.resourceFirstMins)||45);
   function resAllocate({serviceId,start,end,count=1,group,exclude=[],preferred='',ruleOverride='',comboMode='',preferredBed='',additional=[]}){const srv=state.services.find(s=>s.id===serviceId),first=resFirst(srv);const rule=ruleOverride||resRule(srv);if(!rule)return {error:'请先在房间设备设置中为该项目配置设备类型；待定预约需先选项目。'};if(rule==='none')return {plan:[]};const {rows,unknown}=resExisting(exclude);rows.push(...additional);if(unknown.some(p=>resOverlap(p,{start,end})))return {error:'该时段有旧预约或服务尚未分配设备，请先补充设备安排。'};const plan=[];const list=resources();const find=(type,a,b,person,preferredId='')=>{let choices=list.filter(r=>r.enabled!==false&&(type==='either'?['chair','bed'].includes(r.type):r.type===type)&&(!preferredId||r.id===preferredId));choices.sort((x,y)=>Number(x.room==='couple')-Number(y.room==='couple'));for(const r of choices){const p={resourceId:r.id,start:a,end:b,group,person};if(![...rows,...plan].some(q=>resOverlap(p,q)&&(q.resourceId===r.id||(r.room==='couple'&&list.find(z=>z.id===q.resourceId)?.room==='couple'&&q.group!==group))))return p;}return null;};for(let i=0;i<count;i++){let p;if(rule==='combo'&&!['chair','bed'].includes(comboMode)&&end-start>first*60000){const mid=start+first*60000;p=find(comboMode==='reverse'?'bed':'chair',start,mid,i,comboMode==='reverse'?preferredBed:preferred);if(p){plan.push(p);const bed=find(comboMode==='reverse'?'chair':'bed',mid,end,i,comboMode==='reverse'?preferred:preferredBed);if(bed){plan.push(bed);continue;}plan.pop();}if(['split','reverse'].includes(comboMode))return {error:'所选沙发或按摩床在对应时段不可用'};p=find('chair',start,end,i,preferred);}else p=find(rule==='combo'?(comboMode==='bed'?'bed':'chair'):rule,start,end,i,preferred);if(!p)return {error:'设备不足或双人房隐私冲突：'+storeTime(start)+' – '+storeTime(end)};plan.push(p);}return {plan};}
   function apRoomPrefs(a){return Array.from({length:apCount(a)},(_,i)=>Array.isArray(a.resourcePreferences)?(a.resourcePreferences[i]||''):(a.resourcePlan||[]).find(p=>p.person===i)?.resourceId||(i===0?a.resourcePreferred||'':''));}
-  function resAssignAppointment(a){const start=resEpoch(a.date,a.time),plan=[],prefs=apRoomPrefs(a),srv=state.services.find(s=>s.id===a.serviceId);for(let i=0;i<prefs.length;i++){if(!prefs[i])continue;const resource=resources().find(r=>r.id===prefs[i]);if(!resource||resource.enabled===false||resRule(srv)==='none')return '所选设备不可用或项目无需设备';const combo=resRule(srv)==='combo';const r=resAllocate({serviceId:a.serviceId,start,end:start+apDuration(a)*60000,group:a.groupId||a.id,exclude:[a.id],preferred:combo&&resource.type==='bed'?'':prefs[i],preferredBed:combo&&resource.type==='bed'?prefs[i]:'',comboMode:combo&&resource.type==='bed'?(apDuration(a)>resFirst(srv)?'split':'bed'):'',additional:plan});if(r.error)return r.error;plan.push(...r.plan.map(p=>({...p,person:i})));}a.resourcePlan=plan;return '';}
+  function resAssignAppointment(a) {
+    const start = resEpoch(a.date,a.time), plan = [];
+    for (const [index,slot] of apGenderSlots(a).entries()) {
+      const preferred = slot.resourcePreferred;
+      if (!preferred) continue;
+      const resource = resources().find(r => r.id === preferred);
+      const service = state.services.find(s => s.id === slot.serviceId);
+      if (!resource || resource.enabled === false || resRule(service) === 'none') return '所选设备不可用或项目无需设备';
+      const bed = resRule(service) === 'combo' && resource.type === 'bed';
+      const mins = apDuration(slot);
+      const result = resAllocate({serviceId:slot.serviceId,start,end:start+mins*60000,
+        group:a.groupId || a.id,exclude:[a.id],preferred:bed?'':preferred,preferredBed:bed?preferred:'',
+        comboMode:bed?(mins>resFirst(service)?'split':'bed'):'',additional:plan});
+      if (result.error) return result.error;
+      plan.push(...result.plan.map(p => ({...p,person:index})));
+    }
+    a.resourcePlan = plan;
+    return '';
+  }
 
   function resSettings(){if(!canEditTimer())return;const e=escapeHTML;showExtra('房间与设备设置 / Resources',`<p>${uiText('双人房仅同组客人可共用 · Combo 自动换床 · 清洁缓冲 0 分钟','Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min')}</p><table><tr><th><span data-ui-key=90>设备</span></th><th><span data-ui-key=91>类型</span></th><th><span data-ui-key=92>房间编号</span></th><th><span data-ui-key=93>启用</span></th></tr>${resources().map(r=>`<tr data-rid="${e(r.id)}"><td><input class="resName" value="${e(r.name)}"></td><td>${e(r.type)}</td><td><input class="resRoom" maxlength="80" value="${e(r.room)}"></td><td><input class="resEnabled" type="checkbox" ${r.enabled!==false?'checked':''}></td></tr>`).join('')}</table><h4>${escapeHTML(uiText("项目设备规则","Service equipment rules"))}</h4><div id="resRules">${state.services.map(x=>`<label style="display:flex;justify-content:space-between;margin:8px 0" data-sid="${e(x.id)}">${e(x.name)}<select onchange="this.parentElement.querySelector('.resFirstWrap').style.display=this.value==='combo'?'':'none'">${[['','未配置'],['chair','足疗沙发'],['bed','按摩床'],['either','足疗沙发或按摩床 / Either'],['combo','分阶段沙发 + 按摩床'],['none','无需设备']].map(([v,n])=>`<option value="${v}" ${resRule(x)===v?'selected':''}>${n}</option>`).join('')}</select><span class="resFirstWrap" style="display:${resRule(x)==='combo'?'':'none'}">${escapeHTML(uiText("首阶段分钟","First stage minutes"))} <input class="resFirst" type="number" min="1" max="720" value="${resFirst(x)}" style="width:75px"></span></label>`).join('')}</div><button onclick="resSave()" class="btn-primary"><span data-ui-key=94>保存设置</span></button> <button onclick="resAdd()">${escapeHTML(uiText("新增设备","Add equipment"))}</button>`);}
   function resSave(){if(!canEditTimer())return;const next=resources().map(r=>{const row=[...el('extraBody').querySelectorAll('[data-rid]')].find(x=>x.dataset.rid===r.id);return {...r,name:row.querySelector('.resName').value.trim()||r.name,room:row.querySelector('.resRoom').value.trim()||r.room,enabled:row.querySelector('.resEnabled').checked};});const busy=resExisting().rows; if(next.some(r=>(!r.enabled||r.room!==resources().find(x=>x.id===r.id)?.room)&&busy.some(p=>p.resourceId===r.id&&p.end>Date.now())))return alert(uiText("设备仍有预留或服务，不能停用","Equipment has reservations or services and cannot be disabled."));state.resources=next;for(const row of el('resRules').children){const x=state.services.find(s=>s.id===row.dataset.sid);if(x){x.resourceRule=row.querySelector('select').value;if(x.resourceRule==='combo')x.resourceFirstMins=Math.max(1,Math.min(720,Number(row.querySelector('.resFirst')?.value)||45));}}saveState();closeModal('extraModal');renderResources();}
@@ -5341,8 +5383,32 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(String(a.note||'').trim())lines.push(uiText('备注','Note')+': '+a.note);
     return lines;
   }
-  function apGenderSlots(a){return Array.from({length:apCount(a)},(_,i)=>({...a,genderPreference:Array.isArray(a.genderPreferences)?(a.genderPreferences[i]||''):(a.genderPreference||'')}));}
-  function apMatchGuests(a,staff){const used=new Map();function match(x,seen){for(const e of staff){if(seen.has(e.id)||!v4Eligible(e,x))continue;seen.add(e.id);if(!used.has(e.id)||match(used.get(e.id),seen)){used.set(e.id,x);return true;}}return false;}return apGenderSlots(a).every(x=>match(x,new Set()));}
+  function apGenderSlots(a) {
+    const rooms = apRoomPrefs(a);
+    return Array.from({length:apCount(a)},(_,index) => ({
+      ...a,
+      staffId:index ? '' : a.staffId || '',
+      staffName:index ? '待分配' : a.staffName || '待分配',
+      genderPreference:Array.isArray(a.genderPreferences) ? a.genderPreferences[index] || '' : a.genderPreference || '',
+      resourcePreferred:rooms[index],
+      ...a.guestArrangements?.[index]
+    }));
+  }
+  function apMatchSlots(slots,staff) {
+    const used = new Map();
+    function match(slot,seen) {
+      for (const employee of staff) {
+        if (seen.has(employee.id) || !v4Eligible(employee,slot)) continue;
+        seen.add(employee.id);
+        if (!used.has(employee.id) || match(used.get(employee.id),seen)) {
+          used.set(employee.id,slot);
+          return true;
+        }
+      }
+      return false;
+    }
+    return slots.every(slot => match(slot,new Set())) ? used : null;
+  }
   function v4Eligible(e,a){return (!a.staffId||a.staffId===e.id)&&(!a.genderPreference||a.genderPreference===e.gender)&&!(a.excludedStaffIds||[]).includes(e.id)&&!apStaffLeaveAt(e,a.date,a.time,apDuration(a));}
   function scheduleCapacity(day,t){return v4Staff(day).filter(e=>!apStaffLeaveAt(e,day,apTime(t),15)).length;}
   let scheduleDay='', scMulti=false, scSelected=new Set(), scDraft=new Map();
@@ -5401,7 +5467,20 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function scSetAllWork(){scKeys().forEach(k=>scDraft.set(k,'work'));scRender();}
   function scUndo(){scDraft.clear();scSelected.clear();scRender();}
   Object.assign(window,{openStaffSchedule,scheduleMove,scheduleCell,scheduleSave,scheduleCopy,scClick,scToggle,scKeys,scApply,scSave,scRender,scheduleOrder,scheduleDate,scKey,scSetMulti,scClearSelection,scSetAllWork,scUndo});
-  function v4Capacity(a){const rows=state.appointments.filter(x=>x.id!==a.id&&x.date===a.date&&x.status==='已预约').concat(a),staff=v4Staff(a.date);for(let t=apMin(a.time);t<apMin(a.time)+apDuration(a);t+=15){const slots=rows.filter(x=>apMin(x.time)<=t&&apMin(x.time)+apDuration(x)>t).flatMap(apGenderSlots);const used=new Map();function match(x,seen){for(const e of staff){if(seen.has(e.id)||!v4Eligible(e,x))continue;seen.add(e.id);if(!used.has(e.id)||match(used.get(e.id),seen)){used.set(e.id,x);return true;}}return false;}if(slots.some(x=>!match(x,new Set())))return '该时段符合偏好的技师不足 / Insufficient eligible staff: '+apTime(t)+(a.genderPreference&&staff.some(e=>!e.gender)?'。部分技师未设置性别，请在技师详情中设置 / Some staff have no gender configured.':'');}return '';}
+  function v4Capacity(a) {
+    const rows = state.appointments.filter(x => x.id!==a.id && x.date===a.date && x.status==='已预约').concat(a);
+    const staff = v4Staff(a.date);
+    const slots = rows.flatMap(apGenderSlots);
+    for (let t=apMin(a.time); t<apMin(a.time)+apDuration(a); t+=15) {
+      const concurrent = slots.filter(x => apMin(x.time)<=t && apMin(x.time)+apDuration(x)>t);
+      if (!apMatchSlots(concurrent,staff)) {
+        const missingGender = concurrent.some(x => x.genderPreference) && staff.some(e => !e.gender);
+        return '该时段符合偏好的技师不足 / Insufficient eligible staff: '+apTime(t)
+          +(missingGender?'。部分技师未设置性别，请在技师详情中设置 / Some staff have no gender configured.':'');
+      }
+    }
+    return '';
+  }
   function rowsForDay(all){return all.filter(a=>a.date===apDate);}
   function v4Calendar(root,rows){
     const e=escapeHTML,h=apHours(),lo=apMin(h.start),hi=apMin(h.end),height=(hi-lo)/15*28;
@@ -5422,7 +5501,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function apNamedDrop(ev){if(!moduleReady())return;ev.preventDefault();if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===ev.dataTransfer.getData('text/plain'));if(!a||a.status==='已开钟')return;const staffId=ev.currentTarget.dataset.staff,emp=state.employees.find(x=>x.id===staffId),time=apTime(apMin(apHours().start)+Math.max(0,Math.round((ev.clientY-ev.currentTarget.getBoundingClientRect().top-(apDrag?.offset||0))/28))*15);apDrag=null;const next={...a,date:apDate,time,staffId,staffName:emp?.name||'待分配'};if(staffId&&(!emp||!v4Eligible(emp,next)))return alert(uiText("员工不符合预约要求或该时段未上班","Staff unavailable or ineligible"));const err=apValidate(next);if(err)return alert(err);Object.assign(a,next);renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert(uiText("预约尚未确认云端保存","Cloud save not confirmed"));}
   Object.assign(window,{apNamedClick,apNamedDrop});
 
-  function startApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!canEditTimer()||!a||a.status!=='已预约'||a.date!==todayStr())return alert(uiText("仅当天预约可开钟","Only today’s appointments can be started."));returnToOverviewAfterStart=false;v4Arrival=null;groupStaffSelection.clear();groupDraft=null;pendingGroupStart=null;pendingResourceStart=null;renderGroupEntry();if(apCount(a)===1&&a.staffId&&a.serviceId){const emp=state.employees.find(e=>e.id===a.staffId);if(!emp||!v4Eligible(emp,{...a,time:storeHour()})||!staffAvailable(emp))return alert(uiText("指定技师当前不可用","Assigned therapist unavailable"));startServiceTimer(a.serviceId,a.staffId,a);return;}v4Arrival=id;renderDispatch();apCloseEditor();showDispatchBoard();goWorkflowPanel('dispatchPanel');}
+  function startApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!canEditTimer()||!a||a.status!=='已预约'||a.date!==todayStr())return alert(uiText("仅当天预约可开钟","Only today’s appointments can be started."));returnToOverviewAfterStart=false;v4Arrival=null;groupStaffSelection.clear();groupDraft=null;pendingGroupStart=null;pendingResourceStart=null;renderGroupEntry();if(apCount(a)===1&&a.staffId&&a.serviceId){const emp=state.employees.find(e=>e.id===a.staffId);if(!emp||!v4Eligible(emp,{...a,time:storeHour()})||!staffAvailable(emp))return alert(uiText("指定技师当前不可用","Assigned therapist unavailable"));startServiceTimer(a.serviceId,a.staffId,a);return;}v4Arrival=id;
+    for (const slot of apGenderSlots({...a,time:storeHour()})) {
+      const employee = state.employees.find(e => e.id===slot.staffId);
+      if (employee && staffAvailable(employee) && v4Eligible(employee,slot)) groupStaffSelection.add(String(employee.id));
+    }
+    renderDispatch();apCloseEditor();showDispatchBoard();goWorkflowPanel('dispatchPanel');
+    if (groupStaffSelection.size===apCount(a)) v4Group();
+  }
   let pendingGroupStart=null, groupDraft=null, groupStarting=false;
   function v4Group(first){
     if(!canEditTimer()||groupStarting)return;
@@ -5430,30 +5516,51 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(first)groupStaffSelection.add(String(first));
     const ids=dispatchList().filter(x=>groupStaffSelection.has(String(x.e.id))&&staffAvailable(x.e)&&(!a||apGenderSlots(a).some(g=>v4Eligible(x.e,{...g,time:storeHour()})))).map(x=>x.e.id);
     if(!ids.length){if(a){goWorkflowPanel('dispatchPanel');return;}return alert(uiText("请先勾选空闲技师","Select available therapists first."));}
-    if(a&&(ids.length!==apCount(a)||!apMatchGuests({...a,time:storeHour()},state.employees.filter(e=>ids.includes(e.id))))){goWorkflowPanel('dispatchPanel');return alert('请选择 '+apCount(a)+' 位符合预约要求的技师');}
+    const slots = a ? apGenderSlots({...a,time:storeHour()}) : [];
+    const assigned = a && ids.length === slots.length ? apMatchSlots(slots,state.employees.filter(e=>ids.includes(e.id))) : null;
+    if (a && !assigned) {
+      goWorkflowPanel('dispatchPanel');
+      return alert(uiText('请选择符合预约要求的技师','Select eligible therapists for the booking')+' ('+slots.length+')');
+    }
     returnToOverviewAfterStart = el('appContainer').dataset.page === 'overview';
     pendingResourceStart=null;pendingGroupStart=null;
-    groupDraft={appointmentId:a?.id||null,mode:'same',items:ids.map(id=>({staffId:id,serviceId:a?.serviceId||'',chair:'',bed:''}))};
+    const items = ids.map(staffId => {
+      const slot = assigned?.get(staffId);
+      const guestIndex = slots.indexOf(slot);
+      const planned = (a?.resourcePlan || []).filter(p => p.person === guestIndex);
+      const device = type => planned.find(p => resources().some(r => r.id===p.resourceId && r.type===type))?.resourceId || '';
+      const serviceId = slot?.serviceId || '';
+      const rule = resRule(state.services.find(s => s.id===serviceId));
+      return {staffId,serviceId,guestIndex,bookedServiceId:serviceId,bookedDuration:slot?.duration,
+        chair:device('chair') || (rule==='either' ? device('bed') : ''),bed:device('bed')};
+    });
+    groupDraft={appointmentId:a?.id||null,appointmentBase:a ? structuredClone(a) : null,
+      mode:new Set(items.map(i=>i.serviceId)).size>1 ? 'individual' : 'same',items};
     renderGroupEntry();renderResources();goWorkflowPanel('orderEntryPanel');
   }
   function renderGroupEntry(){const root=el('groupOrderEntry'),grid=el('serviceGrid');if(!root||!grid)return;root.hidden=!groupDraft;grid.hidden=!!groupDraft;grid.style.display=groupDraft?'none':'';if(!groupDraft){root.innerHTML='';return;}const d=groupDraft,e=escapeHTML;
     const cards=(index)=>`<div class="service-grid">${state.services.map((srv,j)=>`<button type="button" class="${d.items[index].serviceId===srv.id?'btn-primary':'btn-outline'}" style="min-height:55px;display:block" onclick="groupPick(${index},${j})">${e(srv.name)} · ${Number(srv.duration)||60}分 · $${Number(srv.price||0).toFixed(2)}</button>`).join('')}</div>`;
     root.innerHTML=`<div style="padding:14px;border:1px solid var(--border);border-radius:12px"><strong>合并开单 · ${d.items.length}人</strong><p>${d.items.map(i=>e(state.employees.find(x=>x.id===i.staffId)?.name||i.staffId)).join('、')}</p><div class="inline-inputs"><button class="${d.mode==='same'?'btn-primary':''}" onclick="groupMode('same')">${uiText("统一项目","Same service")}</button><button class="${d.mode==='individual'?'btn-primary':''}" onclick="groupMode('individual')">${uiText("分别选择项目","Choose services individually")}</button></div>${d.mode==='same'?cards(0):d.items.map((i,n)=>`<p><b>${e(state.employees.find(x=>x.id===i.staffId)?.name||i.staffId)}</b></p>${cards(n)}`).join('')}<p>已选 ${d.items.filter(i=>i.serviceId).length}/${d.items.length} 人</p><button class="btn-success" onclick="v4GroupPrepare()" ${d.items.every(i=>i.serviceId)?'':'disabled'}>${uiText("下一步：选择房间与设备","Next: select rooms and equipment")}</button> <button onclick="v4ArrivalCancel()"><span data-ui-key=103>取消</span></button></div>`;
   }
-  function groupMode(mode){if(!groupDraft)return;groupDraft.mode=mode;if(mode==='same')groupDraft.items.forEach(i=>i.serviceId=groupDraft.items[0].serviceId);renderGroupEntry();}
-  function groupPick(i,j){if(!groupDraft||!state.services[j])return;const id=state.services[j].id;for(const x of groupDraft.mode==='same'?groupDraft.items:[groupDraft.items[i]]){x.serviceId=id;x.chair='';x.bed='';}renderGroupEntry();}
+  function groupMode(mode){if(!groupDraft)return;groupDraft.mode=mode;if(mode==='same')groupDraft.items.forEach(i=>setGroupItemService(i,groupDraft.items[0].serviceId));renderGroupEntry();}
+  function groupPick(i,j){if(!groupDraft||!state.services[j])return;const id=state.services[j].id;for(const x of groupDraft.mode==='same'?groupDraft.items:[groupDraft.items[i]])setGroupItemService(x,id);renderGroupEntry();}
+  function setGroupItemService(item,id){if(item.serviceId!==id){item.serviceId=id;item.chair='';item.bed='';}}
   function v4GroupPrepare(){if(!groupDraft)return;if(!canEditTimer())return alert(uiText("当前无法开钟，请检查登录及云端连接","Check login and cloud connection"));if(groupDraft.items.some(i=>!state.services.some(s=>s.id===i.serviceId)))return alert(uiText("请为每位技师选择项目","Select a service for each therapist."));pendingResourceStart=null;pendingGroupStart=groupDraft;el('resourcePanel').querySelector('details').open=true;renderResources();goWorkflowPanel('resourcePanel');}
-  function groupSlots(i){const srv=state.services.find(s=>s.id===i.serviceId),rule=resRule(srv),mins=Number(srv?.duration)||60;return rule==='combo'&&mins>resFirst(srv)?[['chair','chair'],['bed','bed']]:rule==='combo'||rule==='chair'?[['chair','chair']]:rule==='bed'?[['bed','bed']]:rule==='either'?[['chair','either']]:[];}
+  function groupDuration(item,service) {
+    return Number(item.serviceId===item.bookedServiceId ? item.bookedDuration : service?.duration) || Number(service?.duration) || 60;
+  }
+  function groupSlots(i){const srv=state.services.find(s=>s.id===i.serviceId),rule=resRule(srv),mins=groupDuration(i,srv);return rule==='combo'&&mins>resFirst(srv)?[['chair','chair'],['bed','bed']]:rule==='combo'||rule==='chair'?[['chair','chair']]:rule==='bed'?[['bed','bed']]:rule==='either'?[['chair','either']]:[];}
   function groupTarget(d){const slots=d.items.flatMap((i,n)=>groupSlots(i).map(([k,type])=>({n,k,type})));return slots.find(x=>x.n===d.focus?.n&&x.k===d.focus?.k)||slots.find(x=>!d.items[x.n][x.k])||slots[0];}
   function groupResourceMarkup(d){const e=escapeHTML,t=groupTarget(d);return `<div style="padding:14px;border:2px solid #c4b5fd;border-radius:12px;margin-bottom:12px"><strong>合并开单 · ${d.items.length}人 · 点击下方设备色块</strong><p>${uiText("选择技师及阶段，再点击设备；未指定的设备自动分配。","Select a therapist and stage, then select equipment. Unspecified equipment is assigned automatically.")}</p>${d.items.map((i,n)=>{const srv=state.services.find(s=>s.id===i.serviceId);return `<div style="margin:8px 0"><b>${e(state.employees.find(x=>x.id===i.staffId)?.name||'')}</b> · ${e(srv?.name||'')} · ${Number(srv?.duration)||60}分 ${groupSlots(i).map(([k,type])=>`<button class="${t?.n===n&&t.k===k?'btn-primary':'btn-outline'}" onclick="groupFocus(${n},'${k}')">${type==='either'?'沙发或床':type==='chair'?'沙发':'床'}：${e(resources().find(r=>r.id===i[k])?.name||'待分配')}</button> ${i[k]?`<button onclick="groupResourcePick(${n},'${k}','')">${uiText("清除","Clear")}</button>`:''}`).join('')||' · 无需设备'}</div>`;}).join('')}<button class="btn-success" onclick="v4GroupCommit(true)" ${groupStarting?'disabled':''}>${uiText("自由分配并开钟","Auto-assign and start")}</button> <button class="btn-primary" onclick="v4GroupCommit(false)" ${groupStarting?'disabled':''}>${uiText("确认并开钟","Confirm and start")}</button> <button onclick="v4GroupCancelPending()">${uiText("返回修改项目","Back to edit services")}</button><p id="groupResourceError" style="color:var(--danger)"></p></div>`;}
   function groupFocus(n,k){if(pendingGroupStart){pendingGroupStart.focus={n,k};renderResources();}}
-  function groupTileCheck(d,r){const t=groupTarget(d);if(!t||groupStarting||r.enabled===false||(t.type!=='either'&&r.type!==t.type)||!canEditTimer())return false;const now=Date.now(),group='group-preview',additional=[];for(let n=0;n<d.items.length;n++){const i=d.items[n],srv=state.services.find(s=>s.id===i.serviceId),mins=Number(srv?.duration)||60,slots=groupSlots(i);for(const [k,type] of slots){const rid=n===t.n&&k===t.k?r.id:i[k];if(!rid)continue;const split=slots.length===2,start=split&&k==='bed'?now+resFirst(srv)*60000:now,end=split&&k==='chair'?now+resFirst(srv)*60000:now+mins*60000;const check=resAllocate({serviceId:i.serviceId,start,end,group,exclude:d.appointmentId?[d.appointmentId]:[],preferred:rid,ruleOverride:type,additional});if(check.error)return false;additional.push(...check.plan);}}return true;}
+  function groupTileCheck(d,r){const t=groupTarget(d);if(!t||groupStarting||r.enabled===false||(t.type!=='either'&&r.type!==t.type)||!canEditTimer())return false;const now=Date.now(),group='group-preview',additional=[];for(let n=0;n<d.items.length;n++){const i=d.items[n],srv=state.services.find(s=>s.id===i.serviceId),mins=groupDuration(i,srv),slots=groupSlots(i);for(const [k,type] of slots){const rid=n===t.n&&k===t.k?r.id:i[k];if(!rid)continue;const split=slots.length===2,start=split&&k==='bed'?now+resFirst(srv)*60000:now,end=split&&k==='chair'?now+resFirst(srv)*60000:now+mins*60000;const check=resAllocate({serviceId:i.serviceId,start,end,group,exclude:d.appointmentId?[d.appointmentId]:[],preferred:rid,ruleOverride:type,additional});if(check.error)return false;additional.push(...check.plan);}}return true;}
   function groupTilePick(rid){const d=pendingGroupStart,r=resources().find(x=>x.id===rid),t=d&&groupTarget(d);if(!d||!r||!t||!groupTileCheck(d,r))return;d.items[t.n][t.k]=rid;d.focus=null;renderResources();}
   function groupResourcePick(n,k,v){if(pendingGroupStart){pendingGroupStart.items[n][k]=v;pendingGroupStart.focus={n,k};renderResources();}}
   Object.assign(window,{groupFocus,groupTilePick});
   async function v4GroupCommit(auto=false){if(!canEditTimer()||!pendingGroupStart||groupStarting)return;const d=pendingGroupStart,a=state.appointments.find(x=>x.id===d.appointmentId),now=Date.now(),group=crypto.randomUUID(),plans=[];if(d.appointmentId&&(!a||a.status!=='已预约'||a.date!==todayStr()||apCount(a)!==d.items.length))return alert(uiText("预约状态已变化","Appointment status has changed."));
-    if(a&&!apMatchGuests({...a,time:storeHour()},state.employees.filter(e=>d.items.some(i=>i.staffId===e.id))))return alert(uiText("技师组合不符合顾客偏好","Staff selection does not match guest preferences"));
-    try{for(const i of [...d.items].sort((x,y)=>Number(!auto&&!!(y.chair||y.bed))-Number(!auto&&!!(x.chair||x.bed))||Number(resRule(state.services.find(s=>s.id===x.serviceId))==='either')-Number(resRule(state.services.find(s=>s.id===y.serviceId))==='either'))){const emp=state.employees.find(x=>x.id===i.staffId),srv=state.services.find(x=>x.id===i.serviceId);if(!emp||!srv||!staffAvailable(emp)||(a&&!apGenderSlots(a).some(g=>v4Eligible(emp,{...g,time:storeHour()}))))throw Error('技师或项目状态已变化，请重新选择');const mins=Number(srv.duration)||60,rule=resRule(srv),allocation=resAllocate({serviceId:srv.id,start:now,end:now+mins*60000,group,exclude:a?[a.id]:[],additional:plans.flatMap(x=>x.plan),preferred:auto?'':rule==='bed'?i.bed:i.chair,preferredBed:auto?'':i.bed,comboMode:rule==='combo'?'split':''});if(allocation.error)throw Error(emp.name+'：'+allocation.error);plans.push({emp,srv,mins,plan:allocation.plan});}}catch(err){return alert(err.message);}
+    if (a && !syncEqual(a,d.appointmentBase)) return alert(uiText('预约已变化，请重新打开','Appointment changed. Reopen it.'));
+    const slots = a ? apGenderSlots({...a,time:storeHour()}) : [];
+    try{for(const i of [...d.items].sort((x,y)=>Number(!auto&&!!(y.chair||y.bed))-Number(!auto&&!!(x.chair||x.bed))||Number(resRule(state.services.find(s=>s.id===x.serviceId))==='either')-Number(resRule(state.services.find(s=>s.id===y.serviceId))==='either'))){const emp=state.employees.find(x=>x.id===i.staffId),srv=state.services.find(x=>x.id===i.serviceId);if(!emp||!srv||!staffAvailable(emp)||(a&&!v4Eligible(emp,{...slots[i.guestIndex],duration:groupDuration(i,srv)})))throw Error('技师或项目状态已变化，请重新选择');const mins=groupDuration(i,srv),rule=resRule(srv),allocation=resAllocate({serviceId:srv.id,start:now,end:now+mins*60000,group,exclude:a?[a.id]:[],additional:plans.flatMap(x=>x.plan),preferred:auto?'':rule==='bed'?i.bed:i.chair,preferredBed:auto?'':i.bed,comboMode:rule==='combo'&&mins>resFirst(srv)?'split':''});if(allocation.error)throw Error(emp.name+'：'+allocation.error);plans.push({emp,srv,mins,plan:allocation.plan});}}catch(err){return alert(err.message);}
     groupStarting=true;renderResources();try{const ok=await confirmedStart(()=>{const a=state.appointments.find(x=>x.id===d.appointmentId);if(a){a.status='已开钟';a.arrivedAt??=now;a.actualStartAt=now;}for(const {emp,srv,mins,plan} of plans){const t={id:'tm_'+crypto.randomUUID(),staffId:emp.id,staffName:emp.name,serviceId:srv.id,serviceName:srv.name,price:Number(srv.price||0),extraCharge:0,extraNote:'',durationMins:mins,startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:plan,resourceGroup:group,appointmentId:a?.id||null,bellPlayed:false,checked:false};state.timers.push(t);trackTimer(t);}const c=control();c.override=null;c.skipped=[];addAudit('合并开单',group);});if(!ok)return;pendingGroupStart=null;groupDraft=null;v4Arrival=null;groupStaffSelection.clear();renderGroupEntry();renderAll();finishDispatchStart();}finally{groupStarting=false;renderResources();}}
   function v4GroupCancelPending(){pendingGroupStart=null;renderResources();renderGroupEntry();goWorkflowPanel('orderEntryPanel');}
   function v4ArrivalCancel(){groupStaffSelection.clear();v4Arrival=null;pendingGroupStart=null;groupDraft=null;renderGroupEntry();renderDispatch();renderResources();finishDispatchStart();}
