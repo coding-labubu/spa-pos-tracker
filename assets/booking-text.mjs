@@ -94,7 +94,14 @@ const serviceFamilies = [
   [/瑞典|swedish/,/瑞典|swedish/],
   [/深层|deep tissue/,/深层|deep tissue/]
 ];
-const canonical = input=>String(input || '').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
+const traditionalBookingTerms = {
+  '點':'点','鐘':'钟','後':'后','週':'周','禮':'礼','號':'号','顧':'顾','時':'时','個':'个','兩':'两','體':'体',
+  '組':'组','層':'层','療':'疗','腳':'脚','師':'师','稱':'称','預':'预','約':'约','長':'长','暫':'暂',
+  '換':'换','無':'无','還':'还','總':'总','這':'这','為':'为','處':'处'
+};
+const canonical = input=>String(input || '').normalize('NFKC').toLowerCase()
+  .replace(/[點鐘後週禮號顧時個兩體組層療腳師稱預約長暫換無還總這為處]/g,ch=>traditionalBookingTerms[ch])
+  .replace(/\s+/g,' ').trim();
 const escapePattern = input=>input.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 function serviceFrom(clause,services,duration) {

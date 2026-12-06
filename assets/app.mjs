@@ -1,4 +1,5 @@
-import {parseBookingText} from './booking-text.mjs?v=20261206-text-booking';
+import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
+import {parseBookingText} from './booking-text.mjs?v=20261206-voice-booking';
 import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows} from './booking-assistant.mjs?v=20261206-text-booking';
 import {payrollFields, payrollNet, payrollCents, payrollOverlaps, validPayrollSignature, bookingRequestReward, bookingRequestRewardRows, bookingRequestRewardTotal} from './payroll.mjs?v=20261206-request-rewards';
 import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1q';
@@ -486,9 +487,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (state.auditLogs.length > 300) state.auditLogs.pop();
   }
 
+  let bookingVoice = null;
+
+  function closeBookingVoice() {
+    bookingVoice?.dispose();
+    bookingVoice = null;
+  }
+
   function closeModal(id) {
     if(id==='memberModal'){enrollmentMode=false;el(id).style.zIndex='';el(id).classList.remove('checkout-enroll-mode');el('memberEnrollSubmit').textContent='✅ 立即办卡并打印收据';}
     if(id==='extraModal'&&el('scGrid')&&scSaving)return;
+    if(id==='extraModal') closeBookingVoice();
     document.getElementById(id).classList.remove('open');
     if (id === 'memberModal') renderCheckoutAddons();
   }
@@ -814,6 +823,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     document.getElementById('staffPortalContainer').hidden = true;
     document.getElementById('loginScreen').hidden = false;
     loginNotice=null; document.getElementById('loginError').textContent = message.includes(' / ')?message.split(' / ')[loginLang==='zh'?0:1]:message;
+    closeBookingVoice();
     document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
   }
 
@@ -827,6 +837,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearSessionData() {
+    closeBookingVoice();
     clearPayrollSession();
     closePersonalLedger();
     giftBatch = [];
@@ -3930,6 +3941,19 @@ import { createCollectionObserver } from './collection-sync.mjs';
               'Tomorrow at 2 pm, four guests: two 30-minute foot massages, one 60-minute Swedish with Lily, and one 90-minute combo. Up to 30 minutes wait.')}"
             ></textarea>
           </label>
+          <div class="assistant-voice-tools">
+            <label class="ps-field">${label('语音语言','Voice language')}<select id="assistantVoiceLanguage">
+              <option value="zh-CN">${label('普通话（简体）','Mandarin (Simplified)')}</option>
+              <option value="zh-TW">${label('国语（繁体）','Mandarin (Traditional)')}</option>
+              <option value="en-US">${label('英语','English')}</option>
+            </select></label>
+            <button type="button" id="assistantVoiceToggle" class="btn-outline" aria-pressed="false">${label('开始语音输入','Start voice input')}</button>
+            <button type="button" id="assistantVoiceReadback" class="btn-outline" hidden>${label('朗读预约条件','Read booking details')}</button>
+            <button type="button" id="assistantVoiceStopSpeech" class="btn-outline" hidden disabled>${label('停止朗读','Stop reading')}</button>
+          </div>
+          <small>${label('按下麦克风后才开始识别。浏览器可能使用线上语音服务，请把电话等个人资料留在单独字段。',
+            'Voice recognition starts when you press the microphone button. The browser may use an online speech service. Enter phone numbers and personal details in the separate fields.')}</small>
+          <p id="assistantVoiceStatus" role="status" class="assistant-voice-status"></p>
           <button type="button" id="assistantInterpret" class="btn-outline">${label('解析并填入表单','Fill form from text')}</button>
           <div id="assistantTextReview" role="status"></div>
         </div>
@@ -3949,6 +3973,52 @@ import { createCollectionObserver } from './collection-sync.mjs';
       <section id="bookingAssistantResults" aria-live="polite"></section>`);
     const form = el('bookingAssistantForm'), list = el('assistantGuestRows');
     const textInput = el('assistantBookingText'), review = el('assistantTextReview');
+    const language = el('assistantVoiceLanguage'), toggle = el('assistantVoiceToggle');
+    const readback = el('assistantVoiceReadback'), stopSpeech = el('assistantVoiceStopSpeech');
+    const voiceStatus = el('assistantVoiceStatus'), interpret = el('assistantInterpret');
+    const statuses = {
+      starting:['正在开启麦克风…','Starting microphone…'],
+      listening:['正在听，请说预约需求。','Listening. Say the booking request.'],
+      finishing:['正在完成转写…','Finishing transcription…'],
+      transcribed:['语音已填入文字框。核对后点击「解析并填入表单」。','Voice transcription is in the text box. Review it, then fill the form.'],
+      cancelled:['已停止监听。','Listening stopped.'],
+      'no-speech':['没有听清，请再说一次或直接输入。','No speech was recognized. Try again or type the request.'],
+      'not-allowed':['麦克风权限未开启。可在浏览器允许麦克风，或使用键盘听写。','Microphone access was denied. Allow access in your browser or use keyboard dictation.'],
+      'service-not-allowed':['浏览器语音服务不可用。可使用键盘听写或打字。','The browser speech service is unavailable. Use keyboard dictation or typing.'],
+      'audio-capture':['找不到可用麦克风。可使用键盘听写或打字。','No microphone is available. Use keyboard dictation or typing.'],
+      network:['语音服务未连接。可稍后重试，或使用键盘听写。','The speech service could not connect. Retry or use keyboard dictation.'],
+      'language-not-supported':['此浏览器不支持所选识别语言，可切换语言或使用键盘听写。','The browser cannot recognize the selected language. Choose another language or use keyboard dictation.'],
+      'playback-error':['朗读未完成，请查看屏幕上的预约条件。','Readback failed. Review the appointment details on screen.'],
+      unavailable:['当前无法启动语音，可使用手机键盘的听写按钮或直接打字。','Voice input is unavailable. Use your keyboard dictation button or type the request.']
+    };
+    language.value = bookingVoiceLanguage(activeLocale);
+    bookingVoice = createBookingVoice({
+      language:()=>language.value,
+      onStatus:key=>{voiceStatus.textContent=uiText(...(statuses[key] || statuses.unavailable));},
+      onTranscript:transcript=>{
+        const prefix = textInput.value.trim();
+        textInput.value = (prefix ? prefix+' '+transcript : transcript).slice(0,textInput.maxLength);
+        textInput.dispatchEvent(new Event('input',{bubbles:true}));
+      },
+      onBusy:busy=>{
+        toggle.setAttribute('aria-pressed',String(busy));
+        toggle.textContent = busy ? uiText('停止语音输入','Stop voice input') : uiText('开始语音输入','Start voice input');
+        language.disabled = interpret.disabled = form.elements.search.disabled = readback.disabled = busy;
+      },
+      onPlaying:playing=>{stopSpeech.disabled=!playing;}
+    });
+    const voice = bookingVoice;
+    toggle.disabled = !voice.canListen;
+    if (!voice.canListen) voiceStatus.textContent = uiText(...statuses.unavailable);
+    readback.hidden = stopSpeech.hidden = !voice.canSpeak;
+    toggle.onclick = ()=>{
+      if (voice.isListening()) voice.stop();
+      else if (canEditTimer()) {
+        el('bookingAssistantResults').replaceChildren();
+        voice.start();
+      }
+    };
+    stopSpeech.onclick = voice.stopSpeech;
     let interpretedText = '';
     const read = ()=>[...list.querySelectorAll('[data-assistant-guest]')].map(row=>{
       const staff = row.querySelector('[data-input="staff"]').value;
@@ -3978,6 +4048,29 @@ import { createCollectionObserver } from './collection-sync.mjs';
           </div></fieldset>`;
       }).join('');
     }
+    readback.onclick = ()=>{
+      if (voice.isListening() || !form.reportValidity()) return;
+      if (textInput.value.trim() && textInput.value.trim()!==interpretedText) {
+        voiceStatus.textContent = uiText('请先解析最新文字，再朗读表单。','Fill the form from the latest text before reading it back.');
+        return;
+      }
+      const chinese = language.value.startsWith('zh');
+      const fields = form.elements, guests = read();
+      const intro = chinese
+        ? `预约日期 ${fields.date.value}，开始时间 ${fields.time.value}，${guests.length} 位顾客。`
+        : `Booking date ${fields.date.value}, start time ${fields.time.value}, ${guests.length} guests.`;
+      const details = guests.map((guest,index)=>{
+        const service = state.services.find(item=>item.id===guest.serviceId)?.name || '';
+        const name = employees.find(employee=>employee.id===guest.staffId)?.name;
+        return chinese
+          ? `第 ${index+1} 位，${service}，${guest.duration} 分钟，${name?'点名 '+name:'不限技师'}。`
+          : `Guest ${index+1}, ${service}, ${guest.duration} minutes, ${name?'requested therapist '+name:'any available therapist'}.`;
+      });
+      const wait = fields.maxWait.value;
+      voice.speak([intro,...details,chinese
+        ? (Number(wait) ? `分批最多等 ${wait} 分钟。` : '所有顾客一起开始。')
+        : (Number(wait) ? `Maximum wait between waves, ${wait} minutes.` : 'All guests start together.')]);
+    };
     renderGuests();
     form.elements.guests.onchange = ()=>renderGuests();
     form.oninput = ()=>el('bookingAssistantResults').replaceChildren();
@@ -4071,9 +4164,25 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <button type="button" class="btn-primary" data-plan="${index}">${option.kind==='split'
           ?label('确认并保存全部批次','Confirm and save all waves'):label('确认并保存预约','Confirm and save booking')}</button>
         ${option.sessions.length===1 ? `<button type="button" class="btn-outline" data-plan="${index}" data-edit>${label('带入编辑','Open in editor')}</button>` : ''}
+        ${bookingVoice?.canSpeak ? `<button type="button" class="btn-outline" data-read-plan="${index}">${label('朗读方案','Read option')}</button>` : ''}
       </div>`).join('')
       +(result.options.length?`<small>${label('点击确认前，方案尚未占位。','A suggestion does not reserve a slot until confirmed.')}</small>`
         :result.problem==='setup'?'':`<p>${label('所查日期及接下来 7 天内没有找到符合条件的方案。可调整项目、日期或点名技师后再查。','No matching option on the requested date or within the next 7 days. Adjust services, date, or requested therapists.')}</p>`);
+    for (const button of root.querySelectorAll('[data-read-plan]')) button.onclick = ()=>{
+      const option = result.options[Number(button.dataset.readPlan)];
+      if (!option || !bookingVoice || bookingVoice.isListening()) return;
+      const chinese = el('assistantVoiceLanguage').value.startsWith('zh');
+      const parts = option.sessions.flatMap((wave,index)=>{
+        const wait = wave.minute-option.sessions[0].minute;
+        const time = apTime(wave.minute), end = apTime(wave.minute+wave.duration);
+        const when = chinese ? `第 ${index+1} 批，${wave.date}，${time} 到 ${end}。${index?`等候 ${wait} 分钟。`:''}`
+          : `Wave ${index+1}, ${wave.date}, ${time} to ${end}.${index?`Wait ${wait} minutes.`:''}`;
+        return [when,...wave.booking.guestArrangements.map(guest=>chinese
+          ? `第 ${guest.index+1} 位，${guest.serviceName}，技师 ${guest.staffName}。`
+          : `Guest ${guest.index+1}, ${guest.serviceName}, therapist ${guest.staffName}.`)];
+      });
+      bookingVoice.speak(parts);
+    };
     for (const button of root.querySelectorAll('[data-plan]')) button.onclick = async ()=>{
       const option = result.options[Number(button.dataset.plan)];
       if (!option || !moduleReady()) return;
@@ -4122,6 +4231,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   window.openBookingAssistant = openBookingAssistant;
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) {
+      bookingVoice?.cancel();
+      bookingVoice?.stopSpeech();
+    }
+  });
+  window.addEventListener('pagehide',closeBookingVoice);
 
   function renderAppointments() {
     if (el('appointmentView').hidden) return;
@@ -5654,7 +5770,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function moveDispatch(i,d){if(dispatchSaving||i+d<0||i+d>=dispatchDraft.length)return;[dispatchDraft[i],dispatchDraft[i+d]]=[dispatchDraft[i+d],dispatchDraft[i]];dispatchDirty=true;dispatchRender();}
   async function saveDispatch(){if(dispatchSaving||!canEditTimer()||dispatchSession!==sessionVersion||dispatchViewDay!==todayStr())return;const day=dispatchViewDay,ids=[...dispatchDraft],status=el('dispatchSaveStatus');if(JSON.stringify(state.dispatchDays?.[day]??null)!==dispatchBase||!syncEqual([...ids].sort(),dispatchForDay(day).sort()))return alert(uiText("排班或顺序已变化，请重新打开","Schedule changed"));dispatchSaving=true;el('dispatchSaveBtn').disabled=true;status.textContent='正在保存 / Saving…';try{state.dispatchDays??={};state.dispatchDays[day]=ids;const ok=await saveState();if(dispatchSession!==sessionVersion)return;if(!ok)throw Error(lastCloudSaveError?.message||'Cloud save failed');const ref=doc(db,'businesses',activeStoreCode,'dispatchDays','r_'+encodeURIComponent(day));const snap=await getDocFromServer(ref);if(!snap.exists()||!syncEqual(snap.data().record,ids))throw Error('Server verification differs');dispatchBase=JSON.stringify(ids);dispatchDirty=false;status.textContent='✓ 云端已保存并核对 / Verified';renderAll();}catch(err){status.textContent='保存未确认 / '+err.message;dispatchBase=JSON.stringify(state.dispatchDays?.[day]??null);}finally{dispatchSaving=false;if(el('dispatchSaveBtn'))el('dispatchSaveBtn').disabled=false;}}
   Object.assign(window,{dispatchSwitch,dispatchAuto,moveDispatch,saveDispatch});
-  function showExtra(title,html){if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
+  function showExtra(title,html){closeBookingVoice();if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
     if(v4Arrival){v4Group(id);return;}
     if(!state.employees.some(e=>e.id===id))return;
