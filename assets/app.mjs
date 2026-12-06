@@ -826,6 +826,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function clearSessionData() {
     clearPayrollSession();
+    closePersonalLedger();
     giftBatch = [];
     reportIncomeFilter = '';
     reportTipFilter = '';
@@ -1504,7 +1505,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function setStaffPeriod(t){staffPeriod=t;renderStaffPortal();}
   function staffStatusLabel(v){return systemStatus(v,activeLocale);}
   function renderStaffPortal(){
-    if (!staffView) closeStaffPayslips();
+    if (!staffView) { closeStaffPayslips(); closePersonalLedger(); }
     const root=document.getElementById('staffPortalBody'); if(!staffView){root.textContent=uiText("正在连接云端，暂时无法显示个人数据","Connecting to cloud; personal data unavailable");return;}
     const role=safeRole(staffView);
     if(staffTab==='home' && (role!=='therapist'||(staffView.permissions||[]).length||staffView.workspaceStatus==='loading'||staffView.workspaceStatus==='error')){
@@ -3550,8 +3551,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <td><strong>${escapeHTML(ex.category)}</strong></td>
         <td style="color:var(--danger); font-weight:700;">-$${Number(ex.amount).toFixed(2)}</td>
         <td>${escapeHTML(ex.payMethod)}</td>
-        <td>${escapeHTML(ex.note || '')}</td>
-        <td><button class="btn-danger btn-sm" onclick="deleteExpense('${ex.id}')">删</button></td>
+        <td>${escapeHTML([ex.note,ex.correctionNote].filter(Boolean).join(' · '))}</td>
+        <td><button type="button" class="btn-outline btn-sm" data-id="${escapeHTML(ex.id)}" onclick="editLedgerEntry('expenses',this.dataset.id)">${escapeHTML(uiText('更正','Correct'))}</button>
+        <button class="btn-danger btn-sm" onclick="deleteExpense('${ex.id}')">${escapeHTML(uiText('删除','Delete'))}</button></td>
       </tr>
     `).join('') || '<tr><td colspan="6">暂无支出记录</td></tr>';
   }
@@ -4660,8 +4662,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <td>$${Number(o.price).toFixed(2)}</td>
         <td><span class="tag tag-blue">${escapeHTML(uiTerm(o.payMethod))}</span></td>
         <td>$${Number(o.commission).toFixed(2)}</td>
-        <td>${escapeHTML(o.date)}</td>
+        <td>${escapeHTML(o.date)}${o.correctionNote ? ' · '+escapeHTML(o.correctionNote) : ''}</td>
         <td>
+          <button type="button" class="btn-outline btn-sm" data-id="${escapeHTML(o.id)}" onclick="editLedgerEntry('orders',this.dataset.id)">${escapeHTML(uiText('更正提成','Correct commission'))}</button>
           <button class="btn-outline btn-sm" onclick="printOrderReceipt('${o.id}')" title="打印收据">🖨️</button>
           <button class="btn-danger btn-sm" onclick="deleteOrder('${o.id}')">删</button>
         </td>
@@ -4701,6 +4704,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     renderAll();
   }
 
+  const ledgerAuditFields = {date:['日期','Date'],time:['时间','Time'],staffId:['员工编号','Staff ID'],staffName:['员工','Employee'],type:['类型','Type'],amount:['金额','Amount'],note:['备注','Note'],commission:['提成','Commission']};
   let reportTipFilter = '';
   let reportTipDraft = null;
   const reportTipTypes = [
@@ -4748,7 +4752,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       .map(entry => `<tr>
         <td>${e(state.employees.find(employee => employee.id === entry.staffId)?.name || entry.staffName)}</td>
         <td>${e(uiTerm(entry.type))}</td><td>${e(displayMoney(Number(entry.amount)))}</td>
-        <td>${e([entry.date,entry.time,entry.note].filter(Boolean).join(' · '))}</td>
+        <td>${e([entry.date,entry.time,entry.note,entry.correctionNote].filter(Boolean).join(' · '))}</td>
         <td><button type="button" class="btn-outline btn-sm" data-tip-id="${e(entry.id)}" onclick="editReportTip(this.dataset.tipId)">${e(uiText('编辑','Edit'))}</button>
         <button type="button" class="btn-danger btn-sm" data-tip-id="${e(entry.id)}" onclick="deleteTip(this.dataset.tipId)">${e(uiText('删除','Delete'))}</button></td>
       </tr>`).join('') || `<tr><td colspan="5">${e(uiText('当前筛选暂无小费记录','No tips match the current filters'))}</td></tr>`;
@@ -4767,6 +4771,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     for (const [field,value] of Object.entries({Date:tip.date,Time:tip.time,Staff:tip.staffId,Type:tip.type,Amount:tip.amount,Note:tip.note})) {
       el('reportTip'+field).value = value ?? '';
     }
+    el('reportTipCorrectionReason').value = '';
     el('reportTipEditor').hidden = false;
     el('reportTipDate').focus();
   }
@@ -4785,23 +4790,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const employee = state.employees.find(item => item.id === staffId);
     if (!employee && staffId !== base.staffId) return;
     const amount = Number(el('reportTipAmount').value);
-    if (!Number.isFinite(amount) || amount < 0.01) return;
+    if (payrollCents(el('reportTipAmount').value)===null) return;
     const changes = {
       staffId, staffName:employee?.name || base.staffName,
       date:el('reportTipDate').value, time:el('reportTipTime').value,
       type:el('reportTipType').value, amount:+amount.toFixed(2), note:el('reportTipNote').value.trim()
     };
-    if (!await verifyOperationPin(uiText('修改这笔小费入账？','Edit this tip entry?'))) return;
-    const tip = state.tips.find(entry => entry.id === base.id);
-    if (reportTipDraft !== base || !tip || !syncEqual(tip,base)) {
-      return alert(uiText('小费记录已变化，请重新打开。','This tip has changed. Reopen it first.'));
+    const reason = el('reportTipCorrectionReason').value.trim();
+    if (await correctLedgerEntry('tips',base,changes,reason)) {
+      if (reportTipDraft === base) closeReportTipEditor();
     }
-    Object.assign(tip,changes);
-    addAudit('修改小费',tip.id);
-    closeReportTipEditor();
-    const saved = await saveState();
-    renderAll();
-    if (!saved) alert(uiText('云端保存未确认','Cloud save not confirmed.'));
   }
 
   async function deleteTip(id) {
@@ -4864,18 +4862,137 @@ import { createCollectionObserver } from './collection-sync.mjs';
       || uiText('全部收支记录','All income and expenses');
     el('sfDetailBody').innerHTML = rows.filter(row => !reportIncomeFilter || row.category === reportIncomeFilter).map(({entry,type,category}) => {
       const expense = category === 'expense';
+      const editKey = expense ? 'expenses' : 'serviceFees';
+      const edit = canCorrectLedgerEntry(editKey,entry)
+        ? `<button type="button" class="btn-outline btn-sm" data-id="${e(entry.id)}" onclick="editLedgerEntry('${editKey}',this.dataset.id)">${e(uiText('更正','Correct'))}</button> ` : '';
       const action = expense ? 'deleteExpense' : 'deleteServiceFee';
       const button = entry.giftCode && !expense ? e(uiText('礼卡中心管理','Manage in gift cards'))
         : `<button type="button" class="btn-danger btn-sm" data-entry-id="${e(entry.id)}" onclick="${action}(this.dataset.entryId)">${e(uiText('删除','Delete'))}</button>`;
       return `<tr>
         <td><span class="tag ${expense ? 'tag-red' : 'tag-green'}">${e(uiTerm(type))} · ${e(uiTerm(entry.payMethod || ''))}</span></td>
         <td>${e(displayMoney((expense ? -1 : 1) * (Number(entry.amount) || 0)))}</td>
-        <td>${e(entry.date)}${entry.note ? ' · ' + e(entry.note) : ''}</td>
-        <td>${button}</td>
+        <td>${e([entry.date,entry.note,entry.correctionNote].filter(Boolean).join(' · '))}</td>
+        <td>${edit}${button}</td>
       </tr>`;
     }).join('') || `<tr><td colspan="4">${e(uiText('当前时段暂无记录','No entries in this period'))}</td></tr>`;
   }
-  Object.assign(window, {setReportView, setReportIncomeFilter});
+  Object.assign(window, {setReportView, setReportIncomeFilter, editLedgerEntry});
+
+  const ledgerCorrectionLabels = {
+    orders:['项目提成','Service commission'], tips:['小费','Tip'],
+    expenses:['门店支出','Store expense'], serviceFees:['手工收入','Manual income']
+  };
+
+  function canCorrectLedgerEntry(key,entry) {
+    if (!entry || !Object.hasOwn(ledgerCorrectionLabels,key)) return false;
+    return key!=='serviceFees' || (!entry.giftCode && !entry.squareCheckoutId && /^sf_\d+$/.test(entry.id));
+  }
+
+  function editLedgerEntry(key,id) {
+    if (!Object.hasOwn(ledgerCorrectionLabels,key) || !canEditTimer()) return;
+    const entry = state[key].find(row=>row.id===id);
+    if (!canCorrectLedgerEntry(key,entry)) return;
+    const base = structuredClone(entry), commission = key==='orders';
+    const amountField = commission ? 'commission' : 'amount';
+    const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
+    showExtra(uiText('更正入账','Correct ledger entry'),`
+      <form id="ledgerCorrectionForm" class="account-panel">
+        <strong>${label(...ledgerCorrectionLabels[key])} · ${e([base.date,base.staffName,base.category || base.serviceName].filter(Boolean).join(' · '))}</strong>
+        <label class="ps-field">${label(commission?'更正后提成':'更正后金额',commission?'Corrected commission':'Corrected amount')}
+          <input type="number" name="amount" required min="0" max="1000000" step="0.01" value="${e(base[amountField])}">
+        </label>
+        ${commission?'':`<label class="ps-field">${label('入账日期','Entry date')}<input type="date" name="date" required value="${e(base.date)}"></label>
+          <label class="ps-field">${label('原始账目备注','Entry note')}<input name="note" maxlength="500" value="${e(base.note || '')}"></label>`}
+        <label class="ps-field">${label('更正原因（必填）','Correction reason (required)')}
+          <textarea name="reason" required maxlength="500"></textarea>
+        </label>
+        <button class="btn-primary" type="submit">${label('验证并保存','Verify and save')}</button>
+      </form>`);
+    const form = el('ledgerCorrectionForm');
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const cents = payrollCents(form.elements.amount.value);
+      if (cents===null) return;
+      const changes = {[amountField]:cents/100};
+      if (!commission) Object.assign(changes,{date:form.elements.date.value,note:form.elements.note.value.trim()});
+      if (await correctLedgerEntry(key,base,changes,form.elements.reason.value.trim())) {
+        if (form.isConnected) closeModal('extraModal');
+      }
+    };
+  }
+
+  function ledgerCorrectionDetail(key,before,after,reason) {
+    const fields = key==='orders' ? ['commission'] : ['date','time','staffId','staffName','type','amount','note'];
+    const changes = fields.filter(field=>!syncEqual(before[field],after[field])).map(field=>
+      `${uiText(...ledgerAuditFields[field])}: ${String(before[field] ?? '—')} → ${String(after[field] ?? '—')}`);
+    return [uiText(...ledgerCorrectionLabels[key]),before.id,...changes,uiText('原因','Reason')+': '+reason].join(' · ');
+  }
+
+  async function correctLedgerEntry(key,base,changes,reason) {
+    if (!canCorrectLedgerEntry(key,base)) return false;
+    if (!canEditTimer() || !lastSyncedState || cloudDirty || savePendingCount || payrollSaving) {
+      alert(uiText('请等当前云端保存、结账或发薪操作完成后重试。','Wait for the current sync, checkout, or payroll operation before retrying.'));
+      return false;
+    }
+    const cleaned = String(reason || '').trim();
+    if (!cleaned || cleaned.length>500) {
+      alert(uiText('请填写更正原因。','Enter a correction reason.'));
+      return false;
+    }
+    if (Object.keys(changes).every(field=>syncEqual(base[field],changes[field]))) {
+      alert(uiText('金额或账目资料未变更。','No entry fields changed.'));
+      return false;
+    }
+    const session = sessionVersion, target = cloudDocRef;
+    if (!await verifyOperationPin(uiText('确认更正这笔入账？','Confirm this ledger correction?'))) return false;
+    if (session!==sessionVersion) return false;
+    if (!canEditTimer() || cloudDirty || savePendingCount || payrollSaving) {
+      alert(uiText('门店状态已变化，请稍后重试。','Store status changed. Retry shortly.'));
+      return false;
+    }
+    const verifiedPin = state.timerCancelPin;
+    const next = {...base,...changes,correctionNote:cleaned};
+    const rowId = 'r_'+encodeURIComponent(base.id), ref = opRef(key,rowId);
+    const audit = {time:nowStr(),role:'店长(Boss)',action:'账目更正 / Ledger correction',
+      detail:ledgerCorrectionDetail(key,base,next,cleaned)};
+    confirmedStartBusy = true;
+    let saved = false;
+    try {
+      await runTransaction(db,async tx=>{
+        const [root,entry] = await Promise.all([tx.get(target),tx.get(ref)]);
+        const data = root.data();
+        if (session!==sessionVersion || currentUser?.uid!==ADMIN_UID || !data || data.paymentPending
+          || data.timerCancelPin!==verifiedPin || !data.financialIds?.[key]?.includes(rowId) || !entry.exists() || !syncEqual(entry.data().record,base)) {
+          throw Error('Ledger entry changed');
+        }
+        tx.update(ref,{record:next});
+        tx.update(target,{ledgerRevision:Number(data.ledgerRevision || 0)+1,
+          auditLogs:[audit,...(data.auditLogs || [])].slice(0,300),updatedAt:serverTimestamp()});
+      });
+      saved = true;
+      if (session===sessionVersion) {
+        const latest = await hydrateLedger(target);
+        if (latest && session===sessionVersion) {
+          mergeStateData(latest);
+          renderAll();
+          if (el('auditModal').classList.contains('open')) openAuditModal();
+          if (el('expenseModal').classList.contains('open')) renderExpenses();
+        }
+      }
+    } catch {
+      if (session===sessionVersion) alert(saved
+        ? uiText('更正已保存，看板正在重新同步。','Correction saved. Refreshing the dashboard.')
+        : uiText('更正未获确认，请刷新核对记录和审计日志。','Correction not confirmed. Refresh and check the entry and audit log.'));
+    } finally {
+      if (session===sessionVersion) {
+        confirmedStartBusy = false;
+        flushHotSync();
+        refreshCloudFromServer(session);
+      }
+    }
+    return saved && session===sessionVersion;
+  }
 
   async function deleteServiceFee(id) {
     const fee = state.serviceFees.find(entry => entry.id === id);
@@ -4892,7 +5009,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function openAuditModal() {
     document.getElementById('auditTableBody').innerHTML = state.auditLogs.map(l => `
-      <tr><td>${l.time}</td><td>${l.role}</td><td>${l.action}</td><td>${escapeHTML(l.detail)}</td></tr>
+      <tr><td>${escapeHTML(l.time)}</td><td>${escapeHTML(l.role)}</td><td>${escapeHTML(l.action)}</td><td>${escapeHTML(l.detail)}</td></tr>
     `).join('') || '<tr><td colspan="4"><span data-ui-zh="暂无审计记录" data-ui-en="No audit records">暂无审计记录</span></td></tr>';
     document.getElementById('auditModal').classList.add('open');
   }
@@ -5834,13 +5951,20 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const fields = payrollLabels.map(([key,zh,en]) => `<label>${e(uiText(zh,en))}<input name="${key}" type="number" min="0" max="1000000" step=".01" required value="${(draft.amounts[key]/100).toFixed(2)}"></label>`).join('');
     const cashTips = state.tips.filter(tip => tip.staffId === id && tip.type === '现金小费' && tip.date >= row.from && tip.date <= row.to)
       .reduce((sum,tip) => sum + Number(tip.amount || 0),0);
+    const current = payrollDefaults(row.employee,row.from,row.to);
+    const ledgerComparison = `<p>${e(uiText('本期账本','Current ledger for this period'))} ·
+      ${e(uiText('提成','Commission'))} ${e(displayMoney(current.commission/100))} ·
+      ${e(uiText('银行卡小费','Card tips'))} ${e(displayMoney(current.cardTip/100))} ·
+      ${e(uiText('现金小费','Cash tips'))} ${e(displayMoney(cashTips))} ·
+      ${e(uiText('其他小费','Other tips'))} ${e(displayMoney(current.otherTip/100))}</p>`;
     const notice = cashTips ? `<small>${e(uiText('本期已记录现金小费，可按需计入。','Recorded cash tips for this period, optional to include.'))} ${e(displayMoney(cashTips))}</small>` : '';
     const edit = draft.status === 'draft';
     const awaiting = draft.status === 'awaiting';
     const signed = draft.status === 'signed';
     el('payrollDetail').innerHTML = `<h3>${e(uiText('员工工资详情','Employee payroll details'))}</h3>
       ${payrollSummary({...draft,netCents:payrollNet(draft.amounts)})}
-      ${edit ? `<form id="payrollEditForm"><div class="payroll-fields">${fields}</div>${notice}
+      ${ledgerComparison}
+      ${edit ? `<form id="payrollEditForm"><div class="payroll-fields">${fields}</div>${notice}<button type="button" id="applyPayrollLedger">${e(uiText('带入最新提成与非现金小费','Use latest commission and non-cash tips'))}</button>
         <div class="inline-inputs" style="margin-top:10px"><button type="button" onclick="savePayrollStatement('draft')">${e(uiText('保存草稿','Save draft'))}</button>
         <button type="button" class="btn-primary" onclick="savePayrollStatement('awaiting')">${e(uiText('发给员工签字','Send to employee for signature'))}</button></div></form>` : ''}
       ${awaiting ? `<button type="button" class="btn-primary" onclick="openSelectedPayrollSignature()">${e(uiText('在本机签字','Sign on this device'))}</button>` : ''}
@@ -5854,6 +5978,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
       ${signed || draft.status === 'paid' ? `<button type="button" onclick="printPayrollStatement()">${e(uiText('打印工资单','Print payslip'))}</button>` : ''}
       ${row.records.filter(item => item !== record).length ? `<details><summary>${e(uiText('历史与更正版本','History and superseded versions'))}</summary>${row.records.filter(item => item !== record).sort((a,b) => b.to.localeCompare(a.to)).map(item => `<details><summary>${e(item.from)} – ${e(item.to)} · ${e(payrollStatusLabel(item.status))}</summary>${payrollSummary(item)}${payrollSignatureDetails(item)}</details>`).join('')}</details>` : ''}`;
     const editor = el('payrollEditForm');
+    if (editor) el('applyPayrollLedger').onclick = () => {
+      const latest = payrollDefaults(row.employee,row.from,row.to);
+      for (const field of ['commission','cardTip','otherTip']) editor.elements[field].value = (latest[field]/100).toFixed(2);
+      editor.dispatchEvent(new Event('input'));
+    };
     if (editor) editor.oninput = () => {
       const amounts = Object.fromEntries(payrollFields.map(key => [key,payrollCents(editor.elements[key].value)]));
       const output = el('payrollDetail').querySelector('.payroll-net-value');
@@ -5971,6 +6100,186 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (row?.record?.status === 'awaiting') openPayrollSignature(activeStoreCode,row.employee.id,row.record,'inPerson');
   }
 
+  let personalLedger = null;
+
+  function closePersonalLedger() {
+    personalLedger?.stop?.();
+    personalLedger = null;
+    el('staffPersonalLedger').hidden = true;
+    el('staffPersonalLedger').replaceChildren();
+    el('staffPortalBody').hidden = !el('staffPayslips').hidden;
+  }
+
+  function openPersonalLedgerForPayslip(id) {
+    const statement = staffPayrollRows.find(row=>row.id===id);
+    if (statement) openPersonalLedger(statement.from,statement.to,statement);
+  }
+
+  function openPersonalLedger(from=todayStr().slice(0,7)+'-01',to=todayStr(),statement=null) {
+    const email = staffEmailKey(currentUser?.email);
+    if (!staffView || !loggedInStaffId || !staffPayrollStore || !email || !currentUser?.uid) return;
+    const returningToPayslips = !!statement && !el('staffPayslips').hidden;
+    if (!returningToPayslips) closeStaffPayslips();
+    closePersonalLedger();
+    const context = {
+      collection:collection(db,'store_codes',staffPayrollStore,'email_portals',email,'personalLedgers',
+        loggedInStaffId,'accounts',currentUser.uid,'entries'),
+      rows:[],editing:null,stop:null,read:0,ready:false,busy:false,statement
+    };
+    personalLedger = context;
+    const root = el('staffPersonalLedger'), e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
+    root.hidden = false;
+    el('staffPortalBody').hidden = true;
+    el('staffPayslips').hidden = true;
+    root.innerHTML = `<div class="card-title"><h2>${label('个人收支','Personal ledger')}</h2>
+      <button type="button" id="personalLedgerBack">${label('返回','Back')}</button></div>
+      <div class="payroll-fields">
+        <label>${label('开始日期','From')}<input type="date" id="personalLedgerFrom" value="${e(from)}"></label>
+        <label>${label('结束日期','To')}<input type="date" id="personalLedgerTo" value="${e(to)}"></label>
+      </div>
+      ${statement?`<div class="payroll-statement">${payrollSummary(statement)}</div>`:''}
+      <p>${label('个人收支用于对账，可记录提成、小费和个人支出。','Record commission, tips, and personal expenses for reconciliation.')}</p>
+      <form id="personalLedgerForm" class="account-panel">
+        <strong id="personalLedgerFormTitle"></strong>
+        <div class="payroll-fields">
+          <label>${label('日期','Date')}<input name="date" type="date" required></label>
+          <label>${label('类型','Type')}<select name="kind">
+            <option value="income">${label('收入','Income')}</option>
+            <option value="expense">${label('支出','Expense')}</option>
+          </select></label>
+          <label>${label('金额','Amount')}<input name="amount" type="number" min=".01" max="1000000" step=".01" required></label>
+          <label>${label('说明','Description')}<input name="note" maxlength="500" required></label>
+        </div>
+        <label class="ps-field" id="personalLedgerReason" hidden>${label('更正原因','Correction reason')}<input name="reason" maxlength="500"></label>
+        <div class="inline-inputs"><button class="btn-primary" name="save" type="submit">${label('保存','Save')}</button>
+          <button type="button" id="personalLedgerCancel" hidden>${label('取消编辑','Cancel edit')}</button></div>
+      </form>
+      <p id="personalLedgerStatus" role="status"></p>
+      <div id="personalLedgerRows"></div>`;
+    el('personalLedgerBack').onclick = () => {
+      closePersonalLedger();
+      if (returningToPayslips) {
+        el('staffPayslips').hidden = false;
+        el('staffPortalBody').hidden = true;
+        renderStaffPayslips();
+      }
+    };
+    el('personalLedgerForm').onsubmit = savePersonalLedgerEntry;
+    el('personalLedgerCancel').onclick = ()=>editPersonalLedgerEntry('');
+    el('personalLedgerFrom').onchange = el('personalLedgerTo').onchange = subscribePersonalLedger;
+    editPersonalLedgerEntry('');
+    subscribePersonalLedger();
+  }
+
+  function subscribePersonalLedger() {
+    const context = personalLedger;
+    if (!context) return;
+    context.stop?.();
+    const read = ++context.read;
+    const from = el('personalLedgerFrom').value, to = el('personalLedgerTo').value;
+    const status = el('personalLedgerStatus'), form = el('personalLedgerForm');
+    context.ready = false;
+    context.rows = [];
+    form.elements.save.disabled = true;
+    el('personalLedgerRows').replaceChildren();
+    if (!from || !to || from>to) {
+      status.textContent = uiText('请检查对账日期范围。','Check the reconciliation date range.');
+      return;
+    }
+    status.textContent = uiText('正在读取个人收支…','Loading personal entries…');
+    context.stop = onSnapshot(query(context.collection,where('date','>=',from),where('date','<=',to)),
+      {includeMetadataChanges:true},snap=>{
+        if (personalLedger!==context || read!==context.read || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+        context.ready = true;
+        context.rows = snap.docs.map(row=>({...row.data(),id:row.id})).sort((a,b)=>b.date.localeCompare(a.date));
+        status.textContent = '';
+        form.elements.save.disabled = context.busy;
+        renderPersonalLedgerRows();
+      },()=>{
+        if (personalLedger!==context || read!==context.read) return;
+        context.ready = false;
+        context.rows = [];
+        form.elements.save.disabled = true;
+        el('personalLedgerRows').replaceChildren();
+        status.textContent = uiText('个人账本暂不可用，请确认门店已配置访问权限。','Personal ledger unavailable. Ask your manager to check access.');
+      });
+  }
+
+  function renderPersonalLedgerRows() {
+    const rows = personalLedger?.rows || [], e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
+    const sum = kind => rows.filter(row=>row.kind===kind).reduce((n,row)=>n+row.cents,0);
+    const income = sum('income'), expense = sum('expense');
+    el('personalLedgerRows').innerHTML = `<div class="stat-grid">${[
+      ['收入','Income',income],['支出','Expenses',expense],['结余','Net',income-expense]
+    ].map(([zh,en,cents])=>`<div class="stat-box"><div class="stat-label">${label(zh,en)}</div><div class="stat-val">${e(displayMoney(cents/100))}</div></div>`).join('')}</div>
+    ${rows.map(row=>`<div class="staff-line"><strong>${e(row.date)} · ${row.kind==='expense'?'−':'+'}${e(displayMoney(row.cents/100))}</strong>
+      <div>${e(row.note)}</div>${row.reason?`<small>${label('上次更正','Last correction')} · ${e(row.reason)}</small>`:''}
+      <button type="button" class="btn-outline btn-sm" data-id="${e(row.id)}" onclick="editPersonalLedgerEntry(this.dataset.id)">${label('编辑','Edit')}</button></div>`).join('')
+      || `<p>${label('本期暂无个人收支','No personal entries for this period')}</p>`}`;
+  }
+
+  function editPersonalLedgerEntry(id) {
+    const context = personalLedger;
+    if (!context || context.busy) return;
+    const row = context.rows.find(item=>item.id===id);
+    if (id && !row) return;
+    context.editing = row || null;
+    const form = el('personalLedgerForm');
+    form.elements.date.value = row?.date || todayStr();
+    form.elements.kind.value = row?.kind || 'income';
+    form.elements.amount.value = row ? (row.cents/100).toFixed(2) : '';
+    form.elements.note.value = row?.note || '';
+    form.elements.reason.value = '';
+    form.elements.reason.required = !!row;
+    el('personalLedgerReason').hidden = !row;
+    el('personalLedgerCancel').hidden = !row;
+    el('personalLedgerFormTitle').textContent = row ? uiText('更正个人记录','Correct personal entry') : uiText('新增个人记录','Add personal entry');
+    if (row) form.elements.amount.focus();
+  }
+
+  async function savePersonalLedgerEntry(event) {
+    event.preventDefault();
+    const context = personalLedger, form = event.currentTarget;
+    if (!context?.ready || context.busy || !navigator.onLine || !form.reportValidity()) return;
+    const base = context.editing;
+    const cents = payrollCents(form.elements.amount.value);
+    const note = form.elements.note.value.trim(), reason = form.elements.reason.value.trim();
+    if (!cents || !note || (base && !reason)) {
+      el('personalLedgerStatus').textContent = uiText('请填写金额和说明，编辑时须填写更正原因。','Enter an amount and description, and a reason when editing.');
+      return;
+    }
+    const next = {date:form.elements.date.value,kind:form.elements.kind.value,cents,note,
+      reason:base ? reason : '',revision:(base?.revision || 0)+1,updatedAt:serverTimestamp()};
+    const target = doc(context.collection,base?.id || crypto.randomUUID());
+    context.busy = true;
+    form.elements.save.disabled = true;
+    let saved = false;
+    try {
+      await runTransaction(db,async tx=>{
+        const snap = await tx.get(target);
+        if (personalLedger!==context || (base ? snap.data()?.revision!==base.revision : snap.exists())) throw Error('Entry changed');
+        tx.set(target,next);
+      });
+      saved = true;
+    } catch {
+      if (personalLedger===context) el('personalLedgerStatus').textContent = uiText('个人记录未确认保存，请重新核对。','Personal entry was not confirmed. Check the latest entry.');
+    } finally {
+      if (personalLedger===context) {
+        context.busy = false;
+        form.elements.save.disabled = !context.ready;
+        if (saved) {
+          editPersonalLedgerEntry('');
+          const outside = next.date<el('personalLedgerFrom').value || next.date>el('personalLedgerTo').value;
+          el('personalLedgerStatus').textContent = outside
+            ? uiText('已保存。调整日期范围可查看该记录。','Saved. Adjust the date range to see this entry.')
+            : uiText('个人记录已保存','Personal entry saved');
+        }
+      }
+    }
+  }
+
+  Object.assign(window,{openPersonalLedger,openPersonalLedgerForPayslip,editPersonalLedgerEntry});
+
   function closeStaffPayslips() {
     staffPayrollStop?.();
     staffPayrollStop = null;
@@ -5978,19 +6287,22 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('staffPayslips').hidden = true;
     el('staffPayslips').replaceChildren();
     el('staffPortalBody').hidden = false;
+    if (!el('staffPersonalLedger').hidden) el('staffPortalBody').hidden = true;
     if (payrollSign?.source === 'employee') el('payrollSignatureDialog').close();
   }
 
   function toggleStaffPayslips() {
     if (!el('staffPayslips').hidden) { closeStaffPayslips(); return; }
     if (!staffView || !staffPayrollStore || !currentUser || !loggedInStaffId) return;
+    closeStaffPayslips();
+    closePersonalLedger();
     const store = staffPayrollStore, employee = loggedInStaffId, session = sessionVersion;
     el('staffPortalBody').hidden = true;
     el('staffPayslips').hidden = false;
     el('staffPayslips').textContent = uiText('正在读取我的工资单…','Loading my payslips…');
     const ownStatements = query(payrollCollection(store,employee),where('status','in',['awaiting','signed','paid','superseded']));
     staffPayrollStop = onSnapshot(ownStatements,{includeMetadataChanges:true},snap => {
-      if (session !== sessionVersion || !staffView || el('staffPayslips').hidden) return;
+      if (session !== sessionVersion || !staffView) return;
       if (snap.metadata.fromCache) {
         staffPayrollRows = [];
         el('staffPayslips').textContent = uiText('正在验证工资单访问权限…','Verifying payslip access…');
@@ -6011,9 +6323,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const completed = staffPayrollRows.filter(row => row.status !== 'awaiting' && (row.status !== 'superseded' || row.signature));
     el('staffPayslips').innerHTML = `<div class="card-title"><h2>${e(uiText('我的工资单','My payslips'))}</h2><button type="button" onclick="toggleStaffPayslips()">${e(uiText('返回','Back'))}</button></div>
       ${pending.map(row => `<div class="payroll-statement">${payrollSummary(row)}
+        <button type="button" data-id="${e(row.id)}" onclick="openPersonalLedgerForPayslip(this.dataset.id)">${e(uiText('核对同期个人收支','Compare personal entries for this period'))}</button>
         <button type="button" class="btn-primary" data-id="${e(row.id)}" onclick="signOwnPayroll(this.dataset.id)">${e(uiText('核对并签字','Review and sign'))}</button></div>`).join('')}
       <h3>${e(uiText('历史工资单','Payslip history'))}</h3>
-      ${completed.map(row => `<details class="payroll-statement"><summary>${e(row.from)} – ${e(row.to)} · ${payrollBadge(row.status)}</summary>${payrollSummary(row)}${payrollSignatureDetails(row)}</details>`).join('')
+      ${completed.map(row => `<details class="payroll-statement"><summary>${e(row.from)} – ${e(row.to)} · ${payrollBadge(row.status)}</summary>${payrollSummary(row)}${payrollSignatureDetails(row)}<button type="button" data-id="${e(row.id)}" onclick="openPersonalLedgerForPayslip(this.dataset.id)">${e(uiText('核对同期个人收支','Compare personal entries for this period'))}</button></details>`).join('')
        || `<p>${e(uiText('暂无签署记录','No signed payslips yet.'))}</p>`}`;
   }
 

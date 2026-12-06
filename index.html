@@ -713,7 +713,7 @@
 <button class="btn-sm logout-btn" onclick="logoutStaffPortal()"><span data-ui-en="🚪 Sign out" data-ui-zh="🚪 退出账号">🚪 退出账号</span></button>
 </div>
 </div>
-<label><span data-ui-zh="个人语言" data-ui-en="Personal language">个人语言</span> <select id="staffLanguage"><option value="zh">简体中文</option><option value="en">English</option></select></label><button id="staffPayslipButton" type="button" onclick="toggleStaffPayslips()"><span data-ui-zh="我的工资单" data-ui-en="My payslips">我的工资单</span></button><div id="staffPortalBody"></div><section class="card" id="staffPayslips" hidden></section>
+<label><span data-ui-zh="个人语言" data-ui-en="Personal language">个人语言</span> <select id="staffLanguage"><option value="zh">简体中文</option><option value="en">English</option></select></label><button id="staffPayslipButton" type="button" onclick="toggleStaffPayslips()"><span data-ui-zh="我的工资单" data-ui-en="My payslips">我的工资单</span></button><button id="staffPersonalLedgerButton" type="button" onclick="openPersonalLedger()"><span data-ui-zh="个人收支" data-ui-en="Personal ledger">个人收支</span></button><div id="staffPortalBody"></div><section class="card" id="staffPayslips" hidden></section><section class="card" id="staffPersonalLedger" hidden></section>
 </div>
 <!-- Main Admin POS Dashboard -->
 <div class="container" hidden="" id="appContainer">
@@ -970,8 +970,9 @@
 <label><span data-ui-zh="时间（选填）" data-ui-en="Time (optional)">时间（选填）</span> <input id="reportTipTime" type="time"></label>
 <label><span data-ui-zh="技师" data-ui-en="Therapist">技师</span> <select id="reportTipStaff" required></select></label>
 <label><span data-ui-zh="小费类型" data-ui-en="Tip type">小费类型</span> <select id="reportTipType" required></select></label>
-<label><span data-ui-zh="金额" data-ui-en="Amount">金额</span> <input id="reportTipAmount" type="number" min="0.01" step="0.01" required></label>
+<label><span data-ui-zh="金额" data-ui-en="Amount">金额</span> <input id="reportTipAmount" type="number" min="0" max="1000000" step="0.01" required></label>
 <label><span data-ui-zh="备注" data-ui-en="Note">备注</span> <input id="reportTipNote" type="text" maxlength="500"></label>
+<label><span data-ui-zh="更正原因（必填）" data-ui-en="Correction reason (required)">更正原因（必填）</span> <input id="reportTipCorrectionReason" type="text" maxlength="500" required></label>
 </div>
 <div class="inline-inputs" style="margin-top:10px">
 <button type="submit" class="btn-primary"><span data-ui-zh="验证并保存" data-ui-en="Verify and save">验证并保存</span></button>
@@ -1368,8 +1369,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261206-timer-therapist-transfer').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261206-ledger-reconciliation').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-timer-therapist-transfer · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-ledger-reconciliation · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
