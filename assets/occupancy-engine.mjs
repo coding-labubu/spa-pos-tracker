@@ -10,7 +10,10 @@ export function validateOccupancy({changes,appointments,timers,resources,epoch,n
   if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){if(changed)throw Error('Invalid occupancy interval');return;}
   const plan=record.resourcePlan;
   if(changed&&kind==='timer'&&!Array.isArray(plan))throw Error('Missing timer resource plan');
-  rows.push({record,kind,changed,start,end,plan:Array.isArray(plan)?plan:[]});
+  const staff=kind==='appointment'&&record.guestArrangements?.length
+   ? record.guestArrangements.map(guest=>({id:guest.staffId,start,end:start+Number(guest.duration)*60000}))
+   : [{id:record.staffId,start:Math.max(start,Number(record.staffAssignedAt)||start),end}];
+  rows.push({record,kind,changed,start,end,staff,plan:Array.isArray(plan)?plan:[]});
  }
  const keys=new Set(changes.map(c=>c.kind+':'+c.id));
  for(const a of appointments)if(!keys.has('appointment:'+a.id))add(a,'appointment',false);
@@ -20,7 +23,7 @@ export function validateOccupancy({changes,appointments,timers,resources,epoch,n
  for(const a of rows.filter(x=>x.changed)){
   for(const p of a.plan)if(!rooms.has(p.resourceId)||rooms.get(p.resourceId).enabled===false||!Number.isFinite(p.start)||!Number.isFinite(p.end)||p.end<=p.start)throw Error('Invalid resource occupancy');
   for(const b of rows){if(a===b)continue;
-   if(a.record.staffId&&a.record.staffId===b.record.staffId&&overlap(a,b))throw Error('Staff occupancy conflict');
+   if(a.staff.some(staff=>staff.id&&b.staff.some(other=>staff.id===other.id&&overlap(staff,other))))throw Error('Staff occupancy conflict');
    for(const p of a.plan)for(const q of b.plan){const pe={start:p.start,end:Math.min(p.end,a.end)},qe={start:q.start,end:Math.min(q.end,b.end)};if(pe.end<=pe.start||qe.end<=qe.start)continue;
     if(overlap(pe,qe)&&(p.resourceId===q.resourceId||(rooms.get(p.resourceId)?.room==='couple'&&rooms.get(q.resourceId)?.room==='couple'&&(!p.group||p.group!==q.group))))throw Error('Resource occupancy conflict');
    }

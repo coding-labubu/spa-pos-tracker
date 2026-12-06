@@ -4,7 +4,7 @@ import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatal
 import {buildSlotIndex} from './slot-lock.mjs';
 import {initializeMarkers} from './resource-repair.mjs';
 import {inspectOccupancy,markerStatus} from './resource-recovery.mjs';
-import {validateOccupancy,occupancyKeys,readOccupancyMarkers} from './occupancy-engine.mjs';
+import {validateOccupancy,occupancyKeys,readOccupancyMarkers} from './occupancy-engine.mjs?v=20261206-transfer';
 import {writeLocks} from './resource-lock.mjs';
 import { validateReservations } from './appointment-guard.mjs';
 import {openQueue,locked,recoverRows} from './persistent-queue.mjs';
@@ -1063,7 +1063,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const rootSnap = await tx.get(target);
       if (!rootSnap.exists()) throw Error('Cloud ledger missing');
       const latest = rootSnap.data() || {};
-      if(startGuard?.kind==='cancel' && latest.paymentPending) {
+      if(['cancel','transfer'].includes(startGuard?.kind) && latest.paymentPending) {
         const e=Error('Payment in progress');e.code='payment-lock-conflict';throw e;
       }
       if (payload.paymentPending && latest.paymentPending &&
@@ -1092,6 +1092,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const markerRef=id=>doc(db,'businesses',activeStoreCode,'cancelledSessions',id);
       const markers=await Promise.all(timerChanges.map(x=>tx.get(markerRef(x.id))));
       const blocked=new Set(timerChanges.filter((x,i)=>markers[i].exists()||latest.cancelledTimerIds?.[x.id]).map(x=>x.id));
+      if (startGuard?.kind==='transfer') {
+        const index = reads.findIndex(item => item.type==='op' && item.key==='timers' && item.id==='r_'+encodeURIComponent(startGuard.cancelId));
+        if (index<0 || blocked.has(reads[index].id) || !snaps[index].exists()
+          || !syncEqual(snaps[index].data().record,reads[index].base?.record)
+          || (reads[index].desired.record.staffId!==reads[index].base.record.staffId && snaps[index].data().record.endTime<=Date.now())) {
+          throw Error('Session changed; reopen therapist change');
+        }
+      }
       const newTimers=timerChanges.filter(x=>x.desired&&(!x.base||!syncEqual(x.base.record.resourcePlan,x.desired.record.resourcePlan)||x.base.record.endTime!==x.desired.record.endTime||x.base.record.staffId!==x.desired.record.staffId));
       if(newTimers.length){
         const fail=()=>{const e=Error('Employee, appointment or resource already occupied');e.code='occupancy-conflict';throw e;};
@@ -1890,6 +1898,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   let activeStartGuard=null;
   async function confirmedStart(mutate,kind="start",cancelId=null){
     const started=performance.now();
+    const transfer = kind==='transfer';
     if(!navigator.onLine){alert(uiText("网络已断开，未提交开钟。恢复网络后请重新开钟。","Offline. Start not submitted. Please retry after reconnecting."));return false;}
     if(confirmedStartBusy||cloudDirty||savePendingCount||!canEditTimer()){alert(uiText("云端正在同步或核实上一笔开钟，请稍后重试","Wait for cloud synchronization or previous start verification"));return false;}
     confirmedStartBusy=true;const session=sessionVersion,target=cloudDocRef,original=state;
@@ -1899,8 +1908,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     finally{state=original;if(!payload)confirmedStartBusy=false;}
     const guard={kind,cancelId,operationId:crypto.randomUUID(),deadline:Date.now()+START_CONFIRM_MS,expired:false,commitAttempted:false,check(){if(this.expired||Date.now()>=this.deadline||!navigator.onLine||session!==sessionVersion){const e=Error('Start request expired');e.code='start-expired';throw e;}}};
     activeStartGuard=guard;
-    setStartupLoading(kind==='cancel'?'正在确认取消服务…':'正在确认云端占用…',kind==='cancel'?'Confirming cancellation':'Confirming staff and resource availability');
-    setCloudBadge('正在确认开钟 / Confirming start','tag-blue');
+    if (transfer) setStartupLoading('正在保存按摩师与业绩归属…','Saving therapist and performance credit');
+    else setStartupLoading(kind==='cancel'?'正在确认取消服务…':'正在确认云端占用…',kind==='cancel'?'Confirming cancellation':'Confirming staff and resource availability');
+    setCloudBadge(transfer ? uiText('正在保存更换','Saving therapist change') : '正在确认开钟 / Confirming start','tag-blue');
     let timer,offlineHandler;
     const pending=publishLedger(target,payload,base,null,null,guard);
     const interrupted=new Promise(resolve=>{const expire=()=>{guard.expired=true;resolve({interrupted:true});};timer=setTimeout(expire,START_CONFIRM_MS);offlineHandler=expire;window.addEventListener('offline',expire,{once:true});});
@@ -1911,7 +1921,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       hideStartupLoading();
       logCritical(kind,result.ok?'confirmed':'failed',started,result.error);
       if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});if(hotSync)hotSync.applied=hotSync.generation;}
-      else {lastCloudSaveError=result.error;setCloudBadge('⚠️ 开钟未确认 / Start not confirmed','tag-amber');}
+      else {lastCloudSaveError=result.error;setCloudBadge(transfer ? uiText('更换未确认','Therapist change not confirmed') : '⚠️ 开钟未确认 / Start not confirmed','tag-amber');}
       flushHotSync();renderAll();
       if(navigator.onLine){remoteRefreshRequested=true;refreshCloudFromServer(session);}
       return !!result.ok;
@@ -1923,8 +1933,19 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(!guard.commitAttempted){
         // Any delayed SDK transaction callback is now forbidden to write.
         activeStartGuard=null;confirmedStartBusy=false;
+        if (transfer) {
+          setCloudBadge(uiText('更换未提交','Therapist change not submitted'),'tag-amber');
+          alert(uiText('网络中断或超时，更换未提交。','Connection lost or timed out. Therapist change was not submitted.'));
+          return false;
+        }
         setCloudBadge('⚠️ 开钟已取消，未提交 / Start expired, not submitted','tag-amber');
         alert(uiText("网络异常或确认超时，开钟未提交。恢复网络后请重新操作。","Start not submitted. Retry after reconnecting."));
+        return false;
+      }
+      if (transfer) {
+        setCloudBadge(uiText('正在核实按摩师更换','Verifying therapist change'),'tag-amber');
+        alert(uiText('正在核实更换结果，请稍后查看最新看板。','Verifying the change. Check the board shortly.'));
+        settled.then(async r=>{await finish(r);});
         return false;
       }
       setCloudBadge('⚠️ 正在核实开钟结果 / Verifying start result','tag-amber');
@@ -1936,6 +1957,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const code=result.error.code;
       alert(code==='session-not-active'?'云端服务已不存在或已取消，请核对最新看板 / Session no longer exists or was cancelled. Check the latest board.':code==='payment-lock-conflict'?'有支付正在处理，暂时无法取消 / Payment in progress; cancellation blocked.':code==='session-conflict'?'云端服务编号或状态冲突，请核对后重试 / Session conflict; check the latest board.':'取消未获云端确认，请检查最新状态 / Cancellation not confirmed: '+(code||result.error.message));
     }
+    else if(result.error && transfer) alert(uiText('更换未获云端确认，请核对最新看板后再试。','The change was not confirmed. Check the board before retrying.'));
     else if(result.error)alert(result.error.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(result.error.code||result.error.message));
     return finish(result);
   }
@@ -1983,6 +2005,113 @@ import { createCollectionObserver } from './collection-sync.mjs';
     trackTimer(state.timers.at(-1)); const c=control(); c.override=null;c.skipped=[];
     });
     if(ok){pendingResourceStart=null;if(appointment){apCloseEditor();showDispatchBoard();}renderTimers();renderDispatch();renderResources();finishDispatchStart();}
+  }
+
+  function timerCredit(t) {
+    return {id:t.creditStaffId || t.staffId,name:t.creditStaffName || t.staffName};
+  }
+
+  function canTakeOverTimer(employee,timer,now=Date.now()) {
+    if (!staffAvailable(employee) || timer.earlyEndedAt || timer.endTime<=now) return false;
+    const date = dayAt(now);
+    const time = storeHour();
+    const remaining = Math.ceil((timer.endTime-now)/60000);
+    if (dutyInfo(employee,date,time,remaining).status!=='空闲') return false;
+    return !state.appointments.some(appointment => appointment.status==='已预约'
+      && apGenderSlots(appointment).some(slot => {
+        if (slot.staffId!==employee.id) return false;
+        const start = resEpoch(slot.date,slot.time);
+        return start<timer.endTime && start+apDuration(slot)*60000>now;
+      }));
+  }
+
+  function timerTransferReady(id) {
+    if (!canEditTimer()) {
+      alert(uiText('请等待付款或云端操作完成，并确认已连接云端。','Wait for payment or cloud activity to finish and check the connection.'));
+      return false;
+    }
+    if (el('checkoutModal').classList.contains('open') && checkoutCart.some(item=>item.timerId===id)) {
+      alert(uiText('请先关闭这笔服务的结账窗口。','Close checkout for this service first.'));
+      return false;
+    }
+    return true;
+  }
+
+  function openTimerTransfer(timerId) {
+    if (!timerTransferReady(timerId)) return;
+    const timer = state.timers.find(t=>t.id===timerId);
+    if (!timer) return;
+    const prior = timerCredit(timer);
+    const originalEnd = timer.endTime;
+    const current = {id:timer.staffId,name:timer.staffName};
+    const original = timer.staffTransferHistory?.[0]?.from || current;
+    const available = state.employees.filter(employee=>canTakeOverTimer(employee,timer));
+    const candidates = new Map([[current.id,current.name],...available.map(e=>[e.id,e.name])]);
+    const h = escapeHTML, label = (zh,en)=>h(uiText(zh,en));
+    const option = ([id,name])=>`<option value="${h(id)}">${h(name)}</option>`;
+    showExtra(uiText('更换按摩师与业绩归属','Change therapist and performance credit'),`
+      <div class="account-panel">
+        <p><strong>${h(timer.serviceName)}</strong> · ${h(current.name)}</p>
+        <label class="ps-field">${label('接手按摩师','Taking over')}
+          <select id="transferTimerStaff">${[...candidates].map(option).join('')}</select>
+        </label>
+        <label class="ps-field">${label('业绩与提成归属','Performance and commission credit')}
+          <select id="transferTimerCredit"></select>
+        </label>
+        <small>${label('业绩和提成归所选按摩师，小费仍在结账时按服务按摩师录入。',
+          'The selected therapist receives performance and commission credit. Tips are entered for the serving therapist at checkout.')}</small>
+        <div class="inline-inputs">
+          <button type="button" onclick="closeModal('extraModal')">${label('关闭','Close')}</button>
+          <button type="button" class="btn-primary" id="confirmTimerTransfer">${label('保存更换','Save change')}</button>
+        </div>
+      </div>`);
+    const staffChoice = el('transferTimerStaff'), creditChoice = el('transferTimerCredit');
+    let payees;
+    function renderCreditChoices() {
+      const previous = creditChoice.value || prior.id;
+      payees = new Map([[prior.id,prior.name],[original.id,original.name],[current.id,current.name],
+        [staffChoice.value,candidates.get(staffChoice.value)]]);
+      creditChoice.innerHTML = [...payees].map(option).join('');
+      creditChoice.value = payees.has(previous) ? previous : prior.id;
+    }
+    staffChoice.onchange = renderCreditChoices;
+    renderCreditChoices();
+    const save = el('confirmTimerTransfer');
+    save.onclick = async () => {
+      if (!timerTransferReady(timerId)) return;
+      const live = state.timers.find(t=>t.id===timerId);
+      if (!live || live.staffId!==current.id || !syncEqual(timerCredit(live),prior) || live.endTime!==originalEnd) {
+        return alert(uiText('服务状态已变化，请重新打开。','The service changed. Reopen the dialog.'));
+      }
+      const staffId = staffChoice.value, creditId = creditChoice.value;
+      if (!candidates.has(staffId) || !payees.has(creditId)) return;
+      const next = state.employees.find(employee=>employee.id===staffId);
+      if (staffId!==current.id && (!next || !canTakeOverTimer(next,live))) {
+        return alert(uiText('该按摩师当前不可接手，请选择其他人。','This therapist is unavailable. Choose another therapist.'));
+      }
+      if (staffId===current.id && creditId===prior.id) return closeModal('extraModal');
+      save.disabled = true;
+      try {
+        const ok = await confirmedStart(()=>{
+          const target = state.timers.find(t=>t.id===timerId);
+          applyTimerTransfer(target,{id:staffId,name:next?.name || current.name},{id:creditId,name:payees.get(creditId)},Date.now());
+        },'transfer',timerId);
+        if (ok && save.isConnected) closeModal('extraModal');
+      } finally { save.disabled = false; }
+    };
+  }
+
+  function applyTimerTransfer(timer,staff,credit,now) {
+    if (staff.id!==timer.staffId) {
+      timer.staffTransferHistory ??= [];
+      timer.staffTransferHistory.push({from:{id:timer.staffId,name:timer.staffName},to:staff,at:now});
+      timer.staffId = staff.id;
+      timer.staffName = staff.name;
+      timer.staffAssignedAt = now;
+    }
+    timer.creditStaffId = credit.id;
+    timer.creditStaffName = credit.name;
+    addAudit('更换按摩师／业绩归属',`${timer.serviceName} · ${staff.name} · ${credit.name}`);
   }
 
   function openChangeTimerService(timerId) {
@@ -2274,8 +2403,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
       : t.serviceName;
 
     return {
-      staffId: t.staffId,
-      staffName: t.staffName,
+      staffId: timerCredit(t).id,
+      staffName: timerCredit(t).name,
+      servingStaffId: t.staffId,
+      servingStaffName: t.staffName,
       serviceId: t.serviceId,
       serviceName: displayName,
       price: totalPrice,
@@ -2716,7 +2847,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function allocatePurchases(payments,rows){const available=payments.filter(p=>['现金','银行卡','Venmo'].includes(p.method)).map(p=>({...p,left:Math.round(p.amount*100)}));const sales=[];for(const g of rows){let need=Math.round(g.amount*100);const parts=[];for(const p of available){const take=Math.min(need,p.left);if(take){parts.push({method:p.method,amount:take/100});p.left-=take;need-=take;}}if(need)return null;sales.push({...g,payments:parts});}const remaining=payments.map(p=>({...p,amount:Math.round(p.amount*100)}));for(const sale of sales)for(const part of sale.payments){let need=Math.round(part.amount*100);for(const p of remaining.filter(p=>p.method===part.method)){const take=Math.min(need,p.amount);p.amount-=take;need-=take;}}return {sales,servicePayments:remaining.filter(p=>p.amount>0).map(p=>({...p,amount:p.amount/100}))};}
   Object.assign(window,{openGiftPurchase,addPurchaseGift,editPurchaseGift,removePurchaseGift});
   function showCheckoutModal() {enrollment=null;renderEnrollment();el("coTipMethod").value="银行卡";purchaseGifts=[];renderPurchaseGifts();el('checkoutAddonAnnouncement').textContent='';
-    selectedCheckoutMethod = '银行卡'; el('giftLookup').value='';el('giftDebitInput').value='';el('giftLookupResult').textContent=''; clearCheckoutConfirmation(); el('checkoutTips').innerHTML=[...new Map(checkoutCart.map(x=>[x.staffId,x.staffName]))].map(([id,name])=>`<label style="display:block;margin:6px">${escapeHTML(name)} <input class="co-tip" data-id="${escapeHTML(id)}" type="number" min="0" step="0.01" oninput="updateCheckoutTotalDisplay()"></label>`).join('');
+    selectedCheckoutMethod = '银行卡'; el('giftLookup').value='';el('giftDebitInput').value='';el('giftLookupResult').textContent=''; clearCheckoutConfirmation(); el('checkoutTips').innerHTML=[...new Map(checkoutCart.map(x=>[x.servingStaffId || x.staffId,x.servingStaffName || x.staffName]))].map(([id,name])=>`<label style="display:block;margin:6px">${escapeHTML(name)} <input class="co-tip" data-id="${escapeHTML(id)}" type="number" min="0" step="0.01" oninput="updateCheckoutTotalDisplay()"></label>`).join('');
     el('checkoutMemberSelect').replaceChildren(new Option('非会员',''));
     el('checkoutMemberSearch').value = '';
     searchCheckoutMembers();
@@ -2801,7 +2932,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if (item.earlyEnded) item.commission = calcCommission(state.services.find(s => s.id === item.serviceId), raw);
       rawTotal += raw;
       finalTotal += final;
-      return `<div class="co-line"><div><strong>${escapeHTML(item.staffName)} · ${escapeHTML(item.serviceName)}</strong><div class="co-muted">${item.earlyEnded ? '提前结束 · 实际 ' : '服务时长 · '}${Number(item.duration || 0)} 分钟</div>${item.earlyEnded ? `<label class="co-muted"><input type="checkbox" ${item.customPrice != null ? 'checked' : ''} onchange="toggleCustomCheckout(${idx},this.checked)">${escapeHTML(uiText("自定义金额","Custom amount"))}</label>${item.customPrice != null ? `<div><input type="number" min="0" step="0.01" value="${raw === 0 ? '' : raw.toFixed(2)}" onchange="setInlineCheckoutAmount(${idx},this.value)" style="width:120px" aria-label="自定义金额"></div>` : ''}` : ''}</div><div>${final < raw ? `<del class="co-muted">$${raw.toFixed(2)}</del> ` : ''}<strong>$${final.toFixed(2)}</strong></div></div>`;
+      const attribution = item.servingStaffId && item.servingStaffId!==item.staffId
+        ? `<div class="co-muted">${escapeHTML(uiText('业绩归属','Performance credit'))} · ${escapeHTML(item.staffName)}</div>` : '';
+      return `<div class="co-line"><div><strong>${escapeHTML(item.servingStaffName || item.staffName)} · ${escapeHTML(item.serviceName)}</strong>${attribution}<div class="co-muted">${item.earlyEnded ? '提前结束 · 实际 ' : '服务时长 · '}${Number(item.duration || 0)} 分钟</div>${item.earlyEnded ? `<label class="co-muted"><input type="checkbox" ${item.customPrice != null ? 'checked' : ''} onchange="toggleCustomCheckout(${idx},this.checked)">${escapeHTML(uiText("自定义金额","Custom amount"))}</label>${item.customPrice != null ? `<div><input type="number" min="0" step="0.01" value="${raw === 0 ? '' : raw.toFixed(2)}" onchange="setInlineCheckoutAmount(${idx},this.value)" style="width:120px" aria-label="自定义金额"></div>` : ''}` : ''}</div><div>${final < raw ? `<del class="co-muted">$${raw.toFixed(2)}</del> ` : ''}<strong>$${final.toFixed(2)}</strong></div></div>`;
     }).join('');
 
     const hintEl = document.getElementById('checkoutMemberHint');
@@ -3009,7 +3142,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const panel=document.getElementById('coConfirm');panel.hidden=false;panel.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   function checkoutSignature(){return JSON.stringify([checkoutCart,purchaseGifts,enrollment,tipEntries(),el("coTipMethod").value,state.cardFeeConfig,state.paymentConfig,el('checkoutMemberSelect').value,state.members.find(m=>m.id===el('checkoutMemberSelect').value),checkoutCart.map(it=>{const t=state.timers.find(t=>t.id===it.timerId);if(!t)return null;const {status,bellPlayed,checked,...stable}=t;return stable;}),el('entryDate').value,el('giftLookup').value,el('giftDebitInput').value,el('giftRemainder').value,[...document.querySelectorAll('.split-row')].map(r=>[r.querySelector('.split-method').value,r.querySelector('.split-amount').value,r.querySelector('.split-gift-code').value]),state.serviceFees.filter(g=>g.giftCode)]);}
+  function checkoutStaffMatches(item,timer) {
+    return !!timer && item.staffId===timerCredit(timer).id && (item.servingStaffId || item.staffId)===timer.staffId;
+  }
   async function commitCheckoutConfirmation(){
+    if (confirmedStartBusy) return alert(uiText('请等待当前服务更新完成。','Wait for the service update to finish.'));
     if(squareSettingsSaving)return alert(uiText("正在保存 Square 设置，请稍候","Saving Square settings"));
     const p=pendingCheckout;if(!p)return;
     if(!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded || !cloudEnabled || p.signature!==checkoutSignature()){clearCheckoutConfirmation();return alert(uiText("结账信息或云端状态已变化，请重新核对","Checkout or cloud status changed. Verify again."));}
@@ -3017,7 +3154,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(p.payments.some(x=>!methodEnabled(x.method))||(tipTotal()>0&&!methodEnabled(el('coTipMethod').value)))return alert(uiText("支付方式已停用","Payment method disabled."));
     try{
       const ids=[...new Set(checkoutCart.map(x=>x.timerId).filter(Boolean))];
-      await Promise.all(ids.map(async id=>{const rid='r_'+encodeURIComponent(id);const [live,marker]=await Promise.all([getDocFromServer(opRef('timers',rid)),getDocFromServer(doc(db,'businesses',activeStoreCode,'cancelledSessions',rid))]);if(!live.exists()||marker.exists())throw Error('服务已取消或结账 / Service already removed');}));
+      await Promise.all(ids.map(async id=>{const rid='r_'+encodeURIComponent(id);const [live,marker]=await Promise.all([getDocFromServer(opRef('timers',rid)),getDocFromServer(doc(db,'businesses',activeStoreCode,'cancelledSessions',rid))]);if(!live.exists()||marker.exists())throw Error('服务已取消或结账 / Service already removed');
+      if (!checkoutCart.filter(it=>it.timerId===id).every(it=>checkoutStaffMatches(it,live.data().record))) {
+        invalidateTimerCheckout(id);
+        throw Error(uiText('按摩师或业绩归属已变化，请重新打开结账。','The therapist or performance credit changed. Reopen checkout.'));
+      }}));
     }catch(e){clearCheckoutConfirmation();return alert(uiText("无法确认服务状态","Cannot verify service")+': '+e.message);}
     if(pendingCheckout!==p||p.signature!==checkoutSignature())return alert(uiText("结账信息已变化","Checkout changed"));
     const hasCard=p.payments.some(x=>x.method==='银行卡')||(tipTotal()>0&&el('coTipMethod').value==='银行卡');
@@ -3124,7 +3265,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       receiptNo: 'RC-' + baseTs.toString().slice(-6),
       time: nowStr(),
       title: '门店服务消费收据',
-      items: cart.map(it => ({ name: `${it.serviceName} (${it.staffName})`, serviceName:it.serviceName, staffName:it.staffName, amount: Number(it.finalPrice ?? it.price ?? 0) })),
+      items: cart.map(it => ({ name: `${it.serviceName} (${it.servingStaffName || it.staffName})`, serviceName:it.serviceName, staffName:it.servingStaffName || it.staffName, amount: Number(it.finalPrice ?? it.price ?? 0) })),
       totalPaid: +(totalPayable + giftPurchaseTotal(purchases) + enrollmentTotal(enrolled) + cardFee + tipsTotal).toFixed(2),
       payments: [...fullPayments.map(p=>({...p})),...(tipsTotal?[{method:tipMethod+"小费",amount:tipsTotal}]:[]),...(cardFee?[{method:"银行卡手续费",amount:cardFee}]:[])],
       memberInfo: memberSummaryText
@@ -3966,7 +4107,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(!name||!['male','female'].includes(gender)||!Number.isFinite(base)||!Number.isFinite(tax)||base<0||tax<0)return alert(uiText("请填写姓名、性别及有效薪资 / Complete required fields","Enter a name, gender and valid pay details"));if(phone&&(!normalizePhone(phone)||state.employees.some(e=>e.id!==id&&normalizePhone(e.phone)===normalizePhone(phone))))return alert(uiText("手机号无效或重复","Phone number is invalid or already in use"));
     let emp=state.employees.find(e=>e.id===id);if(id&&(!emp||!syncEqual(emp,moduleEmployeeEditBase)))return alert('Employee changed; reopen');if(emp&&!serviceProvider&&employeeProvider(emp)&&employeeHasWork(emp.id))return alert(uiText("请先处理未完成服务及未来预约","Resolve outstanding services and appointments"));
     if(!emp){emp={id:'emp_'+crypto.randomUUID(),leaves:[],portalDisabled:true};state.employees.push(emp);el('editEmpId').value=emp.id;}Object.assign(emp,{name,gender,phone,role,base,tax,serviceProvider,hireDate});if(sensitiveUnlocked)Object.assign(emp,{address:el('empAddress').value.trim(),emergency:el('empEmergency').value.trim()});addAudit('员工资料更新',name);employeeSaving=true;el('employeeSaveButton').disabled=true;el('employeeSaveStatus').textContent='正在同步 / Syncing';try{const ok=await saveModule('employee');renderAll();el('employeeSaveStatus').textContent=ok?'已保存 / Saved':'云端保存未确认，请检查同步状态 / Not confirmed';if(ok){employeeSaving=false;employeeClose();}}finally{employeeSaving=false;el('employeeSaveButton').disabled=false;}}
-  function employeeHasWork(id){return state.timers.some(t=>t.staffId===id)||state.appointments.some(a=>a.date>=todayStr()&&!['已取消','已完成','cancelled','completed'].includes(a.status)&&apGenderSlots(a).some(slot=>slot.staffId===id));}
+  function employeeHasWork(id){return state.timers.some(t=>t.staffId===id||timerCredit(t).id===id)||state.appointments.some(a=>a.date>=todayStr()&&!['已取消','已完成','cancelled','completed'].includes(a.status)&&apGenderSlots(a).some(slot=>slot.staffId===id));}
   let managementVerificationBusy = false;
 
   async function verifyOperationPin(message) {
@@ -4317,6 +4458,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
             <label style="font-weight:700; cursor:pointer;">
               <input type="checkbox" ${t.checked ? 'checked' : ''} onchange="toggleTimerCheck('${t.id}')" />
               ${escapeHTML(t.staffName)} · ${escapeHTML(t.serviceName)}
+              ${t.creditStaffId ? `<small class="timer-credit">${escapeHTML(uiText('业绩归属','Performance credit'))} · ${escapeHTML(timerCredit(t).name)}</small>` : ''}
             </label>
             <span class="tag ${isDone ? 'tag-green' : 'tag-blue'}">${t.earlyEndedAt ? uiText('提前结束','Ended early') + ' · ' + t.durationMins + uiText('分钟',' min') : isDone ? uiText('已到点','Time complete') : uiText('计时中','Running')}</span>
           </div>
@@ -4333,6 +4475,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
             <input type="number" id="extMins_${t.id}" min="1" step="1" placeholder="${uiText('加钟(分)','Extend (min)')}" style="width:88px; padding:4px 7px;" />
             <button class="btn-outline btn-sm" onclick="extendTimerCustom('${t.id}')" ${t.earlyEndedAt ? 'disabled' : ''}>${uiText('加钟','Extend')}</button>
             <button class="btn-outline btn-sm" onclick="openChangeTimerService('${t.id}')" ${t.earlyEndedAt || isDone || pendingTimerIds.has(String(t.id)) ? 'disabled' : ''}>${uiText('更改项目','Change service')}</button>
+            <button type="button" class="btn-outline btn-sm timer-transfer" data-id="${escapeHTML(t.id)}" onclick="openTimerTransfer(this.dataset.id)">${isDone ? uiText('业绩归属','Performance credit') : uiText('更换按摩师','Change therapist')}</button>
             <button class="btn-success btn-sm timer-checkout" style="margin-left:auto;" onclick="openTimerCheckout('${t.id}')">${uiText('单独结账','Checkout')}</button>
             ${t.resourceGroup ? `<button class="btn-purple btn-sm" onclick="openGroupCheckout('${escapeHTML(t.resourceGroup)}')">${uiText('同组结账','Group checkout')}</button>` : ''}
           </div>
@@ -4349,7 +4492,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }).join('');
 
     const grid = document.getElementById('timerGrid');
-    const key = JSON.stringify([...resourceNames]) + activeLocale + ':' + JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',(t.serviceChangeHistory||[]).length,(t.resourceHistory||[]).length,t.resourcePlan,pendingTimerIds.has(String(t.id))]));
+    const key = JSON.stringify([...resourceNames]) + activeLocale + ':' + JSON.stringify(state.timers.map(t => [t.id,t.staffName,t.creditStaffId,t.creditStaffName,t.serviceName,t.price,t.extraCharge,t.extraNote,t.durationMins,t.startTime,t.endTime,t.checked,t.earlyEndedAt,t.resourceGroup||t.groupId||'',(t.serviceChangeHistory||[]).length,(t.resourceHistory||[]).length,t.resourcePlan,pendingTimerIds.has(String(t.id))]));
     if (timerMarkupKey !== key || !grid.children.length) {
       const expanded = new Set([...grid.querySelectorAll('.timer-details-open')].map(box => box.dataset.timerId));
       const drafts = new Map([...grid.querySelectorAll('input[id]')].map(el => [el.id, el.value]));
@@ -4377,6 +4520,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if (!clock) return;
       const remaining = Math.max(0, Math.floor((t.endTime - now) / 1000));
       const done = t.endTime <= now;
+      const transfer = box.querySelector('.timer-transfer');
+      const transferLabel = done ? uiText('业绩归属','Performance credit') : uiText('更换按摩师','Change therapist');
+      if (transfer && transfer.textContent!==transferLabel) transfer.textContent = transferLabel;
       clock.textContent = `${String(Math.floor(remaining / 60)).padStart(2,'0')}:${String(remaining % 60).padStart(2,'0')}`;
       const progress = box.querySelector('progress');
       if (progress) {
@@ -4833,7 +4979,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function staffStatus(e){if(state.timers.some(t=>t.staffId===e.id&&t.endTime>Date.now()))return '服务中';if(state.timers.some(t=>t.staffId===e.id))return '待结账';return dutyInfo(e,todayStr(),storeHour(),1).status;}
   function staffAvailable(e){return staffStatus(e)==='空闲';}
   function control(){state.dispatchControls??={};return state.dispatchControls[todayStr()]??={resetAt:0,override:null,skipped:[]};}
-  function trackTimer(t){if(!validateTimerRecord(t))return;state.dispatchRecords??={};const old=state.dispatchRecords[t.id];state.dispatchRecords[t.id]={staffId:t.staffId,day:old?.day||dayAt(t.startTime),start:t.startTime,end:t.endTime,cancelled:false};}
+  function trackTimer(t){if(!validateTimerRecord(t))return;state.dispatchRecords??={};const old=state.dispatchRecords[t.id];state.dispatchRecords[t.id]={staffId:old?.staffId||t.staffTransferHistory?.[0]?.from?.id||t.staffId,day:old?.day||dayAt(t.startTime),start:t.startTime,end:t.endTime,cancelled:false};}
   function dispatchList(){
     const now=Date.now(), day=todayStr(), c=state.dispatchControls?.[day]||{resetAt:0,skipped:[]}, ids=dispatchIds();
     const records=Object.values(state.dispatchRecords||{}).filter(r=>r.day===day&&r.start>=(c.resetAt||0));
@@ -5148,7 +5294,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     setSfPay, addServiceFee, setPeriod, clearStaffFilter, saveEmployee, editEmployee, deleteEmployee,
     updateCommLabel, saveService, editService, deleteService, completeCheckout, completeSplitCheckout,
     selectCheckoutMethod, beginSelectedCheckout, clearCheckoutConfirmation, commitCheckoutConfirmation, toggleCustomCheckout, setInlineCheckoutAmount, addSplitRow, updateSplitHint, resetData, configureCardFee, customCheckoutAmount,
-    startServiceTimer, openChangeTimerService, previewTimerServiceChange, applyTimerServiceChange,
+    startServiceTimer, openChangeTimerService, previewTimerServiceChange, applyTimerServiceChange, openTimerTransfer,
     extendTimerCustom, addTimerExtraCharge, toggleTimerCheck, changeTimerCancelPin, cancelServiceTimer, endServiceTimerEarly,
     openDirectServiceCheckout, openTimerCheckout, deleteOrder, deleteTip, deleteServiceFee,
     selectAndFocusStaff, openStaffDetailModal, openMemberModal, saveMemberConfig,
@@ -5282,13 +5428,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(!confirm(uiText("发送至 Square Terminal","Send to Square Terminal")+' $'+(cardCents/100).toFixed(2)+'?'))return;
     sqTrace('Checkout confirmed / 已确认银行卡金额 $'+(cardCents/100).toFixed(2));
     try{const d=await squareCall('/device');if(d.environment!=='production'||!d.deviceId||!d.locationMatches)throw Error('Production and matching bound device required / 请检查生产环境及设备绑定');}catch(e){return alert(e.message);}
-    if(squareBusy||state.paymentPending)return;
+    if(squareBusy||state.paymentPending||confirmedStartBusy||pendingCheckout!==p||p.signature!==checkoutSignature())return;
     const a={key:crypto.randomUUID(),cents:cardCents,cart:structuredClone(checkoutCart),purchases:structuredClone(purchaseGifts),enrollment:structuredClone(enrollment),tips:tipEntries(),tipMethod:el('coTipMethod').value,memberId:el('checkoutMemberSelect').value,date:el('entryDate').value||todayStr(),payments:p.payments,cardFee:p.fee,createdAt:Date.now()};
     if(a.cents<1||a.cents>100000)return alert(uiText("金额范围 $0.01–$1000","Amount must be $0.01–$1000."));
     squareBusy=true;
     try{sqTrace('Waiting for cloud saves / 等待云端同步');await saveQueue; if(cloudDirty)throw Error('Cloud changes are still queued for synchronization');sqTrace('Creating Firebase payment lock / 创建支付锁');
       await runTransaction(db,async tx=>{const snap=await tx.get(cloudDocRef);const d=snap.data();if(d.paymentConfig?.squareEnabled===false)throw Error('Square 已关闭');if(d.paymentPending||Number(d.ledgerRevision||0)!==ledgerRevision)throw Error('存在其他交易或账本已更新，请刷新');
-        for(const it of a.cart.filter(x=>x.timerId)){if(d.operationalSchema===1){const rid='r_'+encodeURIComponent(it.timerId);if(!d.operationalIds?.timers?.includes(rid))throw Error('服务已不存在');const t=await tx.get(opRef('timers',rid));if(!t.exists()||t.data().record?.id!==it.timerId)throw Error('服务已不存在');}else if(!d.timers.some(t=>t.id===it.timerId))throw Error('服务已不存在');}
+        for(const it of a.cart.filter(x=>x.timerId)){if(d.operationalSchema===1){const rid='r_'+encodeURIComponent(it.timerId);if(!d.operationalIds?.timers?.includes(rid))throw Error('服务已不存在');const t=await tx.get(opRef('timers',rid));if(!t.exists()||t.data().record?.id!==it.timerId||!checkoutStaffMatches(it,t.data().record))throw Error(uiText('服务或业绩归属已变化，请重新打开结账。','The service or performance credit changed. Reopen checkout.'));}else if(!d.timers.some(t=>t.id===it.timerId))throw Error('服务已不存在');}
         tx.update(cloudDocRef,{paymentPending:a,ledgerRevision:ledgerRevision+1});});
       ledgerRevision++;state.paymentPending=a;sqTrace('Firebase payment lock committed / 支付锁成功');paymentBanner();closeModal('checkoutModal');await squareResume(a);
     }catch(e){sqTrace('Checkout stopped / 支付停止: '+e.message);alert(uiText('请核对交易，勿重复收费：','Reconcile the transaction; do not charge again: ')+e.message);}finally{squareBusy=false;paymentBanner();}
