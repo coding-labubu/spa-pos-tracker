@@ -1,3 +1,4 @@
+import {renderMerchantBilling} from './merchant-billing.mjs?v=20261206-merchant-billing';
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
 import {parseBookingText} from './booking-text.mjs?v=20261206-booking-confirmation';
 import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows,bookingOptionChanges} from './booking-assistant.mjs?v=20261206-booking-confirmation';
@@ -703,6 +704,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
       setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
       hideStartupLoading();
       void recoverReceipts();
+      const billingReturn = new URL(location.href);
+      if (['returned','canceled'].includes(billingReturn.searchParams.get('billing'))) {
+        billingReturn.searchParams.delete('billing');
+        history.replaceState(history.state,'',billingReturn);
+        openMerchantBilling();
+      }
 
       const h=hotSync={session:activeSession,rows:new Map(),cancelled:new Set(),generation:0,metrics:{}};
       const stops=[];
@@ -1411,6 +1418,20 @@ import { createCollectionObserver } from './collection-sync.mjs';
     };
   }
 
+  function openMerchantBilling(){
+    if(!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded)return;
+    const session = sessionVersion;
+    presentBusinessSettings(uiText('软件订阅与账单','Software subscription and billing'),'<div class="account-panel"></div>',container=>{
+      const callable = httpsCallable(getFunctions(undefined,'us-central1'),'merchantBilling');
+      const load = renderMerchantBilling(container.firstElementChild,{
+        text:uiText,call:async data=>(await callable(data)).data,
+        isCurrent:()=>sessionVersion===session && currentUser?.uid===ADMIN_UID,
+        navigate:url=>location.assign(url)
+      });
+      queueMicrotask(load);
+    });
+  }
+
   function openBusinessSettings(){
     if(!currentUser || currentUser.uid!==ADMIN_UID)return;
     const p=state.businessProfile||{}, h=escapeHTML;
@@ -1440,6 +1461,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         ['房间与设备设置','Rooms and equipment',resSettings],
         ['会员合同','Membership contracts',openContracts],
         ['支付设置','Payment settings',openPaymentSettings],
+        ['软件订阅与账单','Software subscription and billing',openMerchantBilling],
         ['礼卡／优惠券设置','Gift card and coupon settings',openCardCouponModal],
         ['小票设置','Receipt settings',receiptSettings]
       ].map(([zh,en,open]) => {
