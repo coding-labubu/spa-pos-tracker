@@ -10,7 +10,9 @@ export function normalizeBookingRequest(input) {
   }));
   if (arrangements.some(guest=>!guest.serviceId || !Number.isInteger(guest.duration) || guest.duration<15 || guest.duration>720)) return null;
   const [hours,minutes] = time.split(':').map(Number);
-  return {date,minute:hours*60+minutes,arrangements};
+  const maxWait = input.maxWait==null ? 180 : Number(input.maxWait);
+  if (!Number.isInteger(maxWait) || maxWait<0 || maxWait>180) return null;
+  return {date,minute:hours*60+minutes,arrangements,maxWait};
 }
 
 const changeDay = (day,delta) => {
@@ -20,7 +22,7 @@ const changeDay = (day,delta) => {
 };
 
 export function suggestBookings(request,{check,open,close,today,horizon=7}) {
-  const {date,minute,arrangements} = request;
+  const {date,minute,arrangements,maxWait=180} = request;
   const candidate = (day,start,guests=arrangements) => ({date:day,minute:start,arrangements:guests});
   const exact = check(candidate(date,minute));
   if (exact.ok) return {problem:null,options:[{kind:'exact',sessions:[exact]}]};
@@ -65,7 +67,7 @@ export function suggestBookings(request,{check,open,close,today,horizon=7}) {
         if (early.ok) partitions.push({early,second:order.slice(count)});
       }
     }
-    for (let start=minute+15;start<=minute+180 && start<close;start+=15) {
+    for (let start=minute+15;start<=minute+maxWait && start<close;start+=15) {
       let split;
       for (const {early,second} of partitions) {
         const late = check(candidate(date,start,second),[early]);

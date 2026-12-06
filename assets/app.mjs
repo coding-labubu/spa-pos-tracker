@@ -1,4 +1,5 @@
-import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows} from './booking-assistant.mjs?v=20261206-booking-assistant-batch';
+import {parseBookingText} from './booking-text.mjs?v=20261206-text-booking';
+import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows} from './booking-assistant.mjs?v=20261206-text-booking';
 import {payrollFields, payrollNet, payrollCents, payrollOverlaps, validPayrollSignature, bookingRequestReward, bookingRequestRewardRows, bookingRequestRewardTotal} from './payroll.mjs?v=20261206-request-rewards';
 import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1q';
 import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1q';
@@ -3922,10 +3923,21 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const employees = state.employees.filter(employeeProvider);
     showExtra(uiText('智能预约助手','Booking assistant'),`
       <form id="bookingAssistantForm" class="account-panel">
+        <div class="assistant-text">
+          <label class="ps-field">${label('一句话查预约（选填）','Describe the booking (optional)')}
+            <textarea id="assistantBookingText" rows="3" maxlength="600" placeholder="${label(
+              '明天下午两点，四位客人。两位做30分钟足疗，一位点名Lily做60分钟全身，另一位做90分钟组合。最多等半小时。',
+              'Tomorrow at 2 pm, four guests: two 30-minute foot massages, one 60-minute Swedish with Lily, and one 90-minute combo. Up to 30 minutes wait.')}"
+            ></textarea>
+          </label>
+          <button type="button" id="assistantInterpret" class="btn-outline">${label('解析并填入表单','Fill form from text')}</button>
+          <div id="assistantTextReview" role="status"></div>
+        </div>
         <div class="payroll-fields">
           <label class="ps-field">${label('人数','Guests')}<input name="guests" type="number" min="1" max="30" value="2" required></label>
           <label class="ps-field">${label('日期','Date')}<input name="date" type="date" min="${todayStr()}" value="${day}" required></label>
           <label class="ps-field">${label('开始时间','Start time')}<input name="time" type="time" value="${e(apHours().start)}" required></label>
+          <label class="ps-field">${label('分批最多等待（分钟，0 表示同时开始）','Max wait between waves (min, 0 for together)')}<input name="maxWait" type="number" min="0" max="180" value="180" required></label>
           <label class="ps-field">${label('联系人（选填）','Contact (optional)')}<input name="contact" maxlength="120"></label>
           <label class="ps-field">${label('联系电话（选填）','Phone (optional)')}<input name="phone" type="tel" maxlength="60"></label>
         </div>
@@ -3936,15 +3948,18 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </form>
       <section id="bookingAssistantResults" aria-live="polite"></section>`);
     const form = el('bookingAssistantForm'), list = el('assistantGuestRows');
-    const read = ()=>[...list.querySelectorAll('[data-assistant-guest]')].map(row=>({
-      serviceId:row.querySelector('[data-input="service"]').value,
-      duration:row.querySelector('[data-input="duration"]').value,
-      staffId:row.querySelector('[data-input="staff"]').value
-    }));
-    function renderGuests() {
-      const size = Number(form.elements.guests.value);
+    const textInput = el('assistantBookingText'), review = el('assistantTextReview');
+    let interpretedText = '';
+    const read = ()=>[...list.querySelectorAll('[data-assistant-guest]')].map(row=>{
+      const staff = row.querySelector('[data-input="staff"]').value;
+      return {serviceId:row.querySelector('[data-input="service"]').value,
+        duration:row.querySelector('[data-input="duration"]').value,
+        staffId:staff==='*' ? '' : staff,reviewStaff:staff===''};
+    });
+    function renderGuests(seed) {
+      const size = Number(form.elements.guests.value) || seed?.length;
       if (!Number.isInteger(size) || size<1 || size>30) return;
-      const prior = read();
+      const prior = seed || read();
       list.innerHTML = Array.from({length:size},(_,index)=>{
         const guest = prior[index] || {serviceId:'',duration:60,staffId:''};
         return `<fieldset data-assistant-guest class="assistant-guest">
@@ -3955,16 +3970,45 @@ import { createCollectionObserver } from './collection-sync.mjs';
               ${state.services.map(service=>apOption(service.id,service.name,guest.serviceId)).join('')}
             </select></label>
             <label class="ps-field">${label('分钟','Minutes')}<input data-input="duration" type="number" min="15" max="720" value="${e(guest.duration)}" required></label>
-            <label class="ps-field">${label('顾客点名（选填）','Requested therapist (optional)')}<select data-input="staff">
-              ${apOption('',uiText('不限技师','Any therapist'),guest.staffId)}
+            <label class="ps-field">${label('顾客点名（选填）','Requested therapist (optional)')}<select data-input="staff" required>
+              ${guest.reviewStaff ? apOption('',uiText('请核对点名技师','Confirm requested therapist'),'') : ''}
+              ${apOption('*',uiText('不限技师','Any therapist'),guest.reviewStaff?'':guest.staffId || '*')}
               ${employees.map(employee=>apOption(employee.id,employee.name,guest.staffId)).join('')}
             </select></label>
           </div></fieldset>`;
       }).join('');
     }
     renderGuests();
-    form.elements.guests.onchange = renderGuests;
+    form.elements.guests.onchange = ()=>renderGuests();
     form.oninput = ()=>el('bookingAssistantResults').replaceChildren();
+    el('assistantInterpret').onclick = ()=>{
+      const text = textInput.value.trim();
+      if (!text) {
+        review.textContent = uiText('请输入一句预约需求。','Enter a booking request.');
+        textInput.focus();
+        return;
+      }
+      const result = parseBookingText(text,{today:todayStr(),services:state.services,employees});
+      interpretedText = text;
+      const needCount = result.issues.some(issue=>issue.field==='guests');
+      form.elements.date.value = result.date;
+      form.elements.time.value = result.time;
+      form.elements.guests.value = needCount ? '' : result.guests || '';
+      form.elements.maxWait.value = result.issues.some(issue=>issue.field==='maxWait') ? '' : result.maxWait ?? 180;
+      renderGuests((result.arrangements.length ? result.arrangements : [{serviceId:'',duration:'',staffId:''}])
+        .map((guest,index)=>({...guest,reviewStaff:result.issues.some(issue=>issue.field==='staff' && issue.index===index)})));
+      const messages = {
+        date:['具体预约日期','the booking date'],time:['具体开始时间（如 14:00）','the start time, such as 14:00'],
+        guests:['顾客总人数','the total number of guests'],maxWait:['最多等待多少分钟（0–180）','the maximum wait in minutes (0–180)'],
+        service:['项目','service'],staff:['点名技师','requested therapist'],duration:['时长','duration']
+      };
+      const questions = [...new Set(result.issues.map(issue=>(issue.index===undefined?'':uiText('顾客','Guest')+' '+(issue.index+1)+' · ')
+        +uiText(...messages[issue.field])))];
+      review.innerHTML = questions.length
+        ? `<strong>${label('请在下方补全','Please complete these fields below')}</strong><ul>${questions.map(question=>`<li>${e(question)}</li>`).join('')}</ul>`
+        : label('已填入表单。请核对具体日期、时间和逐位安排，再点击查找。','The form is filled in. Review the date, time, and guest details, then check availability.');
+      el('bookingAssistantResults').replaceChildren();
+    };
     form.onchange = event=>{
       if (event.target.dataset.input==='service') {
         const service = state.services.find(item=>item.id===event.target.value);
@@ -3981,6 +4025,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     form.onsubmit = event=>{
       event.preventDefault();
       if (!form.isConnected || !form.reportValidity() || !canEditTimer()) return;
+      if (textInput.value.trim() && textInput.value.trim()!==interpretedText) {
+        review.textContent = uiText('预约文字已变化，请先重新解析。','The booking text changed. Fill the form from text again.');
+        textInput.focus();
+        return;
+      }
       const input = Object.fromEntries(new FormData(form)), arrangements = read();
       const request = normalizeBookingRequest({...input,arrangements});
       if (!request || request.arrangements.length!==Number(input.guests)) {
