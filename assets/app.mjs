@@ -1,4 +1,4 @@
-import {payrollFields, payrollNet, payrollCents, payrollOverlaps, validPayrollSignature} from './payroll.mjs?v=20261204-web-20';
+import {payrollFields, payrollNet, payrollCents, payrollOverlaps, validPayrollSignature, bookingRequestReward, bookingRequestRewardRows, bookingRequestRewardTotal} from './payroll.mjs?v=20261206-request-rewards';
 import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1q';
 import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1q';
 import {buildSlotIndex} from './slot-lock.mjs';
@@ -1291,6 +1291,45 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   window.previewDatabaseMigration=previewDatabaseMigration;
 
+  function openBookingRewardSettings() {
+    if (!canEditTimer()) return;
+    const current = state.bookingRewardRule || {enabled:false,mode:'fixed',value:0};
+    const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
+    showExtra(uiText('点客奖励','Requested therapist reward'),`<form id="bookingRewardSettings" class="account-panel">
+      <label><input name="enabled" type="checkbox" ${current.enabled?'checked':''}> ${label('启用点客奖励','Enable requested therapist rewards')}</label>
+      <label class="ps-field">${label('奖励方式','Reward type')}<select name="mode">
+        <option value="fixed">${label('固定金额','Fixed amount')}</option><option value="percent">${label('项目实收百分比','Percentage of service amount')}</option>
+      </select></label>
+      <label class="ps-field">${label('奖励数值（固定金额填美元，百分比填数字）','Reward value (dollars or percentage)')}
+        <input name="value" type="number" min="0.01" step="0.01" required value="${e(current.value || '')}"></label>
+      <small>${label('仅预约勾选「顾客点名」、由该技师服务并结账后计入。百分比按折扣后的项目金额计算。',
+        'The requested therapist earns the reward after serving a marked booking and completing checkout. Percentages use the discounted service amount.')}</small>
+      <button type="submit" class="btn-primary" name="submitRule">${label('保存设置','Save settings')}</button>
+    </form>`);
+    const form = el('bookingRewardSettings'), inputs = form.elements;
+    inputs.mode.value = current.mode;
+    const update = () => {
+      inputs.mode.disabled = inputs.value.disabled = !inputs.enabled.checked;
+      inputs.value.max = inputs.mode.value==='percent' ? 100 : 1000000;
+    };
+    inputs.enabled.onchange = inputs.mode.onchange = update;
+    update();
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (!canEditTimer() || !form.reportValidity() || inputs.submitRule.disabled) return;
+      const amount = inputs.enabled.checked ? payrollCents(inputs.value.value) : payrollCents(current.value);
+      if (inputs.enabled.checked && !amount) return alert(uiText('请输入有效的奖励数值。','Enter a valid reward value.'));
+      state.bookingRewardRule = {enabled:inputs.enabled.checked,mode:inputs.mode.value,value:(amount || 0)/100};
+      inputs.submitRule.disabled = true;
+      try {
+        if (await saveState()) {
+          if (form.isConnected) closeModal('extraModal');
+        } else alert(uiText('奖励设置尚未获云端确认。','Reward settings were not confirmed by the cloud.'));
+      } finally { inputs.submitRule.disabled = false; }
+    };
+  }
+  window.openBookingRewardSettings = openBookingRewardSettings;
+
   function parkManagementPanels() {
     el('managementPanels').append(el('employeePanel'), el('serviceSettingsPanel'));
   }
@@ -2000,6 +2039,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       endTime: now + mins * 60000,
       status: 'running',
       resourcePlan:allocation.plan, resourceGroup:group, appointmentId:appointment?.id||null,
+      requestedStaffId:appointment?.requestedStaffId || '',
       bellPlayed: false,
       checked: false
     });
@@ -2407,6 +2447,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       staffId: timerCredit(t).id,
       staffName: timerCredit(t).name,
       servingStaffId: t.staffId,
+      requestedStaffId: t.requestedStaffId || '',
       servingStaffName: t.staffName,
       serviceId: t.serviceId,
       serviceName: displayName,
@@ -3142,7 +3183,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('coCommitPayment').textContent=(cardSelected&&squareEnabled())?'发送至 Square Terminal / Send to Terminal':'直接收款并记账 / Collect & Record';
     const panel=document.getElementById('coConfirm');panel.hidden=false;panel.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
-  function checkoutSignature(){return JSON.stringify([checkoutCart,purchaseGifts,enrollment,tipEntries(),el("coTipMethod").value,state.cardFeeConfig,state.paymentConfig,el('checkoutMemberSelect').value,state.members.find(m=>m.id===el('checkoutMemberSelect').value),checkoutCart.map(it=>{const t=state.timers.find(t=>t.id===it.timerId);if(!t)return null;const {status,bellPlayed,checked,...stable}=t;return stable;}),el('entryDate').value,el('giftLookup').value,el('giftDebitInput').value,el('giftRemainder').value,[...document.querySelectorAll('.split-row')].map(r=>[r.querySelector('.split-method').value,r.querySelector('.split-amount').value,r.querySelector('.split-gift-code').value]),state.serviceFees.filter(g=>g.giftCode)]);}
+  function checkoutSignature(){return JSON.stringify([checkoutCart,purchaseGifts,enrollment,tipEntries(),el("coTipMethod").value,state.cardFeeConfig,state.paymentConfig,state.bookingRewardRule,el('checkoutMemberSelect').value,state.members.find(m=>m.id===el('checkoutMemberSelect').value),checkoutCart.map(it=>{const t=state.timers.find(t=>t.id===it.timerId);if(!t)return null;const {status,bellPlayed,checked,...stable}=t;return stable;}),el('entryDate').value,el('giftLookup').value,el('giftDebitInput').value,el('giftRemainder').value,[...document.querySelectorAll('.split-row')].map(r=>[r.querySelector('.split-method').value,r.querySelector('.split-amount').value,r.querySelector('.split-gift-code').value]),state.serviceFees.filter(g=>g.giftCode)]);}
   function checkoutStaffMatches(item,timer) {
     return !!timer && item.staffId===timerCredit(timer).id && (item.servingStaffId || item.staffId)===timer.staffId;
   }
@@ -3191,6 +3232,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
     for(const giftPayment of payments.filter(p=>p.method==='礼品卡')){const g=state.serviceFees.find(x=>x.id===giftPayment.giftId);if(!g||!giftPayment.giftDebit||giftBalance(g)<giftPayment.giftDebit)return alert(uiText("礼卡核销失败，请重新核对","Gift card redemption failed. Verify again."));g.giftRedemptions??=[];g.giftRedemptions.push({id:crypto.randomUUID(),amount:giftPayment.giftDebit,date:dateVal,at:Date.now(),remaining:Math.round((giftBalance(g)-giftPayment.giftDebit)*100)/100,items:cart.map(i=>({serviceId:i.serviceId||'',serviceName:i.serviceName,staffName:i.staffName,timerId:i.timerId||''}))});}
     if(enrolled){state.members.unshift(member);const sale=allocation.sales.shift();for(const [i,part] of sale.payments.entries())state.serviceFees.push({id:'sf_mem_'+member.id+'_'+i,date:dateVal,category:'会员费',payMethod:part.method,amount:part.amount,note:member.name,...(square?{squareCheckoutId:square.id}:{})});}
+    const rewardRule = frozen ? frozen.bookingRewardRule : state.bookingRewardRule;
+    function checkoutReward(item) {
+      const reward = bookingRequestReward(rewardRule,item);
+      if (!reward) return {};
+      return {bookingRequestReward:{...reward,service:state.services.find(s=>s.id===item.serviceId)?.name || uiText('服务','Service')}};
+    }
     const finishedTimerIds = new Set();
     const baseTs = Date.now();
     const payLabel = payments.length === 1
@@ -3216,6 +3263,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
           price: actualPrice,
           commission: Number(item.commission || 0),
           duration: Number(item.duration || 0),
+          ...checkoutReward(item),
           payMethod: payments[0].method
         });
         if (item.timerId) finishedTimerIds.add(item.timerId);
@@ -3245,6 +3293,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
             price: partPrice,
             commission: partComm,
             duration: pIdx === 0 ? Number(item.duration || 0) : 0,
+            ...(pIdx===0 ? checkoutReward(item) : {}),
             payMethod: p.method
           });
         });
@@ -3769,7 +3818,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     </div>`;
     appointmentGuestDrafts = apGenderSlots(a).map(slot => ({
       staffId:slot.staffId || '', serviceId:slot.serviceId || '', duration:apDuration(slot),
-      room:slot.resourcePreferred, gender:slot.genderPreference
+      room:slot.resourcePreferred, gender:slot.genderPreference, requestedStaffId:slot.requestedStaffId
     }));
     editor.dataset.bookingMode = apCount(a) > 1 ? 'group' : 'single';
     renderAppointmentGuests();
@@ -3778,6 +3827,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function readAppointmentGuests() {
     return Array.from(el('aeStaffRows').querySelectorAll('.ap-guest-card'), row => ({
       staffId:row.querySelector('[data-field=staff]').value,
+      requestedStaffId:row.querySelector('[data-field=requested]').checked ? row.querySelector('[data-field=staff]').value : '',
       serviceId:row.querySelector('[data-field=service]').value,
       duration:row.querySelector('[data-field=duration]').value,
       room:row.querySelector('[data-field=room]').value,
@@ -3863,6 +3913,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       <label>${label('项目','Service')} <select data-field="service" onchange="changeAppointmentGuestService(this)">${apOption('',uiText('选择项目','Select service'),guest.serviceId)}${state.services.map(item=>apOption(item.id,item.name,guest.serviceId)).join('')}</select></label>
       <label>${label('时长（分钟）','Duration (min)')} <input data-field="duration" type="number" min="15" max="720" step="1" value="${e(guest.duration)}" oninput="apRefreshStaffOptions()"></label>
       <label>${label('技师','Therapist')} <select data-field="staff" data-selected="${e(guest.staffId)}" onchange="apRefreshStaffOptions()"></select></label>
+      <label><span>${label('顾客点名','Requested by guest')}</span><input type="checkbox" data-field="requested" ${guest.staffId && guest.requestedStaffId===guest.staffId?'checked':''}></label>
       <label>${label('房间（选填）','Room (optional)')} <select data-field="room">${apOption('',uiText('到店后安排','Unassigned'),guest.room)}${resources().filter(item=>item.enabled!==false||item.id===guest.room).map(item=>apOption(item.id,item.name,guest.room)).join('')}</select></label>
       <label>${label('技师性别偏好','Therapist gender preference')} <select data-field="gender" onchange="apRefreshStaffOptions()">${[['',uiText('无偏好','Any')],['male',uiText('男','Male')],['female',uiText('女','Female')]].map(([key,name])=>apOption(key,name,guest.gender)).join('')}</select></label>
       </div><p class="ap-booking-error" data-guest-error role="alert" hidden></p></div>`).join('');
@@ -3908,6 +3959,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
       });
       if (id && !staff.some(employee => employee.id===id)) options.unshift(new Option(uiText('原分配需核对','Check previous assignment'),id,false,true));
       select.replaceChildren(new Option(uiText('待分配','Unassigned'),'',false,!id),...options);
+      const requested = card.querySelector('[data-field=requested]');
+      if (!id || (select.dataset.priorStaff && select.dataset.priorStaff!==id)) requested.checked = false;
+      requested.disabled = !id;
+      select.dataset.priorStaff = id;
       delete select.dataset.selected;
     });
   }
@@ -3982,7 +4037,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       duration:Number(guest.duration), serviceId:guest.serviceId,
       serviceName:state.services.find(service => service.id === guest.serviceId).name,
       staffId:guest.staffId, staffName:state.employees.find(employee => employee.id === guest.staffId)?.name || '待分配',
-      genderPreference:guest.gender, resourcePreferred:guest.room
+      genderPreference:guest.gender, resourcePreferred:guest.room, requestedStaffId:guest.requestedStaffId === guest.staffId ? guest.staffId : ''
     }));
     const booking = {
       ...old, ...common, ...arrangements[0], id, clientCount:guests.length,
@@ -3992,6 +4047,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     };
     if (group) {
       booking.staffId = '';
+      booking.requestedStaffId = '';
       booking.staffName = '待分配';
       booking.duration = Math.max(...arrangements.map(guest => guest.duration));
       booking.serviceName = [...new Set(arrangements.map(guest => guest.serviceName))].join(' · ');
@@ -5633,7 +5689,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     sqTrace('Checkout confirmed / 已确认银行卡金额 $'+(cardCents/100).toFixed(2));
     try{const d=await squareCall('/device');if(d.environment!=='production'||!d.deviceId||!d.locationMatches)throw Error('Production and matching bound device required / 请检查生产环境及设备绑定');}catch(e){return alert(e.message);}
     if(squareBusy||state.paymentPending||confirmedStartBusy||pendingCheckout!==p||p.signature!==checkoutSignature())return;
-    const a={key:crypto.randomUUID(),cents:cardCents,cart:structuredClone(checkoutCart),purchases:structuredClone(purchaseGifts),enrollment:structuredClone(enrollment),tips:tipEntries(),tipMethod:el('coTipMethod').value,memberId:el('checkoutMemberSelect').value,date:el('entryDate').value||todayStr(),payments:p.payments,cardFee:p.fee,createdAt:Date.now()};
+    const a={key:crypto.randomUUID(),cents:cardCents,bookingRewardRule:structuredClone(state.bookingRewardRule || {enabled:false}),cart:structuredClone(checkoutCart),purchases:structuredClone(purchaseGifts),enrollment:structuredClone(enrollment),tips:tipEntries(),tipMethod:el('coTipMethod').value,memberId:el('checkoutMemberSelect').value,date:el('entryDate').value||todayStr(),payments:p.payments,cardFee:p.fee,createdAt:Date.now()};
     if(a.cents<1||a.cents>100000)return alert(uiText("金额范围 $0.01–$1000","Amount must be $0.01–$1000."));
     squareBusy=true;
     try{sqTrace('Waiting for cloud saves / 等待云端同步');await saveQueue; if(cloudDirty)throw Error('Cloud changes are still queued for synchronization');sqTrace('Creating Firebase payment lock / 创建支付锁');
@@ -5848,7 +5904,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     outside.push(...rows.filter(a=>a.staffId&&!cols.some(c=>c.id===a.staffId)));root.innerHTML=html+'</div></div>'+outside.map(a=>`<button data-id="${e(a.id)}" onclick="apEdit(this.dataset.id)">需核对 / Review: ${e(a.time)} ${e(a.custName)} ${appointmentCountdownMarkup(a)}</button>`).join('');
   }
   function apNamedClick(ev){if(ev.target!==ev.currentTarget||!canEditTimer())return;const id=ev.currentTarget.dataset.staff,t=apMin(apHours().start)+Math.floor((ev.clientY-ev.currentTarget.getBoundingClientRect().top)/28)*15;if(t<apMin(apHours().start)||t>=apMin(apHours().end))return;const emp=state.employees.find(x=>x.id===id);if(id&&(!emp||!apStaffScheduled(emp,apDate)||apStaffLeaveAt(emp,apDate,apTime(t),15)))return; if(!id&&!scheduleCapacity(apDate,t))return;apEdit(null,apTime(t),id);}
-  async function apNamedDrop(ev){if(!moduleReady())return;ev.preventDefault();if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===ev.dataTransfer.getData('text/plain'));if(!a||a.status==='已开钟')return;const staffId=ev.currentTarget.dataset.staff,emp=state.employees.find(x=>x.id===staffId),time=apTime(apMin(apHours().start)+Math.max(0,Math.round((ev.clientY-ev.currentTarget.getBoundingClientRect().top-(apDrag?.offset||0))/28))*15);apDrag=null;const next={...a,date:apDate,time,staffId,staffName:emp?.name||'待分配'};if(staffId&&(!emp||!v4Eligible(emp,next)))return alert(uiText("员工不符合预约要求或该时段未上班","Staff unavailable or ineligible"));const err=apValidate(next);if(err)return alert(err);Object.assign(a,next);renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert(uiText("预约尚未确认云端保存","Cloud save not confirmed"));}
+  async function apNamedDrop(ev){if(!moduleReady())return;ev.preventDefault();if(!canEditTimer())return;const a=state.appointments.find(x=>x.id===ev.dataTransfer.getData('text/plain'));if(!a||a.status==='已开钟')return;const staffId=ev.currentTarget.dataset.staff,emp=state.employees.find(x=>x.id===staffId),time=apTime(apMin(apHours().start)+Math.max(0,Math.round((ev.clientY-ev.currentTarget.getBoundingClientRect().top-(apDrag?.offset||0))/28))*15);apDrag=null;const next={...a,date:apDate,time,staffId,staffName:emp?.name||'待分配',requestedStaffId:a.requestedStaffId===staffId?staffId:''};if(staffId&&(!emp||!v4Eligible(emp,next)))return alert(uiText("员工不符合预约要求或该时段未上班","Staff unavailable or ineligible"));const err=apValidate(next);if(err)return alert(err);Object.assign(a,next);renderAppointments();const saved=await saveModule('appointment');renderAll();if(!saved)alert(uiText("预约尚未确认云端保存","Cloud save not confirmed"));}
   Object.assign(window,{apNamedClick,apNamedDrop});
 
   function startApptTimer(id){const a=state.appointments.find(x=>x.id===id);if(!canEditTimer()||!a||a.status!=='已预约'||a.date!==todayStr())return alert(uiText("仅当天预约可开钟","Only today’s appointments can be started."));returnToOverviewAfterStart=false;v4Arrival=null;groupStaffSelection.clear();groupDraft=null;pendingGroupStart=null;pendingResourceStart=null;renderGroupEntry();if(apCount(a)===1&&a.staffId&&a.serviceId){const emp=state.employees.find(e=>e.id===a.staffId);if(!emp||!v4Eligible(emp,{...a,time:storeHour()})||!staffAvailable(emp))return alert(uiText("指定技师当前不可用","Assigned therapist unavailable"));startServiceTimer(a.serviceId,a.staffId,a);return;}v4Arrival=id;
@@ -5910,8 +5966,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function v4GroupCommit(auto=false){if(!canEditTimer()||!pendingGroupStart||groupStarting)return;const d=pendingGroupStart,a=state.appointments.find(x=>x.id===d.appointmentId),now=Date.now(),group=crypto.randomUUID(),plans=[];if(d.appointmentId&&(!a||a.status!=='已预约'||a.date!==todayStr()||apCount(a)!==d.items.length))return alert(uiText("预约状态已变化","Appointment status has changed."));
     if (a && !syncEqual(a,d.appointmentBase)) return alert(uiText('预约已变化，请重新打开','Appointment changed. Reopen it.'));
     const slots = a ? apGenderSlots({...a,time:storeHour()}) : [];
-    try{for(const i of [...d.items].sort((x,y)=>Number(!auto&&!!(y.chair||y.bed))-Number(!auto&&!!(x.chair||x.bed))||Number(resRule(state.services.find(s=>s.id===x.serviceId))==='either')-Number(resRule(state.services.find(s=>s.id===y.serviceId))==='either'))){const emp=state.employees.find(x=>x.id===i.staffId),srv=state.services.find(x=>x.id===i.serviceId);if(!emp||!srv||!staffAvailable(emp)||(a&&!v4Eligible(emp,{...slots[i.guestIndex],duration:groupDuration(i,srv)})))throw Error('技师或项目状态已变化，请重新选择');const mins=groupDuration(i,srv),rule=resRule(srv),allocation=resAllocate({serviceId:srv.id,start:now,end:now+mins*60000,group,exclude:a?[a.id]:[],additional:plans.flatMap(x=>x.plan),preferred:auto?'':rule==='bed'?i.bed:i.chair,preferredBed:auto?'':i.bed,comboMode:rule==='combo'&&mins>resFirst(srv)?'split':''});if(allocation.error)throw Error(emp.name+'：'+allocation.error);plans.push({emp,srv,mins,plan:allocation.plan});}}catch(err){return alert(err.message);}
-    groupStarting=true;renderResources();try{const ok=await confirmedStart(()=>{const a=state.appointments.find(x=>x.id===d.appointmentId);if(a){a.status='已开钟';a.arrivedAt??=now;a.actualStartAt=now;}for(const {emp,srv,mins,plan} of plans){const t={id:'tm_'+crypto.randomUUID(),staffId:emp.id,staffName:emp.name,serviceId:srv.id,serviceName:srv.name,price:Number(srv.price||0),extraCharge:0,extraNote:'',durationMins:mins,startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:plan,resourceGroup:group,appointmentId:a?.id||null,bellPlayed:false,checked:false};state.timers.push(t);trackTimer(t);}const c=control();c.override=null;c.skipped=[];addAudit('合并开单',group);});if(!ok)return;pendingGroupStart=null;groupDraft=null;v4Arrival=null;groupStaffSelection.clear();renderGroupEntry();renderAll();finishDispatchStart();}finally{groupStarting=false;renderResources();}}
+    try{for(const i of [...d.items].sort((x,y)=>Number(!auto&&!!(y.chair||y.bed))-Number(!auto&&!!(x.chair||x.bed))||Number(resRule(state.services.find(s=>s.id===x.serviceId))==='either')-Number(resRule(state.services.find(s=>s.id===y.serviceId))==='either'))){const emp=state.employees.find(x=>x.id===i.staffId),srv=state.services.find(x=>x.id===i.serviceId);if(!emp||!srv||!staffAvailable(emp)||(a&&!v4Eligible(emp,{...slots[i.guestIndex],duration:groupDuration(i,srv)})))throw Error('技师或项目状态已变化，请重新选择');const mins=groupDuration(i,srv),rule=resRule(srv),allocation=resAllocate({serviceId:srv.id,start:now,end:now+mins*60000,group,exclude:a?[a.id]:[],additional:plans.flatMap(x=>x.plan),preferred:auto?'':rule==='bed'?i.bed:i.chair,preferredBed:auto?'':i.bed,comboMode:rule==='combo'&&mins>resFirst(srv)?'split':''});if(allocation.error)throw Error(emp.name+'：'+allocation.error);plans.push({emp,srv,mins,plan:allocation.plan,requestedStaffId:slots[i.guestIndex]?.requestedStaffId || ''});}}catch(err){return alert(err.message);}
+    groupStarting=true;renderResources();try{const ok=await confirmedStart(()=>{const a=state.appointments.find(x=>x.id===d.appointmentId);if(a){a.status='已开钟';a.arrivedAt??=now;a.actualStartAt=now;}for(const {emp,srv,mins,plan,requestedStaffId} of plans){const t={id:'tm_'+crypto.randomUUID(),staffId:emp.id,staffName:emp.name,serviceId:srv.id,serviceName:srv.name,price:Number(srv.price||0),extraCharge:0,extraNote:'',durationMins:mins,startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:plan,resourceGroup:group,appointmentId:a?.id||null,requestedStaffId,bellPlayed:false,checked:false};state.timers.push(t);trackTimer(t);}const c=control();c.override=null;c.skipped=[];addAudit('合并开单',group);});if(!ok)return;pendingGroupStart=null;groupDraft=null;v4Arrival=null;groupStaffSelection.clear();renderGroupEntry();renderAll();finishDispatchStart();}finally{groupStarting=false;renderResources();}}
   function v4GroupCancelPending(){pendingGroupStart=null;renderResources();renderGroupEntry();goWorkflowPanel('orderEntryPanel');}
   function v4ArrivalCancel(){groupStaffSelection.clear();v4Arrival=null;pendingGroupStart=null;groupDraft=null;renderGroupEntry();renderDispatch();renderResources();finishDispatchStart();}
   function v4GroupCount(){} function v4GroupSelectAll(){}
@@ -5963,9 +6019,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function payrollSummary(statement) {
     const e = escapeHTML, money = n => e(displayMoney(Number(n || 0) / 100));
+    const rewards = statement.requestRewards || [];
+    const rewardTotal = bookingRequestRewardTotal(rewards);
+    const rewardDetail = rewardTotal ? `<div><span>${e(uiText('点客奖励合计','Requested therapist reward total'))}</span><strong>${money(rewardTotal)}</strong></div>` : '';
     return `<p><strong>${e(statement.staffName)}</strong> · ${e(statement.from)} – ${e(statement.to)} · ${payrollBadge(statement.status)}</p>
-      <div class="payroll-amounts">${payrollLabels.map(([key,zh,en]) => `<div><span>${e(uiText(zh,en))}</span><strong>${money(['tax','room'].includes(key) ? -statement.amounts[key] : statement.amounts[key])}</strong></div>`).join('')}
-      <div class="payroll-net"><span>${e(uiText('实发金额','Net pay'))}</span><strong class="payroll-net-value">${money(statement.netCents)}</strong></div></div>
+      <div class="payroll-amounts">${payrollLabels.map(([key,zh,en]) => `<div><span>${e(uiText(zh,en))}</span><strong>${money(key==='bonus' ? statement.amounts.bonus-rewardTotal : ['tax','room'].includes(key) ? -statement.amounts[key] : statement.amounts[key])}</strong></div>`).join('')}
+      ${rewardDetail}<div class="payroll-net"><span>${e(uiText('实发金额','Net pay'))}</span><strong class="payroll-net-value">${money(statement.netCents)}</strong></div></div>
+      ${rewards.length ? `<table><thead><tr><th>${e(uiText('日期','Date'))}</th><th>${e(uiText('项目','Service'))}</th><th>${e(uiText('点客奖励','Requested therapist reward'))}</th></tr></thead>
+        <tbody>${rewards.map(row=>`<tr><td>${e(row.date)}</td><td>${e(row.service)}</td><td>${money(row.cents)}</td></tr>`).join('')}</tbody></table>` : ''}
       ${statement.status === 'paid' ? `<p>${e(uiText('发放日期','Paid on'))} · ${e(statement.legacyPaidDate || (statement.paidAt?.toMillis ? dayAt(statement.paidAt.toMillis()) : ''))}</p>` : ''}`;
   }
 
@@ -5980,9 +6041,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const inPeriod = entry => entry.staffId === employee.id && entry.date >= from && entry.date <= to;
     const sum = (rows,key) => rows.reduce((total,item) => total + Math.round(Number(item[key] || 0) * 100),0);
     const tips = state.tips.filter(inPeriod);
+    const rewards = bookingRequestRewardRows(state.orders,employee.id,from,to);
     return {
       base:Math.round(Number(employee.base || 0)*100), commission:sum(state.orders.filter(inPeriod),'commission'),
-      bonus:0, cashTip:0, cardTip:sum(tips.filter(tip => tip.type === '银行卡小费'),'amount'),
+      bonus:bookingRequestRewardTotal(rewards), cashTip:0, cardTip:sum(tips.filter(tip => tip.type === '银行卡小费'),'amount'),
       otherTip:sum(tips.filter(tip => !['银行卡小费','现金小费'].includes(tip.type)),'amount'), tax:0, room:0
     };
   }
@@ -6034,8 +6096,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
     renderPayrollRoster();
     const e = escapeHTML;
     const record = row.record;
-    const draft = record || {from:row.from,to:row.to,staffName:row.employee.name,status:'draft',amounts:payrollDefaults(row.employee,row.from,row.to)};
-    const fields = payrollLabels.map(([key,zh,en]) => `<label>${e(uiText(zh,en))}<input name="${key}" type="number" min="0" max="1000000" step=".01" required value="${(draft.amounts[key]/100).toFixed(2)}"></label>`).join('');
+    const rewards = bookingRequestRewardRows(state.orders,id,row.from,row.to);
+    const rewardTotal = bookingRequestRewardTotal(rewards);
+    const previousReward = bookingRequestRewardTotal(record?.requestRewards);
+    const draft = record && record.status!=='draft' ? record : {
+      ...record,from:row.from,to:row.to,staffName:row.employee.name,status:'draft',requestRewards:rewards,
+      amounts:record ? {...record.amounts,bonus:record.amounts.bonus-previousReward+rewardTotal} : payrollDefaults(row.employee,row.from,row.to)
+    };
+    const fields = payrollLabels.map(([key,zh,en]) => `<label>${e(uiText(zh,en))}<input name="${key}" type="number" min="0" max="1000000" step=".01" required value="${((draft.amounts[key]-(key==='bonus' ? rewardTotal : 0))/100).toFixed(2)}"></label>`).join('');
     const cashTips = state.tips.filter(tip => tip.staffId === id && tip.type === '现金小费' && tip.date >= row.from && tip.date <= row.to)
       .reduce((sum,tip) => sum + Number(tip.amount || 0),0);
     const current = payrollDefaults(row.employee,row.from,row.to);
@@ -6065,6 +6133,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       ${signed || draft.status === 'paid' ? `<button type="button" onclick="printPayrollStatement()">${e(uiText('打印工资单','Print payslip'))}</button>` : ''}
       ${row.records.filter(item => item !== record).length ? `<details><summary>${e(uiText('历史与更正版本','History and superseded versions'))}</summary>${row.records.filter(item => item !== record).sort((a,b) => b.to.localeCompare(a.to)).map(item => `<details><summary>${e(item.from)} – ${e(item.to)} · ${e(payrollStatusLabel(item.status))}</summary>${payrollSummary(item)}${payrollSignatureDetails(item)}</details>`).join('')}</details>` : ''}`;
     const editor = el('payrollEditForm');
+    if (editor) editor.dataset.requestRewards = JSON.stringify(rewards);
     if (editor) el('applyPayrollLedger').onclick = () => {
       const latest = payrollDefaults(row.employee,row.from,row.to);
       for (const field of ['commission','cardTip','otherTip']) editor.elements[field].value = (latest[field]/100).toFixed(2);
@@ -6073,7 +6142,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (editor) editor.oninput = () => {
       const amounts = Object.fromEntries(payrollFields.map(key => [key,payrollCents(editor.elements[key].value)]));
       const output = el('payrollDetail').querySelector('.payroll-net-value');
-      output.textContent = Object.values(amounts).includes(null) ? '—' : displayMoney(payrollNet(amounts)/100);
+      output.textContent = Object.values(amounts).includes(null) ? '—' : displayMoney((payrollNet(amounts)+rewardTotal)/100);
     };
   }
 
@@ -6113,6 +6182,15 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const row = currentPayrollRow(), form = el('payrollEditForm');
     if (!row || !form?.reportValidity() || (row.record && row.record.status !== 'draft')) return;
     const amounts = Object.fromEntries(payrollFields.map(key => [key,payrollCents(form.elements[key].value)]));
+    if (cloudDirty || savePendingCount || !lastSyncedState) {
+      return alert(uiText('等待结账同步后再保存工资单。','Wait for checkout to sync before saving this payslip.'));
+    }
+    const requestRewards = bookingRequestRewardRows(state.orders,row.employee.id,row.from,row.to);
+    if (form.dataset.requestRewards!==JSON.stringify(requestRewards)) {
+      return alert(uiText('本期点客奖励已变化，请重新计算并核对工资单。','Rewards changed. Calculate again and review the payslip.'));
+    }
+    const sourceRevision = lastHydratedRevision;
+    amounts.bonus = amounts.bonus===null ? null : amounts.bonus + bookingRequestRewardTotal(requestRewards);
     const netCents = payrollNet(amounts);
     if (Object.values(amounts).includes(null) || netCents < 0 || netCents > 100000000) return alert(uiText('请检查工资金额','Check payroll amounts.'));
     if (status === 'awaiting' && !confirm(uiText('确认发布给员工签字？','Send this statement to the employee for signature?'))) return;
@@ -6128,13 +6206,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
       }
       const target = doc(collectionRef,row.record?.id || crypto.randomUUID());
       await runTransaction(db,async tx => {
-        const latestLock = await tx.get(lock);
-        const latest = await tx.get(target);
+        const [latestLock,latest,ledger] = await Promise.all([tx.get(lock),tx.get(target),tx.get(cloudDocRef)]);
+        if (Number(ledger.data()?.ledgerRevision || 0)!==sourceRevision || ledger.data()?.paymentPending) {
+          refreshCloudFromServer(session);
+          throw Error(uiText('账目已变化，请同步后重新核对工资。','Ledger changed. Sync and review payroll again.'));
+        }
         if (session !== sessionVersion || store !== activeStoreCode || (latestLock.data()?.revision || 0) !== clock
           || (row.record ? latest.data()?.status !== 'draft' || latest.data()?.revision !== row.record.revision : latest.exists())) {
           throw Error(uiText('工资单已变化，请重新计算','Payroll changed. Calculate again.'));
         }
         tx.set(target,{staffName:row.employee.name,from:row.from,to:row.to,amounts,netCents,status,
+          ...(requestRewards.length ? {requestRewards} : {}),
           revision:(row.record?.revision || 0)+1,updatedAt:serverTimestamp()});
         tx.set(lock,{revision:clock+1});
       });
@@ -6154,9 +6236,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
         const latest = (await tx.get(old)).data();
         const clock = (await tx.get(lock)).data()?.revision || 0;
         if (session !== sessionVersion || latest?.revision !== record.revision || latest.status !== record.status) throw Error('Payslip changed');
-        const {staffName,from,to,amounts,netCents} = latest;
+        const {staffName,from,to,amounts,netCents,requestRewards} = latest;
         tx.update(old,{status:'superseded',updatedAt:serverTimestamp()});
-        tx.set(fresh,{staffName,from,to,amounts,netCents,status:'draft',revision:1,updatedAt:serverTimestamp()});
+        tx.set(fresh,{staffName,from,to,amounts,netCents,...(requestRewards?.length ? {requestRewards} : {}),status:'draft',revision:1,updatedAt:serverTimestamp()});
         tx.set(lock,{revision:clock+1});
       });
     });
@@ -6520,8 +6602,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   Object.assign(window,{loadPayrollPeriod,selectPayrollEmployee,savePayrollStatement,revisePayrollStatement,
     markPayrollPaid,openSelectedPayrollSignature,toggleStaffPayslips,signOwnPayroll,printPayrollStatement});
   function openLegacyBatchPayroll(){if(!canEditTimer())return;showExtra(uiText('批量核算与小费平分','Batch payroll and tip pooling'),`<label>${uiText('开始日期','From')} <input type="date" id="v4From" value="${todayStr()}"></label><label>${uiText('结束日期','To')} <input type="date" id="v4To" value="${todayStr()}"></label><button onclick="v4PayrollRows()"><span data-ui-key=106>计算</span></button><div id="v4PayRows"></div><button onclick="v4PayrollHistory()"><span data-ui-key=107>历史</span></button>`);v4PayrollRows();}
-  function v4PayrollRows(){const from=el('v4From').value,to=el('v4To').value;if(!from||!to||from>to)return alert(uiText("日期无效","Invalid date."));const e=escapeHTML;el('v4PayRows').innerHTML=`<p>${uiText('基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。','Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.')}</p><label><input type="checkbox" id="v4Pool" onchange="v4PayCalc()">${uiText('集体平分','Pool selected tips')}</label>${state.employees.map(x=>{const orders=state.orders.filter(o=>o.staffId===x.id&&o.date>=from&&o.date<=to),tips=state.tips.filter(t=>t.staffId===x.id&&t.date>=from&&t.date<=to),sum=(arr,k)=>arr.reduce((n,o)=>n+Number(o[k]||0),0);return `<fieldset data-id="${e(x.id)}" onchange="v4PayCalc()"><legend>${e(x.name)}</legend><label><input class="include" type="checkbox" checked>${uiText('参与发放','Include in payout')}</label><div class="ap-fields">${[['base','基本工资',x.base||0],['commission','提成',sum(orders,'commission')],['bonus','奖励',0],['cashTip','现金小费',sum(tips.filter(t=>t.type==='现金小费'),'amount')],['cardTip','银行卡小费',sum(tips.filter(t=>t.type==='银行卡小费'),'amount')],['otherTip','其他小费',sum(tips.filter(t=>!['现金小费','银行卡小费'].includes(t.type)),'amount')],['tax','税费',0],['room','房费',0],['cash','现金发放',0],['check','支票发放',0]].map(([k,n,v])=>`<label>${uiText(n,n==='基本工资'?'Base pay':n==='提成'?'Commission':n==='奖励'?'Bonus':n==='现金小费'?'Cash tips':n==='银行卡小费'?'Card tips':n==='其他小费'?'Other tips':n==='税费'?'Tax':n==='房费'?'Room fee':n==='现金发放'?'Cash payout':'Check payout')}<input class="${k}" type="number" min="0" step=".01" value="${Number(v).toFixed(2)}"></label>`).join('')}</div><label><input class="useCash" type="checkbox">${uiText('计入现金小费','Include cash tips')}</label><label><input class="useCard" type="checkbox" checked>${uiText('计入卡小费','Include card tips')}</label><label><input class="useOther" type="checkbox" checked>${uiText('计入其他小费','Include other tips')}</label><p>${uiText('应发 / Net','Net pay')}: <b class="net"></b></p><label>${uiText('签字 / Typed acknowledgment','Signature / Typed acknowledgment')} <input class="signature"></label><label>${uiText('支票号','Check number')} <input class="checkNo"></label></fieldset>`;}).join('')}<p>${uiText("核算后请在新工资工作台登记发放。","Record payouts in the new payroll workspace after calculating.")}</p>`;v4PayCalc();}
-  function v4PayData(){const rows=[...el('v4PayRows').querySelectorAll('fieldset')].filter(r=>r.querySelector('.include').checked),data=rows.map(r=>{const n=k=>Number(r.querySelector('.'+k).value),c=k=>r.querySelector('.'+k).checked;const d={staffId:r.dataset.id,staffName:state.employees.find(x=>x.id===r.dataset.id)?.name||'',from:el('v4From').value,to:el('v4To').value,base:n('base'),commission:n('commission'),bonus:n('bonus'),cashTip:c('useCash')?n('cashTip'):0,cardTip:c('useCard')?n('cardTip'):0,otherTip:c('useOther')?n('otherTip'):0,tax:n('tax'),room:n('room'),cash:n('cash'),check:n('check'),signature:r.querySelector('.signature').value.trim(),checkNo:r.querySelector('.checkNo').value.trim()};return d;});const pool=el('v4Pool').checked,total=Math.round(data.reduce((n,d)=>n+d.cashTip+d.cardTip+d.otherTip,0)*100);data.forEach((d,i)=>{d.tip=pool?(Math.floor(total/data.length)+(i<total%data.length?1:0))/100:d.cashTip+d.cardTip+d.otherTip;d.pool=pool;d.net=Math.round((d.base+d.commission+d.bonus+d.tip-d.tax-d.room)*100)/100;rows[i].querySelector('.net').textContent='$'+d.net.toFixed(2);});return data;}
+  function v4PayrollRows(){const from=el('v4From').value,to=el('v4To').value;if(!from||!to||from>to)return alert(uiText("日期无效","Invalid date."));const e=escapeHTML;el('v4PayRows').innerHTML=`<p>${uiText('基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。','Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.')}</p><label><input type="checkbox" id="v4Pool" onchange="v4PayCalc()">${uiText('集体平分','Pool selected tips')}</label>${state.employees.map(x=>{const orders=state.orders.filter(o=>o.staffId===x.id&&o.date>=from&&o.date<=to),tips=state.tips.filter(t=>t.staffId===x.id&&t.date>=from&&t.date<=to),sum=(arr,k)=>arr.reduce((n,o)=>n+Number(o[k]||0),0);return `<fieldset data-id="${e(x.id)}" onchange="v4PayCalc()"><legend>${e(x.name)}</legend><label><input class="include" type="checkbox" checked>${uiText('参与发放','Include in payout')}</label><div class="ap-fields">${[['base','基本工资',x.base||0],['commission','提成',sum(orders,'commission')],['bonus','奖励',0],['cashTip','现金小费',sum(tips.filter(t=>t.type==='现金小费'),'amount')],['cardTip','银行卡小费',sum(tips.filter(t=>t.type==='银行卡小费'),'amount')],['otherTip','其他小费',sum(tips.filter(t=>!['现金小费','银行卡小费'].includes(t.type)),'amount')],['tax','税费',0],['room','房费',0],['cash','现金发放',0],['check','支票发放',0]].map(([k,n,v])=>`<label>${uiText(n,n==='基本工资'?'Base pay':n==='提成'?'Commission':n==='奖励'?'Bonus':n==='现金小费'?'Cash tips':n==='银行卡小费'?'Card tips':n==='其他小费'?'Other tips':n==='税费'?'Tax':n==='房费'?'Room fee':n==='现金发放'?'Cash payout':'Check payout')}<input class="${k}" type="number" min="0" step=".01" value="${Number(v).toFixed(2)}"></label>`).join('')}</div><label><input class="useCash" type="checkbox">${uiText('计入现金小费','Include cash tips')}</label><label><input class="useCard" type="checkbox" checked>${uiText('计入卡小费','Include card tips')}</label><label><input class="useOther" type="checkbox" checked>${uiText('计入其他小费','Include other tips')}</label><p>${uiText('点客奖励合计','Requested therapist reward total')} · <b class="request-reward"></b></p><p>${uiText('应发 / Net','Net pay')}: <b class="net"></b></p><label>${uiText('签字 / Typed acknowledgment','Signature / Typed acknowledgment')} <input class="signature"></label><label>${uiText('支票号','Check number')} <input class="checkNo"></label></fieldset>`;}).join('')}<p>${uiText("核算后请在新工资工作台登记发放。","Record payouts in the new payroll workspace after calculating.")}</p>`;v4PayCalc();}
+  function v4PayData(){const rows=[...el('v4PayRows').querySelectorAll('fieldset')].filter(r=>r.querySelector('.include').checked),data=rows.map(r=>{const n=k=>Number(r.querySelector('.'+k).value),c=k=>r.querySelector('.'+k).checked;const d={staffId:r.dataset.id,staffName:state.employees.find(x=>x.id===r.dataset.id)?.name||'',from:el('v4From').value,to:el('v4To').value,base:n('base'),commission:n('commission'),bonus:n('bonus'),cashTip:c('useCash')?n('cashTip'):0,cardTip:c('useCard')?n('cardTip'):0,otherTip:c('useOther')?n('otherTip'):0,tax:n('tax'),room:n('room'),cash:n('cash'),check:n('check'),signature:r.querySelector('.signature').value.trim(),checkNo:r.querySelector('.checkNo').value.trim()};return d;});const pool=el('v4Pool').checked,total=Math.round(data.reduce((n,d)=>n+d.cashTip+d.cardTip+d.otherTip,0)*100);data.forEach((d,i)=>{d.tip=pool?(Math.floor(total/data.length)+(i<total%data.length?1:0))/100:d.cashTip+d.cardTip+d.otherTip;d.pool=pool;const reward=bookingRequestRewardTotal(bookingRequestRewardRows(state.orders,d.staffId,d.from,d.to))/100;rows[i].querySelector('.request-reward').textContent=displayMoney(reward);d.net=Math.round((d.base+d.commission+d.bonus+d.tip+reward-d.tax-d.room)*100)/100;rows[i].querySelector('.net').textContent='$'+d.net.toFixed(2);});return data;}
   function v4PayCalc(){v4PayData();}
   Object.assign(window,{openLegacyBatchPayroll,v4PayrollRows,v4PayCalc});
   let v41From='',v41To='';

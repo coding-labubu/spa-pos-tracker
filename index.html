@@ -1018,6 +1018,7 @@
 <span><span data-ui-en="Employees and accounts" data-ui-zh="员工与账号管理">员工与账号管理</span></span><button class="btn-primary" onclick="employeeNew()"><span data-ui-en="＋ Add" data-ui-zh="＋ 添加员工">＋ 添加员工</span></button>
 </div>
 <div class="inline-inputs"><span><span data-ui-en="Store code:" data-ui-zh="门店代码：">门店代码：</span> <strong class="active-store-code"></strong></span><button type="button" class="btn-outline btn-sm" onclick="syncStaffAccounts()"><span data-ui-en="Sync accounts" data-ui-zh="同步账号">同步账号</span></button></div>
+<button type="button" class="settings-tool-link" onclick="openBookingRewardSettings()"><span data-ui-zh="点客奖励" data-ui-en="Requested therapist reward">点客奖励</span></button>
 <div id="employeeStats" style="margin:12px 0"></div>
 <div class="inline-inputs"><input id="employeeSearch" oninput="employeeRender()" placeholder="搜索姓名、手机或邮箱" data-ui-placeholder-zh="搜索姓名、手机或邮箱" data-ui-placeholder-en="Search name, phone or email"/><select id="employeeFilter" onchange="employeeRender()"><option data-ui-en="Active" data-ui-zh="在职" value="active">在职 / Active</option><option data-ui-en="Archived" data-ui-zh="离职" value="archived">离职 / Archived</option><option data-ui-en="All" data-ui-zh="全部" value="all">全部 / All</option></select></div>
 <div style="overflow-x:auto"><table><thead><tr><th><span data-ui-en="Employee" data-ui-zh="员工">员工</span></th><th><span data-ui-en="Shift" data-ui-zh="今日班次">今日班次</span></th><th><span data-ui-en="Account" data-ui-zh="账号">账号</span></th><th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th></tr></thead><tbody id="empTableBody"></tbody></table></div>
@@ -1369,8 +1370,8 @@
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261206-member-profile-pin').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261206-booking-request-rewards').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-member-profile-pin · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261206-booking-request-rewards · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
