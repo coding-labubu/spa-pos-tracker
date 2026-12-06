@@ -3708,7 +3708,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('aeAddGuest').hidden = !group;
     el('aeAddGuest').disabled = appointmentGuestDrafts.length >= 30;
     el('aeStaffHelp').textContent = group
-      ? uiText('每位顾客须指定不同技师，可选不同项目与时长。','Choose a different therapist for every guest. Services and durations can differ.')
+      ? uiText('每位顾客可指定技师或留待分配，也可选择不同项目与时长。','Choose a therapist or leave each guest unassigned. Services and durations can differ.')
       : uiText('技师和房间可以先留空。','Therapist and room are optional.');
     if (el('aeSave')) el('aeSave').textContent = group ? uiText('保存整组预约','Save group booking') : uiText('保存预约','Save appointment');
     el('apBookingError').hidden = true;
@@ -3735,7 +3735,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function apRefreshStaffOptions() {
     const root = el('aeStaffRows');
     if (!root) return;
-    const group = el('apEditor').dataset.bookingMode === 'group';
     const day = el('aeDate').value || apDate, time = el('aeTime').value || apHours().start;
     const excluded = Array.from(el('aeExclude').selectedOptions, option => option.value);
     const cards = Array.from(root.querySelectorAll('.ap-guest-card'));
@@ -3764,7 +3763,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         return option;
       });
       if (id && !staff.some(employee => employee.id===id)) options.unshift(new Option(uiText('原分配需核对','Check previous assignment'),id,false,true));
-      select.replaceChildren(new Option(group ? uiText('选择技师','Select therapist') : uiText('待分配','Unassigned'),'',false,!id),...options);
+      select.replaceChildren(new Option(uiText('待分配','Unassigned'),'',false,!id),...options);
       delete select.dataset.selected;
     });
   }
@@ -3826,7 +3825,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if (!Number.isInteger(minutes) || minutes < 15 || minutes > 720) {
         return showAppointmentGuestError(uiText('请输入 15 到 720 分钟的整数。','Enter a whole duration from 15 to 720 minutes.'),index);
       }
-      if (group && (!guest.staffId || seen.has(guest.staffId))) {
+      if (guest.staffId && seen.has(guest.staffId)) {
         return showAppointmentGuestError(uiText('请为这位顾客选择不同的技师。','Choose a different therapist for this guest.'),index);
       }
       if (guest.staffId) seen.add(guest.staffId);
