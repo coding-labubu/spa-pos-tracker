@@ -1,4 +1,4 @@
-import {normalizeBookingRequest,suggestBookings} from './booking-assistant.mjs?v=20261206-booking-assistant';
+import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows} from './booking-assistant.mjs?v=20261206-booking-assistant-batch';
 import {payrollFields, payrollNet, payrollCents, payrollOverlaps, validPayrollSignature, bookingRequestReward, bookingRequestRewardRows, bookingRequestRewardTotal} from './payroll.mjs?v=20261206-request-rewards';
 import {regionalLocale,regionalTimestamp,regionalClock,regionalMoney} from './regional.mjs?v=20261202-global-05c1q';
 import {explicitText,loadRuntimeCatalog,placeholderPair,languageChoice,loadCatalog,catalogPair,previewChoice,loadPreview,previewText,localeOptions,resolveLocale,displayPair,systemStatus,systemMessage,accountLocaleKey,readAccountLocale,writeAccountLocale} from './i18n.mjs?v=20261202-global-05c1q';
@@ -3791,7 +3791,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
           <span class="ap-agenda-detail"><strong>${e(appointment.custName || uiText('未填姓名','Name unavailable'))}
             ${apCount(appointment)>1 ? ' · '+apCount(appointment)+label(' 人',' guests') : ''}</strong>
             <small>${e(appointment.serviceName || uiText('待定项目','Service to be decided'))}</small>
-            ${staff ? `<small>${e(staff)}</small>` : ''}<small>${e(staffStatusLabel(appointment.status || '已预约'))}</small>
+            ${staff ? `<small>${e(staff)}</small>` : ''}${appointment.bookingWaveCount>1 ? `<small>${label('批次','Wave')} ${appointment.bookingWave}/${appointment.bookingWaveCount}</small>` : ''}<small>${e(staffStatusLabel(appointment.status || '已预约'))}</small>
             ${appointmentCountdownMarkup(appointment)}</span></button>`;
       }).join('') || `<p class="ap-agenda-empty">${label('本日暂无预约','No appointments for this day')}</p>`}
     </div>`;
@@ -3843,6 +3843,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const now = Date.now(), today = todayStr();
     const clock = new Intl.DateTimeFormat('en-GB',{timeZone:zone(),year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
     const business = apHours();
+    const services = new Map(state.services.map(service=>[service.id,service]));
     function forDay(date) {
       if (!snapshots.has(date)) {
         const dayStart = resEpoch(date,'00:00',clock), nextDay = resEpoch(scheduleDate(date,1),'00:00',clock);
@@ -3862,109 +3863,138 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }
     return (candidate,prior=[])=>{
       const fail = reason=>({ok:false,reason});
-      const {date,minute,duration,guests,staffIds,serviceId} = candidate;
+      const {date,minute,arrangements} = candidate;
+      const duration = Math.max(...arrangements.map(guest=>guest.duration));
       const time = apTime(minute);
+      if (arrangements.some(guest=>!services.has(guest.serviceId) || !resRule(services.get(guest.serviceId)))) return fail('setup');
       if (minute%15) return fail('interval');
       if (minute<apMin(business.start)||minute+duration>apMin(business.end)) return fail('hours');
       if (date<today || (date===today && minute<apMin(zoneFormatter.format(now)))) return fail('past');
       const {rows,staff} = forDay(date);
       const commitments = rows.concat(prior.filter(wave=>wave.date===date).map(wave=>wave.booking));
-      const blocked = new Set(commitments.flatMap(apGenderSlots)
-        .filter(slot=>slot.staffId && apMin(slot.time)<minute+duration && minute<apMin(slot.time)+apDuration(slot))
-        .map(slot=>slot.staffId));
-      const free = staff.filter(employee=>!blocked.has(employee.id) && !apStaffLeaveAt(employee,date,time,duration));
-      const availableRequests = staffIds.filter(id=>free.some(employee=>employee.id===id));
-      if (availableRequests.length!==staffIds.length) return {...fail('named'),availableRequests};
-      if (free.length<guests) return fail('staff');
-      const booking = {id:'assistant:'+date+':'+time,date,time,serviceId,duration,clientCount:guests,status:'已预约',
-        guestArrangements:Array.from({length:guests},(_,index)=>({staffId:staffIds[index] || '',duration,serviceId}))};
-      // The suggested therapist stays with the guest for the whole session. Validate the
-      // concrete suggestion against the existing capacity rules for unassigned bookings.
-      const freePool = free.filter(employee=>!staffIds.includes(employee.id));
-      let arrangement;
-      for (let startIndex=0;startIndex<Math.max(1,freePool.length);startIndex++) {
-        const ordered = freePool.slice(startIndex).concat(freePool.slice(0,startIndex));
-        const slots = booking.guestArrangements.map((guest,index)=>({...guest,staffId:guest.staffId || ordered[index-staffIds.length].id}));
-        const proposed = {...booking,guestArrangements:slots};
-        if (!v4Capacity(proposed,commitments,staff)) {arrangement=proposed;break;}
-        if (staffIds.length===guests) break;
+      const named = commitments.flatMap(apGenderSlots).filter(slot=>slot.staffId);
+      const eligibleStaff = guest=>staff.filter(employee=>!apStaffLeaveAt(employee,date,time,guest.duration)
+        && !named.some(slot=>slot.staffId===employee.id && apMin(slot.time)<minute+guest.duration && minute<apMin(slot.time)+apDuration(slot)));
+      const candidates = new Map(arrangements.map(guest=>[guest.index,eligibleStaff(guest)]));
+      const availableRequests = arrangements.filter(guest=>guest.staffId
+        && candidates.get(guest.index).some(employee=>employee.id===guest.staffId)).map(guest=>guest.index);
+      if (availableRequests.length!==arrangements.filter(guest=>guest.staffId).length) return {...fail('named'),availableRequests};
+      const booking = {id:'assistant:'+date+':'+time,date,time,serviceId:arrangements[0].serviceId,duration,
+        clientCount:arrangements.length,status:'已预约'};
+      const eligible = (employee,guest)=>(!guest.staffId||guest.staffId===employee.id) && candidates.get(guest.index).includes(employee);
+      let chosen;
+      for (let offset=0;offset<staff.length;offset++) {
+        const match = apMatchSlots(arrangements,staff.slice(offset).concat(staff.slice(0,offset)),eligible);
+        if (!match) break;
+        const assignments = new Map([...match].map(([staffId,guest])=>[guest.index,staffId]));
+        const slots = arrangements.map(guest=>{
+          const staffId = assignments.get(guest.index);
+          return {...guest,staffId,requestedStaffId:guest.staffId,staffName:staff.find(employee=>employee.id===staffId).name,
+            serviceName:services.get(guest.serviceId).name};
+        });
+        const proposed = {...booking,staffId:'',guestArrangements:slots};
+        if (!v4Capacity(proposed,commitments,staff)) {chosen=proposed;break;}
       }
-      if (!arrangement) return fail('staff');
-      const start = resEpoch(date,time,clock);
-      const allocation = resAllocate({serviceId,start,end:start+duration*60000,count:guests,group:booking.id,
-        additional:prior.flatMap(wave=>wave.plan),availability:resourceState});
-      if (allocation.error) return fail('rooms');
-      return {...candidate,ok:true,booking:arrangement,plan:allocation.plan};
+      if (!chosen) return {...fail('staff'),availableRequests};
+      const start = resEpoch(date,time,clock), plan = [];
+      const inheritedPlan = prior.flatMap(wave=>wave.plan);
+      const allocationOrder = [...arrangements.keys()].sort((a,b)=>{
+        const rule = index=>resRule(services.get(arrangements[index].serviceId));
+        return Number(rule(a)==='either')-Number(rule(b)==='either');
+      });
+      for (const person of allocationOrder) {
+        const guest = arrangements[person];
+        const allocation = resAllocate({serviceId:guest.serviceId,start,end:start+guest.duration*60000,
+          group:booking.id,additional:inheritedPlan.concat(plan),availability:resourceState});
+        if (allocation.error) return fail('rooms');
+        plan.push(...allocation.plan.map(segment=>({...segment,person})));
+      }
+      const planKey = JSON.stringify([chosen.guestArrangements.map(guest=>[guest.index,guest.staffId]),
+        plan.map(segment=>[segment.person,segment.resourceId,segment.start,segment.end])]);
+      return {...candidate,duration,ok:true,booking:chosen,plan,planKey};
     };
-  }
-
-  function namedBookingStaff(input) {
-    const key = text=>String(text).normalize('NFKC').trim().toLocaleLowerCase();
-    const names = input.split(/[,，、;；\n]+/).map(key).filter(Boolean);
-    const ids = [];
-    for (const name of names) {
-      const roster = state.employees.filter(employeeProvider);
-      const exact = roster.filter(employee=>key(employee.name)===name);
-      const matches = exact.length ? exact : roster.filter(employee=>key(employee.name).includes(name));
-      if (matches.length!==1) return {name,ambiguous:matches.length>1};
-      if (!ids.includes(matches[0].id)) ids.push(matches[0].id);
-      else return {name,duplicate:true};
-    }
-    return {ids};
   }
 
   function openBookingAssistant() {
     if (state.role!=='boss' || !canEditTimer()) return;
     const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
     const day = apDate && apDate>=todayStr() ? apDate : todayStr();
+    const employees = state.employees.filter(employeeProvider);
     showExtra(uiText('智能预约助手','Booking assistant'),`
       <form id="bookingAssistantForm" class="account-panel">
         <div class="payroll-fields">
           <label class="ps-field">${label('人数','Guests')}<input name="guests" type="number" min="1" max="30" value="2" required></label>
-          <label class="ps-field">${label('按摩项目','Service')}<select name="serviceId" required>
-            <option value="">${label('选择项目','Select a service')}</option>
-            ${state.services.map(service=>`<option value="${e(service.id)}">${e(service.name)}</option>`).join('')}
-          </select></label>
           <label class="ps-field">${label('日期','Date')}<input name="date" type="date" min="${todayStr()}" value="${day}" required></label>
           <label class="ps-field">${label('开始时间','Start time')}<input name="time" type="time" value="${e(apHours().start)}" required></label>
-          <label class="ps-field">${label('每位时长（分钟）','Minutes per guest')}<input name="duration" type="number" min="15" max="720" value="60" required></label>
-          <label class="ps-field">${label('指定技师姓名（选填）','Requested therapists (optional)')}<input name="staff" maxlength="500"
-            placeholder="${label('多位技师用逗号隔开','Separate names with commas')}"></label>
+          <label class="ps-field">${label('联系人（选填）','Contact (optional)')}<input name="contact" maxlength="120"></label>
+          <label class="ps-field">${label('联系电话（选填）','Phone (optional)')}<input name="phone" type="tel" maxlength="60"></label>
         </div>
-        <small>${label('时间按门店时区。未指定的顾客可由其他技师服务。','Times use the store time zone. Guests without a request can see any available therapist.')}</small>
+        <div id="assistantGuestRows"></div>
+        <button type="button" id="assistantCopyService" class="btn-outline">${label('所有顾客使用第一位的项目与时长','Use first guest’s service and duration for all')}</button>
+        <small>${label('时间按门店时区。只有实际点名的顾客才需要选择技师。','Times use the store time zone. Select a therapist only for guests who requested one.')}</small>
         <button type="submit" name="search" class="btn-primary">${label('查找可做方案','Check availability')}</button>
       </form>
       <section id="bookingAssistantResults" aria-live="polite"></section>`);
-    const form = el('bookingAssistantForm');
-    form.elements.serviceId.onchange = ()=>{
-      const service = state.services.find(item=>item.id===form.elements.serviceId.value);
-      if (service) form.elements.duration.value = Math.max(15,Number(service.duration)||60);
+    const form = el('bookingAssistantForm'), list = el('assistantGuestRows');
+    const read = ()=>[...list.querySelectorAll('[data-assistant-guest]')].map(row=>({
+      serviceId:row.querySelector('[data-input="service"]').value,
+      duration:row.querySelector('[data-input="duration"]').value,
+      staffId:row.querySelector('[data-input="staff"]').value
+    }));
+    function renderGuests() {
+      const size = Number(form.elements.guests.value);
+      if (!Number.isInteger(size) || size<1 || size>30) return;
+      const prior = read();
+      list.innerHTML = Array.from({length:size},(_,index)=>{
+        const guest = prior[index] || {serviceId:'',duration:60,staffId:''};
+        return `<fieldset data-assistant-guest class="assistant-guest">
+          <legend>${label('顾客','Guest')} ${index+1}</legend>
+          <div class="payroll-fields">
+            <label class="ps-field">${label('项目','Service')}<select data-input="service" required>
+              ${apOption('',uiText('选择项目','Select service'),guest.serviceId)}
+              ${state.services.map(service=>apOption(service.id,service.name,guest.serviceId)).join('')}
+            </select></label>
+            <label class="ps-field">${label('分钟','Minutes')}<input data-input="duration" type="number" min="15" max="720" value="${e(guest.duration)}" required></label>
+            <label class="ps-field">${label('顾客点名（选填）','Requested therapist (optional)')}<select data-input="staff">
+              ${apOption('',uiText('不限技师','Any therapist'),guest.staffId)}
+              ${employees.map(employee=>apOption(employee.id,employee.name,guest.staffId)).join('')}
+            </select></label>
+          </div></fieldset>`;
+      }).join('');
+    }
+    renderGuests();
+    form.elements.guests.onchange = renderGuests;
+    form.oninput = ()=>el('bookingAssistantResults').replaceChildren();
+    form.onchange = event=>{
+      if (event.target.dataset.input==='service') {
+        const service = state.services.find(item=>item.id===event.target.value);
+        if (service) event.target.closest('[data-assistant-guest]').querySelector('[data-input="duration"]').value = Math.max(15,Number(service.duration)||60);
+      }
+    };
+    el('assistantCopyService').onclick = ()=>{
+      const [first,...rest] = [...list.querySelectorAll('[data-assistant-guest]')];
+      for (const row of rest) for (const field of ['service','duration']) {
+        row.querySelector(`[data-input="${field}"]`).value = first.querySelector(`[data-input="${field}"]`).value;
+      }
+      el('bookingAssistantResults').replaceChildren();
     };
     form.onsubmit = event=>{
       event.preventDefault();
       if (!form.isConnected || !form.reportValidity() || !canEditTimer()) return;
-      const input = Object.fromEntries(new FormData(form));
-      const names = namedBookingStaff(input.staff || '');
-      if (!names.ids) {
-        el('bookingAssistantResults').textContent = uiText(
-          names.duplicate?'技师姓名重复':names.ambiguous?'有同名技师，请输入可区分的完整姓名':'找不到技师',
-          names.duplicate?'Repeated therapist name':names.ambiguous?'Multiple matching therapists. Enter a unique full name.':'Therapist not found')+' · '+names.name;
+      const input = Object.fromEntries(new FormData(form)), arrangements = read();
+      const request = normalizeBookingRequest({...input,arrangements});
+      if (!request || request.arrangements.length!==Number(input.guests)) {
+        el('bookingAssistantResults').textContent = uiText('请检查顾客人数、项目和预约时间。','Check guests, services, and time.');
         return;
       }
-      const request = normalizeBookingRequest({...input,staffIds:names.ids});
-      if (!request) {
-        el('bookingAssistantResults').textContent = uiText('请检查人数、技师人数、项目和预约时间。','Check guests, requested therapists, service, and time.');
-        return;
-      }
-      const service = state.services.find(item=>item.id===request.serviceId);
-      const result = service && resRule(service) ? suggestBookings(request,{
+      const result = suggestBookings(request,{
         check:bookingAssistantAvailability(),open:apMin(apHours().start),close:apMin(apHours().end),today:todayStr()
-      }) : {problem:'setup',options:[]};
-      renderBookingAssistantResults(result);
+      });
+      renderBookingAssistantResults(result,{contact:input.contact.trim() || '未知 / Unknown',phone:input.phone.trim()});
     };
   }
 
-  function renderBookingAssistantResults(result) {
+  function renderBookingAssistantResults(result,contact) {
     const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
     const reasons = {
       setup:['项目尚未设置设备规则，请先在房间与设备设置配置。','Configure equipment rules for this service first.'],
@@ -3985,35 +4015,60 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <strong>${label(...kinds[option.kind])}</strong>
         ${option.sessions.map((wave,part)=>`<div class="assistant-wave">
           <div><strong>${e(wave.date)} · ${e(apTime(wave.minute))}–${e(apTime(wave.minute+wave.duration))}</strong>
-          <br>${wave.guests} ${label('位顾客','guests')} · ${e(wave.booking.guestArrangements.map(guest=>
-            state.employees.find(employee=>employee.id===guest.staffId)?.name || guest.staffId).join(' / '))}</div>
-          <button type="button" class="btn-outline" data-plan="${index}" data-part="${part}">
-            ${option.kind==='split'?label('带入本批','Use this wave'):label('带入预约','Use this option')}</button></div>`).join('')}
+          ${part ? ` · ${label('等候','Wait')} ${wave.minute-option.sessions[0].minute} ${label('分钟','min')}` : ''}
+          <ul>${wave.booking.guestArrangements.map(guest=>`<li>${label('顾客','Guest')} ${guest.index+1} ·
+            ${e(guest.serviceName)} · ${guest.duration} ${label('分钟','min')} · ${e(guest.staffName)}</li>`).join('')}</ul></div>
+        </div>`).join('')}
+        <button type="button" class="btn-primary" data-plan="${index}">${option.kind==='split'
+          ?label('确认并保存全部批次','Confirm and save all waves'):label('确认并保存预约','Confirm and save booking')}</button>
+        ${option.sessions.length===1 ? `<button type="button" class="btn-outline" data-plan="${index}" data-edit>${label('带入编辑','Open in editor')}</button>` : ''}
       </div>`).join('')
-      +(result.options.some(option=>option.kind==='split')?`<p>${label('分批方案需分别确认和保存每一批。','Confirm and save each wave separately.')}</p>`:'')
-      +(result.options.length?`<small>${label('方案尚未占位；正式保存时会重新检查。','Suggestions do not reserve a slot. Availability is checked again when saving.')}</small>`
-        :result.problem==='setup'?'':`<p>${label('所查日期及接下来 7 天内没有找到符合条件的方案。可调整项目、人数、日期或指定技师后再查。','No matching option in the requested date and next 7 days. Try changing the service, guests, date, or therapists.')}</p>`);
-    for (const button of root.querySelectorAll('[data-plan]')) button.onclick = ()=>{
-      const wave = result.options[Number(button.dataset.plan)]?.sessions[Number(button.dataset.part)];
-      if (!wave || !canEditTimer()) return;
-      const fresh = bookingAssistantAvailability()(wave);
-      if (!fresh.ok) {
-        alert(uiText('该方案已变化，请重新查询。','Availability changed. Search again.'));
+      +(result.options.length?`<small>${label('点击确认前，方案尚未占位。','A suggestion does not reserve a slot until confirmed.')}</small>`
+        :result.problem==='setup'?'':`<p>${label('所查日期及接下来 7 天内没有找到符合条件的方案。可调整项目、日期或点名技师后再查。','No matching option on the requested date or within the next 7 days. Adjust services, date, or requested therapists.')}</p>`);
+    for (const button of root.querySelectorAll('[data-plan]')) button.onclick = async ()=>{
+      const option = result.options[Number(button.dataset.plan)];
+      if (!option || !moduleReady()) return;
+      if (lastHydratedRevision!==ledgerRevision) {
+        alert(uiText('账本正在同步，请刷新后再查。','The ledger is syncing. Refresh and search again.'));
         return;
       }
-      closeModal('extraModal');
-      apDate = fresh.date;
+      const waves = recheckBookingOption(option,bookingAssistantAvailability());
+      if (!waves) {
+        root.textContent = uiText('技师或设备已变化，请重新查询方案。','Therapist or room availability changed. Search again.');
+        return;
+      }
+      if (button.hasAttribute('data-edit')) {
+        const wave = waves[0];
+        closeModal('extraModal');
+        apDate = wave.date;
+        apView = 'day';
+        renderAppointments();
+        apEdit(null,apTime(wave.minute));
+        appointmentGuestDrafts = wave.booking.guestArrangements.map((guest,index)=>({
+          staffId:guest.staffId,requestedStaffId:guest.requestedStaffId,serviceId:guest.serviceId,duration:guest.duration,
+          gender:'',room:wave.plan.find(segment=>segment.person===index)?.resourceId || ''
+        }));
+        el('apEditor').dataset.bookingMode = appointmentGuestDrafts.length>1 ? 'group' : 'single';
+        if (contact.contact!=='未知 / Unknown') el('aeName').value = contact.contact;
+        el('aePhone').value = contact.phone;
+        renderAppointmentGuests();
+        return;
+      }
+      for (const control of root.querySelectorAll('button')) control.disabled = true;
+      const session = sessionVersion;
+      const bookings = assistantBookingRows(waves,{...contact,id:()=> 'appt_'+crypto.randomUUID()});
+      state.appointments = state.appointments.concat(bookings);
+      const saved = await saveModule('appointment');
+      if (session!==sessionVersion) return;
+      if (!saved) {
+        if (root.isConnected) root.textContent = uiText('整组未获保存确认，请核对日历和同步状态后再查。','The booking was not confirmed. Check the calendar and sync status before searching again.');
+        return;
+      }
+      if (root.isConnected) closeModal('extraModal');
+      apDate = waves[0].date;
       apView = 'day';
       agendaStaffFilter = '*';
       renderAppointments();
-      apEdit(null,apTime(fresh.minute));
-      appointmentGuestDrafts = fresh.booking.guestArrangements.map((guest,index)=>({
-        staffId:guest.staffId,requestedStaffId:fresh.staffIds.includes(guest.staffId)?guest.staffId:'',
-        serviceId:fresh.serviceId,duration:fresh.duration,gender:'',
-        room:fresh.plan.find(resource=>resource.person===index)?.resourceId || ''
-      }));
-      el('apEditor').dataset.bookingMode = fresh.guests>1 ? 'group' : 'single';
-      renderAppointmentGuests();
     };
   }
 
@@ -6110,6 +6165,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function v4Staff(day){return apStaffColumns(day).filter(e=>apStaffScheduled(e,day));}
   function apBlockDetails(a){
     const lines=[], genders=apGenderSlots(a), rooms=apRoomPrefs(a), names=new Map(resources().map(r=>[r.id,r.name]));
+    if (a.bookingWaveCount>1) lines.push(uiText('批次','Wave')+' '+a.bookingWave+'/'+a.bookingWaveCount);
     for(let i=0;i<apCount(a);i++){
       const g=genders[i]?.genderPreference, room=rooms[i], parts=[];
       if(g==='male'||g==='female')parts.push(g==='male'?uiText('男技师','Male'):uiText('女技师','Female'));
@@ -6130,11 +6186,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
       ...a.guestArrangements?.[index]
     }));
   }
-  function apMatchSlots(slots,staff) {
+  function apMatchSlots(slots,staff,eligible=v4Eligible) {
     const used = new Map();
     function match(slot,seen) {
       for (const employee of staff) {
-        if (seen.has(employee.id) || !v4Eligible(employee,slot)) continue;
+        if (seen.has(employee.id) || !eligible(employee,slot)) continue;
         seen.add(employee.id);
         if (!used.has(employee.id) || match(used.get(employee.id),seen)) {
           used.set(employee.id,slot);
