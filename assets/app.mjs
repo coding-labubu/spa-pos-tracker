@@ -4931,10 +4931,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   async function correctLedgerEntry(key,base,changes,reason) {
     if (!canCorrectLedgerEntry(key,base)) return false;
-    if (!canEditTimer() || !lastSyncedState || cloudDirty || savePendingCount || payrollSaving) {
-      alert(uiText('请等当前云端保存、结账或发薪操作完成后重试。','Wait for the current sync, checkout, or payroll operation before retrying.'));
-      return false;
-    }
     const cleaned = String(reason || '').trim();
     if (!cleaned || cleaned.length>500) {
       alert(uiText('请填写更正原因。','Enter a correction reason.'));
@@ -4944,18 +4940,27 @@ import { createCollectionObserver } from './collection-sync.mjs';
       alert(uiText('金额或账目资料未变更。','No entry fields changed.'));
       return false;
     }
+    const next = {...base,...changes,correctionNote:cleaned};
+    const audit = {time:nowStr(),role:'店长(Boss)',action:'账目更正 / Ledger correction',
+      detail:ledgerCorrectionDetail(key,base,next,cleaned)};
+    return commitVerifiedFinancialEdit({key,base,next,audit,
+      promptText:uiText('确认更正这笔入账？','Confirm this ledger correction?')});
+  }
+
+  async function commitVerifiedFinancialEdit({key,base,next,audit,promptText,expectedRevision=null,isCurrent=()=>true}) {
+    if (!canEditTimer() || !lastSyncedState || cloudDirty || savePendingCount || payrollSaving) {
+      alert(uiText('请等当前云端保存、结账或发薪操作完成后重试。','Wait for the current sync, checkout, or payroll operation before retrying.'));
+      return false;
+    }
     const session = sessionVersion, target = cloudDocRef;
-    if (!await verifyOperationPin(uiText('确认更正这笔入账？','Confirm this ledger correction?'))) return false;
-    if (session!==sessionVersion) return false;
+    if (!await verifyOperationPin(promptText)) return false;
+    if (session!==sessionVersion || !isCurrent()) return false;
     if (!canEditTimer() || cloudDirty || savePendingCount || payrollSaving) {
       alert(uiText('门店状态已变化，请稍后重试。','Store status changed. Retry shortly.'));
       return false;
     }
     const verifiedPin = state.timerCancelPin;
-    const next = {...base,...changes,correctionNote:cleaned};
     const rowId = 'r_'+encodeURIComponent(base.id), ref = opRef(key,rowId);
-    const audit = {time:nowStr(),role:'店长(Boss)',action:'账目更正 / Ledger correction',
-      detail:ledgerCorrectionDetail(key,base,next,cleaned)};
     confirmedStartBusy = true;
     let saved = false;
     try {
@@ -4963,6 +4968,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         const [root,entry] = await Promise.all([tx.get(target),tx.get(ref)]);
         const data = root.data();
         if (session!==sessionVersion || currentUser?.uid!==ADMIN_UID || !data || data.paymentPending
+          || (expectedRevision!==null && Number(data.ledgerRevision || 0)!==expectedRevision)
           || data.timerCancelPin!==verifiedPin || !data.financialIds?.[key]?.includes(rowId) || !entry.exists() || !syncEqual(entry.data().record,base)) {
           throw Error('Ledger entry changed');
         }
@@ -4982,8 +4988,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
       }
     } catch {
       if (session===sessionVersion) alert(saved
-        ? uiText('更正已保存，看板正在重新同步。','Correction saved. Refreshing the dashboard.')
-        : uiText('更正未获确认，请刷新核对记录和审计日志。','Correction not confirmed. Refresh and check the entry and audit log.'));
+        ? uiText('修改已保存，正在重新同步。','Change saved. Refreshing the dashboard.')
+        : uiText('修改未获确认，请刷新核对记录和审计日志。','Change not confirmed. Refresh and check the entry and audit log.'));
     } finally {
       if (session===sessionVersion) {
         confirmedStartBusy = false;
@@ -5251,8 +5257,89 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function redeemPoints(id){if(state.memberCfg.pointsEnabled===false)return alert(uiText("积分已关闭","Points are disabled."));const m=state.members.find(x=>x.id===id);if(!m)return;const rate=state.memberCfg.pointsRate||100;const raw=prompt(`余额 ${m.points||0} 分，每 ${rate} 分兑换 $1。输入兑换美元金额`,'5');if(raw===null)return;const dollars=Number(raw),cost=Math.ceil(dollars*rate);if(!Number.isFinite(dollars)||dollars<=0||cost>m.points)return alert(uiText("积分不足或金额无效","Insufficient points or invalid amount."));const type=prompt('输入 1 礼卡 / 2 优惠券','2');if(!['1','2'].includes(type))return;const code=crypto.randomUUID();m.points-=cost;state.rewardCodes??=[];state.rewardCodes.push({code,memberId:id,type:type==='1'?'礼品卡':'优惠券',amount:dollars,used:false});addAudit('积分兑换',`${cost}分 → $${dollars}`);saveState();renderMembers();alert('兑换码：'+code+'（目前需人工核销）');}
   function annualExpiry(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return '';const [y,m,day]=d.split('-').map(Number);return `${y+1}-${String(m).padStart(2,'0')}-${String(Math.min(day,new Date(Date.UTC(y+1,m,0)).getUTCDate())).padStart(2,'0')}`;}
   function memberExpiry(m){return m.tier==='prepaid'?'':m.expiresAt||annualExpiry(m.createdAt);}
-  function editMemberProfile(id){const m=state.members.find(x=>x.id===id);if(!m)return;const tiers=[{id:'single',name:'单人年费会员'},{id:'double',name:'双人年费会员'},{id:'prepaid',name:'储值卡'},...(state.memberCfg.extraTiers||[])];showExtra(uiText("编辑会员","Edit member"),`<p>姓名 <input id="editMN" value="${escapeHTML(m.name)}"></p><p>邮箱 <input id="editME" type="email" value="${escapeHTML(m.email||'')}"></p><p>${uiText("生日","Birthday")} <input id="editMB" type="date" value="${escapeHTML(m.birthday||'')}"></p><p>${uiText("等级","Tier")} <select id="editMT">${tiers.map(t=>`<option value="${escapeHTML(t.id)}" ${m.tier===t.id?'selected':''}>${escapeHTML(t.name)}</option>`).join('')}</select></p><p>${uiText("到期","Expiry")} <input id="editMX" type="date" value="${memberExpiry(m)}"></p><button onclick="saveMemberProfile('${id}')"><span data-ui-key=74>保存</span></button><p>${uiText("修改等级不自动收取年费或更改余额、优惠。","Changing the tier does not automatically charge annual fees or change balances or discounts.")}</p>`);}
-  function saveMemberProfile(id){const m=state.members.find(x=>x.id===id),t=el('editMT');if(!m||!el('editMN').value.trim()||!el('editME').checkValidity()||(t.value!=='prepaid'&&!el('editMX').value))return alert(uiText("请检查资料及到期日","Check the information and expiry date."));Object.assign(m,{name:el('editMN').value.trim(),email:el('editME').value,birthday:el('editMB').value,tier:t.value,tierLabel:t.selectedOptions[0].text,expiresAt:t.value==='prepaid'?'':el('editMX').value});saveState();renderMembers();closeModal('extraModal');}
+  const memberProfileLabels = {
+    name:['姓名','Name'],phone:['手机号／卡号','Phone or card number'],email:['邮箱','Email'],
+    birthday:['生日','Birthday'],tier:['会员等级','Membership tier'],expiresAt:['到期日','Expiry date']
+  };
+
+  function editMemberProfile(id) {
+    if (!canEditTimer()) return alert(uiText('请使用店长账号并确认云端已连接。','Sign in as the owner and check the cloud connection.'));
+    const member = state.members.find(item=>item.id===id);
+    if (!member) return;
+    const base = structuredClone(member);
+    const tiers = [
+      {id:'single',name:uiText('单人年费会员','Single annual membership')},
+      {id:'double',name:uiText('双人年费会员','Couple annual membership')},
+      {id:'prepaid',name:uiText('储值卡','Prepaid card')},
+      ...(state.memberCfg.extraTiers || [])
+    ];
+    if (base.tier && !tiers.some(tier=>tier.id===base.tier)) tiers.push({id:base.tier,name:base.tierLabel || base.tier});
+    const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
+    const field = (name,type,value,attributes='')=>`<label class="ps-field">${label(...memberProfileLabels[name])}
+      <input name="${name}" type="${type}" value="${e(value ?? '')}" ${attributes}></label>`;
+    showExtra(uiText('编辑会员','Edit member'),`
+      <form id="memberProfileForm" class="account-panel">
+        ${field('name','text',base.name,'required')}
+        ${field('phone','text',base.phone,'required')}
+        ${field('email','email',base.email)}
+        ${field('birthday','date',base.birthday,`max="${e(todayStr())}"`)}
+        <label class="ps-field">${label(...memberProfileLabels.tier)}<select name="tier">
+          ${tiers.map(tier=>`<option value="${e(tier.id)}" ${(base.tier || 'single')===tier.id ? 'selected' : ''}>${e(tier.name)}</option>`).join('')}
+        </select></label>
+        ${field('expiresAt','date',memberExpiry(base))}
+        <small>${label('修改会员等级只更新资料。会费、余额、积分、优惠和已签合同按原记录保留。',
+          'Tier edits update the profile. Fees, balances, points, discounts, and signed contracts retain their existing records.')}</small>
+        <button type="submit" class="btn-primary" name="verify">${label('验证密码并保存','Verify PIN and save')}</button>
+      </form>`);
+    const form = el('memberProfileForm');
+    const expiry = form.elements.expiresAt;
+    function updateExpiry() {
+      expiry.disabled = form.elements.tier.value==='prepaid';
+      expiry.required = !expiry.disabled;
+    }
+    form.elements.tier.onchange = updateExpiry;
+    updateExpiry();
+    form.onsubmit = event=>{
+      event.preventDefault();
+      saveMemberProfile(form,base,tiers);
+    };
+  }
+
+  async function saveMemberProfile(form,base,tiers) {
+    if (!form.isConnected || form.elements.verify.disabled || !form.reportValidity()) return;
+    const value = name=>form.elements[name].value.trim();
+    const tier = tiers.find(item=>item.id===value('tier'));
+    const phone = value('phone'), name = value('name'), birthday = value('birthday');
+    if (!name || !phone || !tier || birthday>todayStr() || (tier.id!=='prepaid' && !value('expiresAt'))) {
+      return alert(uiText('请检查会员资料及到期日。','Check the member information and expiry date.'));
+    }
+    const phoneChanged = phone!==String(base.phone || '').trim();
+    if (phoneChanged && state.members.some(item=>item.id!==base.id && String(item.phone || '').trim()===phone)) {
+      return alert(uiText('该手机号或卡号已被其他会员使用。','Another member already uses this phone or card number.'));
+    }
+    const expiry = tier.id==='prepaid' ? '' : value('expiresAt');
+    const values = {name,phone,email:value('email'),birthday,tier:tier.id,expiresAt:expiry};
+    const previous = {...base,expiresAt:memberExpiry(base)};
+    const changed = Object.keys(values).filter(key=>values[key]!==String(previous[key] ?? ''));
+    if (!changed.length) return alert(uiText('会员资料未变更。','No member details changed.'));
+    const next = {...base,...Object.fromEntries(changed.map(key=>[key,values[key]]))};
+    if (changed.includes('tier')) next.tierLabel = tier.name;
+    if (changed.includes('tier') && tier.id==='prepaid') next.expiresAt = '';
+    const fields = changed.map(key=>uiText(...memberProfileLabels[key])).join(' / ');
+    const audit = {time:nowStr(),role:'店长(Boss)',action:'修改会员资料 / Member profile updated',detail:`${base.id} · ${fields}`};
+    form.elements.verify.disabled = true;
+    try {
+      const saved = await commitVerifiedFinancialEdit({
+        key:'members',base,next,audit,expectedRevision:phoneChanged ? lastHydratedRevision : null,
+        isCurrent:()=>form.isConnected && el('extraModal').classList.contains('open'),
+        promptText:uiText('输入店长操作密码以保存会员资料。','Enter the owner PIN to save member details.')
+      });
+      if (saved && form.isConnected) {
+        renderMembers();
+        closeModal('extraModal');
+      }
+    } finally { form.elements.verify.disabled = false; }
+  }
   let signatureInk=false;function clearSignature(){const c=el('signaturePad');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);signatureInk=false;}
   function setupSignature(){signatureInk=false;const c=el('signaturePad');if(!c)return;const ctx=c.getContext('2d');ctx.lineWidth=2;ctx.lineCap='round';let down=false;const point=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...point(e));};c.onpointermove=e=>{if(down){ctx.lineTo(...point(e));ctx.stroke();signatureInk=true;}};c.onpointerup=c.onpointercancel=()=>down=false;}
   function tipEntries(){return [...document.querySelectorAll('.co-tip')].map(x=>({id:x.dataset.id,amount:Number(x.value||0)}));}function validTips(){return tipEntries().every(x=>Number.isFinite(x.amount)&&x.amount>=0&&Math.abs(x.amount*100-Math.round(x.amount*100))<0.00001);}function tipTotal(){return tipEntries().reduce((n,x)=>n+(Number.isFinite(x.amount)?x.amount:0),0);}function combinedFee(p){return cardFeeFor({method:'银行卡',amount:p.filter(x=>x.method==='银行卡').reduce((n,x)=>n+x.amount,0)+(el('coTipMethod').value==='银行卡'?tipTotal():0)});}
@@ -5400,7 +5487,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   window.filterGiftRows=()=>{const q=el('gsSearch').value.toLowerCase(),t=el('gsFilter').value;document.querySelectorAll('.gift-record').forEach(r=>r.hidden=!r.dataset.code.toLowerCase().includes(q)||(!!t&&r.dataset.type!==t));};
   window.giftHistory=id=>{const g=state.serviceFees.find(x=>x.id===id);if(!g)return;showExtra(uiText("礼卡核销记录","Gift card redemption history"),`<p>${escapeHTML(g.giftCode)} · $${giftBalance(g).toFixed(2)}</p>${(g.giftRedemptions||[]).map(r=>`<p>${escapeHTML(r.date||'')} · $${Number(r.amount).toFixed(2)} · ${escapeHTML((r.items||[]).map(i=>i.serviceName+' / '+i.staffName).join(', ')||r.note||'')}</p>`).join('')||'暂无核销'}<button onclick="giftStats()"><span data-ui-key=85>返回</span></button>`);};
   window.recordGiftSale=recordGiftSale;
-  Object.assign(window,{editMemberProfile,saveMemberProfile,clearSignature,receiptSettings,saveReceiptSettings,giftStats,saveGiftURL});
+  Object.assign(window,{editMemberProfile,clearSignature,receiptSettings,saveReceiptSettings,giftStats,saveGiftURL});
   Object.assign(window,{openDispatch,moveDispatch,saveDispatch,quickStart,quickStartService,editTier,openContracts,uploadContract,removeContract,downloadContract,redeemPoints});
 
   Object.assign(window, {
