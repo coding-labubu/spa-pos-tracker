@@ -1,0 +1,26 @@
+.plan-dialog{max-width:min(1070px,calc(100% - 24px));width:100%;max-height:calc(100% - 24px);padding:0;border:0;border-radius:24px;background:#f5f7f3;color:#17352e;box-shadow:0 24px 90px #10241c55}
+.plan-dialog::backdrop{background:#122b27a8}
+.plan-dialog-shell{position:relative;padding:clamp(16px,4vw,42px)}
+.plan-dialog-close{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px}
+.plan-dialog h2,.plan-picker h2{font-size:clamp(26px,4.5vw,44px);line-height:1.08;letter-spacing:-.035em;margin:0 32px 10px 0;color:#17352e}
+.plan-intro{color:#456258;margin:0 0 22px}
+.plan-picker{max-width:1080px;color:#17352e}
+.plan-period{display:flex;gap:4px;width:fit-content;padding:4px;border-radius:12px;background:#e5ede6;margin:0 0 18px}
+.plan-period .plan-period-option{color:#24473b;background:transparent;border:0;border-radius:8px;padding:8px 16px;min-height:40px}
+.plan-period .plan-period-option[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #10241c22;font-weight:750}
+.plan-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.plan-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #ccd9cd;border-radius:17px;padding:clamp(14px,2.2vw,24px);overflow-wrap:anywhere}
+.plan-card.plan-business{border:2px solid #317556;background:#eff7ef}
+.plan-card h3{margin:0 0 6px;font-size:23px;color:#17352e}
+.plan-card p{margin:0;color:#456258}
+.plan-fit{min-height:2.8em;font-size:.92em}
+.plan-card .plan-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin:10px 0 3px}
+.plan-price strong{font-size:clamp(30px,4vw,43px);line-height:1;letter-spacing:-.045em;color:#17352e}
+.plan-charge,.plan-price span{font-size:.86em}
+.plan-card ul{margin:15px 0 20px;padding-left:18px;list-style:disc;line-height:1.4;font-size:.93em}
+.plan-card li+li{margin-top:7px}
+.plan-card .plan-cta{margin-top:auto;width:100%;min-height:44px;border:1px solid #367657;border-radius:10px;background:#fff;color:#17593d;font-weight:750}
+.plan-card.plan-business .plan-cta{background:#1b5a40;color:#fff}
+.plan-card .plan-cta:disabled{opacity:.56;cursor:default}
+.plan-status{margin:13px 0 8px;overflow-wrap:anywhere}
+@media(max-width:720px){.plan-cards{grid-template-columns:1fr}.plan-fit{min-height:0}}

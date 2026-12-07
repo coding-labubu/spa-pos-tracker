@@ -1,6 +1,6 @@
 import {createStaffWorkspace} from './staff-workspace.mjs?v=20261207-staff-workspace';
 import {effectivePlan,planAllows,staffLimits,employeeExpansionAllowed,timerExpansionAllowed} from './plan-access.mjs?v=20261207-plan-access';
-import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-plan-access';
+import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-onboarding';
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
 import {parseBookingText} from './booking-text.mjs?v=20261206-booking-confirmation';
 import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows,bookingOptionChanges} from './booking-assistant.mjs?v=20261206-booking-confirmation';
@@ -662,6 +662,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     showLogin('正在验证门店并连接云端 / Verifying business and connecting...');
     setCloudBadge('☁️ 正在连接 / Connecting...', 'tag-blue');
     try {
+      let newStore = false;
       let loaded = await hydrateLedger(targetDoc, () => {
         if (activeSession !== sessionVersion) return;
         showDashboard();
@@ -671,8 +672,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if (activeSession !== sessionVersion) return;
 
       if (!loaded) {
-        const confirmed = confirm('No cloud ledger was found. Create a new empty store ledger?');
-        if (!confirmed) { await signOut(auth); return; }
+        newStore = user.uid !== LEGACY_ADMIN_UID;
+        if (!newStore && !confirm('No cloud ledger was found. Create a new empty store ledger?')) {
+          await signOut(auth);
+          return;
+        }
         state = structuredClone(EMPTY_STATE); state.lang=languageChoice(localStorage.getItem('posUILang')||state.lang);
         if (!legacyOwner()) { state.paymentConfig.squareEnabled = false; state.resources = []; }
         state.role = 'boss';
@@ -713,6 +717,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
         billingReturn.searchParams.delete('billing');
         history.replaceState(history.state,'',billingReturn);
         openMerchantBilling();
+      } else if (newStore || sessionStorage.getItem('posPendingPlanChoice') === user.uid) {
+        sessionStorage.setItem('posPendingPlanChoice', user.uid);
+        openPlanDialog(null,true);
       }
 
       const h=hotSync={session:activeSession,rows:new Map(),cancelled:new Set(),generation:0,metrics:{}};
@@ -813,10 +820,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
         if (!user) { showLogin(); return; }
         currentUser = user;
         if (user.uid !== LEGACY_ADMIN_UID && !ownerMode()) { await startStaffPortal(user); return; }
-        if (user.uid !== LEGACY_ADMIN_UID && !user.emailVerified) {
-          try { await sendEmailVerification(user); } catch(e) { console.error(e); }
-          await signOut(auth); showLogin('请验证邮箱后重新登录 / Verify your email before signing in'); return;
-        }
         if (!/^[A-Za-z0-9_-]{3,32}$/.test(user.uid)) { await signOut(auth); showLogin('Unsupported account ID'); return; }
         ADMIN_UID = user.uid;
         activeStoreCode = user.uid === LEGACY_ADMIN_UID ? 'COMFIGLOW' : user.uid;
@@ -851,6 +854,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function clearSessionData() {
     closeBookingVoice();
     clearPayrollSession();
+    el('merchantPlanDialog')?.close();
     staffPage='home';
     staffPayNotice='';
     staffWorkspace?.reset();
@@ -1483,41 +1487,68 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function requireMerchantPlan(required) {
     if (planAllows(currentMerchantPlan(),required)) return true;
-    if (!planState || Date.now()-planState.checkedAt>=PLAN_CACHE_MS) {
-      alert(uiText('请到「软件订阅与账单」刷新套餐状态后再试。','Refresh your plan in Software subscription and billing, then retry.'));
-      return false;
-    }
-    const label = required==='premium'?'Premium':'Business';
-    alert(uiText(`此功能需要 ${label} 套餐。可在「软件订阅与账单」升级。`,
-      `This feature requires ${label}. You can upgrade from Software subscription and billing.`));
+    openPlanDialog(required);
     return false;
+  }
+
+  function openPlanDialog(required=null,onboarding=false,description='') {
+    if (!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded) return;
+    const dialog=el('merchantPlanDialog');
+    const heading=el('merchantPlanTitle');
+    const intro=el('merchantPlanIntro');
+    heading.textContent=onboarding?uiText('选择适合您门店的套餐','Choose a plan for your spa'):
+      uiText('探索 SpaTally 套餐','Explore SpaTally plans');
+    intro.textContent=description || (required
+      ? uiText(`此操作需要 ${required==='premium'?'Premium':'Business'} 套餐。`,
+        `This action requires ${required==='premium'?'Premium':'Business'}.`)
+      : uiText('可以免费开始，也可以现在开通付费套餐。之后随时可在账单设置中升级。',
+        'Start Free or choose a paid plan today. You can upgrade later from billing settings.'));
+    const close=el('merchantPlanClose');
+    close.hidden=onboarding;
+    close.onclick=()=>dialog.close();
+    dialog.oncancel=event=>{if(onboarding)event.preventDefault();};
+    const panel=el('merchantPlanBody');
+    const content=document.createElement('div');
+    panel.replaceChildren(content);
+    if(!dialog.open)dialog.showModal();
+    mountBillingPanel(content, onboarding ? ()=>{
+      sessionStorage.removeItem('posPendingPlanChoice');
+      dialog.close();
+    } : null,()=>dialog.open);
   }
 
   function openMerchantBilling(){
     if(!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded)return;
+    presentBusinessSettings(uiText('软件订阅与账单','Software subscription and billing'),
+      '<div class="account-panel"></div>',container=>mountBillingPanel(container.firstElementChild));
+  }
+
+  function mountBillingPanel(panel,continueFree=null,isVisible=()=>true) {
     const session = sessionVersion;
-    presentBusinessSettings(uiText('软件订阅与账单','Software subscription and billing'),'<div class="account-panel"></div>',container=>{
-      const callable = httpsCallable(getFunctions(undefined,'us-central1'),'merchantBilling');
-      const load = renderMerchantBilling(container.firstElementChild,{
-        text:uiText,call:async data=>data.action==='status' ? refreshPlanAccess(true) : (await callable(data)).data,
-        isCurrent:()=>sessionVersion===session && currentUser?.uid===ADMIN_UID,
-        navigate:url=>location.assign(url),
-        verifyOwner:async ()=>{
-          const user = auth?.currentUser;
-          const stillOwner = ()=>sessionVersion===session && user?.uid===ADMIN_UID && auth.currentUser?.uid===user?.uid;
-          if (!user?.email || !stillOwner()) throw new Error('owner-session-changed');
-          await user.reload();
-          if (!stillOwner()) throw new Error('owner-session-changed');
-          if (user.emailVerified) {
-            await user.getIdToken(true);
-            return 'verified';
-          }
-          await sendEmailVerification(user);
-          return 'sent';
+    const callable = httpsCallable(getFunctions(undefined,'us-central1'),'merchantBilling');
+    const load = renderMerchantBilling(panel,{
+      text:uiText,call:async data=>data.action==='status' ? refreshPlanAccess(true) : (await callable(data)).data,
+      isCurrent:()=>isVisible() && sessionVersion===session && currentUser?.uid===ADMIN_UID,
+      continueFree,
+      navigate:url=>{
+        sessionStorage.removeItem('posPendingPlanChoice');
+        location.assign(url);
+      },
+      verifyOwner:async ()=>{
+        const user = auth?.currentUser;
+        const stillOwner = ()=>sessionVersion===session && user?.uid===ADMIN_UID && auth.currentUser?.uid===user?.uid;
+        if (!user?.email || !stillOwner()) throw new Error('owner-session-changed');
+        await user.reload();
+        if (!stillOwner()) throw new Error('owner-session-changed');
+        if (user.emailVerified) {
+          await user.getIdToken(true);
+          return 'verified';
         }
-      });
-      queueMicrotask(load);
+        await sendEmailVerification(user);
+        return 'sent';
+      }
     });
+    queueMicrotask(load);
   }
 
   function openBusinessSettings(){
@@ -2121,7 +2152,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const mins = appointment ? apDuration(appointment) : (srv.duration > 0 ? srv.duration : 60);
     const now = Date.now(); const group=pendingGroup||appointment?.groupId||appointment?.id||crypto.randomUUID();
     if (!timerExpansionAllowed(state.timers,[{id:'new',after:{id:'new',endTime:now+mins*60000}}],now,currentMerchantPlan())) {
-      return alert(uiText('免费版可同时运行一个计时。待结账的项目不占名额。','Free supports one running timer. Sessions awaiting checkout do not use a slot.'));
+      return openPlanDialog('business',false,uiText(
+        'Business 支持同时运行多个计时。免费版的待结账项目不占计时名额。',
+        'Run more than one timer on Business. On Free, sessions awaiting checkout do not use a slot.'));
     }
     const rule=resRule(srv);
     if(selectedResource===null && rule && rule!=='none'){
@@ -4741,7 +4774,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if (kind==='employee') {
         const plan = currentMerchantPlan();
         if (!employeeExpansionAllowed(before,after,plan)) {
-          alert(uiText(`此套餐最多 ${staffLimits[plan]} 位在职员工。`,`This plan allows up to ${staffLimits[plan]} active employees.`));
+          const message=uiText(`此套餐最多 ${staffLimits[plan]} 位在职员工。`,`This plan allows up to ${staffLimits[plan]} active employees.`);
+          if(plan==='premium') alert(message);
+          else openPlanDialog(plan==='free'?'business':'premium',false,message);
           return false;
         }
       }

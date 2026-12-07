@@ -833,11 +833,20 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
   #bookingAssistantForm :is(input,select) { font-size:16px; }
 }
 </style>
+<link rel="stylesheet" href="./assets/plan-picker.css?v=20261207-onboarding">
 </head>
 <body>
+<dialog class="plan-dialog" id="merchantPlanDialog" aria-labelledby="merchantPlanTitle">
+  <div class="plan-dialog-shell">
+    <button class="btn-outline plan-dialog-close" id="merchantPlanClose" type="button" aria-label="Close">×</button>
+    <h2 id="merchantPlanTitle"></h2>
+    <p class="plan-intro" id="merchantPlanIntro"></p>
+    <div id="merchantPlanBody"></div>
+  </div>
+</dialog>
 <div class="login-screen" id="loginScreen"><div class="login-card">
 <div class="login-languages"><select id="loginLocale" aria-label="Language"></select></div>
-<div class="login-logo">✦</div><h1 class="login-title">Spa POS System</h1>
+<div class="login-logo">✦</div><h1 class="login-title">SpaTally</h1>
 <div class="login-subtitle" data-l="专业门店经营与员工管理平台|Business &amp; Workforce Management"><span data-ui-zh="专业门店经营与员工管理平台" data-ui-en="Business &amp; Workforce Management">专业门店经营与员工管理平台</span></div>
 <div class="login-tabs"><button class="login-tab active" data-l="商家登录|Business" id="tabAdminLogin" onclick="switchLoginTab('admin')"><span data-ui-zh="商家登录" data-ui-en="Business">商家登录</span></button><button class="login-tab" data-l="员工登录|Staff" id="tabStaffLogin" onclick="switchLoginTab('staff')"><span data-ui-zh="员工登录" data-ui-en="Staff">员工登录</span></button><button class="login-tab" data-l="注册商家|Register" id="tabRegisterLogin" onclick="switchLoginTab('register')"><span data-ui-zh="注册商家" data-ui-en="Register">注册商家</span></button></div>
 <form id="loginForm"><h2 data-l="商家管理中心|Business dashboard"><span data-ui-zh="商家管理中心" data-ui-en="Business Dashboard">商家管理中心</span></h2>
@@ -851,7 +860,7 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="login-field"><label data-l="密码|Password" for="staffPassword"><span data-ui-zh="密码" data-ui-en="Password">密码</span></label><div class="login-phone"><input autocomplete="current-password" data-p="请输入密码|Enter password" id="staffPassword" required="" type="password"/><button data-l="显示/隐藏|Show/hide" onclick="const p=document.getElementById('staffPassword');p.type=p.type==='password'?'text':'password'" type="button"><span data-ui-zh="显示/隐藏" data-ui-en="Show/Hide">显示/隐藏</span></button></div></div>
 <div class="login-remember" style="justify-content:space-between"><label><input checked="" id="staffRemember" type="checkbox"/> <span data-l="记住此设备|Remember me"></span></label><button class="login-reset" data-l="忘记密码？|Forgot password?" onclick="staffReset()" style="margin:0" type="button"></button></div>
 <button class="login-submit" data-l="安全登录|Sign in" disabled="" id="staffSubmit"></button><div class="login-or" data-l="或者|or"></div><button class="login-google" onclick="staffAuth(event,'google')" type="button"><b style="color:#4285f4;font-size:20px">G</b> <span data-l="使用 Google 账号登录|Continue with Google"></span></button><button class="login-reset" data-l="首次登录？激活员工账号|First time? Activate employee account" onclick="staffAuth(event,'activate')" type="button"></button></form>
-<section hidden="" id="registerPanel"><h2 data-l="创建商家账号|Create your business account"></h2><form id="businessRegisterForm"><div class="login-field"><label data-l="电子邮箱|Email address"></label><input autocomplete="email" id="registerEmail" required="" type="email"/></div><div class="login-field"><label data-l="密码（至少12位）|Password (at least 12 characters)"></label><input autocomplete="new-password" id="registerPassword" minlength="12" required="" type="password"/></div><button class="login-submit" data-l="注册测试商家|Register pilot business"></button></form><p data-l="测试版本：验证邮箱后使用商家登录。新商家暂不支持 Square 自动收款。|Pilot version: verify your email, then sign in as a business. Square is unavailable for new businesses."></p></section>
+<section hidden="" id="registerPanel"><h2 data-l="创建商家账号|Create your business account"></h2><p class="login-help" data-l="免费开始，无需银行卡。您可以稍后升级。|Start Free with no card required. Upgrade whenever your team is ready."></p><form id="businessRegisterForm"><div class="login-field"><label data-l="电子邮箱|Email address"></label><input autocomplete="email" id="registerEmail" required="" type="email"/></div><div class="login-field"><label data-l="密码（至少12位）|Password (at least 12 characters)"></label><input autocomplete="new-password" id="registerPassword" minlength="12" required="" type="password"/></div><button class="login-submit" data-l="注册测试商家|Register pilot business"></button></form><p data-l="测试版本：验证邮箱后使用商家登录。新商家暂不支持 Square 自动收款。|Pilot version: verify your email, then sign in as a business. Square is unavailable for new businesses."></p></section>
 <div class="login-error" data-l="正在加载 Firebase…|Loading Firebase…" id="loginError" role="status"></div><div class="login-footer" data-l="安全认证 · 独立门店 · 数据隔离|Secure authentication · Private business data"></div>
 </div></div>
 <!-- 员工手机号自助看板 (第11项) -->
@@ -1553,8 +1562,8 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261207-staff-workspace').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261207-onboarding').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-staff-workspace · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-onboarding · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>

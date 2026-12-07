@@ -1,4 +1,5 @@
-export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verifyOwner}) {
+import {mountPlanPicker} from './plan-picker.mjs?v=20261207-onboarding';
+export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verifyOwner,continueFree}) {
   const element = (tag,value,className)=>{
     const node = document.createElement(tag);
     if (value) node.textContent = value;
@@ -8,11 +9,14 @@ export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verify
   const status = element('p');
   status.setAttribute('role','status');
   const actions = element('div',null,'account-row');
-  const plans = element('ul');
-  for (const label of [text('免费版 · $0 · 1 位在职员工 · 同时 1 个计时','Free · $0 · 1 active employee · 1 running timer'),
-    text('Business · $49 美元/月 · 8 位在职员工','Business · US$49/month · 8 active employees'),
-    text('Premium · $99 美元/月 · 25 位在职员工','Premium · US$99/month · 25 active employees')]) plans.append(element('li',label));
-  panel.append(plans,status,actions);
+  status.className = 'plan-status';
+  const picker = element('div',null,'plan-picker');
+  panel.append(picker,status,actions);
+  let data = null;
+  const paint = mountPlanPicker(picker,{
+    text,continueFree,manage:()=>go('portal'),
+    subscribe:(plan,interval)=>go('checkout',plan,interval)
+  });
   let busy = false;
   const current = ()=>panel.isConnected && isCurrent();
   const button = (label,handler,primary=false)=>{
@@ -32,7 +36,7 @@ export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verify
     incomplete:text('等待完成付款','Payment incomplete')
   };
   const errors = {
-    'verified-owner-required':text('请验证店主邮箱后重新登录。','Verify the owner email and sign in again.'),
+    'verified-owner-required':text('请验证店主邮箱后重新登录。','The current billing service requires owner email verification.'),
     'store-required':text('请先完成门店初始化。','Finish setting up the store first.'),
     'checkout-pending':text('已有付款页面，请返回并继续原来的付款。','A checkout is already open. Resume the original checkout.'),
     'subscription-exists':text('已有订阅，请在账单中心管理。','A subscription already exists. Manage it from the billing portal.'),
@@ -42,15 +46,18 @@ export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verify
   const failure = error=>errors[error.message] || text('暂时无法连接订阅服务，请稍后重试。','Billing is unavailable. Try again later.');
   const disable = value=>{
     busy = value;
+    paint(data,value);
     for (const control of actions.querySelectorAll('button')) control.disabled = value;
   };
 
-  async function go(action,plan) {
+  async function go(action,plan,interval) {
     if (busy || !current()) return;
     disable(true);
     status.textContent = text('正在打开 Stripe…','Opening Stripe…');
     try {
-      const result = await call({action,plan:plan || null});
+      const payload = {action,plan:plan || null};
+      if (action==='checkout' && data?.checkoutIntervals===true && !data?.pendingPlan) payload.interval=interval;
+      const result = await call(payload);
       if (!current()) return;
       const url = new URL(result.url);
       const domain = action==='portal'?'billing.stripe.com':'checkout.stripe.com';
@@ -75,8 +82,8 @@ export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verify
         await load();
         return;
       }
-      status.textContent = text('验证邮件已发送。打开邮件里的链接，完成后退出 POS，再用原账号登录。',
-        'Verification email sent. Open the link in the email, then sign out of POS and sign back in with the same account.');
+      status.textContent = text('验证邮件已发送。打开邮件中的链接，然后回到这里再次检查邮箱。',
+        'Verification email sent. Open the link, return here, and check your email status again.');
     } catch (error) {
       if (!current()) return;
       status.textContent = error.code==='auth/too-many-requests'
@@ -94,26 +101,20 @@ export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verify
     disable(true);
     status.textContent = text('正在向 Stripe 核对订阅…','Checking your subscription with Stripe…');
     try {
-      const data = await call({action:'status'});
+      data = await call({action:'status'});
       if (!current()) return;
       const mode = data.testMode ? text('测试模式 · ','Test mode · ') : '';
       const ending = data.cancelAtPeriodEnd || data.cancelAt ? text(' · 已安排取消',' · Cancellation scheduled') : '';
       status.textContent = mode+planLabel(data.plan)+' · '+(states[data.status] || text('请查看账单','See billing portal'))+ending;
-      if (data.plan==='free') {
-        if (data.pendingPlan) {
-          const label = planLabel(data.pendingPlan);
-          button(text('继续 '+label+' 付款','Resume '+label+' checkout'),()=>go('checkout',data.pendingPlan),true);
-        } else {
-          button(text('订阅 Business','Subscribe to Business'),()=>go('checkout','business'),true);
-          button(text('订阅 Premium','Subscribe to Premium'),()=>go('checkout','premium'),true);
-        }
-      }
+      if (data.checkoutIntervals!==true) status.textContent += text(
+        ' · 年付暂不可用',' · Yearly checkout is unavailable');
       if (data.canManage) button(text('管理订阅与账单','Manage subscription and invoices'),()=>go('portal'));
     } catch (error) {
+      data = null;
       if (current()) {
         status.textContent = failure(error);
         if (error.message==='verified-owner-required' && verifyOwner) {
-          button(text('发送验证邮件','Send verification email'),verifyEmail,true);
+          button(text('发送邮件或检查验证状态','Send email or check verification'),verifyEmail,true);
         }
       }
     } finally {
