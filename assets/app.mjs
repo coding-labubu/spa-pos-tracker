@@ -496,6 +496,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function closeModal(id) {
+    if(id==='staffDetailModal') staffDetailPeriod=null;
     if(id==='memberModal'){enrollmentMode=false;el(id).style.zIndex='';el(id).classList.remove('checkout-enroll-mode');el('memberEnrollSubmit').textContent='✅ 立即办卡并打印收据';}
     if(id==='extraModal'&&((el('scGrid')&&scSaving)||(el('assistantSaveStatus')?.textContent&&confirmedStartBusy)))return;
     if(id==='extraModal') closeBookingVoice();
@@ -852,7 +853,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     reportIncomeFilter = '';
     reportTipFilter = '';
     closeReportTipEditor();
-    setReportView('overview');
+    reportStaffFilter = '';
+    el('reportTipRecords').open = el('reportIncomeRecords').open = false;
+    closeModal('staffDetailModal');
     returnToOverviewAfterStart = false;
     el('managementDeleteDialog').close('cancel');
     applyDashboardLayout('vertical');
@@ -1892,11 +1895,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function selectAndFocusStaff(staffId, openPopup = false) {
     if (!staffId) return;
     state.selectedStaffId = staffId;
-    state.filterStaffId = staffId;
+    reportStaffFilter = staffId;
     saveState();
     renderAll();
 
-    setReportView('overview');
     goWorkflowPanel('detailSection');
 
     if (openPopup) openStaffDetailModal(staffId);
@@ -1906,8 +1908,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const emp = state.employees.find(e => e.id === staffId);
     if (!emp) return alert(uiText("请先选择技师","Select a therapist first."));
 
-    const periodOrders = state.orders.filter(o => o.staffId === emp.id && v41Match(o.date));
-    const periodTips = state.tips.filter(t => t.staffId === emp.id && v41Match(t.date));
+    if (staffDetailPeriod?.staffId!==staffId) {
+      const date = el('statDate').value || todayStr(), mode = state.period;
+      staffDetailPeriod = {staffId,mode,date,from:el('statStart').value || date,to:el('statEnd').value || date};
+      if (!reportDateRange(mode,date,staffDetailPeriod.from,staffDetailPeriod.to)) {
+        staffDetailPeriod = {staffId,mode:'day',date,from:date,to:date};
+      }
+    }
+    const {mode,date,from,to} = staffDetailPeriod;
+    const [start,end] = reportDateRange(mode,date,from,to);
+    const periodOrders = state.orders.filter(o => o.staffId === emp.id && o.date>=start && o.date<=end);
+    const periodTips = state.tips.filter(t => t.staffId === emp.id && t.date>=start && t.date<=end);
 
     const rev = periodOrders.reduce((s, o) => s + Number(o.price || 0), 0);
     const comm = periodOrders.reduce((s, o) => s + Number(o.commission || 0), 0);
@@ -1918,7 +1929,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
     document.getElementById('staffDetailTitle').textContent = `👩‍⚕️ ${emp.name} (${emp.role}) — ${uiText('业绩详情','Performance details')}`;
     document.getElementById('staffDetailContent').innerHTML = `
-      ${v41Filter(emp.id)}
+      ${v41Filter()}
+      <p>${escapeHTML(start)} – ${escapeHTML(end)}</p>
       <div class="stat-grid">
         <div class="stat-box"><div class="stat-label">${uiText('完成单数','Completed services')}</div><div class="stat-val">${periodOrders.length} ${(activeLocale==='zh'||activeLocale==='zh-TW'?'单':'')}</div></div>
         <div class="stat-box"><div class="stat-label">${uiText('营业额','Revenue')}</div><div class="stat-val">$${rev.toFixed(2)}</div></div>
@@ -1927,19 +1939,19 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <div class="stat-box"><div class="stat-label">${uiText('预计实发','Estimated net pay')}</div><div class="stat-val" style="color:var(--success);">$${netPay.toFixed(2)}</div></div>
       </div>
       <h4>🧾 ${uiText('本周期服务项目明细','Services this period')}</h4>
-      <table>
+      <div class="report-detail-table"><table>
         <thead><tr><th><span data-ui-key=10>日期</span></th><th><span data-ui-key=11>项目</span></th><th><span data-ui-key=12>实收</span></th><th><span data-ui-key=13>提成</span></th><th>${uiText('方式','Method')}</th><th>${uiText('服务时间 / 结账时间','Service time / Checkout time')}</th></tr></thead>
         <tbody>
           ${periodOrders.map(o => `<tr><td>${escapeHTML(o.date)}</td><td>${escapeHTML(o.serviceName)}</td><td>$${Number(o.price).toFixed(2)}</td><td>$${Number(o.commission).toFixed(2)}</td><td>${escapeHTML(uiTerm(o.payMethod))}</td><td>${o.serviceStart?escapeHTML(displayStoreTime(o.serviceStart)):"—"} – ${o.serviceEnd?escapeHTML(displayStoreTime(o.serviceEnd)):"—"}<br>${o.checkoutAt?escapeHTML(displayStoreTime(o.checkoutAt)):"—"}</td></tr>`).join('') || `<tr><td colspan="6">${uiText('暂无项目记录','No service records')}</td></tr>`}
         </tbody>
-      </table>
+      </table></div>
       <h4 style="margin-top:12px;">💵 ${uiText('本周期小费明细','Tips this period')}</h4>
-      <table>
+      <div class="report-detail-table"><table>
         <thead><tr><th><span data-ui-key=14>日期</span></th><th><span data-ui-key=15>类型</span></th><th><span data-ui-key=16>金额</span></th><th><span data-ui-key=17>备注</span></th></tr></thead>
         <tbody>
           ${periodTips.map(t => `<tr><td>${escapeHTML(t.date)}</td><td>${escapeHTML(uiTerm(t.type))}</td><td>$${Number(t.amount).toFixed(2)}</td><td>${escapeHTML(t.note || '')}</td></tr>`).join('') || `<tr><td colspan="4">${uiText('暂无小费记录','No tip records')}</td></tr>`}
         </tbody>
-      </table>
+      </table></div>
     `;
     document.getElementById('staffDetailContent').insertAdjacentHTML('beforeend',v4Detail(emp));document.getElementById('staffDetailModal').classList.add('open');
   }
@@ -5127,8 +5139,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearStaffFilter() {
-    state.filterStaffId = null;
-    renderAll();
+    setReportStaffFilter('');
   }
 
   function renderQuickTips() {
@@ -5366,7 +5377,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
       <div class="stat-box"><div class="stat-label">${uiText('技师总小费','Total tips')}</div><div class="stat-val">$${netProfitInfo.totalTips.toFixed(2)}</div></div>
     `;
 
-    document.getElementById('staffSummaryBody').innerHTML = state.employees.map(emp => {
+    const reportStaff = state.employees.filter(emp => emp.serviceProvider!==false || orders.some(row=>row.staffId===emp.id) || tips.some(row=>row.staffId===emp.id));
+    if (reportStaffFilter && !reportStaff.some(emp=>emp.id===reportStaffFilter)) reportStaffFilter = '';
+    document.getElementById('staffSummaryBody').innerHTML = reportStaff.filter(emp=>!reportStaffFilter || emp.id===reportStaffFilter).map(emp => {
       const eOrders = orders.filter(o => o.staffId === emp.id);
       const eTips = tips.filter(t => t.staffId === emp.id);
       const rev = eOrders.reduce((s, o) => s + Number(o.price || 0), 0);
@@ -5384,7 +5397,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
       return `
         <tr>
-          <td><a href="javascript:void(0)" style="color:var(--primary); text-decoration:underline;" onclick="selectAndFocusStaff('${emp.id}', true)"><strong>${escapeHTML(emp.name)} 🔍</strong></a></td>
+          <td><button type="button" class="btn-outline report-staff-name" data-staff="${escapeHTML(emp.id)}" onclick="openStaffDetailModal(this.dataset.staff)"><strong>${escapeHTML(emp.name)}</strong></button></td>
           <td>${escapeHTML(emp.role)}</td>
           <td>${statusHtml}</td>
           <td>${eOrders.length}</td>
@@ -5397,13 +5410,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
           <td>$${cashTip.toFixed(2)}</td>
           <td>$${tax.toFixed(2)}</td>
           <td><strong>$${netPay.toFixed(2)}</strong></td>
+          <td>${state.role==='boss' ? `<button type="button" class="btn-outline" data-staff="${escapeHTML(emp.id)}" onclick="openReportPayroll(this.dataset.staff)">${uiText('发工资','Run payroll')}</button>` : ''}</td>
         </tr>
       `;
-    }).join('') || `<tr><td colspan="13">${uiText('暂无技师数据','No therapist data')}</td></tr>`;
+    }).join('') || `<tr><td colspan="14">${uiText('暂无技师数据','No therapist data')}</td></tr>`;
 
-    const filteredOrders = state.filterStaffId ? orders.filter(o => o.staffId === state.filterStaffId) : orders;
-    const filteredTips = state.filterStaffId ? tips.filter(t => t.staffId === state.filterStaffId) : tips;
-    const filterEmp = state.employees.find(e => e.id === state.filterStaffId);
+    const filteredOrders = reportStaffFilter ? orders.filter(o => o.staffId === reportStaffFilter) : orders;
+    const filterEmp = reportStaff.find(e => e.id === reportStaffFilter);
 
     document.getElementById('filterTag').textContent = filterEmp ? filterEmp.name : uiText('全部技师','All therapists');
     document.getElementById('orderCountTag').textContent = `${filteredOrders.length} ${uiText('笔','records')}`;
@@ -5424,8 +5437,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </tr>
     `).join('') || '<tr><td colspan="7"><span data-ui-zh="暂无订单记录" data-ui-en="No order records">暂无订单记录</span></td></tr>';
 
-    renderReportStaffFilter();
-    renderReportTips(filteredTips);
+    renderReportStaffFilter(reportStaff);
+    renderReportTips(tips);
 
     renderReportIncome(fees, expenses);
 
@@ -5458,6 +5471,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   const ledgerAuditFields = {date:['日期','Date'],time:['时间','Time'],staffId:['员工编号','Staff ID'],staffName:['员工','Employee'],type:['类型','Type'],amount:['金额','Amount'],note:['备注','Note'],commission:['提成','Commission']};
+  let reportStaffFilter = '';
   let reportTipFilter = '';
   let reportTipDraft = null;
   const reportTipTypes = [
@@ -5466,30 +5480,26 @@ import { createCollectionObserver } from './collection-sync.mjs';
     ['Venmo小费','Venmo 小费','Venmo tips']
   ];
 
-  function renderReportStaffFilter() {
+  function renderReportStaffFilter(staff) {
     const select = el('reportStaffFilter');
-    const entries = [['',uiText('全部技师','All therapists')], ...state.employees.map(employee => [employee.id,employee.name])];
+    const entries = [['',uiText('全部技师','All therapists')], ...staff.map(employee => [employee.id,employee.name])];
     const key = JSON.stringify(entries);
     if (select.dataset.options !== key) {
       select.replaceChildren(...entries.map(([id,name]) => new Option(name,id)));
       select.dataset.options = key;
     }
-    select.value = state.filterStaffId || '';
+    select.value = reportStaffFilter;
   }
 
   function setReportStaffFilter(id) {
-    state.filterStaffId = id || null;
+    reportStaffFilter = id || '';
     renderAll();
-  }
-
-  function filteredReportTips() {
-    return state.tips.filter(entry => matchPeriod(entry.date)
-      && (!state.filterStaffId || entry.staffId === state.filterStaffId));
   }
 
   function setReportTipFilter(type) {
     reportTipFilter = reportTipFilter === type ? '' : type;
-    renderReportTips(filteredReportTips());
+    el('reportTipRecords').open = true;
+    renderReportTips(state.tips.filter(entry=>matchPeriod(entry.date)));
   }
 
   function renderReportTips(tips) {
@@ -5574,16 +5584,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   let reportIncomeFilter = '';
 
-  function setReportView(view) {
-    for (const [key, suffix] of [['overview','Overview'],['income','Income'],['tips','Tips']]) {
-      const selected = view === key;
-      el('report'+suffix+'View').hidden = !selected;
-      el('report'+suffix+'Button').setAttribute('aria-pressed',String(selected));
-    }
-  }
-
   function setReportIncomeFilter(category) {
     reportIncomeFilter = reportIncomeFilter === category ? '' : category;
+    el('reportIncomeRecords').open = true;
     renderReportIncome(
       state.serviceFees.filter(entry => matchPeriod(entry.date)),
       state.expenses.filter(entry => matchPeriod(entry.date))
@@ -5629,7 +5632,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </tr>`;
     }).join('') || `<tr><td colspan="4">${e(uiText('当前时段暂无记录','No entries in this period'))}</td></tr>`;
   }
-  Object.assign(window, {setReportView, setReportIncomeFilter, editLedgerEntry});
+  Object.assign(window, {setReportIncomeFilter, editLedgerEntry});
 
   const ledgerCorrectionLabels = {
     orders:['项目提成','Service commission'], tips:['小费','Tip'],
@@ -6690,7 +6693,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     ['cashTip','现金小费','Cash tips'], ['cardTip','银行卡小费','Card tips'], ['otherTip','其他小费','Other tips'],
     ['tax','税费','Tax'], ['room','房费','Room fee']
   ];
-  let payrollRoster = [], payrollSelected = null, payrollLoad = 0, payrollSaving = false;
+  let payrollRoster = [], payrollSelected = null, payrollLoad = 0, payrollSaving = false, payrollStaffIds = null;
   let staffPayrollStore = '', staffPayrollStop = null, staffPayrollRows = [];
   let payrollSign = null, payrollInk = false, payrollSigning = false;
 
@@ -6702,6 +6705,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     ++payrollLoad;
     payrollRoster = [];
     payrollSelected = null;
+    payrollStaffIds = null;
     payrollSaving = false;
     staffPayrollStore = '';
     closeStaffPayslips();
@@ -6739,12 +6743,60 @@ import { createCollectionObserver } from './collection-sync.mjs';
       ${statement.status === 'paid' ? `<p>${e(uiText('发放日期','Paid on'))} · ${e(statement.legacyPaidDate || (statement.paidAt?.toMillis ? dayAt(statement.paidAt.toMillis()) : ''))}</p>` : ''}`;
   }
 
-  function v4Payroll() {
-    if (!canEditTimer()) return;
-    goWorkflowPanel('payrollPage');
-    el('payrollFrom').value ||= todayStr();
-    el('payrollTo').value ||= todayStr();
+  function openReportPayroll(staffId='',range=null) {
+    if (!canEditTimer() || payrollSaving) return;
+    const employees = state.employees.filter(employee=>staffId ? employee.id===staffId : employee.serviceProvider!==false);
+    if (!employees.length) return alert(uiText('没有可选择的技师。','No therapists are available to select.'));
+    const date = todayStr(), e = escapeHTML, label = (...pair)=>e(uiText(...pair));
+    const onPayrollPage = el('appContainer').dataset.page==='payroll';
+    const reportRange = reportDateRange(state.period,el('statDate').value || date,el('statStart').value,el('statEnd').value);
+    const [from,to] = range || (onPayrollPage && el('payrollFrom').value && el('payrollTo').value
+      ? [el('payrollFrom').value,el('payrollTo').value] : reportRange || [date,date]);
+    const session = sessionVersion;
+    showExtra(uiText('发工资','Run payroll'),`
+      <form id="reportPayrollForm" class="report-payroll-picker">
+        <fieldset><legend>${label('选择技师','Choose therapists')}</legend>
+          ${employees.map(employee=>`<label><input type="checkbox" name="staff" value="${e(employee.id)}" ${staffId || (onPayrollPage && payrollStaffIds?.has(employee.id))?'checked':''}>
+            ${e(employee.name)}${employee.archived?' · '+label('离职','Archived'):''}</label>`).join('')}
+        </fieldset>
+        <div class="inline-inputs">
+          <label>${label('开始日期','From')} <input type="date" name="from" value="${e(from)}" required></label>
+          <label>${label('结束日期','To')} <input type="date" name="to" value="${e(to)}" required></label>
+          <button class="btn-primary" type="submit">${label('计算工资','Calculate payroll')}</button>
+        </div>
+        <p role="status"></p>
+      </form>`);
+    const form = el('reportPayrollForm');
+    form.onsubmit = event=>{
+      event.preventDefault();
+      if (session!==sessionVersion || !canEditTimer() || payrollSaving) return;
+      const values = new FormData(form);
+      const ids = values.getAll('staff').filter(id=>state.employees.some(employee=>employee.id===id));
+      const period = reportDateRange('range','',values.get('from'),values.get('to'));
+      const status = form.querySelector('[role=status]');
+      if (!ids.length) {
+        status.textContent = uiText('请至少选择一位技师。','Select at least one therapist.');
+        return;
+      }
+      if (!period) {
+        status.textContent = uiText('请填写有效的开始和结束日期。','Enter a valid start and end date.');
+        return;
+      }
+      closeModal('extraModal');
+      closeModal('staffDetailModal');
+      payrollStaffIds = new Set(ids);
+      payrollSelected = ids[0];
+      el('payrollFrom').value = period[0];
+      el('payrollTo').value = period[1];
+      goWorkflowPanel('payrollPage');
+      void loadPayrollPeriod();
+    };
   }
+
+  function v4Payroll() {
+    openReportPayroll();
+  }
+  window.openReportPayroll = openReportPayroll;
 
   function payrollDefaults(employee, from, to) {
     const inPeriod = entry => entry.staffId === employee.id && entry.date >= from && entry.date <= to;
@@ -6763,7 +6815,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const from = el('payrollFrom').value, to = el('payrollTo').value;
     if (!from || !to || from > to) return alert(uiText('请检查工资周期','Check the payroll period.'));
     const request = ++payrollLoad, session = sessionVersion, store = activeStoreCode;
-    const staff = state.employees;
+    const staff = state.employees.filter(employee=>!payrollStaffIds || payrollStaffIds.has(employee.id));
     el('payrollStatus').textContent = uiText('正在读取工资单…','Loading payslips…');
     payrollRoster = [];
     el('payrollRoster').replaceChildren();
@@ -6781,7 +6833,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
         return;
       }
       payrollRoster = results;
-      el('payrollStatus').textContent = '';
+      el('payrollStatus').textContent = results.length
+        ? uiText(`已选 ${results.length} 位技师 · ${from} 至 ${to}`,`${results.length} selected · ${from} to ${to}`)
+        : uiText('没有可计算的技师。','No selected therapists are available.');
       renderPayrollRoster();
       const selected = results.find(row => row.employee.id === payrollSelected) || results[0];
       if (selected) selectPayrollEmployee(selected.employee.id);
@@ -7315,10 +7369,61 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function v4PayData(){const rows=[...el('v4PayRows').querySelectorAll('fieldset')].filter(r=>r.querySelector('.include').checked),data=rows.map(r=>{const n=k=>Number(r.querySelector('.'+k).value),c=k=>r.querySelector('.'+k).checked;const d={staffId:r.dataset.id,staffName:state.employees.find(x=>x.id===r.dataset.id)?.name||'',from:el('v4From').value,to:el('v4To').value,base:n('base'),commission:n('commission'),bonus:n('bonus'),cashTip:c('useCash')?n('cashTip'):0,cardTip:c('useCard')?n('cardTip'):0,otherTip:c('useOther')?n('otherTip'):0,tax:n('tax'),room:n('room'),cash:n('cash'),check:n('check'),signature:r.querySelector('.signature').value.trim(),checkNo:r.querySelector('.checkNo').value.trim()};return d;});const pool=el('v4Pool').checked,total=Math.round(data.reduce((n,d)=>n+d.cashTip+d.cardTip+d.otherTip,0)*100);data.forEach((d,i)=>{d.tip=pool?(Math.floor(total/data.length)+(i<total%data.length?1:0))/100:d.cashTip+d.cardTip+d.otherTip;d.pool=pool;const reward=bookingRequestRewardTotal(bookingRequestRewardRows(state.orders,d.staffId,d.from,d.to))/100;rows[i].querySelector('.request-reward').textContent=displayMoney(reward);d.net=Math.round((d.base+d.commission+d.bonus+d.tip+reward-d.tax-d.room)*100)/100;rows[i].querySelector('.net').textContent='$'+d.net.toFixed(2);});return data;}
   function v4PayCalc(){v4PayData();}
   Object.assign(window,{openLegacyBatchPayroll,v4PayrollRows,v4PayCalc});
-  let v41From='',v41To='';
-  function v41Match(d){return !!d&&(!v41From||d>=v41From)&&(!v41To||d<=v41To);}
-  function v41Filter(id){const e=escapeHTML;return `<div class="inline-inputs"><label>From <input id="v41DetailFrom" type="date" value="${e(v41From)}"></label><label>To <input id="v41DetailTo" type="date" value="${e(v41To)}"></label><button data-id="${e(id)}" onclick="v41DetailApply(this.dataset.id)"><span data-ui-key=109>查询</span></button></div>`;}
-  function v41DetailApply(id){const f=el('v41DetailFrom').value,t=el('v41DetailTo').value;if(f&&t&&f>t)return alert(uiText("日期无效","Invalid date."));v41From=f;v41To=t;openStaffDetailModal(id);}
+  let staffDetailPeriod = null;
+  function reportDateRange(mode,date,from,to) {
+    const valid = value=>typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+      && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
+    if (mode==='range') return valid(from) && valid(to) && from<=to ? [from,to] : null;
+    if (!valid(date)) return null;
+    if (mode==='day') return [date,date];
+    if (mode==='year') return [date.slice(0,4)+'-01-01',date.slice(0,4)+'-12-31'];
+    if (mode!=='month') return null;
+    const first = date.slice(0,7)+'-01';
+    const next = new Date(first+'T12:00:00Z');
+    next.setUTCMonth(next.getUTCMonth()+1,0);
+    return [first,next.toISOString().slice(0,10)];
+  }
+  function v41Match(date) {
+    if (!staffDetailPeriod || !date) return false;
+    const {mode,date:reference,from,to} = staffDetailPeriod;
+    const period = reportDateRange(mode,reference,from,to);
+    return !!period && date>=period[0] && date<=period[1];
+  }
+  function v41Filter() {
+    const e = escapeHTML, l=(...pair)=>e(uiText(...pair));
+    const {staffId,mode,date,from,to} = staffDetailPeriod;
+    const periods = [['day','按日','Daily'],['month','按月','Monthly'],['year','按年','Yearly'],['range','任意时间段','Custom range']];
+    return `<form id="staffReportPeriodForm" class="inline-inputs" data-staff="${e(staffId)}" onsubmit="v41DetailApply(event)">
+      <label>${l('周期','Period')} <select name="mode" onchange="toggleStaffReportDates(this.form)">${periods.map(([key,zh,en])=>`<option value="${key}" ${mode===key?'selected':''}>${l(zh,en)}</option>`).join('')}</select></label>
+      <label data-reference ${mode==='range'?'hidden':''}>${l('参考日期','Reference date')} <input name="reference" type="date" value="${e(date)}"></label>
+      <label data-range ${mode!=='range'?'hidden':''}>${l('开始日期','From')} <input name="from" type="date" value="${e(from)}"></label>
+      <label data-range ${mode!=='range'?'hidden':''}>${l('结束日期','To')} <input name="to" type="date" value="${e(to)}"></label>
+      <button type="submit">${l('查看','Apply')}</button>
+      <button type="submit" class="btn-primary boss-only" name="payroll" value="1">${l('发工资','Run payroll')}</button>
+      <span role="status"></span>
+    </form>`;
+  }
+  function toggleStaffReportDates(form) {
+    const custom = form.elements.mode.value==='range';
+    form.querySelector('[data-reference]').hidden = custom;
+    for (const field of form.querySelectorAll('[data-range]')) field.hidden = !custom;
+  }
+  function v41DetailApply(event) {
+    event.preventDefault();
+    const form=event.currentTarget, fields=form.elements;
+    const staffId=form.dataset.staff, mode=fields.mode.value, date=fields.reference.value, from=fields.from.value, to=fields.to.value;
+    const period=reportDateRange(mode,date,from,to);
+    if (!period) {
+      form.querySelector('[role=status]').textContent=uiText('请检查日期范围。','Check the date range.');
+      return;
+    }
+    staffDetailPeriod={staffId,mode,date,from,to};
+    if (event.submitter?.name==='payroll') {
+      closeModal('staffDetailModal');
+      openReportPayroll(staffId,period);
+    } else openStaffDetailModal(staffId);
+  }
+  window.toggleStaffReportDates=toggleStaffReportDates;
   function v4PayrollHistory(){const e=escapeHTML;showExtra(uiText('工资历史','Payroll history'),`<button type="button" onclick="openLegacyBatchPayroll()">${e(uiText("批量核算与小费平分","Batch payroll and tip pooling"))}</button><div class="inline-inputs"><label>From <input type="date" id="v41PayFrom"></label><label>To <input type="date" id="v41PayTo"></label><button onclick="v41PayList()"><span data-ui-key=110>筛选</span></button></div><label><input type="checkbox" onchange="document.querySelectorAll('#v41PayList input').forEach(x=>x.checked=this.checked)">${uiText("全选","Select all")}</label><div id="v41PayList"></div><button onclick="v41PrintSelected()"><span data-ui-key=111>合并打印</span></button>`);v41PayList();}
   function v41PayList(){const f=el('v41PayFrom').value,t=el('v41PayTo').value,e=escapeHTML;if(f&&t&&f>t)return alert(uiText("日期无效","Invalid date."));el('v41PayList').innerHTML=(state.payrollRecords||[]).filter(d=>(!f||d.from>=f)&&(!t||d.to<=t)).map(d=>`<p><label><input type="checkbox" value="${e(d.id)}">${e(d.staffName)} ${e(d.from)} – ${e(d.to)} · $${Number(d.net).toFixed(2)}</label> <button data-id="${e(d.id)}" onclick="v4Print(this.dataset.id)"><span data-ui-key=112>单独打印</span></button> <button type="button" data-id="${e(d.id)}" onclick="publishLegacyPayslip(this.dataset.id)">${e(uiText("发布到员工账号","Publish to employee portal"))}</button></p>`).join('')||'暂无记录 / No records';}
   async function publishLegacyPayslip(id) {

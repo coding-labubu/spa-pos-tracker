@@ -555,9 +555,13 @@
 }
 .dispatch-next-highlight{color:#166534;font-weight:700;margin:0 0 8px}
 #overviewDispatchSlot .wide-step{margin:0 0 10px}
-.report-navigation{margin:10px 0 14px;border-bottom:1px solid var(--border)}
-.report-navigation button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent}
-.report-navigation button[aria-pressed="true"]{border-bottom-color:var(--primary);color:var(--primary);font-weight:700}
+.report-store-panel{border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
+.report-store-panel h3,.report-store-panel h4{margin:0 0 10px}
+.report-store-panel details{margin-top:8px}
+.report-store-panel summary{cursor:pointer;padding:8px 0}
+.report-staff-name{color:var(--primary);text-decoration:underline}
+.report-payroll-picker label{padding:6px;display:inline-flex;align-items:center;gap:6px}
+#staffDetailContent .report-detail-table{overflow-x:auto}
 .report-income-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .report-income-grid button{display:grid;gap:8px;text-align:left;min-width:0;padding:14px;background:var(--card);color:var(--text);border:1px solid var(--border);overflow-wrap:anywhere}
 .report-income-grid button strong{font-size:1.25em}
@@ -1002,8 +1006,144 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 </div>
 <section class="card boss-only" id="overviewDispatchSlot" data-wide-page="overview"></section>
 <div class="card portrait-store-tools" data-wide-page="overview"><h3 class="portrait-only"><span data-ui-zh="门店工具" data-ui-en="Store tools">门店工具</span></h3><button onclick="squareTransactions()"><span data-ui-en="Transactions" data-ui-zh="交易记录">交易记录</span></button> <button onclick="squareDiagnostics()"><span data-ui-en="Diagnostics" data-ui-zh="Square 连接诊断">Square 连接诊断</span></button><button type="button" class="portrait-only" onclick="openServiceHistory()"><span data-ui-zh="服务历史" data-ui-en="Service history">服务历史</span></button> <pre aria-live="polite" id="sqGlobalTrace" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto"></pre><div hidden="" id="paymentNotice"><strong id="paymentNoticeText"></strong> <button onclick="squareRecover()"><span data-ui-en="Check and recover" data-ui-zh="查询并恢复">查询并恢复</span></button> <button onclick="squareCancel()"><span data-ui-en="Cancel payment" data-ui-zh="取消支付">取消支付</span></button></div></div>
+<section class="card boss-only" id="payrollPage" data-wide-page="payroll" data-wide-inactive>
+  <div class="card-title"><h2><span data-ui-zh="工资发放与工资条" data-ui-en="Payroll and payslips">工资发放与工资条</span></h2>
+  <button type="button" onclick="dashboardNavigate('reports')"><span data-ui-zh="返回经营报表" data-ui-en="Back to reports">返回经营报表</span></button></div>
+  <div class="inline-inputs">
+    <label><span data-ui-zh="开始日期" data-ui-en="From">开始日期</span> <input type="date" id="payrollFrom"></label>
+    <label><span data-ui-zh="结束日期" data-ui-en="To">结束日期</span> <input type="date" id="payrollTo"></label>
+    <button type="button" onclick="openReportPayroll()"><span data-ui-zh="选择发薪技师" data-ui-en="Choose payroll therapists">选择发薪技师</span></button>
+    <button type="button" class="btn-primary" onclick="loadPayrollPeriod()"><span data-ui-zh="计算工资" data-ui-en="Calculate payroll">计算工资</span></button>
+    <button type="button" onclick="v4PayrollHistory()"><span data-ui-zh="旧工资记录与打印" data-ui-en="Legacy pay history and printing">旧工资记录与打印</span></button>
+  </div>
+  <p id="payrollStatus" role="status"></p>
+  <div class="payroll-workspace">
+    <div class="payroll-roster" id="payrollRoster"></div>
+    <div class="payroll-detail" id="payrollDetail"></div>
+  </div>
+</section>
+<!-- 营收、项目统计与门店净利润统计看板 (第5、6、7项) -->
+<section class="card" id="reportsPanel" data-wide-page="reports">
+<div class="card-title">
+<span><span data-ui-en="Business reports" data-ui-zh="经营报表">经营报表</span></span>
+<div class="inline-inputs">
+<button class="btn-primary btn-sm period-btn" data-p="day" onclick="setPeriod('day')"><span data-ui-en="Daily" data-ui-zh="按日">按日</span></button>
+<button class="btn-outline btn-sm period-btn" data-p="month" onclick="setPeriod('month')"><span data-ui-en="Monthly" data-ui-zh="按月">按月</span></button>
+<button class="btn-outline btn-sm period-btn" data-p="year" onclick="setPeriod('year')"><span data-ui-en="Yearly" data-ui-zh="按年">按年</span></button>
+<button class="btn-outline btn-sm period-btn" data-p="range" onclick="setPeriod('range')"><span data-ui-en="Custom date range" data-ui-zh="任意时间段">任意时间段</span></button>
+<input id="statDate" onchange="renderAll()" type="date"/>
+<input id="statStart" onchange="renderAll()" style="display:none;" type="date"/>
+<input id="statEnd" onchange="renderAll()" style="display:none;" type="date">
+</div>
+</div>
+<section class="report-store-panel" aria-labelledby="reportStoreTitle">
+<div id="reportOverviewView"><h3 id="reportStoreTitle"><span data-ui-en="Store overview" data-ui-zh="门店经营总览">门店经营总览</span></h3>
+<div class="stat-grid" id="statSummaryGrid"></div>
+
+</div>
+<section class="report-section"><h4><span data-ui-zh="收支明细" data-ui-en="Income and expenses">收支明细</span></h4><div class="report-income-grid" id="reportIncomeCards"></div><details id="reportIncomeRecords"><summary><span data-ui-zh="查看收支记录" data-ui-en="View income and expense records">查看收支记录</span></summary>
+<h3 id="reportIncomeTitle"></h3><button type="button" class="btn-outline btn-sm" onclick="setReportIncomeFilter('')"><span data-ui-zh="显示全部明细" data-ui-en="Show all entries">显示全部明细</span></button>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Type / Channel" data-ui-zh="类型/渠道">类型/渠道</span></th>
+<th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th>
+<th><span data-ui-en="Date / Notes" data-ui-zh="日期/备注">日期/备注</span></th>
+<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
+</tr>
+</thead>
+<tbody id="sfDetailBody"></tbody>
+</table>
+</div>
+</details></section>
+<section class="report-section"><h4><span data-ui-zh="小费入账" data-ui-en="Tips recorded">小费入账</span></h4><div class="report-income-grid report-tip-grid" id="reportTipCards"></div><details id="reportTipRecords"><summary><span data-ui-zh="小费明细" data-ui-en="Tip details">小费明细</span></summary><form id="reportTipEditor" class="card" hidden onsubmit="saveReportTip(event)">
+<div class="card-title"><span data-ui-zh="编辑小费" data-ui-en="Edit tip">编辑小费</span></div>
+<div class="inline-inputs">
+<label><span data-ui-zh="日期" data-ui-en="Date">日期</span> <input id="reportTipDate" type="date" required></label>
+<label><span data-ui-zh="时间（选填）" data-ui-en="Time (optional)">时间（选填）</span> <input id="reportTipTime" type="time"></label>
+<label><span data-ui-zh="技师" data-ui-en="Therapist">技师</span> <select id="reportTipStaff" required></select></label>
+<label><span data-ui-zh="小费类型" data-ui-en="Tip type">小费类型</span> <select id="reportTipType" required></select></label>
+<label><span data-ui-zh="金额" data-ui-en="Amount">金额</span> <input id="reportTipAmount" type="number" min="0" max="1000000" step="0.01" required></label>
+<label><span data-ui-zh="备注" data-ui-en="Note">备注</span> <input id="reportTipNote" type="text" maxlength="500"></label>
+<label><span data-ui-zh="更正原因（必填）" data-ui-en="Correction reason (required)">更正原因（必填）</span> <input id="reportTipCorrectionReason" type="text" maxlength="500" required></label>
+</div>
+<div class="inline-inputs" style="margin-top:10px">
+<button type="submit" class="btn-primary"><span data-ui-zh="验证并保存" data-ui-en="Verify and save">验证并保存</span></button>
+<button type="button" onclick="closeReportTipEditor()"><span data-ui-zh="取消" data-ui-en="Cancel">取消</span></button>
+</div></form>
+<div style="overflow-x:auto; margin-bottom:12px;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Current therapist" data-ui-zh="当前技师">当前技师</span></th>
+<th><span data-ui-en="Tip type" data-ui-zh="小费类型">小费类型</span></th>
+<th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th>
+<th><span data-ui-en="Date / Notes" data-ui-zh="日期/备注">日期/备注</span></th>
+<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
+</tr>
+</thead>
+<tbody id="tipDetailBody"></tbody>
+</table>
+</div>
+</details></section>
+
+</section>
+<!-- 技师业绩与实发汇总 -->
+<section class="report-section">
+<div class="card-title">
+<h3><span data-ui-en="Therapist performance and net pay" data-ui-zh="技师业绩与实发汇总">技师业绩与实发汇总</span></h3>
+<div class="inline-inputs"><label><span data-ui-zh="技师筛选" data-ui-en="Therapist filter">技师筛选</span> <select id="reportStaffFilter" onchange="setReportStaffFilter(this.value)"></select></label>
+<button type="button" class="btn-primary boss-only" onclick="openReportPayroll()"><span data-ui-zh="发工资" data-ui-en="Run payroll">发工资</span></button></div>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Therapist name" data-ui-zh="技师姓名">技师姓名</span></th>
+<th><span data-ui-en="Role" data-ui-zh="职级">职级</span></th>
+<th><span data-ui-en="Status" data-ui-zh="当前状态">当前状态</span></th>
+<th><span data-ui-en="Services" data-ui-zh="单数">单数</span></th>
+<th><span data-ui-en="Hours" data-ui-zh="工时">工时</span></th>
+<th><span data-ui-en="Service revenue" data-ui-zh="项目营业额">项目营业额</span></th>
+<th><span data-ui-en="Base pay" data-ui-zh="底薪">底薪</span></th>
+<th><span data-ui-en="Commission" data-ui-zh="项目提成">项目提成</span></th>
+<th><span data-ui-en="Card tips" data-ui-zh="银行卡小费">银行卡小费</span></th>
+<th><span data-ui-en="Venmo tips" data-ui-zh="Venmo小费">Venmo小费</span></th>
+<th><span data-ui-en="Cash tips" data-ui-zh="现金小费">现金小费</span></th>
+<th><span data-ui-en="Deductions" data-ui-zh="税费扣除">税费扣除</span></th>
+<th><span data-ui-en="Estimated net pay" data-ui-zh="预计实发">预计实发</span></th>
+<th><span data-ui-en="Payroll" data-ui-zh="工资">工资</span></th>
+</tr>
+</thead>
+<tbody id="staffSummaryBody"></tbody>
+</table>
+</div>
+</section>
+<section class="report-section" id="detailSection">
+<div class="card-title">
+<span><span data-ui-en="🧾 Commission details" data-ui-zh="🧾 项目提成明细">🧾 项目提成明细</span><span class="tag tag-blue" id="filterTag"><span data-ui-en="All therapists" data-ui-zh="全部技师">全部技师</span></span></span>
+<span class="tag" id="orderCountTag"><span data-ui-zh="0 笔" data-ui-en="0 records">0 笔</span></span>
+</div>
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th><span data-ui-en="Current therapist" data-ui-zh="当前技师">当前技师</span></th>
+<th><span data-ui-en="Service name" data-ui-zh="项目名称">项目名称</span></th>
+<th><span data-ui-en="Amount received" data-ui-zh="实收">实收</span></th>
+<th><span data-ui-en="Payment method" data-ui-zh="收款方式">收款方式</span></th>
+<th><span data-ui-en="Commission" data-ui-zh="提成">提成</span></th>
+<th><span data-ui-en="Date" data-ui-zh="日期"><span data-ui-zh="日期" data-ui-en="Date">日期</span></span></th>
+<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
+</tr>
+</thead>
+<tbody id="orderDetailBody"></tbody>
+</table>
+</div>
+</section>
 <!-- 小费与服务费/礼卡录入 -->
-<div class="grid-2 non-therapist" data-wide-page="reports">
+<div class="grid-2 non-therapist report-section">
 <div class="card">
 <div class="card-title">
 <span data-i18n="tipEntryTitle"><span data-ui-zh="💵 小费录入（卡 / Venmo / 现金）" data-ui-en="💵 Tip Entry (Card / Venmo / Cash)">💵 小费录入（卡 / Venmo / 现金）</span></span>
@@ -1042,143 +1182,6 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <input id="sfNote" placeholder="备注" data-ui-placeholder-zh="备注" data-ui-placeholder-en="Notes" style="flex:1; min-width:100px;" type="text"/>
 <button class="btn-success btn-sm" onclick="addServiceFee()"><span data-ui-en="+ Record payment" data-ui-zh="+ 入账">+ 入账</span></button>
 </div>
-</div>
-</div>
-<section class="card boss-only" id="payrollPage" data-wide-page="payroll" data-wide-inactive>
-  <div class="card-title"><h2><span data-ui-zh="工资发放与工资条" data-ui-en="Payroll and payslips">工资发放与工资条</span></h2>
-  <button type="button" onclick="dashboardNavigate('reports')"><span data-ui-zh="返回经营报表" data-ui-en="Back to reports">返回经营报表</span></button></div>
-  <div class="inline-inputs">
-    <label><span data-ui-zh="开始日期" data-ui-en="From">开始日期</span> <input type="date" id="payrollFrom"></label>
-    <label><span data-ui-zh="结束日期" data-ui-en="To">结束日期</span> <input type="date" id="payrollTo"></label>
-    <button type="button" class="btn-primary" onclick="loadPayrollPeriod()"><span data-ui-zh="计算工资" data-ui-en="Calculate payroll">计算工资</span></button>
-    <button type="button" onclick="v4PayrollHistory()"><span data-ui-zh="旧工资记录与打印" data-ui-en="Legacy pay history and printing">旧工资记录与打印</span></button>
-  </div>
-  <p id="payrollStatus" role="status"></p>
-  <div class="payroll-workspace">
-    <div class="payroll-roster" id="payrollRoster"></div>
-    <div class="payroll-detail" id="payrollDetail"></div>
-  </div>
-</section>
-<!-- 营收、项目统计与门店净利润统计看板 (第5、6、7项) -->
-<section class="card" id="reportsPanel" data-wide-page="reports">
-<div class="card-title">
-<span><span data-ui-en="Business reports" data-ui-zh="经营报表">经营报表</span></span>
-<div class="inline-inputs">
-<button class="btn-primary btn-sm period-btn" data-p="day" onclick="setPeriod('day')"><span data-ui-en="Daily" data-ui-zh="按日">按日</span></button>
-<button class="btn-outline btn-sm period-btn" data-p="month" onclick="setPeriod('month')"><span data-ui-en="Monthly" data-ui-zh="按月">按月</span></button>
-<button class="btn-outline btn-sm period-btn" data-p="year" onclick="setPeriod('year')"><span data-ui-en="Yearly" data-ui-zh="按年">按年</span></button>
-<button class="btn-outline btn-sm period-btn" data-p="range" onclick="setPeriod('range')"><span data-ui-en="Custom date range" data-ui-zh="任意时间段">任意时间段</span></button>
-<input id="statDate" onchange="renderAll()" type="date"/>
-<input id="statStart" onchange="renderAll()" style="display:none;" type="date"/>
-<input id="statEnd" onchange="renderAll()" style="display:none;" type="date">
-<label><span data-ui-zh="技师筛选" data-ui-en="Therapist filter">技师筛选</span> <select id="reportStaffFilter" onchange="setReportStaffFilter(this.value)"></select></label></div>
-</div>
-<nav class="inline-inputs report-navigation" aria-label="经营报表导航 / Business reports">
-<button type="button" id="reportOverviewButton" aria-controls="reportOverviewView" aria-pressed="true" onclick="setReportView('overview')"><span data-ui-zh="经营总览" data-ui-en="Overview">经营总览</span></button>
-<button type="button" id="reportIncomeButton" aria-controls="reportIncomeView" aria-pressed="false" onclick="setReportView('income')"><span data-ui-zh="收支明细" data-ui-en="Income and expenses">收支明细</span></button>
-<button type="button" id="reportTipsButton" aria-controls="reportTipsView" aria-pressed="false" onclick="setReportView('tips')"><span data-ui-zh="小费入账" data-ui-en="Tips">小费入账</span></button>
-<button type="button" class="boss-only" onclick="v4Payroll()"><span data-ui-zh="工资发放与工资条" data-ui-en="Payroll and payslips">工资发放与工资条</span></button>
-</nav>
-<div id="reportOverviewView"><h3><span data-ui-en="Revenue, services and net profit" data-ui-zh="营收、项目与门店净利润">营收、项目与门店净利润</span></h3>
-<div class="stat-grid" id="statSummaryGrid"></div>
-
-<!-- 技师业绩与实发汇总 -->
-<section class="report-section">
-<div class="card-title">
-<span><span data-ui-en="👩‍⚕️ Therapist performance and net pay (click a name for details)" data-ui-zh="👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）">👩‍⚕️ 技师业绩与实发汇总（点击技师姓名打开详情并筛选明细）</span></span>
-<button class="btn-outline btn-sm" onclick="clearStaffFilter()"><span data-ui-en="Show all therapists" data-ui-zh="显示全部技师">显示全部技师</span></button>
-</div>
-<div style="overflow-x:auto;">
-<table>
-<thead>
-<tr>
-<th><span data-ui-en="Therapist name" data-ui-zh="技师姓名">技师姓名</span></th>
-<th><span data-ui-en="Role" data-ui-zh="职级">职级</span></th>
-<th><span data-ui-en="Status" data-ui-zh="当前状态">当前状态</span></th>
-<th><span data-ui-en="Services" data-ui-zh="单数">单数</span></th>
-<th><span data-ui-en="Hours" data-ui-zh="工时">工时</span></th>
-<th><span data-ui-en="Service revenue" data-ui-zh="项目营业额">项目营业额</span></th>
-<th><span data-ui-en="Base pay" data-ui-zh="底薪">底薪</span></th>
-<th><span data-ui-en="Commission" data-ui-zh="项目提成">项目提成</span></th>
-<th><span data-ui-en="Card tips" data-ui-zh="银行卡小费">银行卡小费</span></th>
-<th><span data-ui-en="Venmo tips" data-ui-zh="Venmo小费">Venmo小费</span></th>
-<th><span data-ui-en="Cash tips" data-ui-zh="现金小费">现金小费</span></th>
-<th><span data-ui-en="Deductions" data-ui-zh="税费扣除">税费扣除</span></th>
-<th><span data-ui-en="Net pay" data-ui-zh="实发总计">实发总计</span></th>
-</tr>
-</thead>
-<tbody id="staffSummaryBody"></tbody>
-</table>
-</div>
-</section>
-<section class="report-section" id="detailSection">
-<div class="card-title">
-<span><span data-ui-en="🧾 Commission details" data-ui-zh="🧾 项目提成明细">🧾 项目提成明细</span><span class="tag tag-blue" id="filterTag"><span data-ui-en="All therapists" data-ui-zh="全部技师">全部技师</span></span></span>
-<span class="tag" id="orderCountTag"><span data-ui-zh="0 笔" data-ui-en="0 records">0 笔</span></span>
-</div>
-<div style="overflow-x:auto;">
-<table>
-<thead>
-<tr>
-<th><span data-ui-en="Current therapist" data-ui-zh="当前技师">当前技师</span></th>
-<th><span data-ui-en="Service name" data-ui-zh="项目名称">项目名称</span></th>
-<th><span data-ui-en="Amount received" data-ui-zh="实收">实收</span></th>
-<th><span data-ui-en="Payment method" data-ui-zh="收款方式">收款方式</span></th>
-<th><span data-ui-en="Commission" data-ui-zh="提成">提成</span></th>
-<th><span data-ui-en="Date" data-ui-zh="日期"><span data-ui-zh="日期" data-ui-en="Date">日期</span></span></th>
-<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
-</tr>
-</thead>
-<tbody id="orderDetailBody"></tbody>
-</table>
-</div>
-</section>
-</div>
-<div id="reportTipsView" hidden><div class="report-income-grid report-tip-grid" id="reportTipCards"></div><h3><span data-ui-zh="小费明细" data-ui-en="Tip details">小费明细</span></h3><form id="reportTipEditor" class="card" hidden onsubmit="saveReportTip(event)">
-<div class="card-title"><span data-ui-zh="编辑小费" data-ui-en="Edit tip">编辑小费</span></div>
-<div class="inline-inputs">
-<label><span data-ui-zh="日期" data-ui-en="Date">日期</span> <input id="reportTipDate" type="date" required></label>
-<label><span data-ui-zh="时间（选填）" data-ui-en="Time (optional)">时间（选填）</span> <input id="reportTipTime" type="time"></label>
-<label><span data-ui-zh="技师" data-ui-en="Therapist">技师</span> <select id="reportTipStaff" required></select></label>
-<label><span data-ui-zh="小费类型" data-ui-en="Tip type">小费类型</span> <select id="reportTipType" required></select></label>
-<label><span data-ui-zh="金额" data-ui-en="Amount">金额</span> <input id="reportTipAmount" type="number" min="0" max="1000000" step="0.01" required></label>
-<label><span data-ui-zh="备注" data-ui-en="Note">备注</span> <input id="reportTipNote" type="text" maxlength="500"></label>
-<label><span data-ui-zh="更正原因（必填）" data-ui-en="Correction reason (required)">更正原因（必填）</span> <input id="reportTipCorrectionReason" type="text" maxlength="500" required></label>
-</div>
-<div class="inline-inputs" style="margin-top:10px">
-<button type="submit" class="btn-primary"><span data-ui-zh="验证并保存" data-ui-en="Verify and save">验证并保存</span></button>
-<button type="button" onclick="closeReportTipEditor()"><span data-ui-zh="取消" data-ui-en="Cancel">取消</span></button>
-</div></form>
-<div style="overflow-x:auto; margin-bottom:12px;">
-<table>
-<thead>
-<tr>
-<th><span data-ui-en="Current therapist" data-ui-zh="当前技师">当前技师</span></th>
-<th><span data-ui-en="Tip type" data-ui-zh="小费类型">小费类型</span></th>
-<th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th>
-<th><span data-ui-en="Date / Notes" data-ui-zh="日期/备注">日期/备注</span></th>
-<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
-</tr>
-</thead>
-<tbody id="tipDetailBody"></tbody>
-</table>
-</div>
-</div>
-
-<div id="reportIncomeView" hidden><div class="report-income-grid" id="reportIncomeCards"></div>
-<h3 id="reportIncomeTitle"></h3><button type="button" class="btn-outline btn-sm" onclick="setReportIncomeFilter('')"><span data-ui-zh="显示全部明细" data-ui-en="Show all entries">显示全部明细</span></button>
-<div style="overflow-x:auto;">
-<table>
-<thead>
-<tr>
-<th><span data-ui-en="Type / Channel" data-ui-zh="类型/渠道">类型/渠道</span></th>
-<th><span data-ui-en="Amount" data-ui-zh="金额">金额</span></th>
-<th><span data-ui-en="Date / Notes" data-ui-zh="日期/备注">日期/备注</span></th>
-<th><span data-ui-en="Actions" data-ui-zh="操作">操作</span></th>
-</tr>
-</thead>
-<tbody id="sfDetailBody"></tbody>
-</table>
 </div>
 </div>
 </section>
@@ -1541,8 +1544,8 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261207-owner-email').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261207-report-payroll').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-owner-email · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-report-payroll · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
