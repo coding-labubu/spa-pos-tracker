@@ -5519,7 +5519,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const ledgerAuditFields = {date:['日期','Date'],time:['时间','Time'],staffId:['员工编号','Staff ID'],staffName:['员工','Employee'],type:['类型','Type'],amount:['金额','Amount'],note:['备注','Note'],commission:['提成','Commission']};
   let reportStaffFilter = '';
   let reportTipFilter = '';
-  let reportTipDraft = null;
+  let reportTipDraft = null, reportTipAuthorization = null;
   const reportTipTypes = [
     ['银行卡小费','银行卡小费','Card tips'],
     ['现金小费','现金小费','Cash tips'],
@@ -5567,10 +5567,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
       </tr>`).join('') || `<tr><td colspan="5">${e(uiText('当前筛选暂无小费记录','No tips match the current filters'))}</td></tr>`;
   }
 
-  function editReportTip(id) {
-    const tip = state.tips.find(entry => entry.id === id);
-    if (!tip || state.role !== 'boss') return;
-    reportTipDraft = structuredClone(tip);
+  async function editReportTip(id) {
+    closeReportTipEditor();
+    const authorized = await authorizeFinancialEditor('tips',id);
+    if (!authorized) return;
+    const {base:tip,authorization} = authorized;
+    reportTipDraft = tip;
+    reportTipAuthorization = authorization;
     const employees = state.employees.map(employee => [employee.id,employee.name]);
     if (!employees.some(([key]) => key === tip.staffId)) employees.unshift([tip.staffId,tip.staffName || tip.staffId]);
     el('reportTipStaff').replaceChildren(...employees.map(([key,name]) => new Option(name,key)));
@@ -5587,6 +5590,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function closeReportTipEditor() {
     reportTipDraft = null;
+    reportTipAuthorization = null;
     el('reportTipEditor').hidden = true;
   }
 
@@ -5594,7 +5598,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     event.preventDefault();
     const base = reportTipDraft;
     const form = el('reportTipEditor');
-    if (!base || state.role !== 'boss' || !form.reportValidity()) return;
+    if (!base || form.hidden || state.role !== 'boss' || !form.reportValidity()) return;
     const staffId = el('reportTipStaff').value;
     const employee = state.employees.find(item => item.id === staffId);
     if (!employee && staffId !== base.staffId) return;
@@ -5606,7 +5610,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       type:el('reportTipType').value, amount:+amount.toFixed(2), note:el('reportTipNote').value.trim()
     };
     const reason = el('reportTipCorrectionReason').value.trim();
-    if (await correctLedgerEntry('tips',base,changes,reason)) {
+    if (await correctLedgerEntry('tips',base,changes,reason,reportTipAuthorization,()=>reportTipDraft===base && !form.hidden)) {
       if (reportTipDraft === base) closeReportTipEditor();
     }
   }
@@ -5690,11 +5694,33 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return key!=='serviceFees' || (!entry.giftCode && !entry.squareCheckoutId && /^sf_\d+$/.test(entry.id));
   }
 
-  function editLedgerEntry(key,id) {
-    if (!Object.hasOwn(ledgerCorrectionLabels,key) || !canEditTimer()) return;
+  async function authorizeFinancialEditor(key,id) {
+    if (!canEditTimer()) return null;
     const entry = state[key].find(row=>row.id===id);
-    if (!canCorrectLedgerEntry(key,entry)) return;
-    const base = structuredClone(entry), commission = key==='orders';
+    if (!entry) return null;
+    const base = structuredClone(entry);
+    const authorization = {key,id,session:sessionVersion,store:activeStoreCode,pin:state.timerCancelPin};
+    if (!await verifyOperationPin(uiText('输入店长操作密码以打开编辑。','Enter the owner PIN to open the editor.'))) return null;
+    if (!financialEditIsAuthorized(authorization,key,id)) return null;
+    if (!syncEqual(state[key].find(row=>row.id===id),base)) {
+      alert(uiText('记录已变化，请重新打开编辑。','The record changed. Reopen the editor.'));
+      return null;
+    }
+    return {base,authorization};
+  }
+
+  function financialEditIsAuthorized(authorization,key,id) {
+    return !!authorization && authorization.key===key && authorization.id===id &&
+      authorization.session===sessionVersion && authorization.store===activeStoreCode &&
+      authorization.pin===state.timerCancelPin && /^\d{4}$/.test(authorization.pin) && canEditTimer();
+  }
+
+  async function editLedgerEntry(key,id) {
+    if (!Object.hasOwn(ledgerCorrectionLabels,key)) return;
+    const authorized = await authorizeFinancialEditor(key,id);
+    if (!authorized || !canCorrectLedgerEntry(key,authorized.base)) return;
+    const {base,authorization} = authorized;
+    const commission = key==='orders';
     const amountField = commission ? 'commission' : 'amount';
     const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
     showExtra(uiText('更正入账','Correct ledger entry'),`
@@ -5708,7 +5734,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <label class="ps-field">${label('更正原因（必填）','Correction reason (required)')}
           <textarea name="reason" required maxlength="500"></textarea>
         </label>
-        <button class="btn-primary" type="submit">${label('验证并保存','Verify and save')}</button>
+        <button class="btn-primary" type="submit">${label('保存','Save')}</button>
       </form>`);
     const form = el('ledgerCorrectionForm');
     form.onsubmit = async event => {
@@ -5718,7 +5744,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if (cents===null) return;
       const changes = {[amountField]:cents/100};
       if (!commission) Object.assign(changes,{date:form.elements.date.value,note:form.elements.note.value.trim()});
-      if (await correctLedgerEntry(key,base,changes,form.elements.reason.value.trim())) {
+      const isCurrent = ()=>form.isConnected && el('extraModal').classList.contains('open');
+      if (await correctLedgerEntry(key,base,changes,form.elements.reason.value.trim(),authorization,isCurrent)) {
         if (form.isConnected) closeModal('extraModal');
       }
     };
@@ -5731,7 +5758,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return [uiText(...ledgerCorrectionLabels[key]),before.id,...changes,uiText('原因','Reason')+': '+reason].join(' · ');
   }
 
-  async function correctLedgerEntry(key,base,changes,reason) {
+  async function correctLedgerEntry(key,base,changes,reason,authorization,isCurrent) {
     if (!canCorrectLedgerEntry(key,base)) return false;
     const cleaned = String(reason || '').trim();
     if (!cleaned || cleaned.length>500) {
@@ -5745,23 +5772,21 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const next = {...base,...changes,correctionNote:cleaned};
     const audit = {time:nowStr(),role:'店长(Boss)',action:'账目更正 / Ledger correction',
       detail:ledgerCorrectionDetail(key,base,next,cleaned)};
-    return commitVerifiedFinancialEdit({key,base,next,audit,
-      promptText:uiText('确认更正这笔入账？','Confirm this ledger correction?')});
+    return commitVerifiedFinancialEdit({key,base,next,audit,authorization,isCurrent});
   }
 
-  async function commitVerifiedFinancialEdit({key,base,next,audit,promptText,expectedRevision=null,isCurrent=()=>true}) {
-    if (!canEditTimer() || !lastSyncedState || cloudDirty || savePendingCount || payrollSaving) {
+  async function commitVerifiedFinancialEdit({key,base,next,audit,authorization,expectedRevision=null,isCurrent=()=>true}) {
+    if (!isCurrent()) return false;
+    if (!financialEditIsAuthorized(authorization,key,base.id)) {
+      alert(uiText('编辑验证已失效，请重新打开并输入密码。','Edit verification expired. Reopen the editor and enter the PIN.'));
+      return false;
+    }
+    if (!lastSyncedState || cloudDirty || savePendingCount || payrollSaving || confirmedStartBusy) {
       alert(uiText('请等当前云端保存、结账或发薪操作完成后重试。','Wait for the current sync, checkout, or payroll operation before retrying.'));
       return false;
     }
     const session = sessionVersion, target = cloudDocRef;
-    if (!await verifyOperationPin(promptText)) return false;
-    if (session!==sessionVersion || !isCurrent()) return false;
-    if (!canEditTimer() || cloudDirty || savePendingCount || payrollSaving) {
-      alert(uiText('门店状态已变化，请稍后重试。','Store status changed. Retry shortly.'));
-      return false;
-    }
-    const verifiedPin = state.timerCancelPin;
+    const verifiedPin = authorization.pin;
     const rowId = 'r_'+encodeURIComponent(base.id), ref = opRef(key,rowId);
     confirmedStartBusy = true;
     let saved = false;
@@ -6064,11 +6089,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     birthday:['生日','Birthday'],tier:['会员等级','Membership tier'],expiresAt:['到期日','Expiry date']
   };
 
-  function editMemberProfile(id) {
+  async function editMemberProfile(id) {
     if (!canEditTimer()) return alert(uiText('请使用店长账号并确认云端已连接。','Sign in as the owner and check the cloud connection.'));
-    const member = state.members.find(item=>item.id===id);
-    if (!member) return;
-    const base = structuredClone(member);
+    const authorized = await authorizeFinancialEditor('members',id);
+    if (!authorized) return;
+    const {base,authorization} = authorized;
     const tiers = [
       {id:'single',name:uiText('单人年费会员','Single annual membership')},
       {id:'double',name:uiText('双人年费会员','Couple annual membership')},
@@ -6091,7 +6116,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         ${field('expiresAt','date',memberExpiry(base))}
         <small>${label('修改会员等级只更新资料。会费、余额、积分、优惠和已签合同按原记录保留。',
           'Tier edits update the profile. Fees, balances, points, discounts, and signed contracts retain their existing records.')}</small>
-        <button type="submit" class="btn-primary" name="verify">${label('验证密码并保存','Verify PIN and save')}</button>
+        <button type="submit" class="btn-primary" name="saveProfile">${label('保存','Save')}</button>
       </form>`);
     const form = el('memberProfileForm');
     const expiry = form.elements.expiresAt;
@@ -6103,12 +6128,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
     updateExpiry();
     form.onsubmit = event=>{
       event.preventDefault();
-      saveMemberProfile(form,base,tiers);
+      saveMemberProfile(form,base,tiers,authorization);
     };
   }
 
-  async function saveMemberProfile(form,base,tiers) {
-    if (!form.isConnected || form.elements.verify.disabled || !form.reportValidity()) return;
+  async function saveMemberProfile(form,base,tiers,authorization) {
+    if (!form.isConnected || form.elements.saveProfile.disabled || !form.reportValidity()) return;
     const value = name=>form.elements[name].value.trim();
     const tier = tiers.find(item=>item.id===value('tier'));
     const phone = value('phone'), name = value('name'), birthday = value('birthday');
@@ -6129,18 +6154,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (changed.includes('tier') && tier.id==='prepaid') next.expiresAt = '';
     const fields = changed.map(key=>uiText(...memberProfileLabels[key])).join(' / ');
     const audit = {time:nowStr(),role:'店长(Boss)',action:'修改会员资料 / Member profile updated',detail:`${base.id} · ${fields}`};
-    form.elements.verify.disabled = true;
+    form.elements.saveProfile.disabled = true;
     try {
       const saved = await commitVerifiedFinancialEdit({
         key:'members',base,next,audit,expectedRevision:phoneChanged ? lastHydratedRevision : null,
-        isCurrent:()=>form.isConnected && el('extraModal').classList.contains('open'),
-        promptText:uiText('输入店长操作密码以保存会员资料。','Enter the owner PIN to save member details.')
+        isCurrent:()=>form.isConnected && el('extraModal').classList.contains('open'),authorization
       });
       if (saved && form.isConnected) {
         renderMembers();
         closeModal('extraModal');
       }
-    } finally { form.elements.verify.disabled = false; }
+    } finally { form.elements.saveProfile.disabled = false; }
   }
   let signatureInk=false;function clearSignature(){const c=el('signaturePad');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);signatureInk=false;}
   function setupSignature(){signatureInk=false;const c=el('signaturePad');if(!c)return;const ctx=c.getContext('2d');ctx.lineWidth=2;ctx.lineCap='round';let down=false;const point=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...point(e));};c.onpointermove=e=>{if(down){ctx.lineTo(...point(e));ctx.stroke();signatureInk=true;}};c.onpointerup=c.onpointercancel=()=>down=false;}

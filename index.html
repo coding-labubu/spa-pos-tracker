@@ -1079,7 +1079,7 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <label><span data-ui-zh="更正原因（必填）" data-ui-en="Correction reason (required)">更正原因（必填）</span> <input id="reportTipCorrectionReason" type="text" maxlength="500" required></label>
 </div>
 <div class="inline-inputs" style="margin-top:10px">
-<button type="submit" class="btn-primary"><span data-ui-zh="验证并保存" data-ui-en="Verify and save">验证并保存</span></button>
+<button type="submit" class="btn-primary"><span data-ui-zh="保存" data-ui-en="Save">保存</span></button>
 <button type="button" onclick="closeReportTipEditor()"><span data-ui-zh="取消" data-ui-en="Cancel">取消</span></button>
 </div></form>
 <div style="overflow-x:auto; margin-bottom:12px;">
@@ -1560,8 +1560,8 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261207-receipt-service-name').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261207-verify-before-edit').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-receipt-service-name · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-verify-before-edit · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
