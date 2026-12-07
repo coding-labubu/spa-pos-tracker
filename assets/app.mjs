@@ -1,3 +1,4 @@
+import {createStaffWorkspace} from './staff-workspace.mjs?v=20261207-staff-workspace';
 import {effectivePlan,planAllows,staffLimits,employeeExpansionAllowed,timerExpansionAllowed} from './plan-access.mjs?v=20261207-plan-access';
 import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-plan-access';
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
@@ -850,6 +851,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function clearSessionData() {
     closeBookingVoice();
     clearPayrollSession();
+    staffPage='home';
+    staffPayNotice='';
+    staffWorkspace?.reset();
     planState = null;
     planRequest = null;
     closePersonalLedger();
@@ -924,8 +928,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function switchLoginTab(tab){for(const [id,t] of [['tabAdminLogin','admin'],['tabStaffLogin','staff'],['tabRegisterLogin','register']])loginEl(id).classList.toggle('active',tab===t);loginEl('loginForm').hidden=tab!=='admin';loginEl('staffLoginForm').hidden=tab!=='staff';loginEl('registerPanel').hidden=tab!=='register';notice('','');}
   function authNotice(e){const map={'auth/invalid-phone-number':['手机号格式不正确','Invalid phone number'],'auth/invalid-verification-code':['验证码错误','Incorrect verification code'],'auth/code-expired':['验证码已过期，请重新发送','Code expired. Resend it.'],'auth/too-many-requests':['请求过多，请稍后再试','Too many requests. Try again later.'],'auth/quota-exceeded':['短信额度不足，请检查 Firebase 计费','SMS quota exceeded. Check Firebase billing.'],'auth/operation-not-allowed':['请启用邮箱或 Google 登录','Enable Email or Google sign-in.'],'auth/unauthorized-domain':['请在 Firebase 添加网站授权域名','Add this website to Firebase authorized domains.'],'auth/captcha-check-failed':['人机验证失败，请刷新页面','CAPTCHA failed. Refresh the page.'],'auth/billing-not-enabled':['请启用 Firebase 计费','Enable Firebase billing.'],'auth/invalid-credential':['邮箱或密码错误','Incorrect email or password.'],'auth/network-request-failed':['网络连接失败','Network connection failed.']};const m=map[e.code]||['认证失败','Authentication failed'];notice(m[0]+' ('+(e.code||e.message)+')',m[1]+' ('+(e.code||e.message)+')');}
   /* 第11项：员工手机号自助登录查看自己的排班、状态与业绩 */
-  let workspaceRequestId=0;
-  let staffView = null, staffTab = 'home', staffPeriod = 'today';
+  let staffView = null, staffWorkspace = null, staffPage = 'home', staffPayNotice = '';
   function normalizePhone(value) {
     const raw = String(value || '').trim(), digits = raw.replace(/\D/g,'');
     if (raw.startsWith('+') && digits.length >= 8 && digits.length <= 15) return '+'+digits;
@@ -1248,7 +1251,19 @@ import { createCollectionObserver } from './collection-sync.mjs';
     lastSyncedState=syncClone({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1});
   }
 
-  async function syncStaffAccounts(){ if(await saveState()) alert(uiText("员工账号及个人数据已同步","Staff accounts and personal data synced.")); }
+  async function syncStaffAccounts(showResult=true){
+    if (!canEditTimer()) return;
+    const session=sessionVersion;
+    try {
+      await httpsCallable(getFunctions(undefined,'us-central1'),'refreshEmployeePortal')();
+      if(session!==sessionVersion)return false;
+      if(showResult) alert(uiText('员工账号及个人数据已同步。','Staff accounts and personal data synced.'));
+      return true;
+    } catch {
+      if(session===sessionVersion) alert(uiText('员工账户同步暂未确认，请稍后重试。','Staff sync could not be confirmed. Retry shortly.'));
+      return false;
+    }
+  }
   function toggleStaffAccess(id){ const e=state.employees.find(x=>x.id===id); if(!e||e.archived||currentUser?.uid!==ADMIN_UID)return; e.portalDisabled=!e.portalDisabled; addAudit('员工账号权限',e.name); saveState(); renderAll(); }
   function storeCode(){return loginEl('staffStore').value.trim();}
   function staffEmailKey(v){const e=String(v||'').trim().toLowerCase();return /^[^\s/@]+@[^\s/@]+\.[^\s/@]+$/.test(e)&&e.length<250?e:'';}
@@ -1265,6 +1280,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     e.loginEmail=email;e.portalDisabled=!email;e.accessRole=safeRole(e);e.inviteExpiresAt=Date.now()+7*86400000;
     addAudit('员工邀请 / Staff invitation',e.name);
     if(!await saveState())return;renderAll();
+    if(!await syncStaffAccounts(false))return;
     if(email){const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('staffStore',activeStoreCode);url.searchParams.set('staffEmail',email);prompt(uiText("复制邀请链接并私下发送给员工（7天内激活）","Copy and privately send invitation link (activate within 7 days)"),url.toString());}
   }
   function setupBusinessZonePicker(){
@@ -1606,93 +1622,63 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const ref=doc(db,'store_codes',code,'email_portals',phone);
     try{
       const snap=await getDocFromServer(ref); if(version!==sessionVersion)return;
-      if(!snap.exists())throw Error('staff-not-authorized');
-      if(!snap.data().uid)await runTransaction(db,async tx=>{const d=await tx.get(ref);if(!d.exists())throw Error('Not authorized');if(!d.data().uid)tx.update(ref,{uid:user.uid});else if(d.data().uid!==user.uid)throw Error('Not authorized');});
+      if(!snap.exists()||snap.data().portalDisabled===true)throw Error('staff-not-authorized');
+      if(!snap.data().uid)await runTransaction(db,async tx=>{const d=await tx.get(ref);if(!d.exists()||d.data().portalDisabled===true)throw Error('Not authorized');if(!d.data().uid)tx.update(ref,{uid:user.uid});else if(d.data().uid!==user.uid)throw Error('Not authorized');});
       if(version!==sessionVersion)return;
       staffPayrollStore = code;
       localeScope=accountLocaleKey('staff',code,user.uid); setInterfaceLanguage(personalLocale()||loginLang,false);
       document.getElementById('loginScreen').hidden=true; document.getElementById('appContainer').hidden=true; document.getElementById('staffPortalContainer').hidden=false;
+      renderStaffPortal();
       unsubscribeCloud=onSnapshot(ref,{includeMetadataChanges:true},snap=>{
         if(version!==sessionVersion)return;
-        if(snap.metadata.fromCache){++workspaceRequestId;staffView=null;renderStaffPortal();return;}
-        if(!snap.exists()){logoutStaffPortal();return;}
-        const data=snap.data(); const requestId=++workspaceRequestId;
-        staffView={...data,workspace:{},operations:null,permissions:[],workspaceStatus:'loading'};loggedInStaffId=staffView.employeeId;renderStaffPortal();
-        httpsCallable(getFunctions(undefined,'us-central1'),'staffWorkspace')({storeCode:code}).then(result=>{
-          if(version!==sessionVersion||requestId!==workspaceRequestId||!staffView)return;
-          staffView={...staffView,...result.data,workspaceStatus:'ready'};renderStaffPortal();
-        }).catch(()=>{if(version===sessionVersion&&requestId===workspaceRequestId&&staffView){staffView={...staffView,workspace:{},operations:null,permissions:[],workspaceStatus:'error'};renderStaffPortal();}});
-      },()=>{++workspaceRequestId;staffView=null;renderStaffPortal();});
-    }catch(e){await signOut(auth);showLogin();notice('门店或员工账号未授权，请联系店长','Store or staff account not authorized. Contact your manager.');}
+        if(snap.metadata.fromCache){
+          staffView=null;
+          renderStaffPortal();
+          return;
+        }
+        const data=snap.data();
+        if(!snap.exists()||data.portalDisabled===true||data.uid!==user.uid){
+          void logoutStaffPortal();
+          return;
+        }
+        if(loggedInStaffId && loggedInStaffId!==data.employeeId){
+          void logoutStaffPortal();
+          return;
+        }
+        staffView=data;
+        loggedInStaffId=data.employeeId;
+        renderStaffPortal();
+        if(staffPage==='payroll'&&!staffPayrollStop) subscribeStaffPayslips();
+      },error=>{
+        if(version!==sessionVersion)return;
+        staffView=null;
+        renderStaffPortal();
+        if(error.code==='permission-denied') void logoutStaffPortal();
+      });
+    }catch(e){if(version!==sessionVersion)return;await signOut(auth);showLogin();notice('门店或员工账号未授权，请联系店长','Store or staff account not authorized. Contact your manager.');}
   }
-  async function refreshStaffPortal(){if(!staffView)return;const version=sessionVersion,requestId=++workspaceRequestId;staffView={...staffView,workspace:{},operations:null,permissions:[],workspaceStatus:'loading'};renderStaffPortal();try{const result=await httpsCallable(getFunctions(undefined,'us-central1'),'staffWorkspace')({storeCode:sessionStorage.getItem('posStaffStore')||localStorage.getItem('posStaffStore')});if(version===sessionVersion&&requestId===workspaceRequestId&&staffView){staffView={...staffView,...result.data,workspaceStatus:'ready'};renderStaffPortal();}}catch(e){if(version===sessionVersion&&requestId===workspaceRequestId&&staffView){staffView.workspaceStatus='error';renderStaffPortal();}}}
-
-  let operationBusy=false;
-  function renderOperations(root){const o=staffView.operations, has=k=>staffView.permissions.includes(k), box=document.createElement('div');box.className='card';const heading=document.createElement('h3');heading.textContent='Operational controls / 运营管理';box.append(heading);root.prepend(box);
-    const line=()=>{const r=document.createElement('div');r.className='inline-inputs';r.style.margin='8px 0';box.append(r);return r;};
-    const select=(r,items)=>{const e=document.createElement('select');for(const [v,n] of items)e.add(new Option(n,v));r.append(e);return e;};
-    const btn=(r,label,fn)=>{const b=document.createElement('button');b.textContent=label;b.disabled=operationBusy;b.onclick=fn;r.append(b);};
-    const run=async(action,data={})=>{if(operationBusy||!confirm(uiText("确认操作？","Confirm operation")))return;operationBusy=true;const version=sessionVersion;try{await httpsCallable(getFunctions(undefined,'us-central1'),'staffOperation')({storeCode:sessionStorage.getItem('posStaffStore')||localStorage.getItem('posStaffStore'),revision:staffView.ledgerRevision,action,...data});if(version===sessionVersion)alert(uiText("已保存","Saved"));}catch(e){if(version===sessionVersion)alert(e.message);}finally{operationBusy=false;if(version===sessionVersion)refreshStaffPortal();}};
-    if(has('dispatchEdit')){const r=line(), order=[...o.order,...o.employees.map(e=>e.id).filter(id=>!o.order.includes(id))];const list=document.createElement('div');r.append(list);for(const id of order){const e=o.employees.find(e=>e.id===id);if(!e)continue;const row=document.createElement('div'),c=document.createElement('input');c.type='checkbox';c.checked=o.order.includes(id);row.dataset.id=id;row.append(c,document.createTextNode(e.name+' '));btn(row,'↑',()=>{if(row.previousElementSibling)list.insertBefore(row,row.previousElementSibling)});btn(row,'↓',()=>{if(row.nextElementSibling)list.insertBefore(row.nextElementSibling,row)});list.append(row);}btn(r,'Save order / 保存排工',()=>run('order',{ids:[...list.children].filter(x=>x.querySelector('input').checked).map(x=>x.dataset.id)}));const a=line(), emp=select(a,o.employees.filter(e=>e.available).map(e=>[e.id,e.name]));btn(a,'Skip / 跳过',()=>run('skip',{id:emp.value}));btn(a,'Next / 指定下一位',()=>run('override',{id:emp.value}));btn(a,'Clear / 清除',()=>run('clear'));}
-    if(has('serviceStart')){const r=line(), e=select(r,o.employees.filter(e=>e.available).map(e=>[e.id,e.name])),s=select(r,o.services.map(s=>[s.id,s.name])),q=select(r,[['','No equipment / 无设备'],...o.resources.filter(r=>r.enabled!==false).map(r=>[r.id,r.name])]);btn(r,'Start / 开钟',()=>run('start',{staffId:e.value,serviceId:s.value,resourceId:q.value}));}
-    for(const t of o.timers){const r=line();r.append(document.createTextNode(t.staffName+' · '+t.serviceName+' · '+regionalClock(t.endTime,zone(),displayRegion(),activeLocale==='en')+' '));if(has('timerExtend'))btn(r,'Extend / 加钟',()=>{const v=prompt(uiText("分钟","Minutes"));if(v!==null)run('extend',{id:t.id,minutes:Number(v)})});if(has('timerEnd'))btn(r,'End early / 提前结束',()=>run('end',{id:t.id}));if(has('timerCancel'))btn(r,'Cancel / 取消',()=>run('cancel',{id:t.id}));}
-    if(has('resourceEdit')){for(const q of o.resources){const r=line();r.append(document.createTextNode(q.name+' · '+q.type+' '));btn(r,'Edit / 编辑',()=>{const name=prompt(uiText("名称","Name"),q.name);if(name!==null)run('resource',{id:q.id,name,enabled:q.enabled!==false})});btn(r,q.enabled===false?'Enable / 启用':'Disable / 停用',()=>run('resource',{id:q.id,name:q.name,enabled:q.enabled===false}));}const r=line(),type=select(r,[['chair','Chair / 沙发'],['bed','Bed / 床']]);btn(r,'Add equipment / 新增设备',()=>{const name=prompt(uiText("名称","Name"));if(name!==null)run('addResource',{name,type:type.value})});}
-    btn(box,'Refresh / 刷新',refreshStaffPortal);
-  }
-  function renderReception(root){const o=staffView.reception,has=k=>staffView.permissions.includes(k),box=document.createElement('div');box.className='card';root.prepend(box);const heading=document.createElement('h3');heading.textContent='Reception / 前台';box.append(heading);
-    const line=()=>{const r=document.createElement('div');r.className='inline-inputs';r.style.margin='8px 0';box.append(r);return r;};
-    const btn=(r,n,fn)=>{const b=document.createElement('button');b.textContent=n;b.onclick=fn;r.append(b);};
-    const select=(r,items)=>{const e=document.createElement('select');for(const [v,n] of items)e.add(new Option(n,v));r.append(e);return e;};
-    const run=async(action,data)=>{if(operationBusy||!confirm(uiText("确认？","Confirm")))return;operationBusy=true;const version=sessionVersion;try{await httpsCallable(getFunctions(undefined,'us-central1'),'staffReception')({storeCode:sessionStorage.getItem('posStaffStore')||localStorage.getItem('posStaffStore'),revision:staffView.ledgerRevision,action,...data});if(version===sessionVersion)alert(uiText("已保存","Saved"));}catch(e){if(version===sessionVersion)alert(e.message);}finally{operationBusy=false;if(version===sessionVersion)refreshStaffPortal();}};
-    if(o.appointments){const r=line(),a=select(r,[['','New / 新增'],...o.appointments.map(a=>[a.id,a.date+' '+a.time+' '+a.custName])]),e=select(r,o.employees.map(e=>[e.id,e.name])),s=select(r,o.services.map(s=>[s.id,s.name])),q=select(r,[['','No equipment / 无设备'],...o.resources.map(q=>[q.id,q.name])]);const edit=()=>{const old=o.appointments.find(x=>x.id===a.value);const action=old?'appointmentEdit':'appointmentCreate';if(!has(action))return alert('Permission denied');const date=prompt(uiText("日期 YYYY-MM-DD","Date YYYY-MM-DD"),old?.date||''),time=prompt(uiText("时间 HH:MM","Time HH:MM"),old?.time||''),name=prompt(uiText("客户姓名","Customer name"),old?.custName||''),phone=prompt(uiText("电话","Phone"),old?.custPhone||'');if([date,time,name,phone].includes(null))return;run(action,{id:a.value,date,time,name,phone,staffId:e.value,serviceId:s.value,resourceId:q.value});};a.onchange=()=>{const old=o.appointments.find(x=>x.id===a.value);if(old){e.value=old.staffId;s.value=old.serviceId;q.value='';}};if(has('appointmentCreate')||has('appointmentEdit'))btn(r,'Save booking / 保存预约',edit);if(has('appointmentCancel'))btn(r,'Cancel booking / 取消预约',()=>{if(a.value)run('appointmentCancel',{id:a.value})});}
-    if(o.customers||has('customerCreate')){const r=line(),search=document.createElement('input');search.placeholder='Search customers / 搜索客户';r.append(search);const c=select(r,[['','New / 新增']]);const draw=()=>{c.replaceChildren(new Option('New / 新增',''));for(const x of o.customers||[])if([x.name,x.phone,x.email].some(v=>String(v||'').toLowerCase().includes(search.value.toLowerCase())))c.add(new Option(x.name+' · '+x.phone,x.id));};search.oninput=draw;draw();if(has('customerCreate')||has('customerEdit'))btn(r,'Save customer / 保存客户',()=>{const old=(o.customers||[]).find(x=>x.id===c.value),action=old?'customerEdit':'customerCreate';if(!has(action))return alert('Permission denied');const name=prompt(uiText("姓名","Name"),old?.name||''),phone=prompt(uiText("电话","Phone"),old?.phone||''),email=prompt(uiText("邮箱","Email"),old?.email||'');if([name,phone,email].includes(null))return;run(action,{id:c.value,name,phone,email});});}
-    if(o.unpaid){for(const t of o.unpaid){const r=line();r.append(document.createTextNode(t.staffName+' · '+t.serviceName+' · $'+(Number(t.price||0)+Number(t.extraCharge||0)).toFixed(2)+' '));if(has('cashCheckout'))btn(r,'Cash checkout / 现金结账',async()=>{const tipRaw=prompt('Cash tip for '+t.staffName+' / 现金小费', '0');if(tipRaw===null)return;const tip=Number(tipRaw);if(!Number.isFinite(tip)||tip<0||Math.round(tip*100)!==tip*100)return alert('Invalid tip amount');const due=Number((Number(t.price||0)+Number(t.extraCharge||0)+tip).toFixed(2));const receivedRaw=prompt(uiText("实收现金金额","Amount of cash received"),due.toFixed(2));if(receivedRaw===null)return;const received=Number(receivedRaw);if(!Number.isFinite(received)||received<due||Math.round(received*100)!==received*100)return alert('Cash received must cover the total');if(!confirm('Confirm cash checkout?\nService: '+t.serviceName+'\nSubtotal: $'+(Number(t.price||0)+Number(t.extraCharge||0)).toFixed(2)+'\nTip: $'+tip.toFixed(2)+'\nTotal: $'+due.toFixed(2)+'\nCash received: $'+received.toFixed(2)+'\nChange: $'+(received-due).toFixed(2)))return;operationBusy=true;const version=sessionVersion;try{const receiptWin=window.open('','_blank');const result=await httpsCallable(getFunctions(undefined,'us-central1'),'staffCashCheckout')({storeCode:sessionStorage.getItem('posStaffStore')||localStorage.getItem('posStaffStore'),revision:staffView.ledgerRevision,idempotencyKey:crypto.randomUUID().replace(/-/g,''),timerIds:[t.id],tips:tip>0?[{staffId:t.staffId,amount:tip}]:[],cashReceived:received});if(version===sessionVersion){const q=result.data.receipt;alert(uiText("已收款","Payment recorded")+'\n'+q.receiptNo+'\nTotal: $'+q.totalPaid.toFixed(2)+'\nChange: $'+result.data.changeDue.toFixed(2));if(receiptWin){const rows=q.items.map(x=>'<tr><td>'+escapeHTML(x.name)+'</td><td style="text-align:right">$'+Number(x.amount).toFixed(2)+'</td></tr>').join('');receiptWin.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+escapeHTML(q.receiptNo)+'</title><style>body{font:14px Arial,sans-serif;max-width:420px;margin:30px auto;color:#111}h2{text-align:center}table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid #ddd}.total{font-size:18px;font-weight:bold}</style></head><body><h2>'+escapeHTML(uiText("服务收据","Service receipt"))+'</h2><p>'+escapeHTML(q.receiptNo)+'<br>'+escapeHTML(q.date)+'</p><table>'+rows+'</table><p>Subtotal: $'+q.subtotal.toFixed(2)+'</p><p>Tips: $'+q.tipTotal.toFixed(2)+'</p><p class="total">Total: $'+q.totalPaid.toFixed(2)+'</p><p>Cash received: $'+q.cashReceived.toFixed(2)+'</p><p>Change: $'+q.changeDue.toFixed(2)+'</p><p>'+escapeHTML(uiText("付款方式：现金","Payment: Cash"))+'</p><script>window.onload=()=>window.print()<\/script></body></html>');receiptWin.document.close();}}}catch(e){if(version===sessionVersion)alert(e.message);}finally{operationBusy=false;if(version===sessionVersion)refreshStaffPortal();}});else if(has('checkoutRequest'))btn(r,'Request owner checkout / 请求店主结账',()=>run('checkoutRequest',{id:t.id}));}}
-    btn(box,'Refresh / 刷新',refreshStaffPortal);
-  }
-  function setStaffTab(t){staffTab=t;renderStaffPortal();}
-  function setStaffPeriod(t){staffPeriod=t;renderStaffPortal();}
-  function staffStatusLabel(v){return systemStatus(v,activeLocale);}
   function renderStaffPortal(){
-    if (!staffView) { closeStaffPayslips(); closePersonalLedger(); }
-    const root=document.getElementById('staffPortalBody'); if(!staffView){root.textContent=uiText("正在连接云端，暂时无法显示个人数据","Connecting to cloud; personal data unavailable");return;}
-    const role=safeRole(staffView);
-    if(staffTab==='home' && (role!=='therapist'||(staffView.permissions||[]).length||staffView.workspaceStatus==='loading'||staffView.workspaceStatus==='error')){
-      const w=staffView.workspace||{}, h=escapeHTML;
-      const table=(key,title,fields)=>!Object.hasOwn(w,key)?'':`<div class="card"><h3>${h(title)}</h3><small>${uiText("最多200条","Up to 200 records")}</small><div style="overflow:auto"><table><thead><tr>${fields.map(([k,label])=>`<th>${h(label)}</th>`).join('')}</tr></thead><tbody>${(w[key]||[]).map(row=>`<tr>${fields.map(([k])=>`<td>${h(String(row[k]??''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
-      root.innerHTML=`<h2>${h(roleLabels[role])}</h2><p>${uiText("授权工作台","Authorized workspace")}</p>${staffView.workspaceStatus==='loading'?uiText("正在验证权限","Verifying permissions"):staffView.workspaceStatus==='error'?uiText("共享工作台暂不可用，请重新登录","Shared workspace unavailable. Reopen the portal to retry"):''}`+[
-        ['appointments',uiText("预约","Appointments"),[['date','Date'],['time','Time'],['serviceName','Service'],['staffName','Staff'],['status','Status'],['clientCount','Clients']]],
-        ['services',uiText("项目","Services"),[['name','Name'],['price','Price'],['duration','Minutes']]],
-        ['resources',uiText("房间设备","Resources"),[['name','Name'],['type','Type'],['room','Room'],['enabled','Enabled']]],
-        ['sessions',uiText("服务中","Active sessions"),[['staffName','Staff'],['serviceName','Service'],['status','Status']]],
-        ['revenue',uiText("营业额","Revenue"),[['date','Date'],['staffName','Staff'],['price','Amount'],['payMethod','Payment']]],
-        ['commissions',uiText("提成","Commissions"),[['date','Date'],['staffName','Staff'],['commission','Commission']]],
-        ['tips',uiText("小费","Tips"),[['date','Date'],['amount','Amount'],['type','Type']]],
-        ['expenses',uiText("支出","Expenses"),[['date','Date'],['amount','Amount'],['category','Category']]]].map(x=>table(...x)).join('')+`<nav class="staff-nav"><button onclick="setStaffTab('home')">${uiText("工作台","Workspace")}</button><button onclick="setStaffTab('personal')">${uiText("我的服务","My services")}</button><button onclick="setStaffTab('schedule')">${uiText("排班","Schedule")}</button><button onclick="setStaffTab('earnings')">${uiText("我的收入","My earnings")}</button><button onclick="setStaffTab('profile')">${uiText("我的","Profile")}</button></nav>`;
-      if(staffView.workspaceStatus==='ready'&&staffView.operations)renderOperations(root);if(staffView.workspaceStatus==='ready'&&staffView.reception)renderReception(root);document.getElementById('staffPortalBadge').textContent=roleLabels[role];return;
-    }
-    const e=staffView, h=escapeHTML, today=todayStr(), money=n=>displayMoney(n||0), sum=(a,k)=>a.reduce((v,x)=>v+Number(x[k]||0),0);
-    const cutoff=new Date(today+'T12:00:00Z');cutoff.setUTCDate(cutoff.getUTCDate()-6);
-    const filter=x=>staffPeriod==='today'?x.date===today:staffPeriod==='week'?x.date>=cutoff.toISOString().slice(0,10)&&x.date<=today:x.date?.slice(0,7)===today.slice(0,7)&&x.date<=today;
-    const orders=e.orders.filter((staffTab==='home'||staffTab==='personal')?x=>x.date===today:filter),tips=e.tips.filter((staffTab==='home'||staffTab==='personal')?x=>x.date===today:filter);
-    const comm=sum(orders,'commission'),tip=sum(tips,'amount');
-    const stats=`<div class="stat-grid">${[[uiText("已结账记录","Paid services"),orders.length],[uiText("项目提成","Commission"),money(comm)],[uiText("小费","Tips"),money(tip)],[uiText("提成与小费","Commission and tips"),money(comm+tip)]].map(([k,v])=>`<div class="stat-box"><div class="stat-label">${k}</div><div class="stat-val">${v}</div></div>`).join('')}</div>`;
-    const appts=e.appointments.filter(a=>a.date>=today&&!['已取消','已完成','已开钟'].includes(a.status)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-    const appt=a=>`<div class="staff-line"><strong>${h(a.date)} ${h(a.time)}</strong><div>${h(a.serviceName)} · ${h(staffStatusLabel(a.status||'已预约'))}</div></div>`;
-    const timer=t=>{const sec=Math.max(0,Math.ceil((t.endTime-Date.now())/1000)), done=sec===0||t.earlyEndedAt;return `<div class="staff-hero"><div>${done?uiText("待结账","Awaiting payment"):uiText("服务中","In service")} · ${h(t.serviceName)}</div><strong class="staff-clock">${done?uiText("已结束","Ended"):Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}</strong><progress max="100" value="${Math.max(0,Math.min(100,100*(Date.now()-t.startTime)/Math.max(1,t.endTime-t.startTime)))}"></progress><div>${uiText("计划","Scheduled")} ${Number(t.durationMins||0)} ${uiText("分钟","min")}</div></div>`};
-    const localTime=new Intl.DateTimeFormat('en-GB',{timeZone:zone(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
-    const resting=e.leaves.some(l=>l.date===today&&l.start<=localTime&&l.end>localTime);
-    let body='';
-    if(staffTab==='home'||staffTab==='personal')body=`<h2>${uiText("你好，","Hello, ")}${h(e.name)}</h2>${e.timers.map(timer).join('')||`<div class="staff-hero">${resting?uiText("休息中","Off duty"):uiText("当前空闲","Available")}</div>`}<h3>${uiText("今日业绩","Today’s performance")}</h3>${stats}<div class="card"><h3>${uiText("下一位预约","Next appointment")}</h3>${appts.length?appt(appts[0]):uiText("暂无预约","No appointments")}</div>`;
-    if(staffTab==='schedule')body=`<h2>${uiText("我的预约与排班","My appointments and schedule")}</h2><div class="card">${appts.map(appt).join('')||uiText("暂无预约","No appointments")}</div><div class="card"><h3>${uiText("休息安排","Time off")}</h3>${e.leaves.map(l=>`<div class="staff-line">${h(l.date)} · ${h(l.start)}–${h(l.end)}</div>`).join('')||uiText("暂无安排","No scheduled time off")}</div>`;
-    const periods=`<div class="staff-period">${[['today',uiText("今日","Today")],['week',uiText("近7天","Last 7 days")],['month',uiText("本月","This month")]].map(([v,k])=>`<button class="${staffPeriod===v?'btn-primary':''}" onclick="setStaffPeriod('${v}')">${k}</button>`).join('')}</div>`;
-    if(staffTab==='earnings')body=`<h2>${uiText("我的收入","My earnings")}</h2>${periods}${stats}<div class="card">${[...new Set(tips.map(t=>t.type||'其他'))].map(k=>`<div class="staff-line">${h(k)}：${money(sum(tips.filter(t=>(t.type||'其他')===k),'amount'))}</div>`).join('')}<small>${uiText("未含底薪、扣税；不代表实发工资。","Excludes base pay and taxes; not net pay.")}</small></div>`;
-    if(staffTab==='records')body=`<h2>${uiText("我的结账记录","My paid services")}</h2>${periods}<div class="card">${orders.slice().reverse().map(o=>`<div class="staff-line">${h(o.date)} · ${Number(o.duration||0)} ${uiText("分钟","min")}<div>${uiText("提成","Commission")} ${money(o.commission)} · ${h(o.payMethod||'')}</div></div>`).join('')||uiText("暂无记录","No records")}<small>${uiText("拆分支付可能产生多条记录。","Split payments may create multiple records.")}</small></div>`;
-    if(staffTab==='profile')body=`<h2>${uiText("个人中心","Profile")}</h2><div class="card"><h3>${h(e.name)}</h3>${h(e.role)}<p>${uiText("邮箱已验证","Email verified")}</p><button onclick="logoutStaffPortal()"><span data-ui-key=8>${uiText("退出登录","Sign out")}</span></button></div>`;
-    root.innerHTML=body+`<nav class="staff-nav">${[['home','⌂',uiText("首页","Home")],['schedule','▦',uiText("排班","Schedule")],['earnings','$',uiText("收入","Earnings")],['records','≡',uiText("记录","Records")],['profile','○',uiText("我的","Profile")]].map(([v,i,k])=>`<button class="${staffTab===v?'active':''}" onclick="setStaffTab('${v}')"><b>${i}</b>${k}</button>`).join('')}</nav>`;
-    document.getElementById('staffPortalBadge').textContent=e.name;
+    if(!staffView){closeStaffPayslips();closePersonalLedger();}
+    staffWorkspace ||= createStaffWorkspace(el('staffPortalBody'),{
+      text:uiText,today:todayStr,locale:()=>activeLocale,
+      clock:value=>value ? regionalClock(value,zone(),displayRegion(),activeLocale==='en') : '—',
+      money:value=>displayMoney(value||0),
+      appointmentStatus:value=>systemStatus(value||'已预约',activeLocale),
+      payrollStatus:payrollStatusLabel,
+      logout:logoutStaffPortal,ledger:openPersonalLedger,
+      language:()=>setInterfaceLanguage(activeLocale==='en'?'zh':'en'),
+      sign:signOwnPayroll,
+      navigate:page=>{
+        staffPage=page;
+        if(page==='payroll')subscribeStaffPayslips();
+        else closeStaffPayslips();
+        renderStaffPortal();
+      }
+    });
+    staffWorkspace.update(staffView ? {...staffView,payslips:staffPayrollRows,payNotice:staffPayNotice} : null);
   }
   async function logoutStaffPortal(){await signOut(auth);showLogin(uiText("已退出员工工作台","Signed out of staff portal"));}
-  setInterval(()=>{if(staffView&&staffTab==='home'&&!staffView.reception)renderStaffPortal()},1000);
+  setInterval(()=>staffWorkspace?.tick(),1000);
 
   async function registerBusiness(event) {
     event.preventDefault(); if(!auth || auth.currentUser) return;
@@ -6396,7 +6382,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   Object.assign(window,{openDispatch,moveDispatch,saveDispatch,quickStart,quickStartService,editTier,openContracts,uploadContract,removeContract,downloadContract,redeemPoints});
 
   Object.assign(window, {
-    switchLoginTab, staffAuth, staffReset, inviteStaff, refreshStaffPortal, logoutStaffPortal, setStaffTab, setStaffPeriod, syncStaffAccounts, toggleStaffAccess,
+    switchLoginTab, staffAuth, staffReset, inviteStaff, logoutStaffPortal, syncStaffAccounts, toggleStaffAccess,
     logout, toggleLang, closeModal, toggleSound, playBell, toggleTouch, changeScale, toggleTheme,
     exportCSV, exportJSON, importJSON, openAuditModal, openResetModal,
     toggleSelectAllTimers, openMergedCheckout, openGroupCheckout, setTipType, addTip, addQuickTip,
@@ -7373,6 +7359,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     staffPayrollStop?.();
     staffPayrollStop = null;
     staffPayrollRows = [];
+    staffPayNotice = '';
     el('staffPayslips').hidden = true;
     el('staffPayslips').replaceChildren();
     el('staffPortalBody').hidden = false;
@@ -7380,44 +7367,27 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (payrollSign?.source === 'employee') el('payrollSignatureDialog').close();
   }
 
-  function toggleStaffPayslips() {
-    if (!el('staffPayslips').hidden) { closeStaffPayslips(); return; }
-    if (!staffView || !staffPayrollStore || !currentUser || !loggedInStaffId) return;
-    closeStaffPayslips();
-    closePersonalLedger();
-    const store = staffPayrollStore, employee = loggedInStaffId, session = sessionVersion;
-    el('staffPortalBody').hidden = true;
-    el('staffPayslips').hidden = false;
-    el('staffPayslips').textContent = uiText('正在读取我的工资单…','Loading my payslips…');
-    const ownStatements = query(payrollCollection(store,employee),where('status','in',['awaiting','signed','paid','superseded']));
-    staffPayrollStop = onSnapshot(ownStatements,{includeMetadataChanges:true},snap => {
-      if (session !== sessionVersion || !staffView) return;
-      if (snap.metadata.fromCache) {
-        staffPayrollRows = [];
-        el('staffPayslips').textContent = uiText('正在验证工资单访问权限…','Verifying payslip access…');
-        return;
-      }
-      staffPayrollRows = snap.docs.map(row => ({...row.data(),id:row.id})).sort((a,b) => b.to.localeCompare(a.to));
-      renderStaffPayslips();
-    }, () => {
-      if (session !== sessionVersion) return;
-      staffPayrollRows = [];
-      el('staffPayslips').textContent = uiText('工资单暂不可用，请联系店长。','Payslips are unavailable. Contact your manager.');
+  function subscribeStaffPayslips() {
+    if (staffPayrollStop || !staffView || !staffPayrollStore || !currentUser || !loggedInStaffId) return;
+    const store=staffPayrollStore, employee=loggedInStaffId, session=sessionVersion;
+    staffPayNotice=uiText('正在读取我的工资单…','Loading my payslips…');
+    const ownStatements=query(payrollCollection(store,employee),where('status','in',['awaiting','signed','paid','superseded']));
+    staffPayrollStop=onSnapshot(ownStatements,{includeMetadataChanges:true},snap=>{
+      if(session!==sessionVersion || !staffView || loggedInStaffId!==employee || staffPage!=='payroll')return;
+      staffPayrollRows=snap.metadata.fromCache ? [] : snap.docs.map(row=>({...row.data(),id:row.id})).sort((a,b)=>b.to.localeCompare(a.to));
+      staffPayNotice=snap.metadata.fromCache?uiText('正在验证工资单访问权限…','Verifying payslip access…'):'';
+      renderStaffPortal();
+    },()=>{
+      if(session!==sessionVersion || staffPage!=='payroll')return;
+      staffPayrollRows=[];
+      staffPayNotice=uiText('工资单暂不可用，请联系店长。','Payslips are unavailable. Contact your manager.');
+      renderStaffPortal();
     });
   }
 
-  function renderStaffPayslips() {
-    const e = escapeHTML;
-    const pending = staffPayrollRows.filter(row => row.status === 'awaiting');
-    const completed = staffPayrollRows.filter(row => row.status !== 'awaiting' && (row.status !== 'superseded' || row.signature));
-    el('staffPayslips').innerHTML = `<div class="card-title"><h2>${e(uiText('我的工资单','My payslips'))}</h2><button type="button" onclick="toggleStaffPayslips()">${e(uiText('返回','Back'))}</button></div>
-      ${pending.map(row => `<div class="payroll-statement">${payrollSummary(row)}
-        <button type="button" data-id="${e(row.id)}" onclick="openPersonalLedgerForPayslip(this.dataset.id)">${e(uiText('核对同期个人收支','Compare personal entries for this period'))}</button>
-        <button type="button" class="btn-primary" data-id="${e(row.id)}" onclick="signOwnPayroll(this.dataset.id)">${e(uiText('核对并签字','Review and sign'))}</button></div>`).join('')}
-      <h3>${e(uiText('历史工资单','Payslip history'))}</h3>
-      ${completed.map(row => `<details class="payroll-statement"><summary>${e(row.from)} – ${e(row.to)} · ${payrollBadge(row.status)}</summary>${payrollSummary(row)}${payrollSignatureDetails(row)}<button type="button" data-id="${e(row.id)}" onclick="openPersonalLedgerForPayslip(this.dataset.id)">${e(uiText('核对同期个人收支','Compare personal entries for this period'))}</button></details>`).join('')
-       || `<p>${e(uiText('暂无签署记录','No signed payslips yet.'))}</p>`}`;
-  }
+  function toggleStaffPayslips(){subscribeStaffPayslips();}
+
+  function renderStaffPayslips(){renderStaffPortal();}
 
   function signOwnPayroll(id) {
     const statement = staffPayrollRows.find(row => row.id === id);

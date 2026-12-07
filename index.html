@@ -855,18 +855,11 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="login-error" data-l="正在加载 Firebase…|Loading Firebase…" id="loginError" role="status"></div><div class="login-footer" data-l="安全认证 · 独立门店 · 数据隔离|Secure authentication · Private business data"></div>
 </div></div>
 <!-- 员工手机号自助看板 (第11项) -->
-<div class="container" hidden="" id="staffPortalContainer">
-<div class="topbar">
-<h1>
-<span><span data-ui-en="📱 Staff portal" data-ui-zh="📱 员工个人工作台">📱 员工个人工作台</span></span>
-<span class="tag tag-purple" id="staffPortalBadge"><span data-ui-en="Staff account" data-ui-zh="员工账号">员工账号</span></span>
-</h1>
-<div class="toolbar">
-<button class="btn-outline btn-sm" onclick="refreshStaffPortal()"><span data-ui-en="🔄 Refresh status" data-ui-zh="🔄 刷新状态">🔄 刷新状态</span></button>
-<button class="btn-sm logout-btn" onclick="logoutStaffPortal()"><span data-ui-en="🚪 Sign out" data-ui-zh="🚪 退出账号">🚪 退出账号</span></button>
-</div>
-</div>
-<label><span data-ui-zh="个人语言" data-ui-en="Personal language">个人语言</span> <select id="staffLanguage"><option value="zh">简体中文</option><option value="en">English</option></select></label><button id="staffPayslipButton" type="button" onclick="toggleStaffPayslips()"><span data-ui-zh="我的工资单" data-ui-en="My payslips">我的工资单</span></button><button id="staffPersonalLedgerButton" type="button" onclick="openPersonalLedger()"><span data-ui-zh="个人收支" data-ui-en="Personal ledger">个人收支</span></button><div id="staffPortalBody"></div><section class="card" id="staffPayslips" hidden></section><section class="card" id="staffPersonalLedger" hidden></section>
+<div hidden id="staffPortalContainer" style="max-width:none;padding:0;background:#f5f3ed">
+<select id="staffLanguage" hidden aria-label="Language"></select>
+<div id="staffPortalBody"></div>
+<section class="card" id="staffPayslips" hidden></section>
+<section class="card" id="staffPersonalLedger" hidden></section>
 </div>
 <!-- Main Admin POS Dashboard -->
 <div class="container" hidden="" id="appContainer">
@@ -1560,8 +1553,8 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261207-plan-access').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261207-staff-workspace').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-plan-access · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-staff-workspace · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
