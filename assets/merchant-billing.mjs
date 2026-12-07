@@ -9,8 +9,9 @@ export function renderMerchantBilling(panel,{text,call,isCurrent,navigate,verify
   status.setAttribute('role','status');
   const actions = element('div',null,'account-row');
   const plans = element('ul');
-  for (const label of [text('免费版 · $0','Free · $0'),text('Business · $49 美元/月','Business · US$49/month'),
-    text('Premium · $99 美元/月','Premium · US$99/month')]) plans.append(element('li',label));
+  for (const label of [text('免费版 · $0 · 1 位在职员工 · 同时 1 个计时','Free · $0 · 1 active employee · 1 running timer'),
+    text('Business · $49 美元/月 · 8 位在职员工','Business · US$49/month · 8 active employees'),
+    text('Premium · $99 美元/月 · 25 位在职员工','Premium · US$99/month · 25 active employees')]) plans.append(element('li',label));
   panel.append(plans,status,actions);
   let busy = false;
   const current = ()=>panel.isConnected && isCurrent();

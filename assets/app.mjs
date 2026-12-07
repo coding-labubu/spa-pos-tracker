@@ -1,4 +1,5 @@
-import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-owner-email';
+import {effectivePlan,planAllows,staffLimits,employeeExpansionAllowed,timerExpansionAllowed} from './plan-access.mjs?v=20261207-plan-access';
+import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-plan-access';
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
 import {parseBookingText} from './booking-text.mjs?v=20261206-booking-confirmation';
 import {normalizeBookingRequest,suggestBookings,recheckBookingOption,assistantBookingRows,bookingOptionChanges} from './booking-assistant.mjs?v=20261206-booking-confirmation';
@@ -705,6 +706,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
       hideStartupLoading();
       void recoverReceipts();
+      void refreshPlanAccess().catch(()=>{});
       const billingReturn = new URL(location.href);
       if (['returned','canceled'].includes(billingReturn.searchParams.get('billing'))) {
         billingReturn.searchParams.delete('billing');
@@ -848,6 +850,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function clearSessionData() {
     closeBookingVoice();
     clearPayrollSession();
+    planState = null;
+    planRequest = null;
     closePersonalLedger();
     giftBatch = [];
     reportIncomeFilter = '';
@@ -1185,7 +1189,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
         const load=async key=>{const ids=latest.operationalIds?.[key]||[];const docs=await Promise.all(ids.map(id=>tx.get(opRef(key,id))));if(docs.some(d=>!d.exists()))throw integrityError('Missing occupancy source: '+key);return docs.map(d=>d.data().record);};
         if(occupancyChanges.some(c=>c.after&&(c.kind==='appointment'?c.after.status==='已预约':c.after.endTime>Date.now()))){
           const [appointments,timers,resources]=await Promise.all(['appointments','timers','resources'].map(load));
-          validateOccupancy({changes:occupancyChanges,appointments,timers,resources,epoch:resEpoch,now:Date.now()});
+          const now = Date.now();
+          if (!timerExpansionAllowed(timers,occupancyChanges.filter(change=>change.kind==='timer'),now,currentMerchantPlan())) {
+            const error = Error('Free plan active timer limit');
+            error.code = 'plan-timer-limit';
+            throw error;
+          }
+          validateOccupancy({changes:occupancyChanges,appointments,timers,resources,epoch:resEpoch,now});
         }
         occupancyMarkers=await readOccupancyMarkers(tx,occupancyKeys(occupancyChanges,dayAt),key=>doc(db,'businesses',activeStoreCode,'appointmentLockRevisions',key));
       }
@@ -1245,6 +1255,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function staffAuth(event,mode){event.preventDefault();if(!auth||staffBusy)return;const code=storeCode(),email=staffEmailKey(loginEl('staffEmail').value),password=loginEl('staffPassword').value;if(!/^[A-Za-z0-9_-]{3,32}$/.test(code)|| (mode!=='google'&&(!email||!password))){notice('请填写门店代码、邮箱及密码','Enter store code, email and password');return;}staffBusy=true;loginEl('staffSubmit').disabled=true;try{await setPersistence(auth,loginEl('staffRemember').checked?browserLocalPersistence:browserSessionPersistence);sessionStorage.setItem('posLoginMode','staff');sessionStorage.setItem('posStaffStore',code);if(loginEl('staffRemember').checked)localStorage.setItem('posStaffStore',code);else localStorage.removeItem('posStaffStore');if(mode==='google')await signInWithPopup(auth,new GoogleAuthProvider());else if(mode==='activate')await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);loginEl('staffPassword').value='';}catch(e){authNotice(e);}finally{staffBusy=false;loginEl('staffSubmit').disabled=false;}}
   async function staffReset(){const email=staffEmailKey(loginEl('staffEmail').value);if(!email)return notice('请先填写邮箱','Enter your email first');try{await sendPasswordResetEmail(auth,email);notice('如账号存在，将收到重置邮件','If the account exists, a reset email will be sent');}catch(e){authNotice(e);}}
   async function inviteStaff(id){
+    if (!requireMerchantPlan('business')) return;
     if(currentUser?.uid!==ADMIN_UID||state.paymentPending)return;
     const e=state.employees.find(x=>x.id===id);if(!e||e.archived)return;
     const raw=prompt(uiText("员工登录邮箱（留空撤销）","Employee email (blank to revoke)"),e.loginEmail||'');if(raw===null)return;
@@ -1318,6 +1329,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   window.previewDatabaseMigration=previewDatabaseMigration;
 
   function openBookingRewardSettings() {
+    if (!requireMerchantPlan('premium')) return;
     if (!canEditTimer()) return;
     const current = state.bookingRewardRule || {enabled:false,mode:'fixed',value:0};
     const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
@@ -1424,13 +1436,54 @@ import { createCollectionObserver } from './collection-sync.mjs';
     };
   }
 
+  let planState = null, planRequest = null;
+  const PLAN_CACHE_MS = 5 * 60000;
+
+  function refreshPlanAccess(force=false) {
+    if (!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded) return Promise.resolve(null);
+    if (planRequest) return planRequest;
+    if (!force && planState && Date.now()-planState.checkedAt<60000) return Promise.resolve(planState.data);
+    const session = sessionVersion;
+    const lookup = httpsCallable(getFunctions(undefined,'us-central1'),'merchantBilling');
+    const request = lookup({action:'status'}).then(result=>{
+      if (session!==sessionVersion) return null;
+      planState = {data:result.data,checkedAt:Date.now()};
+      return result.data;
+    }).finally(()=>{
+      if (planRequest===request) planRequest = null;
+    });
+    planRequest = request;
+    return request;
+  }
+
+  function currentMerchantPlan() {
+    if (!planState || Date.now()-planState.checkedAt>=PLAN_CACHE_MS) {
+      void refreshPlanAccess().catch(()=>{});
+      return 'free';
+    }
+    if (Date.now()-planState.checkedAt>=60000) void refreshPlanAccess().catch(()=>{});
+    return effectivePlan(planState.data);
+  }
+
+  function requireMerchantPlan(required) {
+    if (planAllows(currentMerchantPlan(),required)) return true;
+    if (!planState || Date.now()-planState.checkedAt>=PLAN_CACHE_MS) {
+      alert(uiText('请到「软件订阅与账单」刷新套餐状态后再试。','Refresh your plan in Software subscription and billing, then retry.'));
+      return false;
+    }
+    const label = required==='premium'?'Premium':'Business';
+    alert(uiText(`此功能需要 ${label} 套餐。可在「软件订阅与账单」升级。`,
+      `This feature requires ${label}. You can upgrade from Software subscription and billing.`));
+    return false;
+  }
+
   function openMerchantBilling(){
     if(!currentUser || currentUser.uid!==ADMIN_UID || !initialCloudLoaded)return;
     const session = sessionVersion;
     presentBusinessSettings(uiText('软件订阅与账单','Software subscription and billing'),'<div class="account-panel"></div>',container=>{
       const callable = httpsCallable(getFunctions(undefined,'us-central1'),'merchantBilling');
       const load = renderMerchantBilling(container.firstElementChild,{
-        text:uiText,call:async data=>(await callable(data)).data,
+        text:uiText,call:async data=>data.action==='status' ? refreshPlanAccess(true) : (await callable(data)).data,
         isCurrent:()=>sessionVersion===session && currentUser?.uid===ADMIN_UID,
         navigate:url=>location.assign(url),
         verifyOwner:async ()=>{
@@ -1525,6 +1578,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   let permissionBusy=false;
   function openPermissionsCenter(){
+    if (!requireMerchantPlan('premium')) return;
     if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded||permissionBusy)return;
     presentBusinessSettings(uiText("权限管理中心","Permissions Center"),`<div class="account-panel"><p>${uiText("共享读取及运营编辑，默认禁止编辑。","Shared reads and delegated operations. Editing is denied by default.")}</p><label class="ps-field">${uiText("范围","Scope")}<select id="permScope"><option value="role">${uiText("角色默认","Role defaults")}</option><option value="employee">${uiText("员工单独设置","Individual employee")}</option></select></label><label class="ps-field">${uiText("角色","Role")}<select id="permRole"></select></label><label class="ps-field" id="permEmployeeLabel">${uiText("员工","Employee")}<select id="permEmployee"></select></label><div id="permFields"></div><button id="permSave" class="btn-primary"><span data-ui-key=5>保存权限</span></button> <button id="permReset"><span data-ui-key=6>恢复默认</span></button> <button onclick="openBusinessSettings()"><span data-ui-key=7>返回</span></button></div><div class="account-panel"><h3>${uiText("暂未开放","Locked")}</h3><p>${uiText("预约编辑、客户资料、结账、折扣、退款、礼卡、会员、支出编辑、导出、员工管理及支付设置需要可信后端授权。","Appointment editing, customer profiles, checkout, discounts, refunds, gift cards, memberships, expense editing, exports, employee management and payment settings require trusted backend authorization.")}</p><p>${uiText("隐私、税务及权限管理仅店主可用。","Owner-only: private employee data, tax settings, role assignment and security settings.")}</p></div>`);
     const scope=document.getElementById('permScope'), role=document.getElementById('permRole'), employee=document.getElementById('permEmployee'), fields=document.getElementById('permFields');
@@ -1747,6 +1801,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function dashboardNavigate(page) {
     if (state.role !== 'boss') return;
+    if (page==='dispatch' && !requireMerchantPlan('business')) return;
     if (page === 'appointments') openAppointmentModal();
     else {
       if (page === 'dispatch') showDispatchBoard();
@@ -2025,6 +2080,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(session!==sessionVersion)return false;
       hideStartupLoading();
       logCritical(kind,result.ok?'confirmed':'failed',started,result.error);
+      if (result.error?.code==='plan-timer-limit') alert(uiText('另一个计时仍在进行。免费版可同时运行一个计时。','Another timer is running. Free supports one running timer.'));
       if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});if(hotSync)hotSync.applied=hotSync.generation;}
       else {lastCloudSaveError=result.error;setCloudBadge(transfer ? uiText('更换未确认','Therapist change not confirmed') : '⚠️ 开钟未确认 / Start not confirmed','tag-amber');}
       flushHotSync();renderAll();
@@ -2078,6 +2134,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(appointment){const live=state.appointments.find(x=>x.id===appointment.id);if(!live||live.status!=='已预约'||live.date!==todayStr()||apCount(live)!==1||live.staffId!==targetStaff||live.serviceId!==serviceId||!v4Eligible(emp,{...live,time:storeHour()}))return alert(uiText("预约已变化或技师不可用","Appointment changed"));appointment=live;}
     const mins = appointment ? apDuration(appointment) : (srv.duration > 0 ? srv.duration : 60);
     const now = Date.now(); const group=pendingGroup||appointment?.groupId||appointment?.id||crypto.randomUUID();
+    if (!timerExpansionAllowed(state.timers,[{id:'new',after:{id:'new',endTime:now+mins*60000}}],now,currentMerchantPlan())) {
+      return alert(uiText('免费版可同时运行一个计时。待结账的项目不占名额。','Free supports one running timer. Sessions awaiting checkout do not use a slot.'));
+    }
     const rule=resRule(srv);
     if(selectedResource===null && rule && rule!=='none'){
       pendingGroupStart=null;
@@ -2528,6 +2587,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   // One-click checkout for services created by the same group-start operation.
   // Only completed/early-ended services are included; running services remain unpaid.
   function openGroupCheckout(groupId) {
+    if (!requireMerchantPlan('business')) return;
     if (!groupId) return alert(uiText("该服务没有合并开工组编号","This service has no group ID."));
     const groupTimers = state.timers.filter(t =>
       String(t.resourceGroup || t.groupId || '') === String(groupId)
@@ -2568,6 +2628,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function openMergedCheckout() {
+    if (!requireMerchantPlan('business')) return;
     const selected = state.timers.filter(t => t.checked);
     if (!selected.length) return alert(uiText("请先勾选需要合并结账的计时订单","Select the timer orders to combine at checkout"));
     checkoutCart = selected.map(t => buildCartItemFromTimer(t));
@@ -2594,6 +2655,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function validMemberDiscount(value, type) { return String(value).trim() !== '' && Number.isFinite(Number(value)) && Number(value) >= 0 && (type !== 'percent' || Number(value) <= 100); }
   function memberDiscountLabel(m) { return m.discountType === 'fixed' ? `$${Number(m.discount || 0).toFixed(2)} OFF / 项` : `${Number(m.discount || 0)}% OFF`; }
   function saveMemberConfig() {
+    if (!requireMerchantPlan('business')) return;
     for (const k of ['Single','Double']) { if (!validMemberDiscount(document.getElementById('cfg'+k+'Disc').value, document.getElementById('cfg'+k+'DiscType').value)) return alert(uiText("请输入有效优惠：百分比 0–100，固定金额不得为负","Enter a valid discount: 0–100 percent or a nonnegative fixed amount.")); }
     state.memberCfg.singlePrice = parseFloat(document.getElementById('cfgSinglePrice').value) || 0;
     state.memberCfg.singleDiscType = document.getElementById('cfgSingleDiscType').value;
@@ -2608,13 +2670,14 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   let enrollment=null, enrollmentMode=false;
-  function checkoutEnroll(){openMemberModal();enrollmentMode=true;el('memberModal').classList.add('checkout-enroll-mode');el('memberModal').style.zIndex='1200';el('memTier').value=enrollment?.member.tier||'single';el('memInitBalance').value='';el('memName').value=enrollment?.member.name||'';el('memPhone').value=enrollment?.member.phone||'';el('memEmail').value=enrollment?.member.email||'';el('memBirthday').value=enrollment?.member.birthday||'';el('memDiscType').value='default';el('memCustomDisc').disabled=true;el('memberEnrollSubmit').textContent='加入本次结账 / Add to checkout';renderCheckoutAddons();el('memName').focus();}
+  function checkoutEnroll(){if(!requireMerchantPlan('business'))return;openMemberModal();enrollmentMode=true;el('memberModal').classList.add('checkout-enroll-mode');el('memberModal').style.zIndex='1200';el('memTier').value=enrollment?.member.tier||'single';el('memInitBalance').value='';el('memName').value=enrollment?.member.name||'';el('memPhone').value=enrollment?.member.phone||'';el('memEmail').value=enrollment?.member.email||'';el('memBirthday').value=enrollment?.member.birthday||'';el('memDiscType').value='default';el('memCustomDisc').disabled=true;el('memberEnrollSubmit').textContent='加入本次结账 / Add to checkout';renderCheckoutAddons();el('memName').focus();}
   function removeCheckoutEnrollment(){enrollment=null;renderEnrollment();updateCheckoutTotalDisplay();}
   Object.assign(window,{checkoutEnroll,removeCheckoutEnrollment});
   function enrollmentRows(e){return e?[{id:e.member.id,amount:e.fee}]:[];}
   function enrollmentTotal(e=enrollment){return e?e.fee:0;}
   function renderEnrollment(){el('checkoutEnrollment').innerHTML=enrollment?`<p>${escapeHTML(enrollment.member.name)} · ${escapeHTML(enrollment.member.tierLabel)} · $${enrollment.fee.toFixed(2)} <button onclick="removeCheckoutEnrollment()"><span data-ui-key=20>移除</span></button></p>`:'';renderCheckoutAddons();}
   async function createMember() {
+    if (!requireMerchantPlan('business')) return;
     const name = document.getElementById('memName').value.trim();
     const phone = document.getElementById('memPhone').value.trim();
     if (!name || !phone) return alert(uiText("请输入会员姓名和手机号","Enter the member’s name and mobile number."));
@@ -2698,6 +2761,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function topupMember(memId) {
+    if (!requireMerchantPlan('business')) return;
     const m = state.members.find(x => x.id === memId);
     if (!m) return;
     const amtStr = prompt(`为会员【${m.name}】充值金额 ($)：`, '100');
@@ -2761,6 +2825,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function editMemberDiscount(memId) {
+    if (!requireMerchantPlan('business')) return;
     const m = state.members.find(x => x.id === memId);
     if (!m) return;
     const typeInput = prompt(`调整会员【${m.name}】优惠类型：输入 1 = 百分比，2 = 固定金额（每项目）`, m.discountType === 'fixed' ? '2' : '1');
@@ -2875,8 +2940,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
   let purchaseGifts=[];
   const giftPurchaseTotal=(rows=purchaseGifts)=>Math.round(rows.reduce((n,g)=>n+Number(g.amount||0),0)*100)/100;
   const serviceSubtotal=(cart=checkoutCart)=>Math.round(cart.reduce((n,i)=>n+Number(i.finalPrice??i.price??0),0)*100)/100;
-  function openGiftPurchase(){closeModal('extraModal');checkoutCart=[];showCheckoutModal();addPurchaseGift();}
+  function openGiftPurchase(){if(!requireMerchantPlan('business'))return;closeModal('extraModal');checkoutCart=[];showCheckoutModal();addPurchaseGift();}
   function addPurchaseGift(focusCode = false) {
+    if (!requireMerchantPlan('business')) return;
     purchaseGifts.push({id:crypto.randomUUID(),giftCode:'',giftType:'paper',giftKind:'money',giftServiceId:'',
       giftFace:0,amount:0,giftEmail:'',giftBuyer:''});
     renderPurchaseGifts();
@@ -3417,6 +3483,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function completeSplitCheckout() {
+    if (!requireMerchantPlan('business')) return;
     if (!(checkoutCart.length||purchaseGifts.length||enrollment)) return;
     const target = getCurrentCheckoutPayable();
     const payments = [];
@@ -3989,6 +4056,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function openBookingAssistant() {
+    if (!requireMerchantPlan('premium')) return;
     if (state.role!=='boss' || !canEditTimer()) return;
     const e = escapeHTML, label = (zh,en)=>e(uiText(zh,en));
     const day = apDate && apDate>=todayStr() ? apDate : todayStr();
@@ -4282,7 +4350,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }
     for (const button of root.querySelectorAll('[data-plan]')) button.onclick = async ()=>{
       const option = result.options[Number(button.dataset.plan)];
-      if (!option || bookingVoice?.isListening() || form.inert || !moduleReady()) return;
+      if (!option || bookingVoice?.isListening() || form.inert || !moduleReady() || !requireMerchantPlan('premium')) return;
       const session = sessionVersion;
       const waves = lastHydratedRevision===ledgerRevision && recheckBookingOption(option,bookingAssistantAvailability());
       if (!waves) {
@@ -4684,6 +4752,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const validationState=kind==='appointment'?syncClone(state):null;
     state[key]=before;state.auditLogs=audit;confirmedStartBusy=true;
     try{
+      if (kind==='employee') {
+        const plan = currentMerchantPlan();
+        if (!employeeExpansionAllowed(before,after,plan)) {
+          alert(uiText(`此套餐最多 ${staffLimits[plan]} 位在职员工。`,`This plan allows up to ${staffLimits[plan]} active employees.`));
+          return false;
+        }
+      }
       const rows=list=>kind==='employee'?list.flatMap(e=>splitEmployee(e).map((data,i)=>({group:employeeGroups[i],id:e.id,data}))):opRows('appointments',list).map(data=>({group:'appointments',id:data.id,data}));
       const old=rows(before),next=rows(after),map=items=>new Map(items.map(x=>[x.group+'/'+x.id,x]));const a=map(old),b=map(next);
       const changes=[...new Set([...a.keys(),...b.keys()])].filter(k=>!syncEqual(a.get(k)?.data,b.get(k)?.data)).map(k=>{const x=b.get(k)||a.get(k);return {ref:doc(db,'businesses',store,x.group,x.id),before:a.get(k)?.data,after:b.get(k)?.data};});
@@ -4730,6 +4805,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const v = id => el(id).value;
     const guests = readAppointmentGuests();
     const group = guests.length > 1;
+    if (group && !requireMerchantPlan('business')) return;
     const date = v('aeDate'), time = v('aeTime');
     el('apBookingError').hidden = true;
     for (const error of el('aeStaffRows').querySelectorAll('[data-guest-error]')) error.hidden = true;
@@ -5964,6 +6040,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(el('dispatchBoard').dataset.markup!==html){el('dispatchBoard').innerHTML=html;el('dispatchBoard').dataset.markup=html;}el('storeClock').textContent=uiText('门店 ','Store ')+displayStoreTime(Date.now())+' · '+zone();
   }
   async function updateVerifiedDispatch(reset) {
+    if (!requireMerchantPlan('business')) return;
     if (!canEditTimer()) return;
     const day = todayStr();
     const message = reset
@@ -5983,8 +6060,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function resetDispatch() { return updateVerifiedDispatch(true); }
-  function overrideDispatch(id){if(!canEditTimer())return;const c=control();c.override=id;c.skipped=c.skipped.filter(x=>x!==id);saveState();renderDispatch();}
-  function skipDispatch(id){if(!canEditTimer())return;const c=control();if(!c.skipped.includes(id))c.skipped.push(id);if(c.override===id)c.override=null;saveState();renderDispatch();}
+  function overrideDispatch(id){if(!requireMerchantPlan('business')||!canEditTimer())return;const c=control();c.override=id;c.skipped=c.skipped.filter(x=>x!==id);saveState();renderDispatch();}
+  function skipDispatch(id){if(!requireMerchantPlan('business')||!canEditTimer())return;const c=control();if(!c.skipped.includes(id))c.skipped.push(id);if(c.override===id)c.override=null;saveState();renderDispatch();}
   function clearDispatchOverride() { return updateVerifiedDispatch(false); }
   function openStoreZone(){showExtra('门店营业设置',`<p>${uiText("时区（IANA 名称，自动适应夏令时）","Time zone (IANA name, automatic daylight saving)")}</p><input id="zoneInput" value="${escapeHTML(zone())}" list="zoneOptions"><datalist id="zoneOptions">${['America/Los_Angeles','America/New_York','America/Chicago','America/Denver','Asia/Shanghai','Asia/Tokyo','Pacific/Honolulu'].map(z=>`<option value="${z}">`).join('')}</datalist><p>${uiText("营业日期切换：当地 00:00；排工依据：门店时间。","Business day resets at local 00:00; dispatch uses store time.")}</p><button onclick="saveStoreZone()"><span data-ui-key=68>保存</span></button>`);}
   function saveStoreZone(){if(!canEditTimer())return;const z=el('zoneInput').value.trim();try{new Intl.DateTimeFormat('en-US',{timeZone:z});}catch{return alert(uiText("无效时区","Invalid time zone."));}if(!confirm(uiText("修改时区仅影响后续日期及显示，历史账目不迁移。继续？","Changing time zone affects future dates and display only; historical accounts are not migrated. Continue?")))return;state.storeZone=z;for(const id of ['entryDate','statDate','apptDate','leaveDate'])if(el(id))el(id).value=todayStr();saveState();closeModal('extraModal');renderAll();}
@@ -5992,12 +6069,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
   let dispatchDraft=[],dispatchViewDay='',dispatchBase='',dispatchSession=0,dispatchSaving=false,dispatchDirty=false;
   function dispatchForDay(day){return scheduleOrder(day).filter(e=>apStaffScheduled(e,day)).map(e=>e.id);}
   function dispatchSuggested(day){const prev=scheduleDate(day,-1),today=dispatchForDay(day),old=dispatchForDay(prev),first=old[0];return [...today.filter(id=>!old.includes(id)),...old.slice(1).filter(id=>today.includes(id)),...old.slice(0,1).filter(id=>today.includes(id))];}
-  function openDispatch(){if(!canEditTimer()||!initialCloudLoaded||dispatchSaving)return;dispatchSession=sessionVersion;dispatchViewDay=todayStr();dispatchBase=JSON.stringify(state.dispatchDays?.[dispatchViewDay]??null);dispatchDraft=state.dispatchDays?.[dispatchViewDay]?dispatchForDay(dispatchViewDay):dispatchSuggested(dispatchViewDay);dispatchDirty=false;dispatchRender();}
+  function openDispatch(){
+    if (!requireMerchantPlan('business')) return;if(!canEditTimer()||!initialCloudLoaded||dispatchSaving)return;dispatchSession=sessionVersion;dispatchViewDay=todayStr();dispatchBase=JSON.stringify(state.dispatchDays?.[dispatchViewDay]??null);dispatchDraft=state.dispatchDays?.[dispatchViewDay]?dispatchForDay(dispatchViewDay):dispatchSuggested(dispatchViewDay);dispatchDirty=false;dispatchRender();}
   function dispatchRender(){const today=todayStr(),prev=scheduleDate(today,-1),historical=dispatchViewDay!==today,e=escapeHTML,old=dispatchForDay(prev),rows=(ids,edit)=>ids.map((id,i)=>{const emp=state.employees.find(x=>x.id===id);return `<div class="dispatch-new-row" data-index="${i}"><strong class="dispatch-rank">${i+1}</strong><div style="flex:1"><b>${e(emp?.name||id)}</b>${edit&&!old.includes(id)?'<small><span data-ui-key=69>昨日休息</span></small>':''}</div>${edit?`<button type="button" onclick="moveDispatch(${i},-1)" ${i===0?'disabled':''}>↑</button><button type="button" onclick="moveDispatch(${i},1)" ${i===ids.length-1?'disabled':''}>↓</button>`:''}</div>`}).join('')||'<p><span data-ui-key=70>无上班员工</span></p>';showExtra(uiText("排工顺序管理","Dispatch order"),`<p><span data-ui-key=71>仅调整初始顺序；上下班由排班管理决定。</span></p><div class="dispatch-new-grid"><section><h3>昨日顺序 · ${prev} · ${old.length} 人</h3><small>${state.dispatchDays?.[prev]?'已保存顺序':'无已保存顺序，按班表推算 / Estimated'}</small>${rows(old,false)}</section>${historical?'':`<section><h3>今日顺序 · ${today} · ${dispatchDraft.length} 人</h3><button class="btn-primary" onclick="dispatchAuto()">${uiText("↻ 根据昨日自动排工","↻ Auto dispatch based on yesterday")}</button>${rows(dispatchDraft,true)}<button id="dispatchSaveBtn" class="btn-success" onclick="saveDispatch()"><span data-ui-key=72>保存至云端</span></button><p id="dispatchSaveStatus" role="status"></p></section>`}</div>`);}
   function dispatchSwitch(old){if(dispatchSaving)return;dispatchViewDay=old?scheduleDate(todayStr(),-1):todayStr();dispatchRender();}
   function dispatchAuto(){if(dispatchSaving)return;dispatchDraft=dispatchSuggested(todayStr());dispatchDirty=true;dispatchRender();}
   function moveDispatch(i,d){if(dispatchSaving||i+d<0||i+d>=dispatchDraft.length)return;[dispatchDraft[i],dispatchDraft[i+d]]=[dispatchDraft[i+d],dispatchDraft[i]];dispatchDirty=true;dispatchRender();}
-  async function saveDispatch(){if(dispatchSaving||!canEditTimer()||dispatchSession!==sessionVersion||dispatchViewDay!==todayStr())return;const day=dispatchViewDay,ids=[...dispatchDraft],status=el('dispatchSaveStatus');if(JSON.stringify(state.dispatchDays?.[day]??null)!==dispatchBase||!syncEqual([...ids].sort(),dispatchForDay(day).sort()))return alert(uiText("排班或顺序已变化，请重新打开","Schedule changed"));dispatchSaving=true;el('dispatchSaveBtn').disabled=true;status.textContent='正在保存 / Saving…';try{state.dispatchDays??={};state.dispatchDays[day]=ids;const ok=await saveState();if(dispatchSession!==sessionVersion)return;if(!ok)throw Error(lastCloudSaveError?.message||'Cloud save failed');const ref=doc(db,'businesses',activeStoreCode,'dispatchDays','r_'+encodeURIComponent(day));const snap=await getDocFromServer(ref);if(!snap.exists()||!syncEqual(snap.data().record,ids))throw Error('Server verification differs');dispatchBase=JSON.stringify(ids);dispatchDirty=false;status.textContent='✓ 云端已保存并核对 / Verified';renderAll();}catch(err){status.textContent='保存未确认 / '+err.message;dispatchBase=JSON.stringify(state.dispatchDays?.[day]??null);}finally{dispatchSaving=false;if(el('dispatchSaveBtn'))el('dispatchSaveBtn').disabled=false;}}
+  async function saveDispatch(){if(!requireMerchantPlan('business'))return;if(dispatchSaving||!canEditTimer()||dispatchSession!==sessionVersion||dispatchViewDay!==todayStr())return;const day=dispatchViewDay,ids=[...dispatchDraft],status=el('dispatchSaveStatus');if(JSON.stringify(state.dispatchDays?.[day]??null)!==dispatchBase||!syncEqual([...ids].sort(),dispatchForDay(day).sort()))return alert(uiText("排班或顺序已变化，请重新打开","Schedule changed"));dispatchSaving=true;el('dispatchSaveBtn').disabled=true;status.textContent='正在保存 / Saving…';try{state.dispatchDays??={};state.dispatchDays[day]=ids;const ok=await saveState();if(dispatchSession!==sessionVersion)return;if(!ok)throw Error(lastCloudSaveError?.message||'Cloud save failed');const ref=doc(db,'businesses',activeStoreCode,'dispatchDays','r_'+encodeURIComponent(day));const snap=await getDocFromServer(ref);if(!snap.exists()||!syncEqual(snap.data().record,ids))throw Error('Server verification differs');dispatchBase=JSON.stringify(ids);dispatchDirty=false;status.textContent='✓ 云端已保存并核对 / Verified';renderAll();}catch(err){status.textContent='保存未确认 / '+err.message;dispatchBase=JSON.stringify(state.dispatchDays?.[day]??null);}finally{dispatchSaving=false;if(el('dispatchSaveBtn'))el('dispatchSaveBtn').disabled=false;}}
   Object.assign(window,{dispatchSwitch,dispatchAuto,moveDispatch,saveDispatch});
   function showExtra(title,html){closeBookingVoice();if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
@@ -6012,7 +6090,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   function refreshMemberExtras(){el('pointsEnabled').checked=state.memberCfg.pointsEnabled!==false;el('pointsRate').value=state.memberCfg.pointsRate||100;const select=el('memTier'),old=select.value;select.querySelectorAll('[data-custom]').forEach(x=>x.remove());for(const t of state.memberCfg.extraTiers||[]){const o=new Option(t.name,t.id);o.dataset.custom='1';select.add(o);}if([...select.options].some(o=>o.value===old))select.value=old;const t=state.contractTemplate;el('contractSign').innerHTML=t?`<details><summary>${uiText("会员合同与签名（选填）","Membership agreement and signature (optional)")} · ${escapeHTML(t.name)}</summary><pre style="white-space:pre-wrap;max-height:240px;overflow:auto">${t.format==='pdf'?'':escapeHTML(t.text)}</pre>${t.format==='pdf'?`<button id="contractPreview" onclick="previewContract()"><span data-ui-key=73>打开 PDF</span></button><div id="pdfPreviewArea"></div>`:''}<label><input id="contractAgree" type="checkbox">${uiText("我已阅读并同意合同，接受电子签名","I have read and agree to the contract and consent to electronic signing")}</label><input id="contractSignature" placeholder="会员本人输入完整姓名"><p>${uiText("如需保存签署版，请完成合同预览（PDF）、勾选同意，并填写姓名及手写签名。","To save a signed copy, open the PDF if applicable, confirm consent, enter your name, and sign below.")}</p><canvas id="signaturePad" width="420" height="140"></canvas><button onclick="clearSignature()">${uiText("清除重签","Clear signature")}</button></details>`:'本店尚未设置合同';setupSignature();}
   function editTier(){const list=state.memberCfg.extraTiers??=[];const key=prompt(uiText("输入新增等级名称，或输入现有等级名称进行修改：","Enter a new tier name or an existing tier name to edit:")+'\n'+list.map(t=>t.name).join(' / '));if(!key?.trim())return;const old=list.find(t=>t.name===key.trim());const f=prompt('年费 ($)',old?.fee??99),d=prompt('优惠百分比 (0–100)',old?.discount??10);if(f===null||d===null||!validMemberDiscount(d,'percent')||!validMemberDiscount(f,'fixed'))return alert(uiText("金额无效","Invalid amount."));const t={id:old?.id||crypto.randomUUID(),name:key.trim(),fee:Number(f),discount:Number(d),type:'percent'};if(old)Object.assign(old,t);else list.push(t);saveState();refreshMemberExtras();}
-  function openContracts(){showExtra(uiText("会员合同管理","Membership contracts"),`<p>${uiText("上传 PDF (10 MiB) 或 UTF-8 TXT (20 KB) 合同；保留历史版本。可生成签署版 PDF、下载或打开邮件草稿。支持自动邮件发送、状态查询及失败重试。","Upload PDF (10 MiB) or UTF-8 TXT (20 KB) contracts. Previous versions are retained. Generate signed PDFs, download or open email drafts. Automatic email, status checks and retries are supported.")}</p><input type="file" accept=".pdf,application/pdf,.txt,text/plain" onchange="uploadContract(this)"><button onclick="removeContract()">${uiText("停用新合同","Disable new contracts")}</button><p>${uiText("当前：","Current: ")}${escapeHTML(state.contractTemplate?.name||uiText("未设置","Not configured"))}</p>`+state.members.filter(m=>m.contract).map(m=>`<div class="staff-line">${escapeHTML(m.name)} · ${escapeHTML(maskEmail(m.email))} · ${escapeHTML(displayStoreTime(Date.parse(m.contract.signedAt)))} <button onclick="downloadContract('${m.id}')">${uiText("查看/下载/发送签署合同","View / download / send signed contract")}</button> <button onclick="showMailStatus('${m.id}')">${uiText("邮件状态","Email status")}</button> <button onclick="sendContractMail('${m.id}')">${uiText("发送/重试","Send / retry")}</button></div>`).join(''));}
+  function openContracts(){
+    if (!requireMerchantPlan('premium')) return;showExtra(uiText("会员合同管理","Membership contracts"),`<p>${uiText("上传 PDF (10 MiB) 或 UTF-8 TXT (20 KB) 合同；保留历史版本。可生成签署版 PDF、下载或打开邮件草稿。支持自动邮件发送、状态查询及失败重试。","Upload PDF (10 MiB) or UTF-8 TXT (20 KB) contracts. Previous versions are retained. Generate signed PDFs, download or open email drafts. Automatic email, status checks and retries are supported.")}</p><input type="file" accept=".pdf,application/pdf,.txt,text/plain" onchange="uploadContract(this)"><button onclick="removeContract()">${uiText("停用新合同","Disable new contracts")}</button><p>${uiText("当前：","Current: ")}${escapeHTML(state.contractTemplate?.name||uiText("未设置","Not configured"))}</p>`+state.members.filter(m=>m.contract).map(m=>`<div class="staff-line">${escapeHTML(m.name)} · ${escapeHTML(maskEmail(m.email))} · ${escapeHTML(displayStoreTime(Date.parse(m.contract.signedAt)))} <button onclick="downloadContract('${m.id}')">${uiText("查看/下载/发送签署合同","View / download / send signed contract")}</button> <button onclick="showMailStatus('${m.id}')">${uiText("邮件状态","Email status")}</button> <button onclick="sendContractMail('${m.id}')">${uiText("发送/重试","Send / retry")}</button></div>`).join(''));}
   const pdfCache=new Map();
   const templateRef=id=>doc(db,...FIRESTORE_DOC_PATH,'contractTemplates',id);
   async function readContractPDF(t){
@@ -6028,7 +6107,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   let previewURL;
   async function previewContract(){const t=state.contractTemplate,btn=el('contractPreview');if(!t||!btn)return;btn.disabled=true;try{const bytes=await readContractPDF(t);if(btn!==el('contractPreview')||state.contractTemplate?.version!==t.version)return;if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const frame=document.createElement('iframe');frame.src=previewURL;frame.title='PDF contract';frame.style='width:100%;height:480px;border:1px solid #ddd';const link=document.createElement('a');link.href=previewURL;link.target='_blank';link.rel='noopener';link.textContent='在新窗口打开 / Open in new tab';el('pdfPreviewArea').replaceChildren(frame,link);btn.dataset.ready=t.version;}catch(e){alert(e.message);}finally{btn.disabled=false;}}
   window.previewContract=previewContract;
-  async function uploadContract(input){const f=input.files[0];if(!f)return;input.disabled=true;try{if(currentUser?.uid!==ADMIN_UID)throw Error('Unauthorized');const version=crypto.randomUUID();let t;if(/\.pdf$/i.test(f.name)){if(!f.size||f.size>10*1024*1024)throw Error('PDF limit: 10 MiB');const bytes=new Uint8Array(await f.arrayBuffer());await PDFLib.PDFDocument.load(bytes);const ref=templateRef(version),batch=writeBatch(db),chunkCount=Math.ceil(bytes.length/512000);batch.set(ref,{name:f.name,version,format:'pdf',fileSize:bytes.length,chunkCount,uploadedAt:serverTimestamp()});for(let i=0;i<chunkCount;i++)batch.set(doc(ref,'chunks',String(i)),{data:Bytes.fromUint8Array(bytes.slice(i*512000,(i+1)*512000))});await batch.commit();t={name:f.name,version,format:'pdf'};pdfCache.set(version,bytes);}else{if(!/\.txt$/i.test(f.name)||f.size>20000)throw Error('TXT limit: 20 KB');const text=await f.text();if(!text.trim())throw Error('Empty contract');t={name:f.name,version,text,format:'txt'};}const previous=state.contractTemplate;state.contractTemplate=t;if(!await saveState()){state.contractTemplate=previous;throw Error('Template activation failed');}openContracts();}catch(e){alert('Upload failed: '+e.message);}finally{input.disabled=false;input.value='';}}
+  async function uploadContract(input){if(!requireMerchantPlan('premium'))return;const f=input.files[0];if(!f)return;input.disabled=true;try{if(currentUser?.uid!==ADMIN_UID)throw Error('Unauthorized');const version=crypto.randomUUID();let t;if(/\.pdf$/i.test(f.name)){if(!f.size||f.size>10*1024*1024)throw Error('PDF limit: 10 MiB');const bytes=new Uint8Array(await f.arrayBuffer());await PDFLib.PDFDocument.load(bytes);const ref=templateRef(version),batch=writeBatch(db),chunkCount=Math.ceil(bytes.length/512000);batch.set(ref,{name:f.name,version,format:'pdf',fileSize:bytes.length,chunkCount,uploadedAt:serverTimestamp()});for(let i=0;i<chunkCount;i++)batch.set(doc(ref,'chunks',String(i)),{data:Bytes.fromUint8Array(bytes.slice(i*512000,(i+1)*512000))});await batch.commit();t={name:f.name,version,format:'pdf'};pdfCache.set(version,bytes);}else{if(!/\.txt$/i.test(f.name)||f.size>20000)throw Error('TXT limit: 20 KB');const text=await f.text();if(!text.trim())throw Error('Empty contract');t={name:f.name,version,text,format:'txt'};}const previous=state.contractTemplate;state.contractTemplate=t;if(!await saveState()){state.contractTemplate=previous;throw Error('Template activation failed');}openContracts();}catch(e){alert('Upload failed: '+e.message);}finally{input.disabled=false;input.value='';}}
   function removeContract(){if(confirm(uiText("停用新注册合同？历史签署记录保留。","Disable contracts for new registrations? Previously signed records are retained."))){state.contractTemplate=null;saveState();openContracts();}}
   let signedContractURL;
   const MAIL_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyf6WFolxfSIfutLvcrLmYRQi8YmVsTVVdIasKUA1bnhIVvDF6k6n75R2NIIjxN5HwOYw/exec'; // Paste deployed Apps Script /exec URL here
@@ -6308,7 +6387,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     renderGiftBatch();
     el('gsFace').addEventListener('input',()=>{el('gsAmount').value=el('gsFace').value;});
   }
-  async function recordGiftSale(event){event.preventDefault();if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return alert(uiText("请先确认管理员登录及云端同步状态","Verify owner login and cloud sync first."));const historical=el('gsHistorical').checked,kind=el('gsKind').value,service=el('gsService').value,remaining=Number(el('gsBalance').value);const code=el('gsCode').value.trim(),face=Number(el('gsFace').value),amount=historical?0:Number(el('gsAmount').value),date=el('gsDate').value;if(kind==='service'&&!service)return alert(uiText("请选择项目","Select a service."));if(historical&&(!el('gsBalance').value||remaining<0||remaining>face))return alert(uiText("请核实历史余额","Verify the historical balance."));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face<=0||(!historical&&amount<=0))return alert(uiText("请输入有效信息","Enter valid information."));if(state.serviceFees.some(x=>x.giftCode&&x.giftCode.toLowerCase()===code.toLowerCase()))return alert(uiText("编号已存在，请勿重复登记","Number already exists. Do not register twice."));const method=el('gsPay').value;if(!methodEnabled(method)||state.paymentPending||squareBusy)return alert(uiText("当前无法收款","Payment unavailable."));const serviceFee=cardFeeFor({method,amount});const signature=JSON.stringify([code,face,amount,date,method,serviceFee,el('gsType').value,el('gsNote').value,historical,remaining,kind,service,el('gsBuyer').value,el('gsPhone').value,el('gsEmail').value]);const form=event.target;if(form.dataset.confirm!==signature){form.dataset.confirm=signature;el('gsReview').innerHTML=`<div class="co-summary"><div><span>${escapeHTML(uiText("礼卡面值","Gift card face value"))}</span><b>$${face.toFixed(2)}</b></div><div><span>${escapeHTML(uiText("销售金额","Sales amount"))}</span><b>$${amount.toFixed(2)}</b></div><div><span><span data-ui-key=83>服务费</span></span><b>$${serviceFee.toFixed(2)}</b></div><div class="co-total"><span><span data-ui-key=84>实收</span></span><span>$${(amount+serviceFee).toFixed(2)}</span></div></div><p>${uiText("请确认已实际收款；银行卡为独立终端收款，不会自动扣款。","Confirm payment was received; card payments use a separate terminal and are not charged automatically.")}</p>`;form.querySelector('button').textContent='确认已收款并发行礼卡';return;}if(!historical)recordManualFee(serviceFee,date,'礼卡 '+code);const btn=event.target.querySelector('button');btn.disabled=true;state.serviceFees.push({id:'sf_gift_'+crypto.randomUUID(),category:historical?'历史礼卡补录':'销售礼卡',date,payMethod:historical?'历史补录':el('gsPay').value,giftKind:kind,giftServiceId:service,giftBuyer:el('gsBuyer').value,giftPhone:el('gsPhone').value,giftEmail:el('gsEmail').value,giftRedemptions:historical&&remaining<face?[{amount:+(face-remaining).toFixed(2),date,note:'历史已使用金额'}]:[],amount:+amount.toFixed(2),giftFace:+face.toFixed(2),giftType:el('gsType').value,giftCode:code,note:el('gsNote').value.trim()});addAudit('登记礼卡销售',code);const ok=await saveState();renderAll();giftStats();if(!ok)alert(uiText("云端保存未确认，请检查同步状态，勿重复登记","Cloud save not confirmed. Check sync; do not register again."));}
+  async function recordGiftSale(event){event.preventDefault();if(!requireMerchantPlan('business'))return;if(currentUser?.uid!==ADMIN_UID||!initialCloudLoaded)return alert(uiText("请先确认管理员登录及云端同步状态","Verify owner login and cloud sync first."));const historical=el('gsHistorical').checked,kind=el('gsKind').value,service=el('gsService').value,remaining=Number(el('gsBalance').value);const code=el('gsCode').value.trim(),face=Number(el('gsFace').value),amount=historical?0:Number(el('gsAmount').value),date=el('gsDate').value;if(kind==='service'&&!service)return alert(uiText("请选择项目","Select a service."));if(historical&&(!el('gsBalance').value||remaining<0||remaining>face))return alert(uiText("请核实历史余额","Verify the historical balance."));if(!code||!date||!Number.isFinite(face)||!Number.isFinite(amount)||face<=0||(!historical&&amount<=0))return alert(uiText("请输入有效信息","Enter valid information."));if(state.serviceFees.some(x=>x.giftCode&&x.giftCode.toLowerCase()===code.toLowerCase()))return alert(uiText("编号已存在，请勿重复登记","Number already exists. Do not register twice."));const method=el('gsPay').value;if(!methodEnabled(method)||state.paymentPending||squareBusy)return alert(uiText("当前无法收款","Payment unavailable."));const serviceFee=cardFeeFor({method,amount});const signature=JSON.stringify([code,face,amount,date,method,serviceFee,el('gsType').value,el('gsNote').value,historical,remaining,kind,service,el('gsBuyer').value,el('gsPhone').value,el('gsEmail').value]);const form=event.target;if(form.dataset.confirm!==signature){form.dataset.confirm=signature;el('gsReview').innerHTML=`<div class="co-summary"><div><span>${escapeHTML(uiText("礼卡面值","Gift card face value"))}</span><b>$${face.toFixed(2)}</b></div><div><span>${escapeHTML(uiText("销售金额","Sales amount"))}</span><b>$${amount.toFixed(2)}</b></div><div><span><span data-ui-key=83>服务费</span></span><b>$${serviceFee.toFixed(2)}</b></div><div class="co-total"><span><span data-ui-key=84>实收</span></span><span>$${(amount+serviceFee).toFixed(2)}</span></div></div><p>${uiText("请确认已实际收款；银行卡为独立终端收款，不会自动扣款。","Confirm payment was received; card payments use a separate terminal and are not charged automatically.")}</p>`;form.querySelector('button').textContent='确认已收款并发行礼卡';return;}if(!historical)recordManualFee(serviceFee,date,'礼卡 '+code);const btn=event.target.querySelector('button');btn.disabled=true;state.serviceFees.push({id:'sf_gift_'+crypto.randomUUID(),category:historical?'历史礼卡补录':'销售礼卡',date,payMethod:historical?'历史补录':el('gsPay').value,giftKind:kind,giftServiceId:service,giftBuyer:el('gsBuyer').value,giftPhone:el('gsPhone').value,giftEmail:el('gsEmail').value,giftRedemptions:historical&&remaining<face?[{amount:+(face-remaining).toFixed(2),date,note:'历史已使用金额'}]:[],amount:+amount.toFixed(2),giftFace:+face.toFixed(2),giftType:el('gsType').value,giftCode:code,note:el('gsNote').value.trim()});addAudit('登记礼卡销售',code);const ok=await saveState();renderAll();giftStats();if(!ok)alert(uiText("云端保存未确认，请检查同步状态，勿重复登记","Cloud save not confirmed. Check sync; do not register again."));}
   function saveGiftURL(){const v=el('giftURL').value.trim();if(v&&!/^https:\/\//i.test(v))return alert(uiText("请输入 HTTPS 链接","Enter an HTTPS link."));state.giftURL=v;saveState();giftStats();}
   window.filterGiftRows=()=>{const q=el('gsSearch').value.toLowerCase(),t=el('gsFilter').value;document.querySelectorAll('.gift-record').forEach(r=>r.hidden=!r.dataset.code.toLowerCase().includes(q)||(!!t&&r.dataset.type!==t));};
   window.giftHistory=id=>{const g=state.serviceFees.find(x=>x.id===id);if(!g)return;showExtra(uiText("礼卡核销记录","Gift card redemption history"),`<p>${escapeHTML(g.giftCode)} · $${giftBalance(g).toFixed(2)}</p>${(g.giftRedemptions||[]).map(r=>`<p>${escapeHTML(r.date||'')} · $${Number(r.amount).toFixed(2)} · ${escapeHTML((r.items||[]).map(i=>i.serviceName+' / '+i.staffName).join(', ')||r.note||'')}</p>`).join('')||'暂无核销'}<button onclick="giftStats()"><span data-ui-key=85>返回</span></button>`);};
@@ -6390,8 +6469,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return '';
   }
 
-  function resSettings(){if(!canEditTimer())return;const e=escapeHTML;showExtra('房间与设备设置 / Resources',`<p>${uiText('双人房仅同组客人可共用 · Combo 自动换床 · 清洁缓冲 0 分钟','Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min')}</p><table><tr><th><span data-ui-key=90>设备</span></th><th><span data-ui-key=91>类型</span></th><th><span data-ui-key=92>房间编号</span></th><th><span data-ui-key=93>启用</span></th></tr>${resources().map(r=>`<tr data-rid="${e(r.id)}"><td><input class="resName" value="${e(r.name)}"></td><td>${e(r.type)}</td><td><input class="resRoom" maxlength="80" value="${e(r.room)}"></td><td><input class="resEnabled" type="checkbox" ${r.enabled!==false?'checked':''}></td></tr>`).join('')}</table><h4>${escapeHTML(uiText("项目设备规则","Service equipment rules"))}</h4><div id="resRules">${state.services.map(x=>`<label style="display:flex;justify-content:space-between;margin:8px 0" data-sid="${e(x.id)}">${e(x.name)}<select onchange="this.parentElement.querySelector('.resFirstWrap').style.display=this.value==='combo'?'':'none'">${[['','未配置'],['chair','足疗沙发'],['bed','按摩床'],['either','足疗沙发或按摩床 / Either'],['combo','分阶段沙发 + 按摩床'],['none','无需设备']].map(([v,n])=>`<option value="${v}" ${resRule(x)===v?'selected':''}>${n}</option>`).join('')}</select><span class="resFirstWrap" style="display:${resRule(x)==='combo'?'':'none'}">${escapeHTML(uiText("首阶段分钟","First stage minutes"))} <input class="resFirst" type="number" min="1" max="720" value="${resFirst(x)}" style="width:75px"></span></label>`).join('')}</div><button onclick="resSave()" class="btn-primary"><span data-ui-key=94>保存设置</span></button> <button onclick="resAdd()">${escapeHTML(uiText("新增设备","Add equipment"))}</button>`);}
-  function resSave(){if(!canEditTimer())return;const next=resources().map(r=>{const row=[...el('extraBody').querySelectorAll('[data-rid]')].find(x=>x.dataset.rid===r.id);return {...r,name:row.querySelector('.resName').value.trim()||r.name,room:row.querySelector('.resRoom').value.trim()||r.room,enabled:row.querySelector('.resEnabled').checked};});const busy=resExisting().rows; if(next.some(r=>(!r.enabled||r.room!==resources().find(x=>x.id===r.id)?.room)&&busy.some(p=>p.resourceId===r.id&&p.end>Date.now())))return alert(uiText("设备仍有预留或服务，不能停用","Equipment has reservations or services and cannot be disabled."));state.resources=next;for(const row of el('resRules').children){const x=state.services.find(s=>s.id===row.dataset.sid);if(x){x.resourceRule=row.querySelector('select').value;if(x.resourceRule==='combo')x.resourceFirstMins=Math.max(1,Math.min(720,Number(row.querySelector('.resFirst')?.value)||45));}}saveState();closeModal('extraModal');renderResources();}
+  function resSettings(){
+    if (!requireMerchantPlan('business')) return;if(!canEditTimer())return;const e=escapeHTML;showExtra('房间与设备设置 / Resources',`<p>${uiText('双人房仅同组客人可共用 · Combo 自动换床 · 清洁缓冲 0 分钟','Couple rooms may only be shared by the same booking group · Combo switches equipment automatically · Cleaning buffer: 0 min')}</p><table><tr><th><span data-ui-key=90>设备</span></th><th><span data-ui-key=91>类型</span></th><th><span data-ui-key=92>房间编号</span></th><th><span data-ui-key=93>启用</span></th></tr>${resources().map(r=>`<tr data-rid="${e(r.id)}"><td><input class="resName" value="${e(r.name)}"></td><td>${e(r.type)}</td><td><input class="resRoom" maxlength="80" value="${e(r.room)}"></td><td><input class="resEnabled" type="checkbox" ${r.enabled!==false?'checked':''}></td></tr>`).join('')}</table><h4>${escapeHTML(uiText("项目设备规则","Service equipment rules"))}</h4><div id="resRules">${state.services.map(x=>`<label style="display:flex;justify-content:space-between;margin:8px 0" data-sid="${e(x.id)}">${e(x.name)}<select onchange="this.parentElement.querySelector('.resFirstWrap').style.display=this.value==='combo'?'':'none'">${[['','未配置'],['chair','足疗沙发'],['bed','按摩床'],['either','足疗沙发或按摩床 / Either'],['combo','分阶段沙发 + 按摩床'],['none','无需设备']].map(([v,n])=>`<option value="${v}" ${resRule(x)===v?'selected':''}>${n}</option>`).join('')}</select><span class="resFirstWrap" style="display:${resRule(x)==='combo'?'':'none'}">${escapeHTML(uiText("首阶段分钟","First stage minutes"))} <input class="resFirst" type="number" min="1" max="720" value="${resFirst(x)}" style="width:75px"></span></label>`).join('')}</div><button onclick="resSave()" class="btn-primary"><span data-ui-key=94>保存设置</span></button> <button onclick="resAdd()">${escapeHTML(uiText("新增设备","Add equipment"))}</button>`);}
+  function resSave(){if(!requireMerchantPlan('business')||!canEditTimer())return;const next=resources().map(r=>{const row=[...el('extraBody').querySelectorAll('[data-rid]')].find(x=>x.dataset.rid===r.id);return {...r,name:row.querySelector('.resName').value.trim()||r.name,room:row.querySelector('.resRoom').value.trim()||r.room,enabled:row.querySelector('.resEnabled').checked};});const busy=resExisting().rows; if(next.some(r=>(!r.enabled||r.room!==resources().find(x=>x.id===r.id)?.room)&&busy.some(p=>p.resourceId===r.id&&p.end>Date.now())))return alert(uiText("设备仍有预留或服务，不能停用","Equipment has reservations or services and cannot be disabled."));state.resources=next;for(const row of el('resRules').children){const x=state.services.find(s=>s.id===row.dataset.sid);if(x){x.resourceRule=row.querySelector('select').value;if(x.resourceRule==='combo')x.resourceFirstMins=Math.max(1,Math.min(720,Number(row.querySelector('.resFirst')?.value)||45));}}saveState();closeModal('extraModal');renderResources();}
   function resAdd(){if(!canEditTimer())return;const name=prompt(uiText("设备名称","Equipment name"));if(!name?.trim())return;const type=prompt('设备类型：chair 或 bed','bed');if(!['chair','bed'].includes(type))return;state.resources=[...resources(),{id:crypto.randomUUID(),name:name.trim(),type,room:crypto.randomUUID(),enabled:true}];saveState();resSettings();}
   function resManual(id,kind){if(!canEditTimer())return;const a=(kind==='timer'?state.timers:state.appointments).find(x=>x.id===id);if(!a)return;const choices=resources().filter(r=>r.enabled!==false);const v=prompt(uiText("输入首阶段设备编号（留空自动）","Enter first-stage equipment ID (blank for automatic)")+'\n'+choices.map(r=>r.id+' : '+r.name).join('\n'),a.resourcePreferred||'');if(v===null)return;if(v&&!choices.some(r=>r.id===v))return alert(uiText("设备编号无效","Invalid equipment ID."));if(kind==='timer')return alert(uiText("进行中服务暂不支持重新分配，请在开钟前选择。","Reassignment during service is not supported. Select equipment before starting."));if(apCount(a)>1){apEdit(a.id);return;}const next={...a,resourcePreferred:v,resourcePreferences:[v]};const err=v?resAssignAppointment(next):'';if(!v)next.resourcePlan=[];if(err)return alert(err);Object.assign(a,next);saveState();renderAll();}
   let resourceBoardMarkup = '';
@@ -6699,6 +6779,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   let pendingGroupStart=null, groupDraft=null, groupStarting=false;
   function v4Group(first){
+    if (!requireMerchantPlan('business')) return;
     if(!canEditTimer()||groupStarting)return;
     const a=state.appointments.find(x=>x.id===v4Arrival);
     if(first)groupStaffSelection.add(String(first));
@@ -6733,7 +6814,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function groupMode(mode){if(!groupDraft)return;groupDraft.mode=mode;if(mode==='same')groupDraft.items.forEach(i=>setGroupItemService(i,groupDraft.items[0].serviceId));renderGroupEntry();}
   function groupPick(i,j){if(!groupDraft||!state.services[j])return;const id=state.services[j].id;for(const x of groupDraft.mode==='same'?groupDraft.items:[groupDraft.items[i]])setGroupItemService(x,id);renderGroupEntry();}
   function setGroupItemService(item,id){if(item.serviceId!==id){item.serviceId=id;item.chair='';item.bed='';}}
-  function v4GroupPrepare(){if(!groupDraft)return;if(!canEditTimer())return alert(uiText("当前无法开钟，请检查登录及云端连接","Check login and cloud connection"));if(groupDraft.items.some(i=>!state.services.some(s=>s.id===i.serviceId)))return alert(uiText("请为每位技师选择项目","Select a service for each therapist."));pendingResourceStart=null;pendingGroupStart=groupDraft;el('resourcePanel').querySelector('details').open=true;renderResources();goWorkflowPanel('resourcePanel');}
+  function v4GroupPrepare(){
+    if (!requireMerchantPlan('business')) return;if(!groupDraft)return;if(!canEditTimer())return alert(uiText("当前无法开钟，请检查登录及云端连接","Check login and cloud connection"));if(groupDraft.items.some(i=>!state.services.some(s=>s.id===i.serviceId)))return alert(uiText("请为每位技师选择项目","Select a service for each therapist."));pendingResourceStart=null;pendingGroupStart=groupDraft;el('resourcePanel').querySelector('details').open=true;renderResources();goWorkflowPanel('resourcePanel');}
   function groupDuration(item,service) {
     return Number(item.serviceId===item.bookedServiceId ? item.bookedDuration : service?.duration) || Number(service?.duration) || 60;
   }
@@ -6745,7 +6827,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function groupTilePick(rid){const d=pendingGroupStart,r=resources().find(x=>x.id===rid),t=d&&groupTarget(d);if(!d||!r||!t||!groupTileCheck(d,r))return;d.items[t.n][t.k]=rid;d.focus=null;renderResources();}
   function groupResourcePick(n,k,v){if(pendingGroupStart){pendingGroupStart.items[n][k]=v;pendingGroupStart.focus={n,k};renderResources();}}
   Object.assign(window,{groupFocus,groupTilePick});
-  async function v4GroupCommit(auto=false){if(!canEditTimer()||!pendingGroupStart||groupStarting)return;const d=pendingGroupStart,a=state.appointments.find(x=>x.id===d.appointmentId),now=Date.now(),group=crypto.randomUUID(),plans=[];if(d.appointmentId&&(!a||a.status!=='已预约'||a.date!==todayStr()||apCount(a)!==d.items.length))return alert(uiText("预约状态已变化","Appointment status has changed."));
+  async function v4GroupCommit(auto=false){
+    if (!requireMerchantPlan('business')) return;if(!canEditTimer()||!pendingGroupStart||groupStarting)return;const d=pendingGroupStart,a=state.appointments.find(x=>x.id===d.appointmentId),now=Date.now(),group=crypto.randomUUID(),plans=[];if(d.appointmentId&&(!a||a.status!=='已预约'||a.date!==todayStr()||apCount(a)!==d.items.length))return alert(uiText("预约状态已变化","Appointment status has changed."));
     if (a && !syncEqual(a,d.appointmentBase)) return alert(uiText('预约已变化，请重新打开','Appointment changed. Reopen it.'));
     const slots = a ? apGenderSlots({...a,time:storeHour()}) : [];
     try{for(const i of [...d.items].sort((x,y)=>Number(!auto&&!!(y.chair||y.bed))-Number(!auto&&!!(x.chair||x.bed))||Number(resRule(state.services.find(s=>s.id===x.serviceId))==='either')-Number(resRule(state.services.find(s=>s.id===y.serviceId))==='either'))){const emp=state.employees.find(x=>x.id===i.staffId),srv=state.services.find(x=>x.id===i.serviceId);if(!emp||!srv||!staffAvailable(emp)||(a&&!v4Eligible(emp,{...slots[i.guestIndex],duration:groupDuration(i,srv)})))throw Error('技师或项目状态已变化，请重新选择');const mins=groupDuration(i,srv),rule=resRule(srv),allocation=resAllocate({serviceId:srv.id,start:now,end:now+mins*60000,group,exclude:a?[a.id]:[],additional:plans.flatMap(x=>x.plan),preferred:auto?'':rule==='bed'?i.bed:i.chair,preferredBed:auto?'':i.bed,comboMode:rule==='combo'&&mins>resFirst(srv)?'split':''});if(allocation.error)throw Error(emp.name+'：'+allocation.error);plans.push({emp,srv,mins,plan:allocation.plan,requestedStaffId:slots[i.guestIndex]?.requestedStaffId || ''});}}catch(err){return alert(err.message);}
@@ -6814,6 +6897,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function openReportPayroll(staffId='',range=null) {
+    if (!requireMerchantPlan('business')) return;
     if (!canEditTimer() || payrollSaving) return;
     const employees = state.employees.filter(employee=>staffId ? employee.id===staffId : employee.serviceProvider!==false);
     if (!employees.length) return alert(uiText('没有可选择的技师。','No therapists are available to select.'));
@@ -6881,6 +6965,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   async function loadPayrollPeriod() {
+    if (!requireMerchantPlan('business')) return;
     if (!canEditTimer() || payrollSaving) return;
     const from = el('payrollFrom').value, to = el('payrollTo').value;
     if (!from || !to || from > to) return alert(uiText('请检查工资周期','Check the payroll period.'));
@@ -7012,6 +7097,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   async function savePayrollStatement(status) {
+    if (!requireMerchantPlan(status==='awaiting'?'premium':'business')) return;
     const row = currentPayrollRow(), form = el('payrollEditForm');
     if (!row || !form?.reportValidity() || (row.record && row.record.status !== 'draft')) return;
     const amounts = Object.fromEntries(payrollFields.map(key => [key,payrollCents(form.elements[key].value)]));
@@ -7098,6 +7184,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function openSelectedPayrollSignature() {
+    if (!requireMerchantPlan('premium')) return;
     const row = currentPayrollRow();
     if (row?.record?.status === 'awaiting') openPayrollSignature(activeStoreCode,row.employee.id,row.record,'inPerson');
   }
@@ -7434,7 +7521,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   Object.assign(window,{loadPayrollPeriod,selectPayrollEmployee,savePayrollStatement,revisePayrollStatement,
     markPayrollPaid,openSelectedPayrollSignature,toggleStaffPayslips,signOwnPayroll,printPayrollStatement});
-  function openLegacyBatchPayroll(){if(!canEditTimer())return;showExtra(uiText('批量核算与小费平分','Batch payroll and tip pooling'),`<label>${uiText('开始日期','From')} <input type="date" id="v4From" value="${todayStr()}"></label><label>${uiText('结束日期','To')} <input type="date" id="v4To" value="${todayStr()}"></label><button onclick="v4PayrollRows()"><span data-ui-key=106>计算</span></button><div id="v4PayRows"></div><button onclick="v4PayrollHistory()"><span data-ui-key=107>历史</span></button>`);v4PayrollRows();}
+  function openLegacyBatchPayroll(){
+    if (!requireMerchantPlan('premium')) return;if(!canEditTimer())return;showExtra(uiText('批量核算与小费平分','Batch payroll and tip pooling'),`<label>${uiText('开始日期','From')} <input type="date" id="v4From" value="${todayStr()}"></label><label>${uiText('结束日期','To')} <input type="date" id="v4To" value="${todayStr()}"></label><button onclick="v4PayrollRows()"><span data-ui-key=106>计算</span></button><div id="v4PayRows"></div><button onclick="v4PayrollHistory()"><span data-ui-key=107>历史</span></button>`);v4PayrollRows();}
   function v4PayrollRows(){const from=el('v4From').value,to=el('v4To').value;if(!from||!to||from>to)return alert(uiText("日期无效","Invalid date."));const e=escapeHTML;el('v4PayRows').innerHTML=`<p>${uiText('基本工资按本周期手工输入；小费可选择是否计入。房费与税费分开。','Enter base pay for this period. Choose which tips to include. Room fees and taxes are separate.')}</p><label><input type="checkbox" id="v4Pool" onchange="v4PayCalc()">${uiText('集体平分','Pool selected tips')}</label>${state.employees.map(x=>{const orders=state.orders.filter(o=>o.staffId===x.id&&o.date>=from&&o.date<=to),tips=state.tips.filter(t=>t.staffId===x.id&&t.date>=from&&t.date<=to),sum=(arr,k)=>arr.reduce((n,o)=>n+Number(o[k]||0),0);return `<fieldset data-id="${e(x.id)}" onchange="v4PayCalc()"><legend>${e(x.name)}</legend><label><input class="include" type="checkbox" checked>${uiText('参与发放','Include in payout')}</label><div class="ap-fields">${[['base','基本工资',x.base||0],['commission','提成',sum(orders,'commission')],['bonus','奖励',0],['cashTip','现金小费',sum(tips.filter(t=>t.type==='现金小费'),'amount')],['cardTip','银行卡小费',sum(tips.filter(t=>t.type==='银行卡小费'),'amount')],['otherTip','其他小费',sum(tips.filter(t=>!['现金小费','银行卡小费'].includes(t.type)),'amount')],['tax','税费',0],['room','房费',0],['cash','现金发放',0],['check','支票发放',0]].map(([k,n,v])=>`<label>${uiText(n,n==='基本工资'?'Base pay':n==='提成'?'Commission':n==='奖励'?'Bonus':n==='现金小费'?'Cash tips':n==='银行卡小费'?'Card tips':n==='其他小费'?'Other tips':n==='税费'?'Tax':n==='房费'?'Room fee':n==='现金发放'?'Cash payout':'Check payout')}<input class="${k}" type="number" min="0" step=".01" value="${Number(v).toFixed(2)}"></label>`).join('')}</div><label><input class="useCash" type="checkbox">${uiText('计入现金小费','Include cash tips')}</label><label><input class="useCard" type="checkbox" checked>${uiText('计入卡小费','Include card tips')}</label><label><input class="useOther" type="checkbox" checked>${uiText('计入其他小费','Include other tips')}</label><p>${uiText('点客奖励合计','Requested therapist reward total')} · <b class="request-reward"></b></p><p>${uiText('应发 / Net','Net pay')}: <b class="net"></b></p><label>${uiText('签字 / Typed acknowledgment','Signature / Typed acknowledgment')} <input class="signature"></label><label>${uiText('支票号','Check number')} <input class="checkNo"></label></fieldset>`;}).join('')}<p>${uiText("核算后请在新工资工作台登记发放。","Record payouts in the new payroll workspace after calculating.")}</p>`;v4PayCalc();}
   function v4PayData(){const rows=[...el('v4PayRows').querySelectorAll('fieldset')].filter(r=>r.querySelector('.include').checked),data=rows.map(r=>{const n=k=>Number(r.querySelector('.'+k).value),c=k=>r.querySelector('.'+k).checked;const d={staffId:r.dataset.id,staffName:state.employees.find(x=>x.id===r.dataset.id)?.name||'',from:el('v4From').value,to:el('v4To').value,base:n('base'),commission:n('commission'),bonus:n('bonus'),cashTip:c('useCash')?n('cashTip'):0,cardTip:c('useCard')?n('cardTip'):0,otherTip:c('useOther')?n('otherTip'):0,tax:n('tax'),room:n('room'),cash:n('cash'),check:n('check'),signature:r.querySelector('.signature').value.trim(),checkNo:r.querySelector('.checkNo').value.trim()};return d;});const pool=el('v4Pool').checked,total=Math.round(data.reduce((n,d)=>n+d.cashTip+d.cardTip+d.otherTip,0)*100);data.forEach((d,i)=>{d.tip=pool?(Math.floor(total/data.length)+(i<total%data.length?1:0))/100:d.cashTip+d.cardTip+d.otherTip;d.pool=pool;const reward=bookingRequestRewardTotal(bookingRequestRewardRows(state.orders,d.staffId,d.from,d.to))/100;rows[i].querySelector('.request-reward').textContent=displayMoney(reward);d.net=Math.round((d.base+d.commission+d.bonus+d.tip+reward-d.tax-d.room)*100)/100;rows[i].querySelector('.net').textContent='$'+d.net.toFixed(2);});return data;}
   function v4PayCalc(){v4PayData();}
@@ -7567,6 +7655,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function productOpen() {
+    if (!requireMerchantPlan('business')) return;
     if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || state.role !== 'boss') {
       return alert(uiText('请先登录店长账号并等待云端加载','Sign in as owner and wait for cloud sync'));
     }
@@ -7615,7 +7704,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   async function recoverProductOperation(){if(productBusy||!productReady||!currentUser||currentUser.uid!==ADMIN_UID)return;try{const q=currentProductQueue(),op=q.read();if(!op)return alert(uiText("没有待处理商品操作","No pending product operation"));await replayProductOperation(op,q);}catch(e){alert(e.message);}}
   function discardProductOperation(){if(productBusy||!currentUser||currentUser.uid!==ADMIN_UID)return;try{const q=currentProductQueue(),op=q.read();if(op&&confirm(uiText("先核对云端商品是否已保存。仅移除本地待处理操作，不撤销云端交易。","Verify cloud product first. Remove local pending operation only?")))q.clear(op.id);}catch(e){alert(e.message);}}
-  async function persistProductToCloud(event){event.preventDefault();if(!productReady||productBusy||!currentUser||!ADMIN_UID)return;const f=event.currentTarget.elements,price=Number(f.price.value),stock=Number(f.stock.value),image=f.image.value.trim();if(!f.name.value.trim()||!Number.isFinite(price)||price<0||price>1000000||!Number.isInteger(stock)||stock<0||stock>1000000||(image&&!/^https:\/\//i.test(image)))return alert(uiText("请检查商品信息","Invalid product information"));const discountBps=productDiscountBps(f.discount.value),memberDiscountBps=productDiscountBps(f.memberDiscount.value);if(discountBps===null||memberDiscountBps===null)return alert(uiText('折扣须为 0 到 100，最多两位小数。','Enter a discount from 0 to 100 with up to two decimal places.'));const edit=productEdit;const data={discountBps,memberDiscountBps,name:f.name.value.trim(),sku:f.sku.value.trim(),category:f.category.value.trim(),image,description:f.description.value.trim(),priceCents:Math.round(price*100),stock,active:f.active.checked};try{const q=currentProductQueue();if(q.read())return alert(uiText("请先处理待同步商品操作","Resolve pending product operation first"));const op={id:crypto.randomUUID(),productId:edit?.id||crypto.randomUUID(),base:edit?.revision||0,uid:currentUser.uid,store:activeStoreCode,data};q.put(op);await replayProductOperation(op,q);}catch(e){alert(e.message);}}
+  async function persistProductToCloud(event){
+    event.preventDefault();if (!requireMerchantPlan('business')) return;event.preventDefault();if(!productReady||productBusy||!currentUser||!ADMIN_UID)return;const f=event.currentTarget.elements,price=Number(f.price.value),stock=Number(f.stock.value),image=f.image.value.trim();if(!f.name.value.trim()||!Number.isFinite(price)||price<0||price>1000000||!Number.isInteger(stock)||stock<0||stock>1000000||(image&&!/^https:\/\//i.test(image)))return alert(uiText("请检查商品信息","Invalid product information"));const discountBps=productDiscountBps(f.discount.value),memberDiscountBps=productDiscountBps(f.memberDiscount.value);if(discountBps===null||memberDiscountBps===null)return alert(uiText('折扣须为 0 到 100，最多两位小数。','Enter a discount from 0 to 100 with up to two decimal places.'));const edit=productEdit;const data={discountBps,memberDiscountBps,name:f.name.value.trim(),sku:f.sku.value.trim(),category:f.category.value.trim(),image,description:f.description.value.trim(),priceCents:Math.round(price*100),stock,active:f.active.checked};try{const q=currentProductQueue();if(q.read())return alert(uiText("请先处理待同步商品操作","Resolve pending product operation first"));const op={id:crypto.randomUUID(),productId:edit?.id||crypto.randomUUID(),base:edit?.revision||0,uid:currentUser.uid,store:activeStoreCode,data};q.put(op);await replayProductOperation(op,q);}catch(e){alert(e.message);}}
   Object.assign(window,{recoverProductOperation,discardProductOperation});
 
   Object.assign(window,{productOpen,productRender,productSelect,productNew});
@@ -7628,7 +7718,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function shiftMonday(d){return scheduleDate(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7));}
   function shiftDays(){return Array.from({length:7},(_,i)=>scheduleDate(scheduleDay,i));}
   function shiftSnapshot(){return JSON.stringify(state.employees.map(e=>[e.id,e.schedule||{},e.leaves||[]]));}
-  async function shiftOpen(day){if(!canEditTimer()||state.role!=='boss'||!initialCloudLoaded||scSaving||shiftLoading)return;day=shiftMonday(day||todayStr());if(shiftEditing&&!confirm(uiText("放弃未保存排班？","Discard unsaved schedule?")))return;shiftEditing=false;scDraft.clear();scheduleDay=day;shiftChoice='';shiftRows=[];shiftSession=sessionVersion;shiftLoading=true;showExtra('员工排班管理 / Staff Schedule',`<div class="sc-toolbar"><button onclick="scheduleMove(-7)"><span data-ui-key=119>‹ 上周</span></button><input type="date" value="${day}" onchange="openStaffSchedule(this.value)"><button onclick="scheduleMove(7)"><span data-ui-key=120>下周</span></button><strong>${day} — ${scheduleDate(day,6)}</strong><small>${escapeHTML(zone())}</small></div><div id="scSaveStatus" role="status"><span data-ui-key=121>正在读取云端班次</span></div><div id="scGrid"></div>`);shiftRender();try{const snap=await getDocsFromServer(collection(db,'businesses',activeStoreCode,'shiftTemplates'));if(shiftSession!==sessionVersion)return;shiftRows=snap.docs.map(d=>({id:d.id,...d.data()}));scStatus('云端班次已加载 / Cloud shifts loaded');}catch(e){scStatus('班次加载失败 / '+e.message);}finally{shiftLoading=false;shiftRender();}}
+  async function shiftOpen(day){
+    if (!requireMerchantPlan('business')) return;if(!canEditTimer()||state.role!=='boss'||!initialCloudLoaded||scSaving||shiftLoading)return;day=shiftMonday(day||todayStr());if(shiftEditing&&!confirm(uiText("放弃未保存排班？","Discard unsaved schedule?")))return;shiftEditing=false;scDraft.clear();scheduleDay=day;shiftChoice='';shiftRows=[];shiftSession=sessionVersion;shiftLoading=true;showExtra('员工排班管理 / Staff Schedule',`<div class="sc-toolbar"><button onclick="scheduleMove(-7)"><span data-ui-key=119>‹ 上周</span></button><input type="date" value="${day}" onchange="openStaffSchedule(this.value)"><button onclick="scheduleMove(7)"><span data-ui-key=120>下周</span></button><strong>${day} — ${scheduleDate(day,6)}</strong><small>${escapeHTML(zone())}</small></div><div id="scSaveStatus" role="status"><span data-ui-key=121>正在读取云端班次</span></div><div id="scGrid"></div>`);shiftRender();try{const snap=await getDocsFromServer(collection(db,'businesses',activeStoreCode,'shiftTemplates'));if(shiftSession!==sessionVersion)return;shiftRows=snap.docs.map(d=>({id:d.id,...d.data()}));scStatus('云端班次已加载 / Cloud shifts loaded');}catch(e){scStatus('班次加载失败 / '+e.message);}finally{shiftLoading=false;shiftRender();}}
   async function shiftAdd(){if(shiftLoading||scSaving||shiftSession!==sessionVersion||state.role!=='boss')return;const name=el('shiftName').value.trim(),start=el('shiftStart').value,end=el('shiftEnd').value;if(!name||name.length>80||!start||!end||start>=end)return alert(uiText("请输入名称及有效的同日上下班时间","Invalid shift"));shiftLoading=true;const ref=doc(collection(db,'businesses',activeStoreCode,'shiftTemplates'),crypto.randomUUID());try{await runTransaction(db,async tx=>{tx.set(ref,{name,start,end,createdAt:serverTimestamp()});});const snap=await getDocFromServer(ref);if(!snap.exists()||snap.data().name!==name||snap.data().start!==start||snap.data().end!==end)throw Error('Server verification failed');if(shiftSession===sessionVersion){shiftRows.push({id:ref.id,...snap.data()});shiftChoice=ref.id;scStatus('班次已保存并核对 / Shift verified');}}catch(e){scStatus('保存失败 / '+e.message);}finally{shiftLoading=false;shiftRender();}}
   function shiftRule(emp,d){return scDraft.get(scKey(emp.id,d))||scheduleInfo(emp,d);}
   function shiftLabel(r){return r.kind==='work'?(r.shiftName||shiftRows.find(x=>x.start===r.start&&x.end===r.end)?.name||'上班 / Work'):'';}
@@ -7638,7 +7729,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function shiftCancel(){if(scSaving)return;shiftEditing=false;scDraft.clear();shiftRender();}
   function shiftCell(id,d){if(!shiftEditing||scSaving)return;const emp=state.employees.find(x=>x.id===id),r=shiftRows.find(x=>x.id===shiftChoice),old=shiftRule(emp,d);if(!r&&shiftChoice!=='off')return alert(uiText("请先选择班次","Select a shift"));scDraft.set(scKey(id,d),!r||(old.kind==='work'&&old.shiftId===r.id)?{kind:'off',start:apHours().start,end:apHours().end}:{kind:'work',start:r.start,end:r.end,shiftId:r.id,shiftName:r.name});shiftRender();}
   function shiftApply(emp,d,r){const c=emp.schedule; c.ranges=(c.ranges||[]).flatMap(x=>{if(!(x.from<=d&&d<=x.to))return [x];return [...(x.from<d?[{...x,to:scheduleDate(d,-1)}]:[]),...(d<x.to?[{...x,from:scheduleDate(d,1)}]:[])];});c.ranges.push({...r,from:d,to:d});}
-  async function shiftSave(){if(!shiftEditing||scSaving||shiftSession!==sessionVersion)return;if(shiftBase!==shiftSnapshot())return alert(uiText("班表已变化，请取消编辑后重新打开","Schedule changed"));const changes=[...scDraft].map(([k,r])=>[...JSON.parse(k),r]);if(!changes.length){shiftCancel();return;}const ok=await scheduleCommit([...new Set(changes.map(x=>x[0]))],emp=>{for(const [id,d,r] of changes)if(id===emp.id)shiftApply(emp,d,r);},'班次排班 '+changes.length);if(ok){shiftEditing=false;shiftRender();}}
+  async function shiftSave(){
+    if (!requireMerchantPlan('business')) return;if(!shiftEditing||scSaving||shiftSession!==sessionVersion)return;if(shiftBase!==shiftSnapshot())return alert(uiText("班表已变化，请取消编辑后重新打开","Schedule changed"));const changes=[...scDraft].map(([k,r])=>[...JSON.parse(k),r]);if(!changes.length){shiftCancel();return;}const ok=await scheduleCommit([...new Set(changes.map(x=>x[0]))],emp=>{for(const [id,d,r] of changes)if(id===emp.id)shiftApply(emp,d,r);},'班次排班 '+changes.length);if(ok){shiftEditing=false;shiftRender();}}
   async function shiftRepeat(){if(shiftEditing||scSaving||shiftSession!==sessionVersion)return;const from=el('shiftRepeatFrom').value,to=el('shiftRepeatTo').value;if(!from||!to||from>to||to>scheduleDate(from,365)||from<=scheduleDate(scheduleDay,6))return alert(uiText("请选择本周之后、最多366天的日期范围","Select a date range after this week, up to 366 days."));if(!confirm(uiText("覆盖目标日期的班次？","Replace shifts in the target date range?")+' '+from+' – '+to))return;const source=new Map(state.employees.filter(employeeActive).map(emp=>[emp.id,shiftDays().map(d=>{const r=scheduleInfo(emp,d);return {kind:r.kind==='work'?'work':'off',start:r.start,end:r.end,...(r.shiftId?{shiftId:r.shiftId,shiftName:r.shiftName||''}:{})};})]));await scheduleCommit(state.employees.filter(employeeActive).map(e=>e.id),emp=>{for(let d=from;d<=to;d=scheduleDate(d,1))shiftApply(emp,d,source.get(emp.id)[(new Date(d+'T12:00:00Z').getUTCDay()+6)%7]);},'复用班表 '+from+' – '+to);}
   Object.assign(window,{shiftAdd,shiftPick,shiftEdit,shiftCancel,shiftCell,shiftSave,shiftRepeat});
 
@@ -7649,9 +7741,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function brandSave(){if(!canEditTimer())return;const b=Object.fromEntries(brandFields.map(([k])=>[k,el('brand_'+k).value.trim()]));if(Object.values(b).some(v=>v&&!safeHttps(v)))return alert(uiText("请输入有效 HTTPS 链接","HTTPS links required"));b.about=el('brand_about').value.trim();state.storeBrand=b;if(await saveState()){renderWideOverview();brandOpen();}else alert(uiText("云端保存未确认","Save not confirmed"));}
   const careDefaults={birthday:7,expiry:14,birthdayText:'Hi {name}, happy birthday from {store}! Wishing you a wonderful day.',expiryText:'Hi {name}, your membership at {store} expires on {date}. Please contact us for renewal options.'};
   function careCandidates(){const cfg={...careDefaults,...state.careConfig},today=todayStr(),out=[];for(const m of state.members||[]){const md=String(m.birthday||'').slice(-5);if(/^\d{2}-\d{2}$/.test(md)){let year=Number(today.slice(0,4));const birthday=y=>{const d=y+'-'+md;return md==='02-29'&&new Date(d+'T12:00:00Z').getUTCMonth()!==1?y+'-02-28':d;};let due=birthday(year);if(due<today)due=birthday(year+1);if(due<=scheduleDate(today,cfg.birthday))out.push({id:m.id+'|birthday|'+due,memberId:m.id,kind:'birthday',due});}const due=memberExpiry(m);if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due>=today&&due<=scheduleDate(today,cfg.expiry))out.push({id:m.id+'|expiry|'+due,memberId:m.id,kind:'expiry',due});}return out;}
-  function careOpen(){if(!canEditTimer())return;const c={...careDefaults,...state.careConfig},rows=Object.values(state.careTasks||{}).sort((a,b)=>a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText("客户关怀","Customer care"),`<div class="account-panel"><h3><span data-ui-key=136>提醒设置</span></h3><label class="ps-field">${uiText("生日提前天数","Birthday reminder days")}<input id="careBD" type="number" min="0" max="365" value="${c.birthday}"></label><label class="ps-field">${uiText("会员到期提前天数","Expiry reminder days")}<input id="careED" type="number" min="0" max="365" value="${c.expiry}"></label><label class="ps-field">${uiText("生日模板","Birthday message")}<textarea id="careBT" maxlength="1000">${e(c.birthdayText)}</textarea></label><label class="ps-field">${uiText("到期模板","Expiry message")}<textarea id="careET" maxlength="1000">${e(c.expiryText)}</textarea></label><small>{name} · {store} · {date}</small><p><button onclick="careSave()"><span data-ui-key=137>保存设置</span></button> <button onclick="careGenerate()">${uiText("生成任务","Generate tasks")} (${careCandidates().filter(t=>!state.careTasks?.[t.id]).length})</button></p></div><h3><span data-ui-key=138>客勤任务</span></h3><p><span data-ui-key=139>邮件或短信由员工确认发送；系统不自动群发。</span></p><div id="careRows"></div>`);const root=el('careRows');for(const t of rows){const m=state.members.find(x=>x.id===t.memberId);if(!m)continue;const row=document.createElement('div');row.className='account-panel';const label=document.createElement('p');label.textContent=m.name+' · '+(t.kind==='birthday'?uiText('生日','Birthday'):uiText('会员到期','Expiry'))+' · '+t.due+' · '+systemStatus(t.status||'pending',activeLocale);row.append(label);for(const [n,fn] of [['邮件 / Email',()=>careMessage(t,m,'email')],['短信 / SMS',()=>careMessage(t,m,'sms')],['已联系 / Contacted',()=>careStatus(t.id,'contacted')],['完成 / Done',()=>careStatus(t.id,'done')],['失败 / Failed',()=>careStatus(t.id,'failed')]]){const b=document.createElement('button');b.textContent=systemMessage(n,activeLocale);b.onclick=fn;row.append(b);}root.append(row);}}
-  async function careSave(){if(!canEditTimer())return;const birthday=Number(el('careBD').value),expiry=Number(el('careED').value);if(![birthday,expiry].every(n=>Number.isInteger(n)&&n>=0&&n<=365))return alert(uiText("请输入0–365天","Enter 0–365 days"));state.careConfig={birthday,expiry,birthdayText:el('careBT').value,expiryText:el('careET').value};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
-  async function careGenerate(){if(!canEditTimer())return;state.careTasks??={};for(const t of careCandidates())if(!state.careTasks[t.id])state.careTasks[t.id]={...t,status:'pending',created:todayStr()};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
+  function careOpen(){
+    if (!requireMerchantPlan('premium')) return;if(!canEditTimer())return;const c={...careDefaults,...state.careConfig},rows=Object.values(state.careTasks||{}).sort((a,b)=>a.due.localeCompare(b.due)),e=escapeHTML;showExtra(uiText("客户关怀","Customer care"),`<div class="account-panel"><h3><span data-ui-key=136>提醒设置</span></h3><label class="ps-field">${uiText("生日提前天数","Birthday reminder days")}<input id="careBD" type="number" min="0" max="365" value="${c.birthday}"></label><label class="ps-field">${uiText("会员到期提前天数","Expiry reminder days")}<input id="careED" type="number" min="0" max="365" value="${c.expiry}"></label><label class="ps-field">${uiText("生日模板","Birthday message")}<textarea id="careBT" maxlength="1000">${e(c.birthdayText)}</textarea></label><label class="ps-field">${uiText("到期模板","Expiry message")}<textarea id="careET" maxlength="1000">${e(c.expiryText)}</textarea></label><small>{name} · {store} · {date}</small><p><button onclick="careSave()"><span data-ui-key=137>保存设置</span></button> <button onclick="careGenerate()">${uiText("生成任务","Generate tasks")} (${careCandidates().filter(t=>!state.careTasks?.[t.id]).length})</button></p></div><h3><span data-ui-key=138>客勤任务</span></h3><p><span data-ui-key=139>邮件或短信由员工确认发送；系统不自动群发。</span></p><div id="careRows"></div>`);const root=el('careRows');for(const t of rows){const m=state.members.find(x=>x.id===t.memberId);if(!m)continue;const row=document.createElement('div');row.className='account-panel';const label=document.createElement('p');label.textContent=m.name+' · '+(t.kind==='birthday'?uiText('生日','Birthday'):uiText('会员到期','Expiry'))+' · '+t.due+' · '+systemStatus(t.status||'pending',activeLocale);row.append(label);for(const [n,fn] of [['邮件 / Email',()=>careMessage(t,m,'email')],['短信 / SMS',()=>careMessage(t,m,'sms')],['已联系 / Contacted',()=>careStatus(t.id,'contacted')],['完成 / Done',()=>careStatus(t.id,'done')],['失败 / Failed',()=>careStatus(t.id,'failed')]]){const b=document.createElement('button');b.textContent=systemMessage(n,activeLocale);b.onclick=fn;row.append(b);}root.append(row);}}
+  async function careSave(){
+    if (!requireMerchantPlan('premium')) return;if(!canEditTimer())return;const birthday=Number(el('careBD').value),expiry=Number(el('careED').value);if(![birthday,expiry].every(n=>Number.isInteger(n)&&n>=0&&n<=365))return alert(uiText("请输入0–365天","Enter 0–365 days"));state.careConfig={birthday,expiry,birthdayText:el('careBT').value,expiryText:el('careET').value};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
+  async function careGenerate(){
+    if (!requireMerchantPlan('premium')) return;if(!canEditTimer())return;state.careTasks??={};for(const t of careCandidates())if(!state.careTasks[t.id])state.careTasks[t.id]={...t,status:'pending',created:todayStr()};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
   async function careStatus(id,status){if(!canEditTimer()||!state.careTasks?.[id])return;state.careTasks[id]={...state.careTasks[id],status,updated:todayStr()};if(await saveState())careOpen();else alert(uiText("云端保存未确认","Cloud save not confirmed."));}
   function careMessage(t,m,channel){const c={...careDefaults,...state.careConfig},body=(t.kind==='birthday'?c.birthdayText:c.expiryText).replace(/\{(name|store|date)\}/g,(_,k)=>({name:m.name,store:state.businessProfile?.name||'SPA & WELLNESS',date:t.due}[k]));if(!confirm(uiText("确认客户允许接收此类消息？","Confirm customer consent?")))return;const target=channel==='email'?String(m.email||''):String(m.phone||'').replace(/[^+\d]/g,'');if(!target||(channel==='email'&&!/^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(target)))return alert(uiText("缺少有效联系方式","Missing contact"));location.href=channel==='email'?'mailto:'+encodeURIComponent(target)+'?subject='+encodeURIComponent(t.kind==='birthday'?'Birthday wishes':'Membership reminder')+'&body='+encodeURIComponent(body):'sms:'+target+'?body='+encodeURIComponent(body);}
   Object.assign(window,{brandOpen,brandSave,careOpen,careSave,careGenerate});
