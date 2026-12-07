@@ -853,6 +853,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
     reportIncomeFilter = '';
     reportTipFilter = '';
     closeReportTipEditor();
+    reportTipEmployeeId = '';
+    for (const id of ['reportTipEntryModal','reportIncomeEntryModal']) closeModal(id);
+    for (const id of ['tipAmount','tipNote','sfAmount','sfNote','newQuickTip']) el(id).value = '';
     reportStaffFilter = '';
     el('reportTipRecords').open = el('reportIncomeRecords').open = false;
     closeModal('staffDetailModal');
@@ -2745,7 +2748,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     m.balance = +((Number(m.balance) - tipAmt).toFixed(2));
     state.tips.push({
       id: 'tip_mem_' + Date.now(),
-      date: document.getElementById('entryDate').value || todayStr(),
+      date,
       staffId: emp.id,
       staffName: emp.name,
       type: '银行卡小费',
@@ -3626,7 +3629,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
     state.expenses.unshift({
       id: 'exp_' + Date.now(),
-      date: document.getElementById('entryDate').value || todayStr(),
+      date,
       category,
       amount: +amount.toFixed(2),
       payMethod,
@@ -5062,18 +5065,74 @@ import { createCollectionObserver } from './collection-sync.mjs';
     renderQuickTips();
   }
 
+  let reportTipEmployeeId = '';
+
+  function renderReportTipRoster() {
+    const modal = el('reportTipEntryModal');
+    if (!modal.classList.contains('open')) return;
+    const day = todayStr();
+    const roster = scheduleOrder(day).filter(employeeProvider);
+    const active = roster.filter(employee=>apStaffScheduled(employee,day));
+    const other = roster.filter(employee=>!apStaffScheduled(employee,day));
+    if (!roster.some(employee=>employee.id===reportTipEmployeeId)) reportTipEmployeeId = '';
+    const e = escapeHTML;
+    const chips = employees => employees.map(employee=>`<button type="button" class="staff-pill" data-staff="${e(employee.id)}"
+      aria-pressed="false" onclick="chooseReportTipEmployee(this.dataset.staff)">${e(employee.name)}</button>`).join('');
+    const key = JSON.stringify([active.map(({id,name})=>[id,name]),other.map(({id,name})=>[id,name]),activeLocale]);
+    if (modal.dataset.rosterKey!==key) {
+      el('tipOnDutyRoster').innerHTML = chips(active) || `<span>${e(uiText('今天没有排班技师。','No therapists are scheduled today.'))}</span>`;
+      el('tipOtherRoster').innerHTML = chips(other);
+      el('tipOtherRosterPanel').hidden = !other.length;
+      modal.dataset.rosterKey = key;
+    }
+    for (const chip of modal.querySelectorAll('[data-staff]')) {
+      const selected = chip.dataset.staff===reportTipEmployeeId;
+      chip.classList.toggle('selected',selected);
+      chip.setAttribute('aria-pressed',String(selected));
+    }
+    const employee = roster.find(item=>item.id===reportTipEmployeeId);
+    el('tipStaffBadge').textContent = employee
+      ? uiText('已选技师','Selected therapist')+' · '+employee.name
+      : uiText('请选择技师','Select a therapist');
+  }
+
+  function chooseReportTipEmployee(id) {
+    if (!el('reportTipEntryModal').classList.contains('open') || !state.employees.some(employee=>employee.id===id && employeeProvider(employee))) return;
+    reportTipEmployeeId = id;
+    renderReportTipRoster();
+  }
+
+  function openReportEntry(kind) {
+    if (!canEditTimer() || confirmedStartBusy) return;
+    const tips = kind==='tips';
+    closeModal(tips?'reportIncomeEntryModal':'reportTipEntryModal');
+    const modal = el(tips?'reportTipEntryModal':'reportIncomeEntryModal');
+    el(tips?'reportTipEntryDate':'reportIncomeEntryDate').value = el('entryDate').value || todayStr();
+    modal.classList.add('open');
+    if (tips) {
+      reportTipEmployeeId = '';
+      el('tipOtherRosterPanel').open = false;
+      setTipType(state.tipType || '银行卡小费');
+      renderReportTipRoster();
+    } else setSfPay(state.sfPayMethod || '银行卡');
+    modal.querySelector('.card-title button').focus();
+  }
+  Object.assign(window,{openReportEntry,chooseReportTipEmployee});
+
   function addTip(presetAmount = null) {
-    if (!state.selectedStaffId) return alert(uiText("请先选择「当前技师」","Select the current therapist first"));
-    const emp = state.employees.find(e => e.id === state.selectedStaffId);
-    if (!emp) return;
+    if (!canEditTimer() || confirmedStartBusy || !el('reportTipEntryModal').classList.contains('open')) return;
+    const emp = state.employees.find(e => e.id === reportTipEmployeeId && employeeProvider(e));
+    if (!emp) return alert(uiText('请先选择小费所属的技师。','Select the therapist for this tip.'));
+    const date = el('reportTipEntryDate').value;
+    if (!date) return alert(uiText('请选择记账日期。','Select an entry date.'));
     const amount = presetAmount !== null ? presetAmount : parseFloat(document.getElementById('tipAmount').value);
-    if (!amount || amount <= 0) return alert(uiText("请输入有效小费金额","Enter a valid tip amount."));
+    if (!Number.isFinite(amount) || amount <= 0) return alert(uiText("请输入有效小费金额","Enter a valid tip amount."));
     const note = document.getElementById('tipNote').value.trim();
-    const method=state.tipType==='银行卡小费'?'银行卡':state.tipType.replace(/小费$/,'');const serviceFee=confirmManualFee(method,amount);if(serviceFee===null)return;recordManualFee(serviceFee,el('entryDate').value||todayStr(),'独立小费');
+    const method=state.tipType==='银行卡小费'?'银行卡':state.tipType.replace(/小费$/,'');const serviceFee=confirmManualFee(method,amount);if(serviceFee===null)return;recordManualFee(serviceFee,date,'独立小费');
 
     state.tips.push({
       id: 'tip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-      date: document.getElementById('entryDate').value || todayStr(),
+      date,
       staffId: emp.id,
       staffName: emp.name,
       type: state.tipType,
@@ -5094,15 +5153,21 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function addServiceFee() {
-    const amount = parseFloat(document.getElementById('sfAmount').value);
-    if (!amount || amount <= 0) return alert(uiText("请输入有效金额","Enter a valid amount."));
-    const category = document.getElementById('sfCategory').value || '服务费';
-    if(category==='销售礼卡') return giftStats();
+    if (!canEditTimer() || confirmedStartBusy || !el('reportIncomeEntryModal').classList.contains('open')) return;
+    const date = el('reportIncomeEntryDate').value;
+    if (!date) return alert(uiText('请选择记账日期。','Select an entry date.'));
+    const category = el('sfCategory').value || '服务费';
+    if (category==='销售礼卡') {
+      closeModal('reportIncomeEntryModal');
+      return giftStats(date);
+    }
+    const amount = Number(el('sfAmount').value);
+    if (!Number.isFinite(amount) || amount <= 0) return alert(uiText('请输入有效金额','Enter a valid amount.'));
     const note = document.getElementById('sfNote').value.trim();
-    const serviceFee=confirmManualFee(state.sfPayMethod,amount);if(serviceFee===null)return;recordManualFee(serviceFee,el('entryDate').value||todayStr(),category);
+    const serviceFee=confirmManualFee(state.sfPayMethod,amount);if(serviceFee===null)return;recordManualFee(serviceFee,date,category);
     state.serviceFees.push({
       id: 'sf_' + Date.now(),
-      date: document.getElementById('entryDate').value || todayStr(),
+      date,
       category,
       payMethod: state.sfPayMethod,
       amount: +amount.toFixed(2),
@@ -5306,7 +5371,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
     const selectedEmp = state.employees.find(e => e.id === state.selectedStaffId);
     document.getElementById('selectedStaffBadge').textContent = selectedEmp ? `${uiText('当前技师：','Therapist: ')}${selectedEmp.name}` : uiText('未选技师','No therapist selected');
-    document.getElementById('tipStaffBadge').textContent = selectedEmp ? `${uiText('当前技师：','Therapist: ')}${selectedEmp.name}` : uiText('未选技师','No therapist selected');
+    renderReportTipRoster();
 
     const quickStaff=scheduleOrder(todayStr()).filter(employeeProvider),offStaff=quickStaff.filter(emp=>!apStaffScheduled(emp,todayStr()));
     document.getElementById('quickStaffBar').innerHTML = quickStaff.filter(emp=>apStaffScheduled(emp,todayStr())).map(emp => {
@@ -6197,13 +6262,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   Object.assign(window,{addGiftBatchRow,editGiftBatchRow,removeGiftBatchRow,checkoutGiftBatch});
 
-  function giftStats(){
+  function giftStats(entryDate=el('entryDate').value || todayStr()){
     const rows=state.serviceFees.filter(x=>x.category==='销售礼卡'||x.giftCode);
     const sum=r=>r.reduce((n,x)=>n+Number(x.amount||0),0).toFixed(2);
     const period=rows.filter(x=>matchPeriod(x.date));
     const e=escapeHTML;
     showExtra('🎁 礼卡销售与管理中心',`<div class="stat-grid">${[['当前周期',period],['纸质礼卡',period.filter(x=>x.giftType==='paper')],['电子礼卡',period.filter(x=>x.giftType==='digital')],['历史未分类',period.filter(x=>!x.giftType)],['全部历史',rows]].map(([n,r])=>`<div class="stat-box"><div class="stat-label">${n} · ${r.length}笔</div><div class="stat-val">$${sum(r)}</div></div>`).join('')}</div>
-    <button class="btn-success" onclick="openGiftPurchase()"><span data-ui-key=76>＋购买礼卡</span></button>${giftBatchMarkup()}<div class="card"><strong>${uiText("＋ 登记已收款礼卡","Register paid gift card")}</strong><form onsubmit="recordGiftSale(event)" style="display:grid;gap:9px;margin-top:10px"><label><input type="checkbox" id="gsHistorical" onchange="el('gsAmount').required=!this.checked;el('gsAmount').disabled=this.checked;el('gsRemaining').hidden=!this.checked"> ${uiText("历史礼卡补录（不计收入）","Record historical gift card (no revenue)")}</label><label id="gsRemaining" hidden>${uiText("已核实剩余余额","Verified remaining balance")} <input id="gsBalance" type="number" min="0" step="0.01"></label><label>${uiText("用途","Purpose")} <select id="gsKind"><option value="money">${uiText("金额卡","Value card")}</option><option value="service">${uiText("指定项目卡","Service-specific card")}</option></select></label><label>${uiText("指定项目","Specified service")} <select id="gsService"><option value="">${uiText("请选择","Select a service")}</option>${state.services.map(x=>`<option value="${e(x.id)}">${e(x.name)}</option>`).join('')}</select></label><label>${uiText("购买人","Purchaser")} <input id="gsBuyer"></label><label>${uiText("电话","Phone")} <input id="gsPhone"></label><label>Email <input id="gsEmail" type="email"></label><label>${uiText("类型","Type")} <select id="gsType"><option value="paper">${uiText("纸质礼卡","Paper gift card")}</option><option value="digital">${uiText("电子礼卡（已在外部平台付款）","Digital gift card (paid externally)")}</option></select></label><label>${uiText("销售日期","Sale date")} <input id="gsDate" type="date" required value="${e(el('entryDate').value||todayStr())}"></label><label>${uiText("面值 ($)","Face value ($)")} <input id="gsFace" type="number" min="0.01" step="0.01" required></label><label>${uiText("实收 ($)","Amount received ($)")} <input id="gsAmount" type="number" min="0.01" step="0.01" required></label><label>${uiText("礼卡编号 / 外部订单号","Gift card code / external order ID")} <input id="gsCode" required maxlength="100"></label><label>${uiText("支付方式","Payment method")} <select id="gsPay"><option value="现金">${uiText("现金","Cash")}</option><option value="银行卡">${uiText("银行卡","Card")}</option><option>Venmo</option></select></label><label>${uiText("备注","Notes")} <input id="gsNote" maxlength="200"></label><div id="gsReview" style="background:#f8fafc;border-radius:12px;padding:12px"></div><button class="btn-success" type="submit"><span data-ui-key=77>核对销售金额</span></button></form></div>
+    <button class="btn-success" onclick="openGiftPurchase()"><span data-ui-key=76>＋购买礼卡</span></button>${giftBatchMarkup()}<div class="card"><strong>${uiText("＋ 登记已收款礼卡","Register paid gift card")}</strong><form onsubmit="recordGiftSale(event)" style="display:grid;gap:9px;margin-top:10px"><label><input type="checkbox" id="gsHistorical" onchange="el('gsAmount').required=!this.checked;el('gsAmount').disabled=this.checked;el('gsRemaining').hidden=!this.checked"> ${uiText("历史礼卡补录（不计收入）","Record historical gift card (no revenue)")}</label><label id="gsRemaining" hidden>${uiText("已核实剩余余额","Verified remaining balance")} <input id="gsBalance" type="number" min="0" step="0.01"></label><label>${uiText("用途","Purpose")} <select id="gsKind"><option value="money">${uiText("金额卡","Value card")}</option><option value="service">${uiText("指定项目卡","Service-specific card")}</option></select></label><label>${uiText("指定项目","Specified service")} <select id="gsService"><option value="">${uiText("请选择","Select a service")}</option>${state.services.map(x=>`<option value="${e(x.id)}">${e(x.name)}</option>`).join('')}</select></label><label>${uiText("购买人","Purchaser")} <input id="gsBuyer"></label><label>${uiText("电话","Phone")} <input id="gsPhone"></label><label>Email <input id="gsEmail" type="email"></label><label>${uiText("类型","Type")} <select id="gsType"><option value="paper">${uiText("纸质礼卡","Paper gift card")}</option><option value="digital">${uiText("电子礼卡（已在外部平台付款）","Digital gift card (paid externally)")}</option></select></label><label>${uiText("销售日期","Sale date")} <input id="gsDate" type="date" required value="${e(entryDate)}"></label><label>${uiText("面值 ($)","Face value ($)")} <input id="gsFace" type="number" min="0.01" step="0.01" required></label><label>${uiText("实收 ($)","Amount received ($)")} <input id="gsAmount" type="number" min="0.01" step="0.01" required></label><label>${uiText("礼卡编号 / 外部订单号","Gift card code / external order ID")} <input id="gsCode" required maxlength="100"></label><label>${uiText("支付方式","Payment method")} <select id="gsPay"><option value="现金">${uiText("现金","Cash")}</option><option value="银行卡">${uiText("银行卡","Card")}</option><option>Venmo</option></select></label><label>${uiText("备注","Notes")} <input id="gsNote" maxlength="200"></label><div id="gsReview" style="background:#f8fafc;border-radius:12px;padding:12px"></div><button class="btn-success" type="submit"><span data-ui-key=77>核对销售金额</span></button></form></div>
     <div class="card"><strong>${uiText("电子礼卡在线购买","Buy digital gift cards online")}</strong><p>${uiText("使用支付平台提供的公开礼卡购买页面；付款后在上方登记。外部付款需人工确认；本站登记的礼卡可在本站结账核销，外部平台余额不会自动同步。","Use the public gift card purchase page provided by your payment platform. Register the card above after payment. Verify external payments manually. Cards registered here can be redeemed at checkout; external balances do not sync automatically.")}</p><input id="giftURL" type="url" placeholder="https://..." value="${e(state.giftURL||'')}"><button onclick="saveGiftURL()">${uiText("保存链接","Save link")}</button>${/^https:\/\//i.test(state.giftURL||'')?`<p><a href="${e(state.giftURL)}" target="_blank" rel="noopener">${uiText("打开电子礼卡购买页面","Open digital gift card purchase page")}</a></p>`:''}</div>
     <strong><span data-ui-key=78>全部礼卡</span></strong><div class="inline-inputs"><input placeholder="搜索编号" oninput="filterGiftRows()" id="gsSearch"><select id="gsFilter" onchange="filterGiftRows()"><option value="">${uiText("全部类型","All types")}</option><option value="paper">${uiText("纸质","Paper")}</option><option value="digital">${uiText("电子","Digital")}</option></select></div><div style="overflow:auto"><table><thead><tr><th><span data-ui-key=79>日期</span></th><th><span data-ui-key=80>类型</span></th><th>${uiText("编号","Code")}</th><th>${uiText("面值","Face value")}</th><th>${uiText("余额 / 状态","Balance / status")}</th><th><span data-ui-key=81>实收</span></th><th>${uiText("支付","Payment")}</th><th><span data-ui-key=82>备注</span></th></tr></thead><tbody>${rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr class="gift-record" data-code="${e(x.giftCode||'')}" data-type="${e(x.giftType||'')}"><td>${e(x.date)}</td><td>${x.giftType==='paper'?'纸质':x.giftType==='digital'?'电子':'未分类'}</td><td>${e(x.giftCode||'—')}</td><td>${x.giftFace==null?'—':'$'+Number(x.giftFace).toFixed(2)}</td><td>${x.giftFace==null?'未核实':giftBalance(x)>0?'$'+giftBalance(x).toFixed(2):'已核销'}</td><td>$${Number(x.amount).toFixed(2)}</td><td>${e(x.payMethod)}</td><td>${e(x.note||'')} ${x.giftCode?`<button onclick="giftHistory('${e(x.id)}')">${uiText("核销记录","Redemption history")}</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">暂无记录</td></tr>'}</tbody></table></div>`);
     el('giftBatchPanel').open = giftBatch.length > 0;

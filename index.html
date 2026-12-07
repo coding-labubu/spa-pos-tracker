@@ -559,6 +559,9 @@
 }
 .dispatch-next-highlight{color:#166534;font-weight:700;margin:0 0 8px}
 #overviewDispatchSlot .wide-step{margin:0 0 10px}
+.report-entry-tools{margin:0 0 12px}
+.report-tip-roster{margin-bottom:8px}
+.report-tip-roster button{min-height:40px}
 .report-store-panel{border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
 .report-store-panel h3,.report-store-panel h4{margin:0 0 10px}
 .report-store-panel details{margin-top:8px}
@@ -1039,6 +1042,10 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <input id="statEnd" onchange="renderAll()" style="display:none;" type="date">
 </div>
 </div>
+<div class="inline-inputs report-entry-tools non-therapist">
+<button class="btn-primary" type="button" onclick="openReportEntry('tips')"><span data-ui-zh="小费录入" data-ui-en="Enter tip">小费录入</span></button>
+<button class="btn-outline" type="button" onclick="openReportEntry('income')"><span data-ui-zh="每日收入" data-ui-en="Daily income">每日收入</span></button>
+</div>
 <section class="report-store-panel" aria-labelledby="reportStoreTitle">
 <div id="reportOverviewView"><h3 id="reportStoreTitle"><span data-ui-en="Store overview" data-ui-zh="门店经营总览">门店经营总览</span></h3>
 <div class="stat-grid" id="statSummaryGrid"></div>
@@ -1145,48 +1152,6 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 </table>
 </div>
 </section>
-<!-- 小费与服务费/礼卡录入 -->
-<div class="grid-2 non-therapist report-section">
-<div class="card">
-<div class="card-title">
-<span data-i18n="tipEntryTitle"><span data-ui-zh="💵 小费录入（卡 / Venmo / 现金）" data-ui-en="💵 Tip Entry (Card / Venmo / Cash)">💵 小费录入（卡 / Venmo / 现金）</span></span>
-<span class="tag tag-blue" id="tipStaffBadge"><span data-ui-en="No therapist selected" data-ui-zh="未选技师">未选技师</span></span>
-</div>
-<div class="inline-inputs" style="margin-bottom:8px;">
-<button class="btn-primary btn-sm tip-type-btn" data-type="银行卡小费" onclick="setTipType('银行卡小费')"><span data-ui-en="💳 Card tips" data-ui-zh="💳 银行卡小费">💳 银行卡小费</span></button>
-<button class="btn-outline btn-sm tip-type-btn" data-type="Venmo小费" onclick="setTipType('Venmo小费')"><span data-ui-en="📱 Venmo tips" data-ui-zh="📱 Venmo小费">📱 Venmo小费</span></button>
-<button class="btn-outline btn-sm tip-type-btn" data-type="现金小费" onclick="setTipType('现金小费')"><span data-ui-en="💵 Cash tips" data-ui-zh="💵 现金小费">💵 现金小费</span></button>
-<input id="tipAmount" placeholder="金额 ($)" data-ui-placeholder-zh="金额 ($)" data-ui-placeholder-en="Amount ($)" step="0.01" style="width:105px;" type="number"/>
-<input id="tipNote" placeholder="备注（可选）" data-ui-placeholder-zh="备注（可选）" data-ui-placeholder-en="Notes (optional)" style="flex:1; min-width:100px;" type="text"/>
-<button class="btn-success btn-sm" onclick="addTip()"><span data-ui-en="+ Add tip" data-ui-zh="+ 添加小费">+ 添加小费</span></button>
-</div>
-<div class="inline-inputs">
-<span style="font-size:0.85em; color:var(--muted);"><span data-ui-en="Quick presets:" data-ui-zh="快捷预设：">快捷预设：</span></span>
-<div class="inline-inputs" id="quickTipButtons"></div>
-<input id="newQuickTip" placeholder="预设$" data-ui-placeholder-zh="预设$" data-ui-placeholder-en="Preset $" step="0.01" style="width:85px;" type="number"/>
-<button class="btn-outline btn-sm" onclick="addQuickTip()"><span data-ui-en="+ Save preset" data-ui-zh="+ 设为快捷">+ 设为快捷</span></button>
-</div>
-</div>
-<div class="card">
-<div class="card-title">
-<span data-i18n="sfEntryTitle"><span data-ui-zh="🛎️ 每日收入 - 服务费 / 礼卡 / 优惠券销售" data-ui-en="🛎️ Daily Income - Service Fees / Gift Cards / Coupons">🛎️ 每日收入 - 服务费 / 礼卡 / 优惠券销售</span></span>
-<button class="btn-warning btn-sm" onclick="openExpenseModal()"><span data-ui-en="💸 Add expense" data-ui-zh="💸 录入支出项">💸 录入支出项</span></button>
-</div>
-<div class="inline-inputs" style="margin-bottom:8px;">
-<select id="sfCategory">
-<option data-ui-en="🛎️ Service fee" data-ui-zh="🛎️ 服务费" value="服务费">🛎️ 服务费</option>
-<option data-ui-en="🎁 Sell gift card" data-ui-zh="🎁 销售礼卡" value="销售礼卡">🎁 销售礼卡</option>
-<option data-ui-en="🎟️ Sell coupon" data-ui-zh="🎟️ 销售优惠券" value="销售优惠券">🎟️ 销售优惠券</option>
-</select>
-<button class="btn-outline btn-sm sf-pay-btn" data-pay="现金" onclick="setSfPay('现金')"><span data-ui-en="💵 Cash" data-ui-zh="💵 现金">💵 现金</span></button>
-<button class="btn-primary btn-sm sf-pay-btn" data-pay="银行卡" onclick="setSfPay('银行卡')"><span data-ui-en="💳 Card" data-ui-zh="💳 银行卡">💳 银行卡</span></button>
-<button class="btn-outline btn-sm sf-pay-btn" data-pay="Venmo" onclick="setSfPay('Venmo')">📱 Venmo</button>
-<input id="sfAmount" placeholder="金额 ($)" data-ui-placeholder-zh="金额 ($)" data-ui-placeholder-en="Amount ($)" step="0.01" style="width:105px;" type="number"/>
-<input id="sfNote" placeholder="备注" data-ui-placeholder-zh="备注" data-ui-placeholder-en="Notes" style="flex:1; min-width:100px;" type="text"/>
-<button class="btn-success btn-sm" onclick="addServiceFee()"><span data-ui-en="+ Record payment" data-ui-zh="+ 入账">+ 入账</span></button>
-</div>
-</div>
-</div>
 </section>
 <!-- 员工与项目管理（仅店长可见） -->
 <div id="managementPanels" hidden>
@@ -1276,6 +1241,54 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 </div>
 </form>
 </dialog>
+<div class="modal-backdrop" id="reportTipEntryModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTipEntryTitle">
+<div class="card-title" id="reportTipEntryTitle">
+<span data-i18n="tipEntryTitle"><span data-ui-zh="💵 小费录入（卡 / Venmo / 现金）" data-ui-en="💵 Tip Entry (Card / Venmo / Cash)">💵 小费录入（卡 / Venmo / 现金）</span></span>
+<button type="button" class="btn-outline btn-sm" onclick="closeModal('reportTipEntryModal')" aria-label="关闭 / Close">✕</button>
+</div>
+<p id="tipRosterHeading"><span data-ui-zh="今日上班技师" data-ui-en="Therapists scheduled today">今日上班技师</span></p>
+<div class="inline-inputs report-tip-roster" id="tipOnDutyRoster" role="group" aria-labelledby="tipRosterHeading"></div>
+<details id="tipOtherRosterPanel" hidden><summary><span data-ui-zh="其他技师" data-ui-en="Other therapists">其他技师</span></summary><div class="inline-inputs report-tip-roster" id="tipOtherRoster"></div></details>
+<p id="tipStaffBadge" aria-live="polite"></p>
+<label><span data-ui-zh="记账日期" data-ui-en="Entry date">记账日期</span> <input type="date" id="reportTipEntryDate" required></label>
+<div class="inline-inputs" style="margin-bottom:8px;">
+<button class="btn-primary btn-sm tip-type-btn" data-type="银行卡小费" onclick="setTipType('银行卡小费')"><span data-ui-en="💳 Card tips" data-ui-zh="💳 银行卡小费">💳 银行卡小费</span></button>
+<button class="btn-outline btn-sm tip-type-btn" data-type="Venmo小费" onclick="setTipType('Venmo小费')"><span data-ui-en="📱 Venmo tips" data-ui-zh="📱 Venmo小费">📱 Venmo小费</span></button>
+<button class="btn-outline btn-sm tip-type-btn" data-type="现金小费" onclick="setTipType('现金小费')"><span data-ui-en="💵 Cash tips" data-ui-zh="💵 现金小费">💵 现金小费</span></button>
+<input id="tipAmount" placeholder="金额 ($)" data-ui-placeholder-zh="金额 ($)" data-ui-placeholder-en="Amount ($)" step="0.01" style="width:105px;" type="number"/>
+<input id="tipNote" placeholder="备注（可选）" data-ui-placeholder-zh="备注（可选）" data-ui-placeholder-en="Notes (optional)" style="flex:1; min-width:100px;" type="text"/>
+<button class="btn-success btn-sm" onclick="addTip()"><span data-ui-en="+ Add tip" data-ui-zh="+ 添加小费">+ 添加小费</span></button>
+</div>
+<div class="inline-inputs">
+<span style="font-size:0.85em; color:var(--muted);"><span data-ui-en="Quick presets:" data-ui-zh="快捷预设：">快捷预设：</span></span>
+<div class="inline-inputs" id="quickTipButtons"></div>
+<input id="newQuickTip" placeholder="预设$" data-ui-placeholder-zh="预设$" data-ui-placeholder-en="Preset $" step="0.01" style="width:85px;" type="number"/>
+<button class="btn-outline btn-sm" onclick="addQuickTip()"><span data-ui-en="+ Save preset" data-ui-zh="+ 设为快捷">+ 设为快捷</span></button>
+</div>
+</div>
+</div>
+<div class="modal-backdrop" id="reportIncomeEntryModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportIncomeEntryTitle">
+<div class="card-title" id="reportIncomeEntryTitle">
+<span data-i18n="sfEntryTitle"><span data-ui-zh="🛎️ 每日收入 - 服务费 / 礼卡 / 优惠券销售" data-ui-en="🛎️ Daily Income - Service Fees / Gift Cards / Coupons">🛎️ 每日收入 - 服务费 / 礼卡 / 优惠券销售</span></span>
+<button type="button" class="btn-outline btn-sm" onclick="closeModal('reportIncomeEntryModal')" aria-label="关闭 / Close">✕</button>
+</div>
+<label><span data-ui-zh="记账日期" data-ui-en="Entry date">记账日期</span> <input type="date" id="reportIncomeEntryDate" required></label>
+<div class="inline-inputs" style="margin-bottom:8px;">
+<select id="sfCategory">
+<option data-ui-en="🛎️ Service fee" data-ui-zh="🛎️ 服务费" value="服务费">🛎️ 服务费</option>
+<option data-ui-en="🎁 Sell gift card" data-ui-zh="🎁 销售礼卡" value="销售礼卡">🎁 销售礼卡</option>
+<option data-ui-en="🎟️ Sell coupon" data-ui-zh="🎟️ 销售优惠券" value="销售优惠券">🎟️ 销售优惠券</option>
+</select>
+<button class="btn-outline btn-sm sf-pay-btn" data-pay="现金" onclick="setSfPay('现金')"><span data-ui-en="💵 Cash" data-ui-zh="💵 现金">💵 现金</span></button>
+<button class="btn-primary btn-sm sf-pay-btn" data-pay="银行卡" onclick="setSfPay('银行卡')"><span data-ui-en="💳 Card" data-ui-zh="💳 银行卡">💳 银行卡</span></button>
+<button class="btn-outline btn-sm sf-pay-btn" data-pay="Venmo" onclick="setSfPay('Venmo')">📱 Venmo</button>
+<input id="sfAmount" placeholder="金额 ($)" data-ui-placeholder-zh="金额 ($)" data-ui-placeholder-en="Amount ($)" step="0.01" style="width:105px;" type="number"/>
+<input id="sfNote" placeholder="备注" data-ui-placeholder-zh="备注" data-ui-placeholder-en="Notes" style="flex:1; min-width:100px;" type="text"/>
+<button class="btn-success btn-sm" onclick="addServiceFee()"><span data-ui-en="+ Record payment" data-ui-zh="+ 入账">+ 入账</span></button>
+</div>
+<button type="button" class="btn-warning btn-sm" onclick="closeModal('reportIncomeEntryModal');openExpenseModal()"><span data-ui-en="Add expense" data-ui-zh="录入支出项">录入支出项</span></button>
+</div>
+</div>
 <!-- 1. 技师详情弹窗 -->
 <div class="modal-backdrop" id="staffDetailModal">
 <div class="modal">
@@ -1547,8 +1560,8 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261207-timer-columns').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261207-report-entry').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-timer-columns · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-report-entry · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
