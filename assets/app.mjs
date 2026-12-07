@@ -3435,6 +3435,15 @@ import { createCollectionObserver } from './collection-sync.mjs';
     confirmCheckoutPayments(payments);
   }
 
+  function receiptItemLabel(item,cfg) {
+    if (item.serviceName==null && item.staffName==null) return item.name;
+    if (cfg.serviceName===false) {
+      const label = uiText('服务项目','Service');
+      return cfg.staff!==false && item.staffName ? `${label} (${item.staffName})` : label;
+    }
+    return cfg.staff===false ? (item.serviceName || item.name) : item.name;
+  }
+
   function showReceiptModal(rc) {
     const paper=el('receiptPrintArea'), cfg=state.receiptSettings||{}, width=Math.max(40,Math.min(216,Number(cfg.width)||80));paper.style.width=width+'mm';paper.style.maxWidth='100%';paper.style.boxSizing='border-box';paper.style.padding='3mm';
     paper.innerHTML = `
@@ -3444,7 +3453,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <div style="font-size:11px; color:#475569;">${uiText("单号:","Receipt no:")} ${escapeHTML(rc.receiptNo)} · ${escapeHTML(rc.time)}</div>
       </div>
       <div style="border-bottom:1px dashed #64748b; padding-bottom:8px; margin-bottom:8px;">
-        ${(state.receiptSettings?.items===false?[]:rc.items).map(it => `<div style="display:flex; justify-content:space-between; margin:4px 0;"><span>${escapeHTML(cfg.staff===false?(it.serviceName||it.name):it.name)}</span><span>${escapeHTML(displayMoney(Number(it.amount)))}</span></div>`).join('')}
+        ${(state.receiptSettings?.items===false?[]:rc.items).map(it => `<div style="display:flex; justify-content:space-between; margin:4px 0;"><span>${escapeHTML(receiptItemLabel(it,cfg))}</span><span>${escapeHTML(displayMoney(Number(it.amount)))}</span></div>`).join('')}
       </div>
       <div style="display:flex; justify-content:space-between; font-weight:800; font-size:15px; margin-bottom:6px;">
         <span><span data-ui-key=48>${uiText("实付合计","Total paid")}</span></span>
@@ -6136,7 +6145,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   let signatureInk=false;function clearSignature(){const c=el('signaturePad');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);signatureInk=false;}
   function setupSignature(){signatureInk=false;const c=el('signaturePad');if(!c)return;const ctx=c.getContext('2d');ctx.lineWidth=2;ctx.lineCap='round';let down=false;const point=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...point(e));};c.onpointermove=e=>{if(down){ctx.lineTo(...point(e));ctx.stroke();signatureInk=true;}};c.onpointerup=c.onpointercancel=()=>down=false;}
   function tipEntries(){return [...document.querySelectorAll('.co-tip')].map(x=>({id:x.dataset.id,amount:Number(x.value||0)}));}function validTips(){return tipEntries().every(x=>Number.isFinite(x.amount)&&x.amount>=0&&Math.abs(x.amount*100-Math.round(x.amount*100))<0.00001);}function tipTotal(){return tipEntries().reduce((n,x)=>n+(Number.isFinite(x.amount)?x.amount:0),0);}function combinedFee(p){return cardFeeFor({method:'银行卡',amount:p.filter(x=>x.method==='银行卡').reduce((n,x)=>n+x.amount,0)+(el('coTipMethod').value==='银行卡'?tipTotal():0)});}
-  function receiptSettings(){const c=state.receiptSettings||{};showExtra(uiText("小票打印设置","Receipt settings"),`<p>${uiText('店名','Business name')} <input id="rcName" value="${escapeHTML(c.name||state.businessProfile?.name||'SPA & WELLNESS')}"></p><p>${uiText('页脚','Footer')} <input id="rcFooter" value="${escapeHTML(c.footer??'感谢光临')}"></p><p>${uiText('纸宽 (mm)','Paper width (mm)')} <input id="rcWidth" type="number" min="40" max="216" value="${Number(c.width)||80}"> <small>${uiText('58 / 80 / 110 / 216 mm；与打印机驱动匹配','58 / 80 / 110 / 216 mm; match printer driver')}</small></p>${[['items',uiText("项目明细","Items")],['payments',uiText("支付方式","Payments")],['member',uiText("会员信息","Member information")],['staff',uiText("按摩师姓名","Therapist name")],['logo',uiText("门店 Logo","Business logo")]].map(([k,n])=>`<p><label><input type="checkbox" id="rc_${k}" ${k==='logo'?(c.logo?'checked':''):(c[k]!==false?'checked':'')}>${n}</label></p>`).join('')}<button onclick="saveReceiptSettings()"><span data-ui-key=75>保存</span></button> <button onclick="brandOpen()">${uiText("Logo 设置","Logo settings")}</button>`);}async function saveReceiptSettings(){if(!canEditTimer())return;const width=Number(el('rcWidth').value);if(!Number.isFinite(width)||width<40||width>216)return alert('40–216 mm');state.receiptSettings={...state.receiptSettings,name:el('rcName').value,footer:el('rcFooter').value,width,...Object.fromEntries(['items','payments','member','staff','logo'].map(k=>[k,el('rc_'+k).checked]))};if(await saveState())closeModal('extraModal');else alert(uiText("云端保存未确认","Save not confirmed"));}
+  function receiptSettings(){const c=state.receiptSettings||{};showExtra(uiText("小票打印设置","Receipt settings"),`<p>${uiText('店名','Business name')} <input id="rcName" value="${escapeHTML(c.name||state.businessProfile?.name||'SPA & WELLNESS')}"></p><p>${uiText('页脚','Footer')} <input id="rcFooter" value="${escapeHTML(c.footer??'感谢光临')}"></p><p>${uiText('纸宽 (mm)','Paper width (mm)')} <input id="rcWidth" type="number" min="40" max="216" value="${Number(c.width)||80}"> <small>${uiText('58 / 80 / 110 / 216 mm；与打印机驱动匹配','58 / 80 / 110 / 216 mm; match printer driver')}</small></p>${[['items',uiText("项目明细","Items")],['serviceName',uiText("显示项目名称","Show service names")],['payments',uiText("支付方式","Payments")],['member',uiText("会员信息","Member information")],['staff',uiText("按摩师姓名","Therapist name")],['logo',uiText("门店 Logo","Business logo")]].map(([k,n])=>`<p><label><input type="checkbox" id="rc_${k}" ${k==='logo'?(c.logo?'checked':''):(c[k]!==false?'checked':'')}>${n}</label></p>`).join('')}<button onclick="saveReceiptSettings()"><span data-ui-key=75>保存</span></button> <button onclick="brandOpen()">${uiText("Logo 设置","Logo settings")}</button>`);}async function saveReceiptSettings(){if(!canEditTimer())return;const width=Number(el('rcWidth').value);if(!Number.isFinite(width)||width<40||width>216)return alert('40–216 mm');state.receiptSettings={...state.receiptSettings,name:el('rcName').value,footer:el('rcFooter').value,width,...Object.fromEntries(['items','serviceName','payments','member','staff','logo'].map(k=>[k,el('rc_'+k).checked]))};if(await saveState())closeModal('extraModal');else alert(uiText("云端保存未确认","Save not confirmed"));}
 
   function giftByCode(value){const code=value.trim().toLowerCase();return code?state.serviceFees.find(x=>x.giftCode?.trim().toLowerCase()===code):null;}
   function findGift(){return giftByCode(el('giftLookup').value);}
