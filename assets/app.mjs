@@ -870,9 +870,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     resetProductCatalog();
     staffView = null; loggedInStaffId = null; localeScope=null; legacyCloudLocale='zh'; activeLocale=loginLang; loadPreview(loginLang).then(()=>{if(!currentUser)paintLogin();});
     timerMarkupKey = null;
-    timerBoardResizeObserver.disconnect();
     el('timerGrid').replaceChildren();
-    applyTimerBoardRows(2);
+    applyTimerBoardColumns(1);
     sessionVersion++;integrityIssues=[];
     if (unsubscribeCloud) { unsubscribeCloud(); unsubscribeCloud = null; }
     cloudEnabled = false;
@@ -1387,36 +1386,37 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function openPageSettings() {
-    const key = timerBoardRowsKey();
+    const key = timerBoardColumnsKey();
     if (!key) return;
     const h = escapeHTML;
     presentBusinessSettings(uiText('页面设置', 'Page settings'), `
       <div class="account-panel">
-        <label class="ps-field">${h(uiText('服务计时看板显示排数', 'Visible rows on the service timer board'))}
-          <select id="timerBoardRowsChoice">
-            <option value="2">${h(uiText('两排', '2 rows'))}</option>
-            <option value="4">${h(uiText('四排', '4 rows'))}</option>
-            <option value="8">${h(uiText('八排', '8 rows'))}</option>
+        <label class="ps-field">${h(uiText('服务计时看板列数', 'Service timer board columns'))}
+          <select id="timerBoardColumnsChoice">
+            <option value="1">${h(uiText('1 列', '1 column'))}</option>
+            <option value="2">${h(uiText('2 列', '2 columns'))}</option>
+            <option value="3">${h(uiText('3 列', '3 columns'))}</option>
+            <option value="4">${h(uiText('4 列', '4 columns'))}</option>
           </select>
         </label>
-        <small>${h(uiText('超出的计时可在看板内滚动查看。此设置保存在当前浏览器，并按门店与账号区分。',
-          'Scroll the board to see additional timers. This setting is saved in this browser for this store and account.'))}</small>
-        <p id="timerBoardRowsStatus" role="status"></p>
+        <small>${h(uiText('所有计时均会显示，放不下的会自动换行。此设置保存在当前浏览器，并按门店与账号区分。',
+          'All timers are displayed and wrap onto additional rows. This setting is saved in this browser for this store and account.'))}</small>
+        <p id="timerBoardColumnsStatus" role="status"></p>
         <button class="btn-outline" type="button" id="pageSettingsBack">${h(uiText('返回商家设置', 'Back to business settings'))}</button>
       </div>`);
-    const choice = el('timerBoardRowsChoice');
-    choice.value = String(timerBoardRows);
+    const choice = el('timerBoardColumnsChoice');
+    choice.value = String(timerBoardColumns);
     el('pageSettingsBack').onclick = openBusinessSettings;
     choice.onchange = () => {
-      if (timerBoardRowsKey() !== key) return;
-      applyTimerBoardRows(choice.value);
-      const status = el('timerBoardRowsStatus');
+      if (timerBoardColumnsKey() !== key) return;
+      applyTimerBoardColumns(choice.value);
+      const status = el('timerBoardColumnsStatus');
       try {
-        localStorage.setItem(key, String(timerBoardRows));
-        status.textContent = uiText('显示排数已保存', 'Visible rows saved');
+        localStorage.setItem(key, String(timerBoardColumns));
+        status.textContent = uiText('列数已保存', 'Column count saved');
       } catch {
-        status.textContent = uiText('已调整显示排数，但此浏览器无法保存设置。',
-          'Visible rows updated. This browser could not save the setting.');
+        status.textContent = uiText('已调整列数，但此浏览器无法保存设置。',
+          'Column count updated. This browser could not save the setting.');
       }
     };
   }
@@ -1792,12 +1792,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function initializeDashboard() {
     const key = dashboardLayoutKey();
     applyDashboardLayout(key ? localStorage.getItem(key) : 'vertical');
-    let savedTimerRows;
+    let savedTimerColumns;
     try {
-      const rowsKey = timerBoardRowsKey();
-      if (rowsKey) savedTimerRows = localStorage.getItem(rowsKey);
+      const columnsKey = timerBoardColumnsKey();
+      if (columnsKey) savedTimerColumns = localStorage.getItem(columnsKey);
     } catch { /* Keep the default if storage is unavailable. */ }
-    applyTimerBoardRows(savedTimerRows);
+    applyTimerBoardColumns(savedTimerColumns);
     const today = todayStr();
     ['entryDate', 'statDate', 'statStart', 'statEnd', 'apptDate', 'leaveDate'].forEach(id => {
       const el = document.getElementById(id);
@@ -5148,42 +5148,18 @@ import { createCollectionObserver } from './collection-sync.mjs';
     ).join('');
   }
 
-  let timerBoardRows = 2;
+  let timerBoardColumns = 1;
 
-  function timerBoardRowsKey() {
-    return dashboardLayoutKey() ? `posTimerBoardRows:${activeStoreCode}:${currentUser.uid}` : null;
+  function timerBoardColumnsKey() {
+    return dashboardLayoutKey() ? `posTimerBoardColumns:${activeStoreCode}:${currentUser.uid}` : null;
   }
 
-  function applyTimerBoardRows(value) {
-    const rows = Number(value);
-    timerBoardRows = [2, 4, 8].includes(rows) ? rows : 2;
-    updateTimerBoardHeight();
+  function applyTimerBoardColumns(value) {
+    const columns = Number(value);
+    timerBoardColumns = [1, 2, 3, 4].includes(columns) ? columns : 1;
+    el('timerGrid').style.setProperty('--timer-board-columns', String(timerBoardColumns));
+    el('timerPanel').toggleAttribute('data-timer-multi', timerBoardColumns > 1);
   }
-
-  function updateTimerBoardHeight() {
-    const grid = el('timerGrid');
-    if (!grid.getClientRects().length) return;
-    let row = 0;
-    let rowTop = -1;
-    let lastVisibleBottom = 0;
-    let height = '';
-    for (const card of grid.children) {
-      if (!card.classList.contains('timer-box')) continue;
-      if (card.offsetTop !== rowTop) {
-        rowTop = card.offsetTop;
-        row++;
-        if (row > timerBoardRows) {
-          height = `${lastVisibleBottom}px`;
-          break;
-        }
-      }
-      lastVisibleBottom = Math.max(lastVisibleBottom, card.offsetTop + card.offsetHeight);
-    }
-    if (grid.style.maxHeight !== height) grid.style.maxHeight = height;
-    grid.toggleAttribute('data-row-limit', Boolean(height));
-  }
-
-  const timerBoardResizeObserver = new ResizeObserver(updateTimerBoardHeight);
 
   let timerMarkupKey = null;
   function toggleTimerDetails(button) {
@@ -5271,10 +5247,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
       }
       for (const el of grid.querySelectorAll('input[id]')) if (drafts.has(el.id)) el.value = drafts.get(el.id);
       if (focused) document.getElementById(focused)?.focus();
-      timerBoardResizeObserver.disconnect();
-      timerBoardResizeObserver.observe(grid);
-      for (const card of grid.children) timerBoardResizeObserver.observe(card);
-      updateTimerBoardHeight();
     }
     // 每秒只更新倒计时与状态，不重建输入框。
     const timersById = new Map(state.timers.map(t => [String(t.id), t]));

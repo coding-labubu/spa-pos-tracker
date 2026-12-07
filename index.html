@@ -149,12 +149,11 @@
 
     .timer-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(var(--timer-board-columns, 1), minmax(0, 1fr));
       gap: 12px;
     }
 
     #timerGrid { position: relative; align-content: start; }
-    #timerGrid[data-row-limit] { overflow-y: auto; }
 
     .timer-box {
       border: 2px solid #93c5fd;
@@ -415,7 +414,7 @@
 #appContainer[data-layout="wide"] .dispatch-appointment-shortcut,
 #appContainer[data-layout="wide"][data-page="appointments"] #dispatchControls{display:none}
 .wide-step{margin:0 0 10px;color:#1d3c79;font-size:1.15em}
-#appContainer[data-layout="wide"] #timerGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#appContainer[data-layout="wide"] #timerGrid{gap:14px}
 #appContainer[data-layout="wide"] .timer-box{min-width:0;background:#fff;border:1px solid #dbe5f5;border-left:4px solid #2861dc;box-shadow:0 4px 14px #183a7812}
 #appContainer[data-layout="wide"] .timer-box.checked{outline:2px solid #2861dc;outline-offset:1px}
 #appContainer[data-layout="wide"] .timer-box.done{background:#fffbef;border-left-color:#bd7600}
@@ -436,7 +435,6 @@
   #appContainer[data-layout="wide"]{padding:10px}
   #appContainer[data-layout="wide"] .wide-nav{position:sticky;top:0;width:auto;flex-direction:row;margin-bottom:10px;padding:5px;border-radius:10px}
   .wide-nav button{min-height:44px}
-  #appContainer[data-layout="wide"] #timerGrid{grid-template-columns:minmax(0,1fr)}
   .wide-stat{padding:8px}
   #appContainer[data-layout="wide"] :is([data-wide-page],#detailSection){scroll-margin-top:64px}
 }
@@ -510,29 +508,35 @@
 #appContainer[data-layout="vertical"] .wide-overview{margin-top:10px}
 #appContainer[data-layout="vertical"] .wide-stat{grid-template-columns:auto minmax(0,1fr);align-items:center;border:1px solid #d6e1f2}
 #appContainer[data-layout="vertical"] #timerPanel{--timer-columns:minmax(100px,1.45fr) minmax(65px,.8fr) minmax(70px,.75fr) minmax(75px,.8fr) minmax(145px,1.65fr)}
-#appContainer[data-layout="vertical"] .timer-table-heading{display:grid;grid-template-columns:var(--timer-columns);gap:8px;padding:9px 10px;border-radius:8px 8px 0 0;background:#eaf0fa;font-weight:700}
-#appContainer[data-layout="vertical"] #timerGrid{grid-template-columns:minmax(0,1fr);gap:0}
-#appContainer[data-layout="vertical"] .timer-box:not([data-payment-pending]){display:grid;grid-template-columns:var(--timer-columns);gap:8px;align-items:center;margin:0;padding:10px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:var(--card);min-width:0}
-#appContainer[data-layout="vertical"] .timer-box.done{background:#fff9ed}
-#appContainer[data-layout="vertical"] .timer-box.checked{box-shadow:inset 3px 0 #174bd6}
-#appContainer[data-layout="vertical"] .timer-row-heading,
-#appContainer[data-layout="vertical"] .timer-row-time{display:contents!important}
-#appContainer[data-layout="vertical"] .timer-row-heading label{grid-area:1/1;overflow-wrap:anywhere}
-#appContainer[data-layout="vertical"] .timer-row-heading .tag{grid-area:1/4;justify-self:start;white-space:normal}
-#appContainer[data-layout="vertical"] .timer-row-room{grid-area:1/2;overflow-wrap:anywhere}
-#appContainer[data-layout="vertical"] .timer-row-time>div:first-child{grid-area:1/3}
-#appContainer[data-layout="vertical"] .timer-clock{font-size:1.2em;font-variant-numeric:tabular-nums}
-#appContainer[data-layout="vertical"] .timer-row-time small,
-#appContainer[data-layout="vertical"] .timer-progress-wrap,
-#appContainer[data-layout="vertical"] .timer-price,
-#appContainer[data-layout="vertical"] .timer-extra-note{display:none}
-#appContainer[data-layout="vertical"] .timer-actions{grid-area:1/5;gap:4px}
-#appContainer[data-layout="vertical"] .timer-actions .timer-checkout{margin-left:0!important;background:#174bd6;color:#fff}
-#appContainer[data-layout="vertical"] .done .timer-actions .timer-checkout{background:#8b5100}
-#appContainer[data-layout="vertical"] .timer-details-toggle{grid-column:5;justify-self:start}
-#appContainer[data-layout="vertical"] .timer-secondary{grid-column:1/-1}
-#appContainer[data-layout="vertical"] .timer-box:not(.timer-details-open) .timer-secondary{display:none}
-#appContainer[data-layout="vertical"] .timer-details-open :is(.timer-price,.timer-extra-note){display:block;grid-column:1/-1}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-table-heading{display:grid;grid-template-columns:var(--timer-columns);gap:8px;padding:9px 10px;border-radius:8px 8px 0 0;background:#eaf0fa;font-weight:700}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) #timerGrid{gap:0}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-box:not([data-payment-pending]){display:grid;grid-template-columns:var(--timer-columns);gap:8px;align-items:center;margin:0;padding:10px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:var(--card);min-width:0}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-box.done{background:#fff9ed}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-box.checked{box-shadow:inset 3px 0 #174bd6}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-heading,
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-time{display:contents!important}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-heading label{grid-area:1/1;overflow-wrap:anywhere}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-heading .tag{grid-area:1/4;justify-self:start;white-space:normal}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-room{grid-area:1/2;overflow-wrap:anywhere}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-time>div:first-child{grid-area:1/3}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-clock{font-size:1.2em;font-variant-numeric:tabular-nums}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-time small,
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-progress-wrap,
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-price,
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-extra-note{display:none}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-actions{grid-area:1/5;gap:4px}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-actions .timer-checkout{margin-left:0!important;background:#174bd6;color:#fff}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .done .timer-actions .timer-checkout{background:#8b5100}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-details-toggle{grid-column:5;justify-self:start}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-secondary{grid-column:1/-1}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-box:not(.timer-details-open) .timer-secondary{display:none}
+#appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-details-open :is(.timer-price,.timer-extra-note){display:block;grid-column:1/-1}
+#timerPanel[data-timer-multi] .timer-table-heading{display:none}
+#timerPanel[data-timer-multi] .timer-box{min-width:0;overflow-wrap:anywhere}
+#timerPanel[data-timer-multi] :is(.timer-row-heading,.timer-row-time){flex-wrap:wrap;gap:4px}
+#timerPanel[data-timer-multi] :is(.timer-box button,.timer-box input){max-width:100%;min-width:0}
+#timerPanel[data-timer-multi] .timer-box .tag{white-space:normal}
+#timerPanel[data-timer-multi] .timer-box:not(.timer-details-open) .timer-secondary{display:none}
 .portrait-store-tools h3{margin:0 0 8px}
 @media(max-width:740px){
   #appContainer[data-layout="vertical"]{padding-inline:12px}
@@ -540,14 +544,14 @@
   #appContainer[data-layout="vertical"] .wide-brand{flex-basis:calc(100% + 24px);margin-inline:-12px;padding-left:12px}
   #appContainer[data-layout="vertical"] .wide-nav button{padding-inline:6px;gap:4px}
   #appContainer[data-layout="vertical"] .dashboard-topbar h1{right:12px}
-  #appContainer[data-layout="vertical"] .timer-table-heading{display:none}
-  #appContainer[data-layout="vertical"] .timer-box:not([data-payment-pending]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #appContainer[data-layout="vertical"] .timer-row-heading label{grid-area:1/1}
-  #appContainer[data-layout="vertical"] .timer-row-heading .tag{grid-area:1/2}
-  #appContainer[data-layout="vertical"] .timer-row-room{grid-area:2/1}
-  #appContainer[data-layout="vertical"] .timer-row-time>div:first-child{grid-area:2/2}
-  #appContainer[data-layout="vertical"] .timer-actions{grid-area:3/1/4/3}
-  #appContainer[data-layout="vertical"] .timer-details-toggle{grid-column:1/-1}
+  #appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-table-heading{display:none}
+  #appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-box:not([data-payment-pending]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-heading label{grid-area:1/1}
+  #appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-heading .tag{grid-area:1/2}
+  #appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-room{grid-area:2/1}
+  #appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-row-time>div:first-child{grid-area:2/2}
+  #appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-actions{grid-area:3/1/4/3}
+  #appContainer[data-layout="vertical"] :where(#timerPanel:not([data-timer-multi])) .timer-details-toggle{grid-column:1/-1}
 }
 @media(max-width:500px){
   #appContainer[data-layout="vertical"] .wide-stat{grid-template-columns:minmax(0,1fr);padding:8px;gap:5px}
@@ -788,7 +792,6 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
   .ap-booking-actions .ap-readonly-status { grid-column:1/-1; }
   .ap-scroll { max-height:60dvh; }
   .grid-2 > *, .card, .settings-body, .payroll-workspace > * { min-width:0; }
-  .timer-grid { grid-template-columns:minmax(0,1fr); }
   .ap-form button { white-space:normal; }
   #buildInfo { display:none; }
 }
@@ -1544,8 +1547,8 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261207-report-payroll').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261207-timer-columns').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
-<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-report-payroll · <span id="buildStatus">Loading module…</span></div>
+<div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261207-timer-columns · <span id="buildStatus">Loading module…</span></div>
 </body>
 </html>
