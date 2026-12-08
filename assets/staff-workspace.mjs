@@ -1,5 +1,15 @@
 const css = `
 :host{display:block;--bg:#f5f3ed;--ink:#173a33;--muted:#526960;--line:#deded4;--paper:#fffef9;--green:#1d5041;--mint:#deede2;--gold:#f5e9cf}*{box-sizing:border-box}:host{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,sans-serif}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #ac7740;outline-offset:3px}.shell{max-width:1140px;margin:auto;padding:0 28px 60px}header{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:24px;letter-spacing:-.055em}.mark{background:var(--green);color:white;width:35px;height:35px;display:grid;place-items:center;border-radius:11px;font:24px Georgia}.profile{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.avatar{background:var(--mint);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;color:var(--ink);font-weight:750}.chip{display:inline-block;border-radius:24px;padding:4px 10px;background:var(--mint);color:#24513d;font-size:12px;font-weight:650}.chip.gold{background:var(--gold);color:#674a20}nav{display:flex;gap:8px;margin:22px 0 30px}nav button,.button{border:1px solid var(--line);padding:8px 14px;border-radius:9px;background:var(--paper)}nav button[aria-current="page"],.button.primary{background:var(--green);color:white;border-color:var(--green)}h1,h2,h3,p{margin:0}h1{font:500 clamp(30px,5vw,46px)/1.18 Georgia,serif;letter-spacing:-.04em}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px}.subtitle,.muted{color:var(--muted)}.subtitle{margin:7px 0 22px}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:20px;margin-bottom:18px}.timer{padding:22px;background:var(--green);color:#fff;border-color:var(--green);background-image:radial-gradient(ellipse at 94% 5%,#447963 0%,transparent 63%)}.timer p{color:#d5e7dd}.clock{font-size:clamp(44px,8vw,78px);line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin:14px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.bar{background:#ffffff35;height:7px;border-radius:20px;overflow:hidden;margin:14px 0}.bar i{display:block;background:#d7bb82;height:100%}.entry{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:14px;justify-content:space-between;align-items:center}.entry small{display:block;color:var(--muted)}.entry strong,.amount{font-variant-numeric:tabular-nums}.entry .time{font-weight:750;white-space:nowrap}.entry>div:nth-child(2){flex:1}.table-wrap{overflow:auto}.calendar{display:grid;grid-template-columns:65px repeat(3,minmax(120px,1fr));min-width:470px}.calendar>*{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:58px;padding:8px}.calendar .head{font-weight:700;background:#faf9f3;min-height:38px}.slot{display:block;padding:6px 8px;background:var(--mint);border:0;border-radius:8px;text-align:left;width:100%}.slot.busy{background:#eeeee8;color:var(--muted);font-size:13px}.date-row{margin-bottom:14px}.paytotal{font:42px Georgia,serif;padding:4px 0 8px}.paid{color:var(--green);font-weight:700}.statement{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}.statement summary{cursor:pointer;font-weight:650}.notice{font-size:13px;margin-top:12px;color:var(--muted)}dialog{border:1px solid var(--line);border-radius:16px;padding:22px;color:var(--ink);background:var(--paper);width:min(430px,92vw)}dialog::backdrop{background:#102c24a0}dialog p{margin:10px 0}.footer-note{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}@media(max-width:690px){.shell{padding-inline:14px}header{height:60px}.grid{grid-template-columns:1fr;gap:0}nav{margin:16px 0 22px}nav button{flex:1}.panel{padding:15px}.profile{font-size:12px}.entry{gap:8px}.calendar{min-width:440px}}
+
+:host{--bg:#f7f7f5;--paper:#fff;--ink:#202127;--muted:#545563;--line:#e6e6e5;--green:#4f46e5;--mint:#eeecff;font:14px/1.5 Inter,system-ui,sans-serif}
+header{background:#1a1a1a;color:white;padding-inline:14px;border-radius:0 0 12px 12px}.profile{color:#eee}.panel{border-radius:12px;box-shadow:0 1px 3px #0000000f}
+h1{font:600 20px/1.3 Inter,system-ui,sans-serif;letter-spacing:normal}.paytotal{font:600 30px Inter,system-ui,sans-serif}
+.timer{background:#fff;color:#202127;border-color:#e6e6e5}.timer p{color:#545563}.clock{font-size:36px}.bar{background:#eeecff}.bar i{background:#4f46e5}
+.staff-timer-item+.staff-timer-item{margin-top:12px;padding-top:12px;border-top:1px solid #e6e6e5}
+#selfStart{flex-wrap:wrap;margin-top:14px}#selfStart select{flex:1;min-height:42px;max-width:100%;min-width:120px}
+
+.staff-nav-toggle{display:none}.chip:not(.gold):not(.idle){background:#dff3e7;color:#1a6442}.chip.idle{background:#f1f1f3;color:#555563}
+@media(max-width:690px){.staff-nav-toggle{display:inline-block;padding:4px 8px}.brand{font-size:17px}.brand .mark{display:none}#staffTabs:not(.nav-open){display:none}main{padding-top:14px}.profile>span{display:none}}
 `;
 const addDays=(day,delta)=>{
   const date=new Date(day+'T12:00:00Z');
@@ -16,7 +26,7 @@ export function createStaffWorkspace(host,actions) {
   const root=host.attachShadow({mode:'open'});
   const escape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const l=(...pair)=>escape(actions.text(...pair));
-  let model=null, page='home', day='', mode='day', period='today', selected=[];
+  let model=null, page='home', day='', mode='day', period='today', selected=[], mobileNavOpen=false;
   const currentDay=()=>actions.today();
   const money=amount=>escape(actions.money(amount));
   const stateLabel=status=>escape(actions.appointmentStatus(status));
@@ -40,10 +50,31 @@ export function createStaffWorkspace(host,actions) {
   function home(){
     const today=currentDay();
     const rows=own().filter(row=>row.date===today&&!['已开钟','started'].includes(row.status)).sort((a,b)=>a.time.localeCompare(b.time));
-    const timers=(model.timers||[]);
-    const timerMarkup=timers.map((timer,index)=>`<section class="panel timer"><div class="row"><h2>${l('我的实时计时','My live timer')}</h2><span class="chip" data-timer-state="${index}"></span></div><p>${escape([timer.serviceName,timer.room].filter(Boolean).join(' · '))}</p><div class="clock" data-timer-clock="${index}"></div><div class="bar" aria-hidden="true"><i data-progress="${index}"></i></div><div class="row"><p>${escape(actions.clock(timer.startTime))} ${l('开始','Start')}</p><p>${escape(actions.clock(timer.endTime))} ${l('结束','End')}</p></div></section>`).join('')
-      || `<section class="panel timer"><h2>${l('我的实时计时','My live timer')}</h2><p>${l('当前没有服务计时','No active service timers')}</p></section>`;
-    return `<h1>${l('你好，','Hello, ')}${escape(model.name)}</h1><p class="subtitle">${dateLabel(today)} · ${l('今日工作台','Today’s workspace')}</p><div class="grid"><div>${timerMarkup}</div>
+    const timers=visibleTimers();
+    const board=model.teamBoard;
+    const mode=model.timerMode||'own-read';
+    const roster=board?.employees || [{id:model.employeeId,name:model.name}];
+    const permission=({
+      'own-read':l('仅看自己 · 只读','Own timers · view only'),
+      'all-read':l('查看所有 · 只读','All timers · view only'),
+      'all-self-start':l('查看所有 · 仅自己可开单','All timers · start own service only')
+    })[mode];
+    const timerMarkup=roster.map(person=>{
+      const mine=person.id===model.employeeId;
+      const indexed=timers.map((timer,index)=>({timer,index})).filter(({timer})=>(timer.staffId||model.employeeId)===person.id);
+      const serviceOptions=(board?.services||[]).map(service=>`<option value="${escape(service.id)}">${escape(service.name)}</option>`).join('');
+      const canStart=mine&&mode==='all-self-start'&&!indexed.length&&serviceOptions&&!model.timerPending&&navigator.onLine;
+      const cards=indexed.map(({timer,index})=>`<div class="staff-timer-item"><div class="row"><strong>${escape(timer.serviceName||'')}</strong><span class="chip" data-timer-state="${index}"></span></div>
+        <div class="clock" data-timer-clock="${index}"></div><div class="bar" aria-hidden="true"><i data-progress="${index}"></i></div>
+        <div class="row"><p>${escape(actions.clock(timer.startTime))} ${l('开始','Start')}</p><p>${escape(actions.clock(timer.endTime))} ${l('结束','End')}</p></div></div>`).join('');
+      return `<section class="panel timer"><div class="row"><h2>${escape(person.name)}${mine?' · '+l('我','Me'):''}</h2>${!cards?`<span class="chip idle">${l('空闲','Idle')}</span>`:''}</div>${cards||
+        `<p class="muted">${l('暂无进行中的服务','No active services')}</p>`}
+        ${canStart?`<form id="selfStart" class="row"><select name="service" aria-label="${l('服务项目','Service')}" required><option value="">${l('选择项目','Choose service')}</option>${serviceOptions}</select><button type="submit" class="button primary">${l('为自己开单','Start my service')}</button></form>`:''}</section>`;
+    }).join('');
+    return `<h1>${l('员工计时工作台','Staff timers')}</h1><p class="subtitle">${dateLabel(today)} · ${permission}</p>
+      ${model.timerNotice?`<p class="notice" role="status">${escape(model.timerNotice)}</p>`:''}
+      ${mode!=='own-read'&&!board?`<p class="notice" role="status">${l('正在等待门店计时看板同步。','Waiting for the store timer board to sync.')}</p>`:''}
+      <div class="grid"><div>${timerMarkup}</div>
       <section class="panel"><div class="row"><h2>${l('我的今日预约','My appointments today')}</h2><span class="chip">${rows.length} ${l('笔','booked')}</span></div>
       ${rows.map(item=>`<div class="entry"><span class="time">${escape(item.time)}</span><div><strong>${escape(item.serviceName)}</strong><small>${escape(item.room||'')}${item.room?' · ':''}${stateLabel(item.status)}</small></div>${appointmentAction(item,l('查看','View'))}</div>`).join('')||empty(['今日暂无预约','No appointments today'])}</section></div>
       <section class="panel"><div class="row"><h2>${l('我的今日服务记录','My service records today')}</h2><button class="button" data-go="records">${l('查看全部','View all')}</button></div>${recordRows((model.orders||[]).filter(row=>row.date===today).slice(0,6))}</section>`;
@@ -99,15 +130,18 @@ export function createStaffWorkspace(host,actions) {
       ${pending.map(row=>`<section class="panel"><div class="row"><h2>${escape(row.from+' – '+row.to)}</h2><span class="chip gold">${l('待签字','Awaiting signature')}</span></div><p class="muted">${l('实发金额','Net pay')}</p><p class="paytotal">${money((row.netCents||0)/100)}</p><details class="statement"><summary>${l('工资组成','Pay breakdown')}</summary>${breakdown(row)}</details><p class="notice"><button class="button primary" data-sign="${escape(row.id)}">${l('核对并签字','Review and sign')}</button></p></section>`).join('')}
       <section class="panel"><h2>${l('历史工资单','Payslip history')}</h2>${past.map(row=>`<details class="statement"><summary>${escape(row.from+' – '+row.to)} · ${money((row.netCents||0)/100)} · ${escape(actions.payrollStatus(row.status))}</summary>${breakdown(row)}</details>`).join('')||empty(['暂无历史工资单','No past payslips'])}</section>`;
   }
+  const visibleTimers=()=>model.teamBoard?.timers || model.timers || [];
   function tick(){
     if(!model||page!=='home')return;
-    for(const [index,timer] of (model.timers||[]).entries()){
+    for(const [index,timer] of visibleTimers().entries()){
       const clock=root.querySelector(`[data-timer-clock="${index}"]`);
       if(!clock)continue;
       const remaining=Math.max(0,Math.ceil((timer.endTime-Date.now())/1000));
-      const done=!remaining||!!timer.earlyEndedAt;
+      const done=!remaining||!!timer.earlyEndedAt||timer.ended===true;
       clock.textContent=done?actions.text('已结束','Ended'):[Math.floor(remaining/60),remaining%60].map(n=>String(n).padStart(2,'0')).join(':');
-      root.querySelector(`[data-timer-state="${index}"]`).textContent=done?actions.text('待结账','Awaiting checkout'):actions.text('服务中','In service');
+      const status=root.querySelector(`[data-timer-state="${index}"]`);
+      status.textContent=done?actions.text('待结账','Awaiting checkout'):actions.text('服务中','In service');
+      status.classList.toggle('gold',done);
       root.querySelector(`[data-progress="${index}"]`).style.width=(done?100:Math.max(0,Math.min(100,(Date.now()-timer.startTime)/Math.max(1,timer.endTime-timer.startTime)*100)))+'%';
     }
   }
@@ -117,13 +151,18 @@ export function createStaffWorkspace(host,actions) {
     selected=[];
     const tabs=[['home','首页','Home'],['calendar','预约','Appointments'],['records','服务记录','Service records'],['payroll','工资单','Payslips']];
     root.innerHTML=`<style>${css}.staff-menu{position:relative}.staff-menu summary{cursor:pointer;list-style:none}.staff-menu div{position:absolute;right:0;z-index:2;min-width:126px;background:var(--paper);padding:8px;border:1px solid var(--line);border-radius:9px;display:grid;gap:5px}</style><div class="shell">
-      <header><div class="brand"><span class="mark" aria-hidden="true">S</span>SpaTally</div><div class="profile"><span>${escape(model.storeName||'SpaTally')} · ${l('员工端','Staff portal')}</span><details class="staff-menu"><summary class="avatar" aria-label="${l('个人账户','My account')}">${escape((model.name||'?').slice(0,1))}</summary><div><button class="button" data-lang>${actions.locale()==='en'?'简体中文':'English'}</button><button class="button" data-ledger>${l('个人收支','Personal ledger')}</button><button class="button" data-logout>${l('退出登录','Sign out')}</button></div></details></div></header>
-      <nav aria-label="${l('员工导航','Staff navigation')}">${tabs.map(([key,zh,en])=>`<button data-go="${key}" ${key===page?'aria-current="page"':''}>${l(zh,en)}</button>`).join('')}</nav>
+      <header><button type="button" class="staff-nav-toggle button" aria-label="${l('员工导航','Staff navigation')}" aria-controls="staffTabs" aria-expanded="${mobileNavOpen}">☰</button><div class="brand"><span class="mark" aria-hidden="true">S</span>SpaTally</div><div class="profile"><span>${escape(model.storeName||'SpaTally')} · ${l('员工端','Staff portal')}</span><details class="staff-menu"><summary class="avatar" aria-label="${l('个人账户','My account')}">${escape((model.name||'?').slice(0,1))}</summary><div><button class="button" data-lang>${actions.locale()==='en'?'简体中文':'English'}</button><button class="button" data-ledger>${l('个人收支','Personal ledger')}</button><button class="button" data-logout>${l('退出登录','Sign out')}</button></div></details></div></header>
+      <nav id="staffTabs" class="${mobileNavOpen?'nav-open':''}" aria-label="${l('员工导航','Staff navigation')}">${tabs.map(([key,zh,en])=>`<button data-go="${key}" ${key===page?'aria-current="page"':''}>${l(zh,en)}</button>`).join('')}</nav>
       <main>${({home,calendar,records:serviceRecords,payroll})[page]()}</main><p class="footer-note">${l('员工工作台 · 门店时区','Staff workspace · Store time zone')} ${escape(model.storeZone||'America/Los_Angeles')}</p></div>
       <dialog id="detail" aria-labelledby="detail-title"><div class="row"><h2 id="detail-title">${l('预约详情','Appointment details')}</h2><form method="dialog"><button class="button">${l('关闭','Close')}</button></form></div><p id="detail-body"></p></dialog>`;
+    root.querySelector('.staff-nav-toggle').onclick=()=>{
+      mobileNavOpen=!mobileNavOpen;
+      root.querySelector('#staffTabs').classList.toggle('nav-open',mobileNavOpen);
+      root.querySelector('.staff-nav-toggle').setAttribute('aria-expanded',String(mobileNavOpen));
+    };
     for(const button of root.querySelectorAll('[data-go]'))button.onclick=()=>{
       if(page===button.dataset.go)return;
-      page=button.dataset.go;
+      page=button.dataset.go;mobileNavOpen=false;
       render();
       actions.navigate(page);
     };
@@ -143,6 +182,16 @@ export function createStaffWorkspace(host,actions) {
     for(const button of root.querySelectorAll('[data-sign]'))button.onclick=()=>actions.sign(button.dataset.sign);
     const toggle=root.querySelector('[data-mode]');
     if(toggle)toggle.onclick=()=>{mode=mode==='day'?'month':'day';render();};
+    const form=root.querySelector('#selfStart');
+    if(form)form.onsubmit=async event=>{
+      event.preventDefault();
+      const serviceId=form.elements.service.value;
+      if(!serviceId)return;
+      const submit=form.querySelector('button');
+      submit.disabled=true;
+      try{await actions.startOwnTimer(serviceId);}
+      finally{submit.disabled=false;}
+    };
     const filter=root.querySelector('#record-filter');
     if(filter)filter.onchange=()=>{period=filter.value;render();};
     root.querySelector('[data-lang]').onclick=actions.language;
@@ -152,7 +201,7 @@ export function createStaffWorkspace(host,actions) {
   }
   return {
     update(next){model=next;render();},
-    reset(){model=null;page='home';day='';mode='day';period='today';render();},
+    reset(){model=null;page='home';day='';mode='day';period='today';mobileNavOpen=false;render();},
     tick
   };
 }
