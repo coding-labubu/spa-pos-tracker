@@ -1,4 +1,4 @@
-import {createStaffWorkspace} from './staff-workspace.mjs?v=20261208-staff-permissions';
+import {createStaffWorkspace} from './staff-workspace.mjs?v=20261208-washi';
 import {effectivePlan,planAllows,staffLimits,employeeExpansionAllowed,timerExpansionAllowed} from './plan-access.mjs?v=20261207-plan-access';
 import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-onboarding';
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';

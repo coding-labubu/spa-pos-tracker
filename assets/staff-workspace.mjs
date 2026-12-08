@@ -4,6 +4,15 @@ const css = `
 .staff-timer-item+.staff-timer-item{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 #selfBooking label{display:inline-grid;gap:4px;margin:0 8px 8px 0}#selfBooking :is(input,select){padding:6px;max-width:100%}
 #selfStart{flex-wrap:wrap;margin-top:14px}#selfStart select{flex:1;min-height:42px;max-width:100%;min-width:120px}
+
+/* Warm paper theme inside the employee workspace shadow root. */
+:host{--bg:var(--w-paper,#f6f3ea);--paper:var(--w-card,#fffdf7);--ink:var(--w-ink,#292e25);--muted:var(--w-muted,#565e50);--line:var(--w-edge,#e2dacb);--green:var(--w-moss,#275448);--mint:var(--w-mint,#e7ede1);--gold:var(--w-amber-bg,#fff0d9);font-family:var(--w-sans,system-ui,sans-serif)}
+.brand,h1,h2{font-family:var(--w-serif,"Songti SC",Georgia,serif);letter-spacing:-.018em}
+.panel,dialog{border-radius:12px;box-shadow:none}
+.timer{background:var(--paper);border-color:var(--line);border-inline-start:3px solid var(--green);color:var(--ink)}
+.timer p{color:var(--muted)}.timer .clock{color:var(--green);font-weight:700}.bar{background:var(--mint)}.bar i{background:var(--green)}
+.entry:hover,.calendar .head{background:var(--mint)}
+.slot.busy{background:var(--w-soft,#eee9dd)}button:focus-visible{outline-color:var(--green)}
 `;
 const addDays=(day,delta)=>{
   const date=new Date(day+'T12:00:00Z');
