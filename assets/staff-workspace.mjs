@@ -2,6 +2,7 @@ const css = `
 :host{display:block;--bg:#f5f3ed;--ink:#173a33;--muted:#526960;--line:#deded4;--paper:#fffef9;--green:#1d5041;--mint:#deede2;--gold:#f5e9cf}*{box-sizing:border-box}:host{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,sans-serif}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #ac7740;outline-offset:3px}.shell{max-width:1140px;margin:auto;padding:0 28px 60px}header{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:24px;letter-spacing:-.055em}.mark{background:var(--green);color:white;width:35px;height:35px;display:grid;place-items:center;border-radius:11px;font:24px Georgia}.profile{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.avatar{background:var(--mint);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;color:var(--ink);font-weight:750}.chip{display:inline-block;border-radius:24px;padding:4px 10px;background:var(--mint);color:#24513d;font-size:12px;font-weight:650}.chip.gold{background:var(--gold);color:#674a20}nav{display:flex;gap:8px;margin:22px 0 30px}nav button,.button{border:1px solid var(--line);padding:8px 14px;border-radius:9px;background:var(--paper)}nav button[aria-current="page"],.button.primary{background:var(--green);color:white;border-color:var(--green)}h1,h2,h3,p{margin:0}h1{font:500 clamp(30px,5vw,46px)/1.18 Georgia,serif;letter-spacing:-.04em}h2{font-size:19px;margin:0 0 12px}h3{font-size:15px}.subtitle,.muted{color:var(--muted)}.subtitle{margin:7px 0 22px}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:20px;margin-bottom:18px}.timer{padding:22px;background:var(--green);color:#fff;border-color:var(--green);background-image:radial-gradient(ellipse at 94% 5%,#447963 0%,transparent 63%)}.timer p{color:#d5e7dd}.clock{font-size:clamp(44px,8vw,78px);line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin:14px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.bar{background:#ffffff35;height:7px;border-radius:20px;overflow:hidden;margin:14px 0}.bar i{display:block;background:#d7bb82;height:100%}.entry{padding:12px 0;border-top:1px solid var(--line);display:flex;gap:14px;justify-content:space-between;align-items:center}.entry small{display:block;color:var(--muted)}.entry strong,.amount{font-variant-numeric:tabular-nums}.entry .time{font-weight:750;white-space:nowrap}.entry>div:nth-child(2){flex:1}.table-wrap{overflow:auto}.calendar{display:grid;grid-template-columns:65px repeat(3,minmax(120px,1fr));min-width:470px}.calendar>*{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:58px;padding:8px}.calendar .head{font-weight:700;background:#faf9f3;min-height:38px}.slot{display:block;padding:6px 8px;background:var(--mint);border:0;border-radius:8px;text-align:left;width:100%}.slot.busy{background:#eeeee8;color:var(--muted);font-size:13px}.date-row{margin-bottom:14px}.paytotal{font:42px Georgia,serif;padding:4px 0 8px}.paid{color:var(--green);font-weight:700}.statement{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}.statement summary{cursor:pointer;font-weight:650}.notice{font-size:13px;margin-top:12px;color:var(--muted)}dialog{border:1px solid var(--line);border-radius:16px;padding:22px;color:var(--ink);background:var(--paper);width:min(430px,92vw)}dialog::backdrop{background:#102c24a0}dialog p{margin:10px 0}.footer-note{border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--muted)}@media(max-width:690px){.shell{padding-inline:14px}header{height:60px}.grid{grid-template-columns:1fr;gap:0}nav{margin:16px 0 22px}nav button{flex:1}.panel{padding:15px}.profile{font-size:12px}.entry{gap:8px}.calendar{min-width:440px}}
 
 .staff-timer-item+.staff-timer-item{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#selfBooking label{display:inline-grid;gap:4px;margin:0 8px 8px 0}#selfBooking :is(input,select){padding:6px;max-width:100%}
 #selfStart{flex-wrap:wrap;margin-top:14px}#selfStart select{flex:1;min-height:42px;max-width:100%;min-width:120px}
 `;
 const addDays=(day,delta)=>{
@@ -73,14 +74,19 @@ export function createStaffWorkspace(host,actions) {
       <section class="panel"><div class="row"><h2>${l('我的今日服务记录','My service records today')}</h2><button class="button" data-go="records">${l('查看全部','View all')}</button></div>${recordRows((model.orders||[]).filter(row=>row.date===today).slice(0,6))}</section>`;
   }
   function calendar(){
-    const columns=[...(model.columns||[])];
+    const columns=[...(model.bookingMode==='own-read'?[]:model.bookingBoard?.columns||[])];
     if(!columns.some(col=>col.id===model.employeeId))columns.unshift({id:model.employeeId,name:model.name});
-    const available=(model.calendar?.length?model.calendar:own());
+    const mine=own();
+    const available=model.bookingMode==='own-read'||!model.bookingBoard
+      ? mine
+      : [...mine,...model.bookingBoard.appointments.filter(row=>row.staffId!==model.employeeId||
+        !mine.some(item=>item.date===row.date&&item.time===row.time))];
     if(available.some(row=>!columns.some(col=>col.id===row.staffId)))columns.push({id:'',name:actions.text('待分配','Unassigned')});
     const visible=available.filter(row=>!['已取消','cancelled','已完成','completed'].includes(row.status));
     const [y,m]=day.split('-').map(Number);
     const days=new Date(Date.UTC(y,m,0)).getUTCDate();
-    const monthCells=mode==='month'?Array.from({length:days},(_,i)=>{
+    const blanks=new Date(Date.UTC(y,m-1,1)).getUTCDay();
+    const monthCells=mode==='month'?' <span aria-hidden="true"></span>'.repeat(blanks)+Array.from({length:days},(_,i)=>{
       const date=day.slice(0,7)+'-'+String(i+1).padStart(2,'0');
       const count=visible.filter(row=>row.date===date).length;
       return `<button class="button" data-select-day="${date}">${i+1}${count?` <small>· ${count}</small>`:''}</button>`;
@@ -98,12 +104,27 @@ export function createStaffWorkspace(host,actions) {
         const items=rows.filter(row=>row.staffId===col.id && Math.floor(row.minute/15)*15===time);
         const continuing=rows.some(row=>row.staffId===col.id&&Math.floor(row.minute/15)*15<time&&row.minute+row.minutes>time);
         return `<div>${items.map(item=>col.id===model.employeeId
-          ? appointmentAction(item,escape(item.time+' · '+item.serviceName),'slot')
+          ? (item.serviceName?appointmentAction(item,escape(item.time+' · '+item.serviceName),'slot'):`<span class="slot busy">${l('已占用','Busy')}</span>`)
           : `<span class="slot busy">${l('已占用','Busy')}</span>`).join('')|| (continuing?`<span class="slot busy">${l('已占用','Busy')}</span>`:'')}</div>`;
       }).join('')}`).join('')}</div></div>`;
-    return `<h1>${l('门店预约','Store appointments')}</h1><p class="subtitle">${l('按技师查看 · 只读','By therapist · Read only')}</p><section class="panel"><div class="row date-row"><strong>${mode==='month'?escape(day.slice(0,7)):dateLabel(day)}</strong><div><button class="button" data-day="-1" aria-label="${l('上一页','Previous')}">‹</button> <button class="button" data-day="0">${l('今天','Today')}</button> <button class="button" data-day="1" aria-label="${l('下一页','Next')}">›</button> <button class="button" data-mode>${mode==='day'?l('月历','Month'):l('日历','Day')}</button></div></div>
+    const request=model.bookingRequest, pending=request?.status==='pending' && request.createdAt?.toMillis()>Date.now()-90000;
+    const bookingNotice=pending?l('已提交，等待在线店长端确认。','Submitted. Waiting for the online manager dashboard.'):
+      request?.status==='done'?l('预约已添加并同步。','Appointment added and synced.'):
+      request?.status==='rejected'?l('预约未通过，请核对排班与时段。','Appointment declined. Check the schedule and time.'):
+      request?.status==='pending'?l('请求已超时，请重新提交。','Request expired. Submit again.'):'';
+    const services=model.bookingBoard?.services || [];
+    const canBook=model.bookingMode==='all-self-book'&&services.length>0;
+    const form=canBook?`<form id="selfBooking" class="panel"><h2>${l('为自己新增预约','Add my appointment')}</h2>
+      <label>${l('日期','Date')} <input name="date" type="date" value="${escape(day)}" min="${escape(currentDay())}" required></label>
+      <label>${l('开始时间','Start time')} <input name="time" type="time" step="900" required></label>
+      <label>${l('服务项目','Service')} <select name="service" required><option value="">${l('选择项目','Choose service')}</option>${services.map(item=>`<option value="${escape(item.id)}">${escape(item.name)}</option>`).join('')}</select></label>
+      <label>${l('客户姓名（可选）','Customer name (optional)')} <input name="name" maxlength="80"></label>
+      <button class="button primary" type="submit" ${pending?'disabled':''}>${l('提交预约','Request appointment')}</button>
+      <p class="notice" data-booking-notice role="status">${bookingNotice}</p></form>`:'';
+    return `<h1>${model.bookingMode==='own-read'?l('我的预约','My appointments'):l('门店预约','Store appointments')}</h1>
+      <p class="subtitle">${canBook?l('可为自己新增预约','You can add your own appointments'):l('只读','View only')}</p>${form}<section class="panel"><div class="row date-row"><strong>${mode==='month'?escape(day.slice(0,7)):dateLabel(day)}</strong><div><button class="button" data-day="-1" aria-label="${l('上一页','Previous')}">‹</button> <button class="button" data-day="0">${l('今天','Today')}</button> <button class="button" data-day="1" aria-label="${l('下一页','Next')}">›</button> <button class="button" data-mode>${mode==='day'?l('月历','Month'):l('日历','Day')}</button></div></div>
       ${mode==='day'?daily:`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">${monthCells}</div>`}
-      <p class="notice">${l('绿色可打开我的预约详情，灰色显示其他技师的占用时段。','Green opens my appointment details. Gray shows other therapists’ busy times.')}</p></section>`;
+      <p class="notice">${model.bookingMode==='own-read'?l('点击预约可查看详情。','Select an appointment to see details.'):l('我的预约可查看详情，其他技师显示占用时段。团队日历覆盖过去三个月和未来六个月。','Open your appointment details or view other therapists’ busy times. The team calendar covers the last three and next six months.')}</p></section>`;
   }
   function serviceRecords(){
     const today=currentDay();
@@ -170,6 +191,18 @@ export function createStaffWorkspace(host,actions) {
     for(const button of root.querySelectorAll('[data-sign]'))button.onclick=()=>actions.sign(button.dataset.sign);
     const toggle=root.querySelector('[data-mode]');
     if(toggle)toggle.onclick=()=>{mode=mode==='day'?'month':'day';render();};
+    const bookingForm=root.querySelector('#selfBooking');
+    if(bookingForm)bookingForm.onsubmit=async event=>{
+      event.preventDefault();
+      const fields=bookingForm.elements, submit=bookingForm.querySelector('button');
+      submit.disabled=true;
+      try{
+        await actions.addOwnBooking({serviceId:fields.service.value,date:fields.date.value,time:fields.time.value,name:fields.name.value});
+      }catch{
+        bookingForm.querySelector('[data-booking-notice]').textContent=actions.text('提交失败，请核对权限或上一笔请求。','Could not submit. Check access or the previous request.');
+        submit.disabled=false;
+      }
+    };
     const form=root.querySelector('#selfStart');
     if(form)form.onsubmit=async event=>{
       event.preventDefault();

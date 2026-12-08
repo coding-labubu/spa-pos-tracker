@@ -1,4 +1,4 @@
-import {createStaffWorkspace} from './staff-workspace.mjs?v=20261208-checkout-staff';
+import {createStaffWorkspace} from './staff-workspace.mjs?v=20261208-staff-permissions';
 import {effectivePlan,planAllows,staffLimits,employeeExpansionAllowed,timerExpansionAllowed} from './plan-access.mjs?v=20261207-plan-access';
 import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-onboarding';
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
@@ -1581,7 +1581,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       };
       const tools = [
         ['页面设置','Page settings',openPageSettings],
-        ['员工端计时权限','Staff timer access',openStaffTimerSettings],
+        ['员工端权限','Staff permissions',openStaffTimerSettings],
         ['房间与设备设置','Rooms and equipment',resSettings],
         ['会员合同','Membership contracts',openContracts],
         ['支付设置','Payment settings',openPaymentSettings],
@@ -1650,6 +1650,101 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const invitationParams=new URLSearchParams(location.search);
   if(invitationParams.has('staffStore')){loginEl('staffStore').value=invitationParams.get('staffStore');loginEl('staffEmail').value=invitationParams.get('staffEmail')||'';switchLoginTab('staff');history.replaceState(null,'',location.pathname+location.hash);}
 
+  const staffBookingModes=['own-read','all-read','all-self-book'];
+  let bookingMode='own-read', ownerBookingMode='own-read', bookingBoard=null, bookingRequest=null;
+  let bookingBoardStop=null, bookingRequestStop=null, ownerBookingStop=null, ownerBookings=[], bookingBoardKey='', bookingExpiry=null;
+  const bookingBoardRef=store=>doc(db,'businesses',store,'staffTimerAccess','appointments');
+  const bookingRequestRef=(store,uid)=>doc(db,'businesses',store,'staffBookingRequests',uid);
+  function watchStaffBookings(store,uid,session,mode) {
+    bookingMode=staffBookingModes.includes(mode)?mode:'own-read';
+    bookingBoardStop?.();bookingRequestStop?.();bookingBoardStop=bookingRequestStop=null;
+    bookingBoard=bookingRequest=null;clearTimeout(bookingExpiry);
+    if(bookingMode==='own-read')return;
+    bookingBoardStop=onSnapshot(bookingBoardRef(store),{includeMetadataChanges:true},snap=>{
+      if(session!==sessionVersion)return;
+      bookingBoard=snap.metadata.fromCache?null:snap.data()||null;
+      renderStaffPortal();
+    },()=>{if(session===sessionVersion){bookingBoard=null;renderStaffPortal();}});
+    if(bookingMode==='all-self-book'){
+      bookingRequestStop=onSnapshot(bookingRequestRef(store,uid),{includeMetadataChanges:true},snap=>{
+        if(session!==sessionVersion)return;
+        bookingRequest=snap.metadata.fromCache?null:snap.data()||null;
+        clearTimeout(bookingExpiry);
+        const remaining=bookingRequest?.createdAt?.toMillis()+90000-Date.now();
+        if(bookingRequest?.status==='pending'&&remaining>0)
+          bookingExpiry=setTimeout(()=>{if(session===sessionVersion)renderStaffPortal();},remaining+10);
+        renderStaffPortal();
+      },()=>{if(session===sessionVersion){bookingRequest=null;renderStaffPortal();}});
+    }
+  }
+  async function submitStaffBooking({serviceId,date,time,name}) {
+    const uid=currentUser?.uid, email=staffEmailKey(currentUser?.email);
+    if(!uid||!email||!staffView||!navigator.onLine||bookingMode!=='all-self-book')throw Error('not-authorized');
+    await setDoc(bookingRequestRef(staffPayrollStore,uid),{uid,email,employeeId:staffView.employeeId,
+      serviceId,date,time,name:name.trim(),status:'pending',createdAt:serverTimestamp()});
+  }
+  async function publishStaffBookings(store,session,ledger) {
+    const policy=ownerBookingMode, revision=ledgerRevision, key=store+':'+revision+':'+policy;
+    if(policy==='own-read'||session!==sessionVersion||key===bookingBoardKey)return;
+    const anchor=apDateObj(todayStr()), from=new Date(anchor), until=new Date(anchor);
+    from.setMonth(from.getMonth()-3,1);until.setMonth(until.getMonth()+7,1);
+    const appointments=state.appointments.filter(a=>a.date>=apISO(from)&&a.date<apISO(until)&&a.status!=='已取消')
+      .flatMap(a=>apGenderSlots(a).map(row=>({date:a.date,time:a.time,staffId:row.staffId||'',
+        minutes:apDuration(row),status:a.status})));
+    const columns=state.employees.filter(employeeProvider).map(({id,name})=>({id,name}));
+    const services=policy==='all-self-book'?state.services.map(({id,name})=>({id,name})):[];
+    const wrote=await runTransaction(db,async tx=>{
+      const root=await tx.get(ledger), current=await tx.get(timerPolicyRef(store));
+      if(session!==sessionVersion||cloudDirty||savePendingCount||confirmedStartBusy||
+         root.data()?.ledgerRevision!==revision||current.data()?.bookingMode!==policy)return false;
+      tx.set(bookingBoardRef(store),{revision,appointments,columns,services});
+      return true;
+    });
+    if(wrote&&session===sessionVersion)bookingBoardKey=key;
+  }
+  async function processStaffBooking(snapshot,store,session) {
+    if(!canEditTimer()||!navigator.onLine||cloudDirty||savePendingCount||confirmedStartBusy)return;
+    const request=snapshot.data(), revision=ledgerRevision;
+    const employee=state.employees.find(row=>row.id===request.employeeId);
+    const service=state.services.find(row=>row.id===request.serviceId);
+    const parsed=Date.parse(request.date+'T'+request.time+':00Z');
+    const start=Number.isFinite(parsed)&&new Date(parsed).toISOString().slice(0,10)===request.date
+      ? resEpoch(request.date,request.time) : NaN;
+    const duration=Number(service?.duration||60);
+    const end=start+duration*60000;
+    const booking={id:'appt_'+crypto.randomUUID(),date:request.date,time:request.time,duration,
+      serviceId:service?.id,serviceName:service?.name,staffId:employee?.id,staffName:employee?.name,
+      custName:request.name || uiText('未知','Unknown'),custPhone:'',memberId:'',status:'已预约',clientCount:1,
+      guestArrangements:[],excludedStaffIds:[],genderPreferences:[],resourcePreferences:[]};
+    let valid=employeeProvider(employee)&&service&&Number.isInteger(duration)&&duration>=15&&duration<=720&&
+      Number.isFinite(start)&&start>=Date.now()&&v4Eligible(employee,booking)&&!apValidate(booking);
+    if(valid){
+      try{
+        validateOccupancy({changes:[{kind:'appointment',id:booking.id,after:booking}],
+          appointments:state.appointments,timers:state.timers,resources:resources(),epoch:resEpoch,now:Date.now()});
+      }catch{valid=false;}
+    }
+    const verify=async(tx,root)=>{
+      const current=await tx.get(snapshot.ref), policy=await tx.get(timerPolicyRef(store));
+      const portal=await tx.get(doc(db,'store_codes',store,'email_portals',request.email));
+      const row=current.data(), identity=portal.data(), created=request.createdAt?.toMillis();
+      if(session!==sessionVersion||root?.ledgerRevision!==revision||row?.status!=='pending'||
+         row?.createdAt?.toMillis()!==created||!created||created<Date.now()-90000||
+         policy.data()?.bookingMode!=='all-self-book'||created<(policy.data().updatedAt?.toMillis()||0)||
+         identity?.uid!==request.uid||identity?.employeeId!==request.employeeId||identity?.portalDisabled===true)
+        throw Error('staff-booking-request-changed');
+    };
+    if(!valid||end<=start){
+      await runTransaction(db,async tx=>{
+        const root=await tx.get(cloudDocRef);
+        await verify(tx,root.data());
+        tx.update(snapshot.ref,{status:'rejected',finishedAt:serverTimestamp()});
+      });
+      return;
+    }
+    await confirmedStart(()=>{state.appointments.push(booking);},'appointment',null,{verify,ref:snapshot.ref});
+  }
+
   const staffTimerModes=['own-read','all-read','all-self-start'];
   let timerPolicyStop=null, timerBoardStop=null, timerRequestStop=null, ownerTimerWorker=null, staffRequestExpiry=null;
   let staffTimerMode='own-read', staffTimerBoard=null, staffTimerRequest=null, staffTimerMessage='';
@@ -1659,6 +1754,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const timerRequestRef=(store,uid)=>doc(db,'businesses',store,'staffTimerRequests',uid);
   function closeStaffTimerAccess() {
     timerPolicyStop?.();timerBoardStop?.();timerRequestStop?.();
+    bookingBoardStop?.();bookingRequestStop?.();ownerBookingStop?.();
+    bookingBoardStop=bookingRequestStop=ownerBookingStop=null;
+    bookingMode=ownerBookingMode='own-read';clearTimeout(bookingExpiry);bookingBoard=bookingRequest=null;ownerBookings=[];bookingBoardKey='';
     clearInterval(ownerTimerWorker);clearTimeout(staffRequestExpiry);
     timerPolicyStop=timerBoardStop=timerRequestStop=ownerTimerWorker=null;
     staffTimerMode='own-read';staffTimerBoard=staffTimerRequest=null;staffTimerMessage='';ownerBoardKey='';ownerTimerPolicy='own-read';ownerPendingTimers=[];
@@ -1668,6 +1766,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(session!==sessionVersion)return;
       const mode=!snapshot.metadata.fromCache && snapshot.data()?.mode;
       staffTimerMode=staffTimerModes.includes(mode)?mode:'own-read';
+      watchStaffBookings(store,user.uid,session,snapshot.metadata.fromCache?null:snapshot.data()?.bookingMode);
       timerBoardStop?.();timerBoardStop=null;staffTimerBoard=null;
       if(staffTimerMode!=='own-read'){
         timerBoardStop=onSnapshot(timerBoardRef(store),{includeMetadataChanges:true},board=>{
@@ -1677,7 +1776,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         },()=>{staffTimerBoard=null;renderStaffPortal();});
       }
       renderStaffPortal();
-    },()=>{if(session===sessionVersion){staffTimerMode='own-read';staffTimerBoard=null;renderStaffPortal();}});
+    },()=>{if(session===sessionVersion){staffTimerMode='own-read';staffTimerBoard=null;watchStaffBookings(store,user.uid,session,null);renderStaffPortal();}});
     timerRequestStop=onSnapshot(timerRequestRef(store,user.uid),{includeMetadataChanges:true},snapshot=>{
       if(session!==sessionVersion)return;
       staffTimerRequest=snapshot.metadata.fromCache?null:snapshot.data() || null;
@@ -1716,13 +1815,19 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(!canEditTimer())return;
     const store=activeStoreCode, session=sessionVersion;
     const escaped=(zh,en)=>escapeHTML(uiText(zh,en));
-    presentBusinessSettings(uiText('员工端计时权限','Staff timer access'),`<div class="account-panel premium-staff-policy">
+    presentBusinessSettings(uiText('员工端权限','Staff permissions'),`<div class="account-panel premium-staff-policy">
       <fieldset><legend>${escaped('员工首页显示与开单','Staff home visibility and starting services')}</legend>
       ${[
         ['own-read','仅看自己 · 只读','Own timers · view only'],
         ['all-read','查看所有 · 只读','All timers · view only'],
         ['all-self-start','查看所有 · 仅自己可开单','All timers · start own service only']
       ].map(([mode,zh,en])=>`<label><input type="radio" name="staffTimerMode" value="${mode}" disabled> ${escaped(zh,en)}</label>`).join('')}
+      </fieldset><fieldset><legend>${escaped('员工预约权限','Staff booking permissions')}</legend>
+      ${[
+        ['own-read','仅看自己的预约 · 只读','Own appointments · view only'],
+        ['all-read','查看全店日历和月历 · 只读','Store day and month calendars · view only'],
+        ['all-self-book','查看全店预约 · 可为自己新增预约','Store appointments · add own appointments']
+      ].map(([mode,zh,en])=>`<label><input type="radio" name="staffBookingMode" value="${mode}" disabled> ${escaped(zh,en)}</label>`).join('')}
       </fieldset><p>${escaped('员工自助开单由在线的店长工作台核实，并同步到门店看板。','Staff starts are confirmed by an online manager dashboard and synced to the store board.')}</p>
       <p id="staffTimerSaveStatus" role="status"></p><button type="button" id="staffTimerSave" class="btn-primary" disabled>${escaped('保存','Save')}</button></div>`);
     const button=el('staffTimerSave'), status=el('staffTimerSaveStatus');
@@ -1731,15 +1836,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const snapshot=await getDocFromServer(timerPolicyRef(store));
       if(session!==sessionVersion||!button.isConnected)return;
       const mode=snapshot.data()?.mode || 'own-read';
-      for(const input of inputs){input.disabled=false;input.checked=input.value===mode;}
+      for(const input of inputs){input.disabled=false;input.checked=input.value===(input.name==='staffBookingMode'?(snapshot.data()?.bookingMode||'own-read'):mode);}
       button.disabled=false;
       button.onclick=async()=>{
         if(session!==sessionVersion||!canEditTimer())return;
-        const selected=inputs.find(input=>input.checked)?.value;
-        if(!staffTimerModes.includes(selected))return;
+        const selected=inputs.find(input=>input.name==='staffTimerMode'&&input.checked)?.value;
+        const bookings=inputs.find(input=>input.name==='staffBookingMode'&&input.checked)?.value;
+        if(!staffTimerModes.includes(selected)||!staffBookingModes.includes(bookings))return;
         button.disabled=true;
         try{
-          await setDoc(timerPolicyRef(store),{mode:selected,updatedAt:serverTimestamp()});
+          await setDoc(timerPolicyRef(store),{mode:selected,bookingMode:bookings,updatedAt:serverTimestamp()});
           ownerBoardKey='';
           status.textContent=uiText('已保存','Saved');
           void updateOwnerStaffTimers();
@@ -1752,6 +1858,18 @@ import { createCollectionObserver } from './collection-sync.mjs';
     timerPolicyStop=onSnapshot(timerPolicyRef(store),{includeMetadataChanges:true},snapshot=>{
       if(session!==sessionVersion)return;
       ownerTimerPolicy=snapshot.metadata.fromCache?'own-read':snapshot.data()?.mode || 'own-read';
+      const appointmentMode=snapshot.metadata.fromCache?null:snapshot.data()?.bookingMode;
+      ownerBookingMode=staffBookingModes.includes(appointmentMode)?appointmentMode:'own-read';
+      bookingBoardKey='';
+      ownerBookingStop?.();ownerBookingStop=null;ownerBookings=[];
+      if(ownerBookingMode==='all-self-book'){
+        const pending=query(collection(db,'businesses',store,'staffBookingRequests'),where('status','==','pending'));
+        ownerBookingStop=onSnapshot(pending,{includeMetadataChanges:true},snap=>{
+          if(session!==sessionVersion||ownerBookingMode!=='all-self-book')return;
+          ownerBookings=snap.metadata.fromCache?[]:snap.docs;
+          void updateOwnerStaffTimers();
+        },()=>{ownerBookings=[];});
+      }
       clearInterval(ownerTimerWorker);
       ownerTimerWorker=null;
       timerRequestStop?.();timerRequestStop=null;ownerPendingTimers=[];
@@ -1763,18 +1881,25 @@ import { createCollectionObserver } from './collection-sync.mjs';
           void updateOwnerStaffTimers();
         },()=>{ownerPendingTimers=[];});
       }
-      if(['all-read','all-self-start'].includes(ownerTimerPolicy)){
+      if(ownerTimerPolicy!=='own-read'||ownerBookingMode!=='own-read'){
         void updateOwnerStaffTimers();
         ownerTimerWorker=setInterval(updateOwnerStaffTimers,3500);
       }
-    },()=>{if(session===sessionVersion){clearInterval(ownerTimerWorker);ownerTimerPolicy='own-read';}});
+    },()=>{if(session===sessionVersion){clearInterval(ownerTimerWorker);ownerTimerPolicy=ownerBookingMode='own-read';ownerBookingStop?.();ownerBookings=[];}});
   }
   async function updateOwnerStaffTimers() {
     if(ownerRequestBusy||!canEditTimer()||cloudDirty||savePendingCount||confirmedStartBusy)return;
     ownerRequestBusy=true;
     const session=sessionVersion, store=activeStoreCode, ledger=cloudDocRef;
     try {
+      await publishStaffBookings(store,session,ledger).catch(error=>console.warn('Staff appointment board sync:',error?.code || error?.message));
+      const booking=session===sessionVersion&&ownerBookingMode==='all-self-book'
+        ? ownerBookings.find(item=>item.data().createdAt?.toMillis()>Date.now()-90000) : null;
       const policy=ownerTimerPolicy;
+      if(booking){
+        await processStaffBooking(booking,store,session).catch(error=>console.warn('Staff appointment request:',error?.code || error?.message));
+        if(!canEditTimer()||cloudDirty||savePendingCount)return;
+      }
       if(session!==sessionVersion||!['all-read','all-self-start'].includes(policy))return;
       const revision=ledgerRevision;
       const key=store+':'+revision+':'+policy;
@@ -1895,7 +2020,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       payrollStatus:payrollStatusLabel,
       logout:logoutStaffPortal,ledger:openPersonalLedger,
       language:()=>setInterfaceLanguage(activeLocale==='en'?'zh':'en'),
-      sign:signOwnPayroll, startOwnTimer:submitStaffTimer,
+      sign:signOwnPayroll, startOwnTimer:submitStaffTimer, addOwnBooking:submitStaffBooking,
       navigate:page=>{
         staffPage=page;
         if(page==='payroll')subscribeStaffPayslips();
@@ -1903,7 +2028,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         renderStaffPortal();
       }
     });
-    staffWorkspace.update(staffView ? {...staffView,payslips:staffPayrollRows,payNotice:staffPayNotice,timerMode:staffTimerMode,teamBoard:staffTimerMode==='own-read'?null:staffTimerBoard,timerNotice:staffTimerNotice(),timerPending:staffTimerRequest?.status==='pending' && staffTimerRequest.createdAt?.toMillis()>Date.now()-90000} : null);
+    staffWorkspace.update(staffView ? {...staffView,payslips:staffPayrollRows,payNotice:staffPayNotice,bookingMode,bookingBoard,bookingRequest, timerMode:staffTimerMode,teamBoard:staffTimerMode==='own-read'?null:staffTimerBoard,timerNotice:staffTimerNotice(),timerPending:staffTimerRequest?.status==='pending' && staffTimerRequest.createdAt?.toMillis()>Date.now()-90000} : null);
   }
   async function logoutStaffPortal(){await signOut(auth);showLogin(uiText("已退出员工工作台","Signed out of staff portal"));}
   setInterval(()=>staffWorkspace?.tick(),1000);
