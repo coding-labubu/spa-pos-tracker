@@ -6712,6 +6712,79 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   Object.assign(window,{marketingOpen,marketingSaveConfig,marketingGenerate,marketingOpenMessage,marketingMark});
 
+
+  // AI Manager Insights — deterministic, explainable analysis of the current merchant ledger.
+  // No external AI inference or data export is implied by this local analysis.
+  function aiManagerDateOffset(iso,days){
+    const d=new Date(String(iso)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);
+  }
+  function aiManagerMoney(n){return displayMoney(Number.isFinite(Number(n))?Number(n):0);}
+  function aiManagerAggregate(days){
+    const today=todayStr(),start=aiManagerDateOffset(today,-(days-1)),previousStart=aiManagerDateOffset(start,-days),previousEnd=aiManagerDateOffset(start,-1);
+    const orders=(state.orders||[]).filter(o=>o&&o.date>=start&&o.date<=today);
+    const fees=(state.serviceFees||[]).filter(f=>f&&f.date>=start&&f.date<=today);
+    const prevOrders=(state.orders||[]).filter(o=>o&&o.date>=previousStart&&o.date<=previousEnd);
+    const prevFees=(state.serviceFees||[]).filter(f=>f&&f.date>=previousStart&&f.date<=previousEnd);
+    const revenue=computeRevenueBreakdown(orders,fees).countedTotal;
+    const previous=computeRevenueBreakdown(prevOrders,prevFees).countedTotal;
+    const expenses=(state.expenses||[]).filter(x=>x&&x.date>=start&&x.date<=today).reduce((s,x)=>s+Number(x.amount||0),0);
+    const tips=(state.tips||[]).filter(x=>x&&x.date>=start&&x.date<=today).reduce((s,x)=>s+Number(x.amount||0),0);
+    const services={},staff={},clients={};
+    for(const o of orders){
+      const sn=String(o.historyServiceName||o.serviceName||uiText('未命名项目','Unspecified service')).replace(/\s*\[会员:.*$/,'');
+      services[sn]=(services[sn]||0)+Number(o.price||0);
+      const tn=String(o.staffName||uiText('未指定技师','Unassigned therapist'));
+      staff[tn]=(staff[tn]||0)+Number(o.price||0);
+      const cid=o.memberId||o.memberName;
+      if(cid)clients[cid]=(clients[cid]||0)+1;
+    }
+    const ranked=obj=>Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    const appointments=(state.appointments||[]).filter(a=>a&&a.date>=start&&a.date<=today);
+    const cancelled=appointments.filter(a=>/取消|cancel/i.test(String(a.status||''))).length;
+    const noShow=appointments.filter(a=>/未到|爽约|no.?show/i.test(String(a.status||''))).length;
+    const growth=previous>0?(revenue-previous)/previous*100:null;
+    return {today,start,days,orders,fees,revenue,previous,expenses,tips,services:ranked(services),staff:ranked(staff),repeatClients:Object.values(clients).filter(n=>n>1).length,uniqueClients:Object.keys(clients).length,cancelled,noShow,appointments:appointments.length,growth};
+  }
+  function aiManagerInsights(a){
+    const out=[];
+    if(a.growth!==null){
+      if(a.growth<=-10)out.push({tone:'warning',title:uiText('营收低于上一周期','Revenue below prior period'),body:uiText(`本周期营收较上一周期下降 ${Math.abs(a.growth).toFixed(1)}%。建议检查预约量、客单价和技师可用时段。`,`Revenue is down ${Math.abs(a.growth).toFixed(1)}% versus the previous period. Review booking volume, average ticket and therapist availability.`)});
+      else if(a.growth>=10)out.push({tone:'good',title:uiText('营收呈上升趋势','Revenue trending up'),body:uiText(`本周期营收较上一周期增长 ${a.growth.toFixed(1)}%。可以检查带来增长的项目和时段，判断是否值得复制。`,`Revenue is up ${a.growth.toFixed(1)}% versus the previous period. Identify the services and time slots contributing to growth.`)});
+      else out.push({tone:'neutral',title:uiText('营收整体稳定','Revenue broadly stable'),body:uiText('与上一周期相比变化不大，可以重点观察客单价和回头客比例。','Revenue is broadly stable; monitor average ticket and returning-client activity.')});
+    }else out.push({tone:'neutral',title:uiText('需要更多历史数据','More history needed'),body:uiText('上一对比周期没有可比较的已记录营收，暂不判断增长趋势。','There is no recorded revenue in the comparison period, so trend analysis is unavailable.')});
+    if(a.orders.length===0)out.push({tone:'warning',title:uiText('本周期暂无已结账订单','No completed orders in this period'),body:uiText('确认日期范围、门店时区和订单同步状态。','Check the date range, store time zone and order sync status.')});
+    if(a.cancelled+a.noShow>0)out.push({tone:'warning',title:uiText('存在预约流失','Appointment loss detected'),body:uiText(`本周期记录 ${a.cancelled} 笔取消、${a.noShow} 笔未到店状态。可以考虑候补名单和预约确认流程。`,`There are ${a.cancelled} cancellations and ${a.noShow} no-show records. Consider a waitlist and booking confirmation workflow.`)});
+    if(a.repeatClients===0&&a.uniqueClients>0)out.push({tone:'neutral',title:uiText('尚未识别到重复消费客户','No repeat clients identified'),body:uiText('当前订单中未识别到同一会员/客户有多笔消费。请确认订单客户关联是否完整。','No client with multiple orders was identified. Check whether customer identity is consistently linked to orders.')});
+    if(a.services.length)out.push({tone:'good',title:uiText('优先关注高收入项目','Top revenue service'),body:uiText(`${a.services[0][0]} 是本周期收入最高的项目，记录收入 ${aiManagerMoney(a.services[0][1])}。`,`"${a.services[0][0]}" is the top revenue service at ${aiManagerMoney(a.services[0][1])} in this period.`)});
+    return out;
+  }
+  function aiManagerOpen(days=7){
+    if(!requireMerchantPlan('premium'))return;
+    if(!canEditTimer())return;
+    const n=Number(days)===30?30:7,a=aiManagerAggregate(n),insights=aiManagerInsights(a);
+    const change=a.growth===null?'—':`${a.growth>=0?'+':''}${a.growth.toFixed(1)}%`;
+    const ranked=(items)=>items.map(([name,value],i)=>`<div class="ai-manager-rank"><span>${i+1}. ${escapeHTML(name)}</span><strong>${aiManagerMoney(value)}</strong></div>`).join('')||`<p class="customer360-hint">${uiText('暂无数据','No data')}</p>`;
+    showExtra(uiText('AI 经营助手','AI Business Assistant'),`<div class="ai-manager">
+      <div class="ai-manager-head"><div><span class="tag tag-purple">SPA TALLY INSIGHTS</span><h3>${uiText('门店经营分析','Business insights')}</h3><p>${uiText('基于当前门店账本生成可解释的经营提示，不会自动修改订单或发送消息。','Explainable insights from this store ledger. No orders are changed and no messages are sent.')}</p></div>
+      <div class="ai-manager-period"><button type="button" class="${n===7?'active':''}" onclick="aiManagerOpen(7)">7 ${uiText('天','days')}</button><button type="button" class="${n===30?'active':''}" onclick="aiManagerOpen(30)">30 ${uiText('天','days')}</button></div></div>
+      <div class="ai-manager-range">${escapeHTML(a.start)} — ${escapeHTML(a.today)}</div>
+      <div class="ai-manager-kpis">
+        <div><small>${uiText('计入营收','Counted revenue')}</small><strong>${aiManagerMoney(a.revenue)}</strong><em>${uiText('对比上一周期','vs previous')} ${change}</em></div>
+        <div><small>${uiText('订单数','Orders')}</small><strong>${a.orders.length}</strong><em>${uiText('已结账订单','Completed orders')}</em></div>
+        <div><small>${uiText('小费','Tips')}</small><strong>${aiManagerMoney(a.tips)}</strong><em>${uiText('单独统计，不计入营收','Shown separately')}</em></div>
+        <div><small>${uiText('支出记录','Recorded expenses')}</small><strong>${aiManagerMoney(a.expenses)}</strong><em>${uiText('不等同于完整净利润','Not full net profit')}</em></div>
+      </div>
+      <h3>${uiText('经营提示','Business signals')}</h3>
+      <div class="ai-manager-insights">${insights.map(x=>`<article class="ai-manager-insight ${x.tone}"><strong>${escapeHTML(x.title)}</strong><p>${escapeHTML(x.body)}</p></article>`).join('')}</div>
+      <div class="ai-manager-columns">
+        <section><h3>${uiText('收入最高项目','Top services')}</h3>${ranked(a.services)}</section>
+        <section><h3>${uiText('技师业绩','Therapist revenue')}</h3>${ranked(a.staff)}</section>
+      </div>
+      <div class="ai-manager-foot">${uiText(`客户数（按订单关联识别）：${a.uniqueClients}；重复消费客户：${a.repeatClients}；预约：${a.appointments}；取消：${a.cancelled}；未到店：${a.noShow}。`,`Identified clients: ${a.uniqueClients}; repeat clients: ${a.repeatClients}; appointments: ${a.appointments}; cancellations: ${a.cancelled}; no-shows: ${a.noShow}.`)}<br>${uiText('提示仅供经营参考。营收按现有财务规则计算；支出和小费分别展示，不代表完整利润或现金流。','For operational guidance only. Revenue follows current finance rules; expenses and tips are shown separately and do not represent full profit or cash flow.')}</div>
+    </div>`);
+  }
+  Object.assign(window,{aiManagerOpen});
+
   function showExtra(title,html){closeBookingVoice();if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
     if(v4Arrival){v4Group(id);return;}

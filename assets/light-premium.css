@@ -527,3 +527,40 @@ body:not(.eye-care) label { color: inherit; }
   .marketing-metrics>div:last-child { grid-column:1/-1; }
   .marketing-rule-fields { grid-template-columns:1fr; }
 }
+
+/* Phase 5 — AI Business Assistant */
+.ai-manager { display:grid; gap:14px; color:var(--text); }
+.ai-manager-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(130deg,#edf5f0,#f7f9f7); }
+.ai-manager-head h3 { margin:8px 0 4px; }
+.ai-manager-head p { margin:0; color:var(--muted); }
+.ai-manager-period { display:flex; flex:0 0 auto; gap:4px; padding:4px; border:1px solid var(--border); border-radius:10px; background:var(--card); }
+.ai-manager-period button { border:0; border-radius:7px; padding:7px 10px; background:transparent; }
+.ai-manager-period button.active { background:#dcebe2; color:#285b43; font-weight:700; }
+.ai-manager-range { color:var(--muted); font-size:.88em; }
+.ai-manager-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+.ai-manager-kpis>div { display:grid; gap:5px; min-width:0; padding:13px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+.ai-manager-kpis small,.ai-manager-kpis em { color:var(--muted); font-size:.82em; font-style:normal; }
+.ai-manager-kpis strong { font-size:1.35rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.ai-manager-insights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.ai-manager-insight { padding:13px; border:1px solid var(--border); border-radius:11px; background:var(--card); }
+.ai-manager-insight p { margin:6px 0 0; color:var(--muted); line-height:1.5; }
+.ai-manager-insight.warning { border-left:4px solid #d59a45; }
+.ai-manager-insight.good { border-left:4px solid #36966d; }
+.ai-manager-insight.neutral { border-left:4px solid #8b9a91; }
+.ai-manager-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.ai-manager-columns>section { min-width:0; padding:13px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+.ai-manager-columns h3 { margin:0 0 8px; }
+.ai-manager-rank { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+.ai-manager-rank:last-child { border-bottom:0; }
+.ai-manager-rank span { min-width:0; overflow-wrap:anywhere; }
+.ai-manager-rank strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ai-manager-foot { padding:12px; border-radius:10px; background:var(--bg); color:var(--muted); font-size:.84em; line-height:1.55; }
+@media(max-width:760px) {
+ .ai-manager-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .ai-manager-insights,.ai-manager-columns { grid-template-columns:1fr; }
+}
+@media(max-width:520px) {
+ .ai-manager-head { flex-direction:column; }
+ .ai-manager-period { align-self:stretch; }
+ .ai-manager-period button { flex:1; }
+}

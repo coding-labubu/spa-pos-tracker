@@ -5,6 +5,6 @@ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=fs.readFileSync(new URL('../assets/light-premium.css',import.meta.url),'utf8');
 for(const token of ['marketingOpen','marketingSaveConfig','marketingGenerate','marketingOpenMessage','marketingMark','marketingConsentEmail','marketingConsentSms','marketingTasks','marketingConfig','marketingLastVisit']) assert.ok(app.includes(token),`missing ${token}`);
 assert.ok(html.includes('aria-label="自动化营销 / Marketing Automation"'),'marketing navigation item missing');
-assert.ok(html.includes('marketing-phase4'),'marketing cache version missing');
+assert.ok(html.includes('ai-manager-phase5'),'marketing cache version missing');
 for(const selector of ['.marketing-studio','.marketing-rules','.marketing-task-list','.customer360-consent','repeat(8,minmax(0,1fr))']) assert.ok(css.includes(selector),`missing style ${selector}`);
 console.log('Marketing automation, consent gating, task workflow, navigation and responsive styles verified');
