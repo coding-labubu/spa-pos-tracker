@@ -564,3 +564,33 @@ body:not(.eye-care) label { color: inherit; }
  .ai-manager-period { align-self:stretch; }
  .ai-manager-period button { flex:1; }
 }
+
+/* Phase 6 — Otter AI Assistant */
+.otter-shell { display:grid; gap:12px; min-height:360px; color:var(--text); }
+.otter-welcome { display:flex; align-items:center; gap:13px; padding:14px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(130deg,#edf5f0,#f7f9f7); }
+.otter-mascot { width:56px; height:56px; display:grid; place-items:center; flex:0 0 56px; border-radius:18px; background:#dcebe2; font-size:32px; }
+.otter-welcome h3 { margin:0 0 4px; }
+.otter-welcome p { margin:0; color:var(--muted); }
+.otter-mode { color:var(--muted); font-size:.8em; }
+.otter-messages { display:flex; flex-direction:column; gap:10px; min-height:170px; max-height:38vh; overflow:auto; padding:12px; border:1px solid var(--border); border-radius:13px; background:var(--bg); }
+.otter-message { display:flex; align-items:flex-start; gap:8px; max-width:92%; }
+.otter-message.user { align-self:flex-end; flex-direction:row-reverse; }
+.otter-message>span { flex:0 0 auto; font-size:.85em; }
+.otter-message p { margin:0; padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid var(--border); line-height:1.5; overflow-wrap:anywhere; }
+.otter-message.user p { background:#e3efe8; border-color:#d0e1d7; color:#214d3a; }
+.otter-suggestions,.otter-shortcuts { display:flex; flex-wrap:wrap; gap:7px; }
+.otter-suggestions button,.otter-shortcuts button { border:1px solid var(--border); border-radius:999px; padding:7px 11px; background:var(--card); font-size:.86em; }
+.otter-composer { display:flex; align-items:stretch; gap:7px; }
+.otter-composer input { flex:1; min-width:0; }
+.otter-composer button { flex:0 0 auto; }
+.otter-disclaimer { margin:0; color:var(--muted); font-size:.78em; line-height:1.5; }
+@media(max-width:520px) {
+ .otter-composer { flex-wrap:wrap; }
+ .otter-composer input { flex:1 1 100%; }
+ .otter-composer button { flex:1; }
+ .otter-messages { max-height:42vh; }
+}
+@media(max-width:680px) {
+ #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav { grid-template-columns:repeat(9,minmax(0,1fr)); }
+ #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav button { font-size:8px; }
+}

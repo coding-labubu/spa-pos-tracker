@@ -6785,6 +6785,111 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   Object.assign(window,{aiManagerOpen});
 
+
+  // SpaTally Otter AI — local, read-only intent assistant with optional browser speech input.
+  // Generative model calls are intentionally not simulated; a secure backend adapter is a later integration.
+  let otterMessages=[];
+  let otterRecognition=null;
+  function otterMoney(n){return displayMoney(Number(n)||0);}
+  function otterTodayData(){
+    const d=todayStr(),orders=(state.orders||[]).filter(x=>x.date===d),fees=(state.serviceFees||[]).filter(x=>x.date===d);
+    const r=computeRevenueBreakdown(orders,fees);
+    const active=(state.timers||[]).filter(t=>t.status==='running'&&Number(t.endTime)>Date.now());
+    const todayAppts=(state.appointments||[]).filter(a=>a.date===d&&!/取消|cancel/i.test(String(a.status||'')));
+    const services={},staff={};
+    orders.forEach(o=>{
+      const sn=String(o.historyServiceName||o.serviceName||uiText('未命名项目','Unspecified service')).replace(/\s*\[会员:.*$/,'');
+      services[sn]=(services[sn]||0)+Number(o.price||0);
+      const tn=String(o.staffName||uiText('未指定技师','Unassigned therapist'));
+      staff[tn]=(staff[tn]||0)+Number(o.price||0);
+    });
+    return {d,orders,fees,revenue:r.countedTotal,active,todayAppts,services,staff};
+  }
+  function otterRank(obj){
+    return Object.entries(obj).sort((a,b)=>b[1]-a[1])[0]||null;
+  }
+  function otterAnswer(question){
+    const q=String(question||'').trim().toLowerCase(),d=otterTodayData();
+    if(!q)return uiText('你可以问我今天的营收、正在服务的技师、预约数量或热门项目。','Ask about today’s revenue, active therapists, appointments or top services.');
+    if(/(帮助|help|能做什么|what can you do|你会什么)/i.test(q))
+      return uiText('我目前可以查询：今日营收、今日订单数、当前上钟技师、今日预约、热门项目、技师业绩，以及近7天或30天经营数据。我不会擅自修改订单或发送消息。','I can query today’s revenue, orders, active timers, appointments, top services, therapist revenue, and 7/30-day business metrics. I will not change orders or send messages.');
+    if(/(正在|目前|现在).*(上钟|服务|按摩)|active timers|who.*working|currently working/i.test(q)){
+      return d.active.length?uiText(`目前有 ${d.active.length} 位技师正在服务：`,'There are '+d.active.length+' active services:')+'\n'+d.active.map(t=>`• ${t.staffName||'—'} — ${t.serviceName||'—'}，${Math.max(0,Math.ceil((t.endTime-Date.now())/60000))} min`).join('\n'):uiText('目前没有正在进行中的计时服务。','There are no active service timers right now.');
+    }
+    if(/(预约|appointment|booking)/i.test(q)){
+      const pending=d.todayAppts.filter(a=>!/已完成|完成|completed/i.test(String(a.status||'')));
+      return uiText(`今天共有 ${d.todayAppts.length} 个有效预约，其中 ${pending.length} 个尚未标记完成。` ,`There are ${d.todayAppts.length} active appointments today, ${pending.length} not marked completed.`)+'\n'+d.todayAppts.slice(0,8).map(a=>`• ${a.time||'—'} ${a.custName||a.clientName||'—'} · ${a.serviceName||'—'} · ${a.staffName||'待分配'}`).join('\n');
+    }
+    if(/(热门项目|哪个项目|项目.*最高|top service|popular service|service.*revenue)/i.test(q)){
+      const x=otterRank(d.services);return x?uiText(`今天收入最高的项目是 ${x[0]}，记录收入 ${otterMoney(x[1])}。` ,`Today’s top service is ${x[0]} with recorded revenue of ${otterMoney(x[1])}.`):uiText('今天还没有可分析的已结账项目。','No completed service orders are available today.');
+    }
+    if(/(技师|员工|按摩师).*(收入|业绩|最高)|top therapist|therapist.*revenue|who.*earned/i.test(q)){
+      const x=otterRank(d.staff);return x?uiText(`今天订单收入最高的是 ${x[0]}，${otterMoney(x[1])}。` ,`${x[0]} has the highest recorded order revenue today: ${otterMoney(x[1])}.`):uiText('今天还没有可分析的技师订单收入。','No therapist order revenue is available today.');
+    }
+    if(/(本月|这个月|month|monthly)/i.test(q)){
+      const month=d.d.slice(0,7),orders=state.orders.filter(o=>String(o.date||'').startsWith(month)),fees=state.serviceFees.filter(f=>String(f.date||'').startsWith(month)),rev=computeRevenueBreakdown(orders,fees).countedTotal;
+      return uiText(`${month} 已记录营收 ${otterMoney(rev)}，已结账订单 ${orders.length} 笔。` ,`Recorded revenue for ${month}: ${otterMoney(rev)} across ${orders.length} completed orders.`);
+    }
+    if(/(7天|一周|最近一周|last 7|past 7|7 day)/i.test(q)){
+      const a=aiManagerAggregate(7);return uiText(`最近7天营收 ${otterMoney(a.revenue)}，订单 ${a.orders.length} 笔，小费 ${otterMoney(a.tips)}。` ,`Last 7 days: revenue ${otterMoney(a.revenue)}, ${a.orders.length} orders, tips ${otterMoney(a.tips)}.`);
+    }
+    if(/(30天|最近30|last 30|past 30|30 day)/i.test(q)){
+      const a=aiManagerAggregate(30);return uiText(`最近30天营收 ${otterMoney(a.revenue)}，订单 ${a.orders.length} 笔，小费 ${otterMoney(a.tips)}。` ,`Last 30 days: revenue ${otterMoney(a.revenue)}, ${a.orders.length} orders, tips ${otterMoney(a.tips)}.`);
+    }
+    if(/(营收|收入|营业额|revenue|sales|turnover)/i.test(q))
+      return uiText(`今天（${d.d}）按门店现有财务规则计入的营收为 ${otterMoney(d.revenue)}，已结账订单 ${d.orders.length} 笔。` ,`Today (${d.d}) counted revenue under the store’s existing finance rules is ${otterMoney(d.revenue)} across ${d.orders.length} completed orders.`);
+    if(/(客户|会员|customer|client|member)/i.test(q)){
+      const m=state.members||[];return uiText(`目前客户/会员档案 ${m.length} 份，其中有营销邮件授权 ${m.filter(x=>x.marketingConsentEmail===true).length} 份，短信授权 ${m.filter(x=>x.marketingConsentSms===true).length} 份。` ,`There are ${m.length} customer/member profiles; ${m.filter(x=>x.marketingConsentEmail===true).length} have email marketing consent and ${m.filter(x=>x.marketingConsentSms===true).length} have SMS consent.`);
+    }
+    if(/(排工|dispatch|技师状态|staff status)/i.test(q))
+      return uiText(`当前正在服务 ${d.active.length} 位技师。你可以打开实时排工查看完整队列和员工状态。` ,`${d.active.length} therapists currently have active timers. Open Dispatch to view the full queue and staff status.`);
+    return uiText('我暂时没有识别这个问题。可以试试问“今天营收多少？”、“现在谁在上钟？”、“今天有多少预约？”或“哪个项目收入最高？”。','I could not match that question yet. Try “What is today’s revenue?”, “Who is working now?”, “How many appointments today?”, or “Which service earns the most?”');
+  }
+  function otterRender(){
+    const host=el('otterMessages');if(!host)return;
+    host.innerHTML=otterMessages.map(m=>`<div class="otter-message ${m.role}"><span>${m.role==='assistant'?'🦦':'You'}</span><p>${escapeHTML(m.text).replace(/\n/g,'<br>')}</p></div>`).join('');
+    host.scrollTop=host.scrollHeight;
+  }
+  function otterAsk(value){
+    const input=el('otterQuestion'),q=String(value??input?.value??'').trim();if(!q)return;
+    otterMessages.push({role:'user',text:q});
+    const answer=otterAnswer(q);otterMessages.push({role:'assistant',text:answer});
+    if(input)input.value='';
+    otterRender();
+  }
+  function otterOpen(){
+    if(!requireMerchantPlan('premium'))return;
+    if(!canEditTimer())return;
+    otterMessages=[];
+    showExtra(uiText('Otter AI 智能助手','Otter AI Assistant'),`<div class="otter-shell">
+      <div class="otter-welcome"><div class="otter-mascot">🦦</div><div><h3>${uiText('你好，我是 SpaTally 小水獭','Hi, I’m SpaTally Otter')}</h3><p>${uiText('我可以帮你查询门店数据和找到常用功能。','I can help you query store data and open common tools.')}</p></div></div>
+      <div class="otter-mode">${uiText('门店本地数据助手 · 只读模式','Local store-data assistant · Read-only mode')}</div>
+      <div class="otter-messages" id="otterMessages" aria-live="polite"></div>
+      <div class="otter-suggestions">
+        <button type="button" onclick="otterAsk('今天营收多少？')">${uiText('今天营收？','Today’s revenue?')}</button>
+        <button type="button" onclick="otterAsk('现在谁在上钟？')">${uiText('谁在上钟？','Who is working?')}</button>
+        <button type="button" onclick="otterAsk('今天有多少预约？')">${uiText('今日预约','Today’s bookings')}</button>
+        <button type="button" onclick="otterAsk('哪个项目收入最高？')">${uiText('热门项目','Top service')}</button>
+      </div>
+      <div class="otter-composer"><input id="otterQuestion" type="text" maxlength="300" placeholder="${uiText('问问你的门店……','Ask about your store…')}" onkeydown="if(event.key==='Enter')otterAsk()"><button type="button" onclick="otterAsk()" class="btn-primary">${uiText('发送','Send')}</button><button type="button" onclick="otterStartVoice()" class="btn-outline" title="${uiText('语音输入','Voice input')}">🎙️</button></div>
+      <div class="otter-shortcuts"><button type="button" onclick="openAppointmentModal()">${uiText('打开预约','Appointments')}</button><button type="button" onclick="showDispatchBoard()">${uiText('实时排工','Dispatch')}</button><button type="button" onclick="openCustomerCenter()">${uiText('客户中心','Customers')}</button><button type="button" onclick="aiManagerOpen(7)">${uiText('经营分析','Insights')}</button></div>
+      <p class="otter-disclaimer">${uiText('当前版本使用本地规则识别问题，不会调用外部大模型。语音识别由浏览器提供，可能需要麦克风权限。所有查询只读，不会自动更改营业数据。','This version uses local intent matching, not an external LLM. Speech recognition is browser-provided and may require microphone permission. Queries are read-only and never modify business data.')}</p>
+    </div>`);
+    otterMessages=[{role:'assistant',text:uiText('你好！你想了解今天的营收、预约，还是技师工作情况？','Hello! Would you like to check today’s revenue, appointments, or therapist activity?')}];
+    otterRender();
+  }
+  function otterStartVoice(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR)return alert(uiText('当前浏览器不支持语音识别，请使用 Chrome 或支持语音输入的浏览器。','Speech recognition is not supported in this browser. Try Chrome or another supported browser.'));
+    try{
+      otterRecognition=new SR();otterRecognition.lang=activeLocale==='en'?'en-US':'zh-CN';otterRecognition.interimResults=false;otterRecognition.maxAlternatives=1;
+      otterRecognition.onresult=e=>{const text=e.results?.[0]?.[0]?.transcript||'';const input=el('otterQuestion');if(input){input.value=text;otterAsk(text);}};
+      otterRecognition.onerror=()=>alert(uiText('语音识别未完成，请检查麦克风权限后重试。','Voice recognition failed. Check microphone permissions and try again.'));
+      otterRecognition.start();
+    }catch(e){alert(uiText('无法启动语音输入。','Could not start voice input.'));}
+  }
+  Object.assign(window,{otterOpen,otterAsk,otterStartVoice});
+
   function showExtra(title,html){closeBookingVoice();if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
     if(v4Arrival){v4Group(id);return;}
