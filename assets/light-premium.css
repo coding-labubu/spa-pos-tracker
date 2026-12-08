@@ -169,3 +169,259 @@ body:not(.eye-care) .timer-clock { letter-spacing: -.025em; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* SpaTally UX Phase 2 — unified operations workspace.
+   Visual/layout layer only: preserve existing DOM, handlers, data attributes and workflows. */
+:root {
+  --lp-bg: #f5f7f5;
+  --lp-surface: #ffffff;
+  --lp-nav: #173b32;
+  --lp-primary: #28745c;
+  --lp-text: #1d2c27;
+  --lp-muted: #687871;
+  --lp-border: #e1e9e4;
+  --lp-hover: #eff6f1;
+  --lp-shadow: 0 2px 10px rgba(25, 57, 43, .055);
+  --lp-shadow-raised: 0 12px 30px rgba(25, 57, 43, .10);
+  --lp-radius-sm: 9px;
+  --lp-radius-md: 14px;
+  --lp-radius-lg: 18px;
+}
+body:not(.eye-care) { background: var(--lp-bg); color: var(--lp-text); }
+body:not(.eye-care) #appContainer[data-layout] { background: var(--lp-bg); }
+body:not(.eye-care) #appContainer[data-layout="wide"] {
+  --nav-width: 218px;
+  padding: 22px 28px 36px calc(var(--nav-width) + 34px);
+  background: radial-gradient(ellipse at 88% 0%, #edf5ef 0, transparent 42%), var(--lp-bg);
+}
+body:not(.eye-care) #appContainer[data-layout="wide"] .wide-nav {
+  inset: 16px auto 16px 16px;
+  width: var(--nav-width);
+  padding: 16px 11px;
+  gap: 5px;
+  background: linear-gradient(180deg, #1b4438 0%, #14352d 100%);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 18px;
+  box-shadow: 0 18px 42px rgba(17, 48, 38, .18);
+}
+body:not(.eye-care) .wide-brand { margin: 0 2px 13px; padding: 8px 7px 17px; }
+body:not(.eye-care) .wide-brand-mark { width: 40px; height: 40px; border-radius: 13px; background: #e3f0e8; color: #24664f; }
+body:not(.eye-care) .wide-brand-copy strong { font-size: 1.08em; letter-spacing: -.02em; }
+body:not(.eye-care) #appContainer[data-layout] .wide-nav button {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #dcebe3;
+  font-weight: 600;
+  transition: background .16s ease, color .16s ease, transform .16s ease;
+}
+body:not(.eye-care) #appContainer[data-layout] .wide-nav button .wide-icon { opacity: .88; }
+body:not(.eye-care) #appContainer[data-layout] .wide-nav button:is(:hover,:focus-visible) { background: rgba(255,255,255,.10); color: #fff; }
+body:not(.eye-care) #appContainer[data-layout] .wide-nav button[aria-current="page"] {
+  color: #173b32;
+  background: #d9eee2;
+  box-shadow: inset 3px 0 #79b795;
+}
+body:not(.eye-care) #appContainer[data-layout="wide"] .dashboard-topbar {
+  min-height: 64px;
+  padding: 11px 17px;
+  border: 1px solid var(--lp-border);
+  border-radius: 15px;
+  background: rgba(255,255,255,.92);
+  box-shadow: var(--lp-shadow);
+}
+body:not(.eye-care) #appContainer[data-layout="wide"] .wide-overview { margin: 20px 0 18px; }
+body:not(.eye-care) .wide-page-heading { margin-bottom: 15px; }
+body:not(.eye-care) .wide-page-heading h2,
+body:not(.eye-care) #widePageTitle { color: #1c3b30; font-size: clamp(1.35rem, 2vw, 1.75rem); font-weight: 720; letter-spacing: -.035em; }
+body:not(.eye-care) .wide-metrics { gap: 14px; }
+body:not(.eye-care) #appContainer[data-layout="wide"] .wide-stat {
+  min-height: 94px;
+  padding: 17px;
+  border: 1px solid var(--lp-border);
+  border-radius: 15px;
+  background: var(--lp-surface);
+  box-shadow: var(--lp-shadow);
+}
+body:not(.eye-care) .wide-stat-icon { width: 44px; height: 44px; border-radius: 13px; background: #e9f3ed; color: #28745c; }
+body:not(.eye-care) .wide-stat:last-child .wide-stat-icon { background: #f6f0df; color: #9b752b; }
+body:not(.eye-care) .wide-stat-copy { color: var(--lp-text); }
+body:not(.eye-care) .wide-stat-copy > span { color: var(--lp-muted); font-size: .86rem; }
+body:not(.eye-care) .wide-stat-copy strong { font-size: clamp(1.45rem, 2.5vw, 2rem); letter-spacing: -.035em; }
+body:not(.eye-care) :is(.card, .settings-section, .account-panel, .wide-stat, .settings-tool-link) {
+  border-color: var(--lp-border);
+  border-radius: var(--lp-radius-md);
+  box-shadow: var(--lp-shadow);
+}
+body:not(.eye-care) #appContainer[data-layout] .card { padding: 17px; }
+body:not(.eye-care) #appContainer[data-layout] .card-title {
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom-color: #e9efeb;
+  color: #243b31;
+  font-size: 1.02rem;
+  letter-spacing: -.01em;
+}
+body:not(.eye-care) .wide-step { color: #315e4c; font-size: 1.02rem; font-weight: 700; }
+body:not(.eye-care) .wide-timer-heading { color: #244b3b; font-weight: 750; }
+body:not(.eye-care) .wide-timer-heading .wide-icon { color: #398166; }
+body:not(.eye-care) :is(.btn-primary, .login-submit) { background: #28745c; border-color: #28745c; color: #fff; }
+body:not(.eye-care) :is(.btn-primary, .login-submit):hover:not(:disabled) { background: #205f4b; border-color: #205f4b; }
+body:not(.eye-care) .btn-success { background: #28745c; border-color: #28745c; }
+body:not(.eye-care) .btn-purple { background: #526b91; border-color: #526b91; }
+body:not(.eye-care) .btn-outline { background: #fff; border-color: #d9e4dd; color: #344a40; }
+body:not(.eye-care) .btn-outline:hover:not(:disabled) { background: #f1f7f3; border-color: #b9d2c2; }
+body:not(.eye-care) :is(button, input, select, textarea) { border-radius: 10px; }
+body:not(.eye-care) button { font-weight: 650; }
+body:not(.eye-care) .tag-green { background: #e4f2e8; color: #276247; }
+body:not(.eye-care) .tag-blue { background: #e8f0f7; color: #355b78; }
+body:not(.eye-care) .tag-purple { background: #eeebf7; color: #5c4d83; }
+
+/* Dispatch and order entry */
+body:not(.eye-care) #dispatchPanel { padding: 17px; }
+body:not(.eye-care) #dispatchControls { align-items: center; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--lp-border); }
+body:not(.eye-care) #dispatchControls > .inline-inputs { gap: 9px; }
+body:not(.eye-care) #quickStaffBar { gap: 7px; }
+body:not(.eye-care) .staff-pill { min-height: 39px; padding: 8px 14px; border-color: #dce7df; background: #f8fbf9; color: #385347; }
+body:not(.eye-care) .staff-pill.selected { background: #28745c; border-color: #28745c; color: white; }
+body:not(.eye-care) .home-board-switch { margin: 13px 0; gap: 8px; }
+body:not(.eye-care) #dispatchNext { border-radius: 14px; }
+body:not(.eye-care) #dispatchView > .inline-inputs { margin: 10px 0 12px; gap: 8px; }
+body:not(.eye-care) .dispatch-table { border-collapse: separate; border-spacing: 0; }
+body:not(.eye-care) .dispatch-table thead th { position: sticky; top: 0; z-index: 2; background: #f0f5f1; color: #52675c; font-size: .78rem; letter-spacing: .025em; text-transform: none; }
+body:not(.eye-care) .dispatch-table th:first-child { border-radius: 9px 0 0 0; }
+body:not(.eye-care) .dispatch-table th:last-child { border-radius: 0 9px 0 0; }
+body:not(.eye-care) .dispatch-table td { vertical-align: middle; }
+body:not(.eye-care) #orderEntryPanel .service-grid { grid-template-columns: repeat(auto-fill, minmax(min(220px,100%),1fr)); gap: 12px; }
+body:not(.eye-care) #orderEntryPanel .service-item-btn {
+  min-width: 0; min-height: 102px; padding: 15px;
+  border: 1px solid #e0e9e3; border-radius: 13px;
+  background: linear-gradient(145deg,#fff,#f9fcfa);
+  box-shadow: 0 2px 7px rgba(25,57,43,.035);
+}
+body:not(.eye-care) #orderEntryPanel .service-item-btn:hover { border-color: #9fc6ad; box-shadow: 0 7px 18px rgba(25,80,54,.09); transform: translateY(-1px); }
+body:not(.eye-care) #resourcePanel details > summary { color: #315e4c; padding: 4px 0 10px; }
+
+/* Service timer cards */
+body:not(.eye-care) #timerPanel { overflow: hidden; }
+body:not(.eye-care) #timerPanel .merge-bar { padding: 11px 13px; border: 1px solid #e0e9e3; border-radius: 12px; background: #f6faf7; }
+body:not(.eye-care) #timerGrid { gap: 12px; }
+body:not(.eye-care) #appContainer[data-layout="wide"] .timer-box {
+  padding: 15px; gap: 10px; border: 1px solid #dce8df; border-left: 4px solid #6d9d80;
+  border-radius: 14px; background: #fff; box-shadow: 0 3px 12px rgba(25,57,43,.055);
+}
+body:not(.eye-care) #appContainer[data-layout="wide"] .timer-box.warning { border-left-color: #c38a39; background: #fffaf1; }
+body:not(.eye-care) #appContainer[data-layout="wide"] .timer-box.done { border-left-color: #b58b43; background: #fffcf5; }
+body:not(.eye-care) #appContainer[data-layout="wide"] .timer-box .timer-clock { color: #28694f; font-size: clamp(1.65rem,3vw,2.15rem); }
+body:not(.eye-care) #appContainer[data-layout="wide"] .timer-box.done .timer-clock { color: #936b2e; }
+body:not(.eye-care) #appContainer[data-layout="wide"] .timer-box .timer-checkout { background: #28745c; border-color: #28745c; }
+body:not(.eye-care) #appContainer[data-layout="wide"] .timer-box.done .timer-checkout { background: #9b712e; border-color: #9b712e; }
+body:not(.eye-care) #timerPanel .timer-progress-wrap { border-radius: 999px; overflow: hidden; }
+
+/* Appointment center: sticky controls, calm calendar, contained horizontal scroll */
+body:not(.eye-care) #appointmentView { min-width: 0; }
+body:not(.eye-care) #appointmentView .ap-toolbar {
+  position: sticky; top: 0; z-index: 8; padding: 12px; margin: 0 0 12px;
+  border: 1px solid var(--lp-border); border-radius: 13px; background: rgba(255,255,255,.96);
+  box-shadow: 0 4px 14px rgba(25,57,43,.055); backdrop-filter: blur(10px);
+}
+body:not(.eye-care) #appointmentView .ap-toolbar-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+body:not(.eye-care) #appointmentView .ap-view-switch,
+body:not(.eye-care) #appointmentView .ap-toolbar-actions,
+body:not(.eye-care) #appointmentView .ap-date-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+body:not(.eye-care) #appointmentView .ap-view-switch button { min-height: 38px; }
+body:not(.eye-care) #appointmentView .ap-view-switch button[aria-pressed="true"],
+body:not(.eye-care) #appointmentView [data-ap-mode].active,
+body:not(.eye-care) #appointmentView [data-ap-mode][aria-pressed="true"] { background: #e7f2ea; border-color: #b8d5c1; color: #245b43; }
+body:not(.eye-care) #appointmentView #apHeading { color: #315e4c; font-size: 1.05rem; }
+body:not(.eye-care) #apCalendar { max-width: 100%; border: 1px solid #dfe8e2; border-radius: 12px; overscroll-behavior-x: contain; }
+body:not(.eye-care) .ap-month { background: #e5ece7; gap: 1px; }
+body:not(.eye-care) .ap-month > div { background: #fff; }
+body:not(.eye-care) .ap-month .ap-week { background: #f0f5f1; color: #52675c; }
+body:not(.eye-care) .ap-month .ap-today { box-shadow: inset 0 0 0 2px #4e9270; }
+body:not(.eye-care) .ap-chip { background: #e8f3eb; color: #285c43; border-radius: 6px; }
+body:not(.eye-care) .ap-block { border-radius: 8px; box-shadow: 0 2px 5px rgba(20,45,32,.10); }
+body:not(.eye-care) .ap-editor .ap-form { border: 1px solid var(--lp-border); box-shadow: var(--lp-shadow-raised); }
+body:not(.eye-care) #apSettings .ap-settings { border-color: var(--lp-border); border-radius: 11px; }
+
+/* Settings pages and management tables */
+body:not(.eye-care) .settings-body { gap: 12px; }
+body:not(.eye-care) .settings-section { overflow: clip; }
+body:not(.eye-care) .settings-section > summary { min-height: 52px; display: flex; align-items: center; padding: 14px 17px; color: #294c3b; }
+body:not(.eye-care) .settings-section[open] > summary { background: #f7faf8; }
+body:not(.eye-care) .settings-section > .account-panel,
+body:not(.eye-care) .settings-section > .card { padding: 16px 17px; }
+body:not(.eye-care) .settings-tool-link { min-height: 54px; padding: 13px 16px; text-decoration: none; }
+body:not(.eye-care) .settings-tool-link::after { color: #54866a; }
+body:not(.eye-care) :is(#employeePanel,#serviceSettingsPanel,#reportsPanel,#payrollPage) { min-width: 0; }
+body:not(.eye-care) :is(#employeePanel,#serviceSettingsPanel,#reportsPanel,#payrollPage) table { min-width: 620px; }
+body:not(.eye-care) :is(#employeePanel,#serviceSettingsPanel,#reportsPanel,#payrollPage) :has(> table) { max-width: 100%; }
+body:not(.eye-care) table th { background: #f1f6f2; color: #53685c; font-weight: 700; }
+body:not(.eye-care) table td, body:not(.eye-care) table th { border-bottom-color: #e8eee9; }
+body:not(.eye-care) tbody tr:hover td { background: #f5faf6; }
+
+/* Checkout and payment: hierarchy and touch targets without altering payment controls */
+body:not(.eye-care) #checkoutModal .modal {
+  max-width: 760px; padding: 24px; border: 1px solid #e1e9e4;
+  box-shadow: 0 24px 70px rgba(13,37,27,.22);
+}
+body:not(.eye-care) #checkoutModal .card-title { font-size: 1.22rem; color: #203e31; }
+body:not(.eye-care) #checkoutModal .pay-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+body:not(.eye-care) #checkoutModal .pay-btn {
+  min-height: 78px; padding: 12px 8px; border: 1px solid #dfe8e2;
+  border-radius: 12px; background: #fbfdfb; color: #40564a;
+}
+body:not(.eye-care) #checkoutModal .pay-btn.selected,
+body:not(.eye-care) #checkoutModal .pay-btn[aria-pressed="true"] { border: 2px solid #398267; background: #edf6ef; color: #245b43; }
+body:not(.eye-care) #checkoutModal .split-box,
+body:not(.eye-care) #checkoutModal .member-highlight { border: 1px solid #e3ebe5; border-radius: 12px; background: #f8fbf9; padding: 14px; }
+body:not(.eye-care) #checkoutModal .co-summary { border: 1px solid #dce9df; border-radius: 13px; background: #f3f8f4; padding: 15px; }
+body:not(.eye-care) #checkoutModal .co-next { min-height: 48px; width: 100%; }
+body:not(.eye-care) #checkoutModal .checkout-addon { border-radius: 12px; border-color: #dce8df; }
+body:not(.eye-care) #checkoutModal .checkout-addon-gift { background: #f5faf6; }
+body:not(.eye-care) #checkoutModal .checkout-addon-member { background: #f8f7fc; }
+
+/* Modal/dialog and form consistency */
+body:not(.eye-care) .modal { border: 1px solid var(--lp-border); box-shadow: var(--lp-shadow-raised); }
+body:not(.eye-care) .modal-backdrop { background: rgba(14,31,24,.52); backdrop-filter: blur(3px); }
+body:not(.eye-care) :is(input,select,textarea) { background-color: #fff; color: var(--lp-text); }
+body:not(.eye-care) input::placeholder, body:not(.eye-care) textarea::placeholder { color: #89968f; }
+body:not(.eye-care) label { color: inherit; }
+
+/* Responsive tablet and mobile: preserve existing navigation modes and avoid page-level overflow. */
+@media (max-width: 1100px) {
+  body:not(.eye-care) #appContainer[data-layout="wide"] { --nav-width: 184px; padding-left: calc(var(--nav-width) + 25px); padding-right: 18px; }
+  body:not(.eye-care) #appContainer[data-layout="wide"] .wide-nav { width: var(--nav-width); }
+  body:not(.eye-care) .wide-metrics { gap: 9px; }
+}
+@media (max-width: 680px) {
+  body:not(.eye-care) #appContainer[data-layout="wide"] { padding: 10px 10px 88px; }
+  body:not(.eye-care) #appContainer[data-layout="wide"] .dashboard-topbar { border-radius: 12px; padding: 9px 11px; }
+  body:not(.eye-care) #appContainer[data-layout] .card { padding: 13px; border-radius: 13px; }
+  body:not(.eye-care) .wide-overview { margin: 12px 0; }
+  body:not(.eye-care) .wide-page-heading { align-items: flex-start; }
+  body:not(.eye-care) .wide-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  body:not(.eye-care) #appContainer[data-layout="wide"] .wide-stat { min-height: 82px; padding: 9px 8px; gap: 6px; border-radius: 11px; }
+  body:not(.eye-care) .wide-stat-icon { width: 28px; height: 28px; border-radius: 8px; }
+  body:not(.eye-care) .wide-stat-icon .wide-icon { width: 16px; height: 16px; }
+  body:not(.eye-care) .wide-stat-copy > span { font-size: .7rem; }
+  body:not(.eye-care) .wide-stat-copy strong { font-size: clamp(1rem,4vw,1.3rem); overflow-wrap: anywhere; }
+  body:not(.eye-care) #dispatchControls { align-items: flex-start; }
+  body:not(.eye-care) #dispatchControls > .inline-inputs { width: 100%; }
+  body:not(.eye-care) #quickStaffBar { width: 100%; }
+  body:not(.eye-care) #appointmentView .ap-toolbar { position: sticky; top: 0; padding: 9px; }
+  body:not(.eye-care) #appointmentView .ap-toolbar-row { align-items: stretch; }
+  body:not(.eye-care) #appointmentView .ap-toolbar-actions { width: 100%; }
+  body:not(.eye-care) #appointmentView .ap-toolbar-actions > button { flex: 1; }
+  body:not(.eye-care) #appointmentView .ap-date-controls { width: 100%; }
+  body:not(.eye-care) #appointmentView #apDay { flex: 1; min-width: 0; }
+  body:not(.eye-care) #checkoutModal .modal { padding: 16px; }
+  body:not(.eye-care) #checkoutModal .pay-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body:not(.eye-care) #checkoutModal .pay-btn { min-height: 68px; }
+  body:not(.eye-care) .modal-backdrop { align-items: flex-end; padding: 0; }
+  body:not(.eye-care) .modal { width: 100%; max-height: 94dvh; border-radius: 18px 18px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.eye-care) *, body:not(.eye-care) *::before, body:not(.eye-care) *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
