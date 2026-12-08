@@ -834,7 +834,7 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 }
 </style>
 <link rel="stylesheet" href="./assets/plan-picker.css?v=20261207-onboarding">
-<link rel="stylesheet" href="./assets/light-premium.css?v=20261208-customer360-phase3">
+<link rel="stylesheet" href="./assets/light-premium.css?v=20261208-customer360-nav-fix">
 </head>
 <body>
 <dialog class="plan-dialog" id="merchantPlanDialog" aria-labelledby="merchantPlanTitle">
@@ -884,6 +884,7 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 </div>
 <button type="button" data-nav-page="overview" onclick="dashboardNavigate('overview')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/></svg><span data-ui-zh="总览" data-ui-en="Overview">总览</span></button>
 <button type="button" data-nav-page="appointments" onclick="dashboardNavigate('appointments')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM8 3v6m8-6v6M4 11h16m-11 5h6"/></svg><span data-ui-zh="预约" data-ui-en="Appointments">预约</span></button>
+<button type="button" onclick="openCustomerCenter()" aria-label="客户中心 / Customer Center"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm7-6a3 3 0 0 1 0 5.8m3 9.2v-1.5a3.5 3.5 0 0 0-2.5-3.35"/></svg><span data-ui-zh="客户中心" data-ui-en="Customers">客户中心</span></button>
 <button type="button" data-nav-page="dispatch" onclick="dashboardNavigate('dispatch')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span data-ui-zh="实时排工" data-ui-en="Dispatch">实时排工</span></button>
 <button type="button" data-nav-page="reports" onclick="dashboardNavigate('reports')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V5m5 10V8"/></svg><span data-ui-zh="经营报表" data-ui-en="Reports">经营报表</span></button>
 <button type="button" data-nav-page="products" onclick="productOpen()"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8zm4 2V6a3 3 0 0 1 6 0v4"/></svg><span data-ui-zh="商品橱窗" data-ui-en="Products">商品橱窗</span></button>

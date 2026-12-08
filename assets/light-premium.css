@@ -478,3 +478,10 @@ body:not(.eye-care) label { color: inherit; }
   .customer360-profile-head { align-items:flex-start; }
   .customer360-actions button { flex:1 1 100%; }
 }
+
+/* Customer Center is a first-class owner navigation destination. */
+#appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav { }
+@media(max-width:680px) {
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav { grid-template-columns:repeat(7,minmax(0,1fr)); }
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav button { font-size:10px; }
+}

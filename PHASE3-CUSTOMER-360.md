@@ -28,3 +28,6 @@ The first release intentionally lists the existing `state.members` registry. It 
 - `tools/test-customer-center.mjs` validates feature wiring and responsive styles.
 - All `assets/*.mjs` pass `node --check`.
 - No live Firebase, Square, or browser visual end-to-end test was performed in this build.
+
+## Navigation hotfix
+Customer Center is now a first-class item in the owner sidebar/top navigation and in the mobile bottom navigation. The earlier dashboard shortcut remains available. Mobile navigation uses seven columns to include the new destination without removing existing entries.
