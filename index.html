@@ -834,7 +834,7 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 }
 </style>
 <link rel="stylesheet" href="./assets/plan-picker.css?v=20261207-onboarding">
-<link rel="stylesheet" href="./assets/light-premium.css?v=20261208-otter-ai-phase6">
+<link rel="stylesheet" href="./assets/light-premium.css?v=20261209-otter-avatar">
 </head>
 <body>
 <dialog class="plan-dialog" id="merchantPlanDialog" aria-labelledby="merchantPlanTitle">
@@ -873,6 +873,11 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 </div>
 <!-- Main Admin POS Dashboard -->
 <div class="container" hidden="" id="appContainer">
+<button id="otterFloatingLauncher" class="otter-floating-launcher" type="button" aria-label="打开 Otter AI 智能助手 / Open Otter AI Assistant" title="Otter AI">
+  <img src="./assets/otter-mascot.png" alt="SpaTally Otter AI" draggable="false"/>
+  <span class="otter-floating-pulse" aria-hidden="true"></span>
+</button>
+
 <div aria-live="polite" class="startup-loading" hidden="" id="startupLoadingOverlay" role="status">
 <div class="startup-loading-card"><div class="startup-spinner"></div><strong id="startupLoadingTitle"><span data-ui-en="Loading store data securely…" data-ui-zh="正在安全加载门店数据…">正在安全加载门店数据…</span></strong><span id="startupLoadingDetail">Connecting securely to your store</span></div>
 </div>
@@ -887,7 +892,7 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <button type="button" onclick="openCustomerCenter()" aria-label="客户中心 / Customer Center"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm7-6a3 3 0 0 1 0 5.8m3 9.2v-1.5a3.5 3.5 0 0 0-2.5-3.35"/></svg><span data-ui-zh="客户中心" data-ui-en="Customers">客户中心</span></button>
 <button type="button" onclick="marketingOpen()" aria-label="自动化营销 / Marketing Automation"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7m-4 0h4v4"/></svg><span data-ui-zh="自动化营销" data-ui-en="Marketing">自动化营销</span></button>
 <button type="button" onclick="aiManagerOpen()" aria-label="AI经营助手 / AI Business Assistant"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1M9 9h6v6H9z"/></svg><span data-ui-zh="AI经营助手" data-ui-en="AI Insights">AI经营助手</span></button>
-<button type="button" onclick="otterOpen()" aria-label="Otter AI 智能助手 / Otter AI Assistant"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.2 0-7 3.1-7 7v3.5A4.5 4.5 0 0 0 9.5 18h5A4.5 4.5 0 0 0 19 13.5V10c0-3.9-2.8-7-7-7zm-3 8h.01M15 11h.01M9 14c1.8 1.3 4.2 1.3 6 0M5 9 2.5 7M19 9l2.5-2"/></svg><span data-ui-zh="Otter AI" data-ui-en="Otter AI">Otter AI</span></button>
+
 <button type="button" data-nav-page="dispatch" onclick="dashboardNavigate('dispatch')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg><span data-ui-zh="实时排工" data-ui-en="Dispatch">实时排工</span></button>
 <button type="button" data-nav-page="reports" onclick="dashboardNavigate('reports')"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V5m5 10V8"/></svg><span data-ui-zh="经营报表" data-ui-en="Reports">经营报表</span></button>
 <button type="button" data-nav-page="products" onclick="productOpen()"><svg class="wide-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8zm4 2V6a3 3 0 0 1 6 0v4"/></svg><span data-ui-zh="商品橱窗" data-ui-en="Products">商品橱窗</span></button>
@@ -1567,7 +1572,7 @@ html:has(.ap-editor:not([hidden]),.modal-backdrop.open) { overflow:hidden; }
 <div class="modal-backdrop" id="extraModal" style="z-index:1100"><div class="modal"><div class="card-title"><span id="extraTitle"></span><button onclick="closeModal('extraModal')"><span data-ui-en="Close" data-ui-zh="关闭">关闭</span></button></div><div id="extraBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script type="module">
-  import('./assets/app.mjs?v=20261208-otter-ai-phase6').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
+  import('./assets/app.mjs?v=20261209-otter-avatar').then(()=>{document.getElementById('buildStatus').textContent='Module loaded';}).catch(err=>{document.getElementById('buildStatus').textContent='Module load failed / 模块加载失败: '+err.message; console.error(err);});
 </script>
 <div id="buildInfo" style="position:fixed;bottom:2px;right:6px;z-index:99999;font:11px system-ui;background:#fff;color:#475569;padding:3px 6px;border-radius:4px;pointer-events:none">Build 20261208-staff-permissions · <span id="buildStatus">Loading module…</span></div>
 </body>

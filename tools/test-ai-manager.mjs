@@ -5,6 +5,6 @@ const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=fs.readFileSync(new URL('../assets/light-premium.css',import.meta.url),'utf8');
 for(const token of ['aiManagerAggregate','aiManagerInsights','aiManagerOpen','computeRevenueBreakdown','state.orders','state.serviceFees','state.expenses','state.tips','state.appointments']) assert.ok(app.includes(token),`missing ${token}`);
 assert.ok(html.includes('aria-label="AI经营助手 / AI Business Assistant"'),'AI navigation item missing');
-assert.ok(html.includes('otter-ai-phase6'),'cache version missing');
+assert.ok(html.includes('otter-floating-launcher'),'cache version missing');
 for(const selector of ['.ai-manager-kpis','.ai-manager-insights','.ai-manager-columns','.ai-manager-period']) assert.ok(css.includes(selector),`missing style ${selector}`);
 console.log('AI manager insights, ledger analytics, navigation and responsive styles verified');

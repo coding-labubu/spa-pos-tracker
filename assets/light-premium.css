@@ -591,6 +591,81 @@ body:not(.eye-care) label { color: inherit; }
  .otter-messages { max-height:42vh; }
 }
 @media(max-width:680px) {
- #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav { grid-template-columns:repeat(9,minmax(0,1fr)); }
+ #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav { grid-template-columns:repeat(8,minmax(0,1fr)); }
  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav button { font-size:8px; }
+}
+
+/* Phase 6.1 — movable floating Otter launcher (not a navigation item) */
+.otter-floating-launcher {
+  position:fixed;
+  right:22px;
+  bottom:22px;
+  z-index:1080;
+  width:66px;
+  height:66px;
+  display:grid;
+  place-items:center;
+  padding:7px;
+  border:1px solid rgba(67,103,83,.22);
+  border-radius:50%;
+  background:linear-gradient(145deg,#f8fcf8,#dcebe2);
+  box-shadow:0 8px 26px rgba(34,64,48,.22),0 2px 5px rgba(34,64,48,.12);
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  transition:box-shadow .18s ease,transform .18s ease;
+}
+.otter-floating-launcher svg { width:100%;height:100%;display:block;pointer-events:none; }
+.otter-floating-launcher:hover { transform:translateY(-2px);box-shadow:0 12px 30px rgba(34,64,48,.28); }
+.otter-floating-launcher:focus-visible { outline:3px solid #6b9d80;outline-offset:4px; }
+.otter-floating-launcher.dragging { cursor:grabbing;transform:scale(1.05);transition:none; }
+.otter-floating-pulse {
+  position:absolute;
+  top:4px;right:4px;
+  width:11px;height:11px;
+  border:2px solid #f8fcf8;
+  border-radius:50%;
+  background:#70a987;
+  box-shadow:0 0 0 2px rgba(112,169,135,.18);
+  pointer-events:none;
+}
+@media(max-width:600px) {
+  .otter-floating-launcher { width:58px;height:58px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .otter-floating-launcher { transition:none; }
+}
+
+/* Phase 6.2 — use the supplied SpaTally otter mascot artwork */
+.otter-floating-launcher {
+  padding:0;
+  overflow:hidden;
+  border:2px solid rgba(142,91,62,.24);
+  background:#fffdf9;
+  box-shadow:0 8px 26px rgba(90,57,39,.22),0 2px 5px rgba(90,57,39,.12);
+}
+.otter-floating-launcher img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:50%;
+  pointer-events:none;
+  -webkit-user-drag:none;
+}
+.otter-floating-launcher:hover {
+  box-shadow:0 12px 30px rgba(90,57,39,.28);
+}
+.otter-mascot {
+  overflow:hidden;
+  border-radius:50%;
+  background:#fffdf9;
+  border:1px solid rgba(142,91,62,.18);
+}
+.otter-mascot img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
 }

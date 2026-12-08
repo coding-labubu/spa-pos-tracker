@@ -6862,7 +6862,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(!canEditTimer())return;
     otterMessages=[];
     showExtra(uiText('Otter AI 智能助手','Otter AI Assistant'),`<div class="otter-shell">
-      <div class="otter-welcome"><div class="otter-mascot">🦦</div><div><h3>${uiText('你好，我是 SpaTally 小水獭','Hi, I’m SpaTally Otter')}</h3><p>${uiText('我可以帮你查询门店数据和找到常用功能。','I can help you query store data and open common tools.')}</p></div></div>
+      <div class="otter-welcome"><div class="otter-mascot"><img src="./assets/otter-mascot.png" alt="SpaTally Otter AI"/></div><div><h3>${uiText('你好，我是 SpaTally 小水獭','Hi, I’m SpaTally Otter')}</h3><p>${uiText('我可以帮你查询门店数据和找到常用功能。','I can help you query store data and open common tools.')}</p></div></div>
       <div class="otter-mode">${uiText('门店本地数据助手 · 只读模式','Local store-data assistant · Read-only mode')}</div>
       <div class="otter-messages" id="otterMessages" aria-live="polite"></div>
       <div class="otter-suggestions">
@@ -6889,6 +6889,59 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }catch(e){alert(uiText('无法启动语音输入。','Could not start voice input.'));}
   }
   Object.assign(window,{otterOpen,otterAsk,otterStartVoice});
+
+  function initOtterFloatingLauncher(){
+    const button=document.getElementById('otterFloatingLauncher');if(!button||button.dataset.ready==='1')return;
+    button.dataset.ready='1';
+    let startX=0,startY=0,startLeft=0,startTop=0,moved=false,suppressClick=false;
+    const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+    try{
+      const saved=JSON.parse(localStorage.getItem('spatally_otter_launcher_position')||'null');
+      if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){
+        button.style.left=clamp(saved.left,8,Math.max(8,innerWidth-button.offsetWidth-8))+'px';
+        button.style.top=clamp(saved.top,8,Math.max(8,innerHeight-button.offsetHeight-8))+'px';
+        button.style.right='auto';button.style.bottom='auto';
+      }
+    }catch(_){}
+    button.addEventListener('pointerdown',e=>{
+      if(e.button!==undefined&&e.button!==0)return;
+      moved=false;suppressClick=false;
+      const r=button.getBoundingClientRect();startX=e.clientX;startY=e.clientY;startLeft=r.left;startTop=r.top;
+      button.classList.add('dragging');
+      try{button.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    button.addEventListener('pointermove',e=>{
+      if(!button.classList.contains('dragging'))return;
+      const dx=e.clientX-startX,dy=e.clientY-startY;
+      if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
+      if(!moved)return;
+      const left=clamp(startLeft+dx,8,Math.max(8,innerWidth-button.offsetWidth-8));
+      const top=clamp(startTop+dy,8,Math.max(8,innerHeight-button.offsetHeight-8));
+      button.style.left=left+'px';button.style.top=top+'px';button.style.right='auto';button.style.bottom='auto';
+    });
+    const finish=()=>{
+      if(!button.classList.contains('dragging'))return;
+      button.classList.remove('dragging');
+      if(moved){
+        suppressClick=true;
+        try{localStorage.setItem('spatally_otter_launcher_position',JSON.stringify({left:button.getBoundingClientRect().left,top:button.getBoundingClientRect().top}));}catch(_){}
+      }
+    };
+    button.addEventListener('pointerup',finish);
+    button.addEventListener('pointercancel',finish);
+    button.addEventListener('click',e=>{
+      if(suppressClick){e.preventDefault();e.stopPropagation();suppressClick=false;return;}
+      otterOpen();
+    });
+    window.addEventListener('resize',()=>{
+      const r=button.getBoundingClientRect();
+      if(button.style.left){
+        button.style.left=clamp(r.left,8,Math.max(8,innerWidth-r.width-8))+'px';
+        button.style.top=clamp(r.top,8,Math.max(8,innerHeight-r.height-8))+'px';
+      }
+    });
+  }
+
 
   function showExtra(title,html){closeBookingVoice();if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
@@ -8667,4 +8720,5 @@ import { createCollectionObserver } from './collection-sync.mjs';
   paintLogin();
   localizeUI(true);
   Promise.all([loadCatalog(),loadRuntimeCatalog(),loadPreview(activeLocale)]).then(()=>{paintLogin();applyAppearance();localizeUI();});
+  initOtterFloatingLauncher();
   initFirebaseSync();
