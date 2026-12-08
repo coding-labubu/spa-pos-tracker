@@ -6438,6 +6438,142 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function moveDispatch(i,d){if(dispatchSaving||i+d<0||i+d>=dispatchDraft.length)return;[dispatchDraft[i],dispatchDraft[i+d]]=[dispatchDraft[i+d],dispatchDraft[i]];dispatchDirty=true;dispatchRender();}
   async function saveDispatch(){if(!requireMerchantPlan('business'))return;if(dispatchSaving||!canEditTimer()||dispatchSession!==sessionVersion||dispatchViewDay!==todayStr())return;const day=dispatchViewDay,ids=[...dispatchDraft],status=el('dispatchSaveStatus');if(JSON.stringify(state.dispatchDays?.[day]??null)!==dispatchBase||!syncEqual([...ids].sort(),dispatchForDay(day).sort()))return alert(uiText("排班或顺序已变化，请重新打开","Schedule changed"));dispatchSaving=true;el('dispatchSaveBtn').disabled=true;status.textContent='正在保存 / Saving…';try{state.dispatchDays??={};state.dispatchDays[day]=ids;const ok=await saveState();if(dispatchSession!==sessionVersion)return;if(!ok)throw Error(lastCloudSaveError?.message||'Cloud save failed');const ref=doc(db,'businesses',activeStoreCode,'dispatchDays','r_'+encodeURIComponent(day));const snap=await getDocFromServer(ref);if(!snap.exists()||!syncEqual(snap.data().record,ids))throw Error('Server verification differs');dispatchBase=JSON.stringify(ids);dispatchDirty=false;status.textContent='✓ 云端已保存并核对 / Verified';renderAll();}catch(err){status.textContent='保存未确认 / '+err.message;dispatchBase=JSON.stringify(state.dispatchDays?.[day]??null);}finally{dispatchSaving=false;if(el('dispatchSaveBtn'))el('dispatchSaveBtn').disabled=false;}}
   Object.assign(window,{dispatchSwitch,dispatchAuto,moveDispatch,saveDispatch});
+
+  // Customer 360 — additive profile layer over the existing members ledger.
+  // No new Firestore collection or migration: optional profile fields live on existing member records.
+  function customerCenterOpen() {
+    if (!currentUser || !initialCloudLoaded || !Array.isArray(state.members)) {
+      alert(uiText('客户资料尚未完成云端加载，请稍后重试。','Customer data is not fully loaded yet. Please try again.'));
+      return;
+    }
+    if (staffView) return;
+    customer360SelectedId=null;
+    showExtra(uiText('客户中心','Customer Center'), `<div class="customer360" id="customer360Root">
+      <div class="customer360-toolbar">
+        <input id="customer360Search" type="search" placeholder="${uiText('搜索姓名、手机号或邮箱','Search name, phone or email')}" aria-label="${uiText('搜索客户','Search customers')}" oninput="renderCustomerCenter()">
+        <span class="tag tag-blue" id="customer360Count"></span>
+      </div>
+      <div class="customer360-layout">
+        <section class="customer360-list" id="customer360List" aria-label="${uiText('客户列表','Customer list')}"></section>
+        <section class="customer360-detail" id="customer360Detail" aria-live="polite">
+          <div class="customer360-empty">${uiText('选择一位客户查看档案','Select a customer to view their profile')}</div>
+        </section>
+      </div>
+    </div>`);
+    renderCustomerCenter();
+  }
+
+  let customer360SelectedId = null;
+  function customer360Records(member) {
+    const phone=String(member?.phone||'').trim().toLowerCase();
+    const name=String(member?.name||'').trim().toLowerCase();
+    const identityKeys=new Set(['memberid','customerid','clientid','memberphone','customerphone','clientphone','phone','membername','customername','clientname','name']);
+    const matches = (record) => {
+      const visit=(value)=>{
+        if(!value||typeof value!=='object')return false;
+        for(const [key,item] of Object.entries(value)){
+          const k=String(key).toLowerCase();
+          if(k==='memberid'&&item===member.id)return true;
+          if(identityKeys.has(k)&&typeof item==='string'){
+            const candidate=item.trim().toLowerCase();
+            if((phone&&candidate===phone)||(name&&candidate===name))return true;
+          }
+          if(item&&typeof item==='object'&&visit(item))return true;
+        }
+        return false;
+      };
+      return visit(record);
+    };
+    const appointments=(state.appointments||[]).filter(matches);
+    const orders=(state.orders||[]).filter(matches);
+    return {appointments,orders};
+  }
+  function renderCustomerCenter() {
+    const root=el('customer360Root'); if(!root)return;
+    const query=(el('customer360Search')?.value||'').trim().toLowerCase();
+    const members=state.members||[];
+    const filtered=members.filter(m=>!query||[m.name,m.phone,m.email].some(v=>String(v||'').toLowerCase().includes(query)));
+    el('customer360Count').textContent=`${filtered.length} / ${members.length}`;
+    const list=el('customer360List');
+    list.innerHTML=filtered.map(m=>`<button type="button" class="customer360-person ${m.id===customer360SelectedId?'selected':''}" onclick="customer360Select('${escapeHTML(m.id)}')">
+      <span class="customer360-avatar">${escapeHTML((m.name||'?').trim().slice(0,1).toUpperCase())}</span>
+      <span class="customer360-person-copy"><strong>${escapeHTML(m.name||uiText('未命名客户','Unnamed client'))}</strong><small>${escapeHTML(m.phone||m.email||'—')}</small></span>
+      <span class="tag ${memberExpiry(m)&&memberExpiry(m)<todayStr()?'tag-red':'tag-purple'}">${escapeHTML(m.tierLabel||uiText('客户','Client'))}</span>
+    </button>`).join('')||`<div class="customer360-empty">${uiText('没有找到客户','No customers found')}</div>`;
+    if(customer360SelectedId && !filtered.some(m=>m.id===customer360SelectedId)) customer360SelectedId=null;
+    if(!customer360SelectedId && filtered.length) customer360SelectedId=filtered[0].id;
+    if(customer360SelectedId) customer360RenderDetail(customer360SelectedId);
+    else el('customer360Detail').innerHTML=`<div class="customer360-empty">${uiText('暂无客户档案','No customer profiles yet')}</div>`;
+  }
+  function customer360Select(id){customer360SelectedId=id;renderCustomerCenter();}
+  function customer360RenderDetail(id) {
+    const m=(state.members||[]).find(x=>x.id===id); if(!m)return;
+    const {appointments,orders}=customer360Records(m);
+    const expiry=memberExpiry(m);
+    const detail=el('customer360Detail');
+    detail.innerHTML=`<div class="customer360-profile-head">
+      <div class="customer360-avatar large">${escapeHTML((m.name||'?').trim().slice(0,1).toUpperCase())}</div>
+      <div class="customer360-profile-name"><h3>${escapeHTML(m.name||'—')}</h3><p>${escapeHTML(m.phone||'—')} · ${escapeHTML(m.email||'—')}</p></div>
+      <span class="tag tag-purple">${escapeHTML(m.tierLabel||uiText('客户','Client'))}</span>
+    </div>
+    <div class="customer360-stats">
+      <div><small>${uiText('储值余额','Stored balance')}</small><strong>$${Number(m.balance||0).toFixed(2)}</strong></div>
+      <div><small>${uiText('积分','Points')}</small><strong>${Number(m.points||0).toLocaleString()}</strong></div>
+      <div><small>${uiText('预约记录','Appointments')}</small><strong>${appointments.length}</strong></div>
+      <div><small>${uiText('消费记录','Order records')}</small><strong>${orders.length}</strong></div>
+    </div>
+    <div class="customer360-section">
+      <h4>${uiText('客户资料','Client details')}</h4>
+      <div class="customer360-facts">
+        <span>${uiText('生日','Birthday')}</span><strong>${escapeHTML(m.birthday||'—')}</strong>
+        <span>${uiText('加入日期','Joined')}</span><strong>${escapeHTML(m.createdAt||'—')}</strong>
+        <span>${uiText('会员到期','Membership expiry')}</span><strong>${escapeHTML(expiry||uiText('无到期日','No expiry'))}</strong>
+        <span>${uiText('会员优惠','Member discount')}</span><strong>${escapeHTML(memberDiscountLabel(m))}</strong>
+      </div>
+    </div>
+    <div class="customer360-section">
+      <h4>${uiText('服务偏好','Service preferences')}</h4>
+      <div class="customer360-form-grid">
+        <label>${uiText('偏好技师','Preferred therapist')}<input id="c360Therapist" maxlength="100" value="${escapeHTML(m.preferredTherapist||'')}"></label>
+        <label>${uiText('常用项目','Preferred service')}<input id="c360Service" maxlength="120" value="${escapeHTML(m.preferredService||'')}"></label>
+        <label>${uiText('按摩力度','Pressure preference')}<select id="c360Pressure"><option value="">${uiText('未设置','Not set')}</option><option value="light">${uiText('轻柔','Light')}</option><option value="medium">${uiText('中等','Medium')}</option><option value="firm">${uiText('较重','Firm')}</option></select></label>
+        <label>${uiText('客户标签','Client tags')}<input id="c360Tags" maxlength="300" value="${escapeHTML(Array.isArray(m.customerTags)?m.customerTags.join(', '):'')}"></label>
+      </div>
+      <label class="customer360-notes">${uiText('内部备注','Internal notes')}<textarea id="c360Notes" maxlength="2000" rows="3">${escapeHTML(m.customerNotes||'')}</textarea></label>
+      <p class="customer360-hint">${uiText('仅保存服务偏好与一般备注。请勿在此填写敏感健康信息或支付卡资料。','Store service preferences and general notes only. Do not enter sensitive health information or payment card details.')}</p>
+      <button type="button" class="btn-primary" onclick="customer360Save('${escapeHTML(m.id)}')">${uiText('保存客户档案','Save client profile')}</button>
+    </div>
+    <div class="customer360-section">
+      <h4>${uiText('最近预约','Recent appointments')}</h4>
+      ${appointments.slice().sort((a,b)=>String(b.date||b.startAt||'').localeCompare(String(a.date||a.startAt||''))).slice(0,5).map(a=>`<div class="customer360-activity"><span>${escapeHTML(a.serviceName||a.service||a.title||uiText('预约','Appointment'))}</span><small>${escapeHTML(a.date||a.startAt||'—')}</small></div>`).join('')||`<p class="customer360-hint">${uiText('没有找到可关联的预约记录','No linked appointment records found')}</p>`}
+    </div>
+    <div class="customer360-actions">
+      <button type="button" class="btn-outline" onclick="openMemberModal()">${uiText('会员与充值管理','Membership & top-up')}</button>
+      <button type="button" class="btn-outline" onclick="openAppointmentModal()">${uiText('打开预约中心','Open appointments')}</button>
+    </div>`;
+    const pressure=el('c360Pressure'); if(pressure)pressure.value=m.pressurePreference||'';
+  }
+  async function customer360Save(id) {
+    const m=(state.members||[]).find(x=>x.id===id); if(!m)return;
+    if(!canEditTimer())return alert(uiText('请使用已连接云端的店长账号编辑客户档案。','Sign in as the owner with an active cloud connection to edit customer profiles.'));
+    const previous={preferredTherapist:m.preferredTherapist,preferredService:m.preferredService,pressurePreference:m.pressurePreference,customerTags:m.customerTags,customerNotes:m.customerNotes};
+    const tags=(el('c360Tags').value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
+    m.preferredTherapist=el('c360Therapist').value.trim();
+    m.preferredService=el('c360Service').value.trim();
+    m.pressurePreference=el('c360Pressure').value;
+    m.customerTags=tags;
+    m.customerNotes=el('c360Notes').value.trim();
+    addAudit('更新客户档案',`${m.name} (${m.id})`);
+    const ok=await saveState();
+    if(ok){customer360RenderDetail(id);alert(uiText('客户档案已保存并同步。','Customer profile saved and synced.'));}
+    else {
+      Object.assign(m,previous);
+      customer360RenderDetail(id);
+      alert(uiText('保存尚未确认，已恢复本次编辑前的资料。请检查云端同步状态后重试。','Save was not confirmed. Your edits were rolled back. Check cloud sync status before retrying.'));
+    }
+  }
+  Object.assign(window,{openCustomerCenter:customerCenterOpen,renderCustomerCenter,customer360Select,customer360Save});
+
   function showExtra(title,html){closeBookingVoice();if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
     if(v4Arrival){v4Group(id);return;}

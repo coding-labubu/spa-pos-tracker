@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const app=fs.readFileSync(new URL('../assets/app.mjs',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('../assets/light-premium.css',import.meta.url),'utf8');
+for(const token of ['customerCenterOpen','customer360Records','customer360RenderDetail','customer360Save','preferredTherapist','preferredService','pressurePreference','customerTags','customerNotes']) assert.ok(app.includes(token),`missing ${token}`);
+assert.ok(html.includes('openCustomerCenter()'),'customer center entry point missing');
+assert.ok(html.includes('customer360-phase3'),'app cache version missing');
+for(const selector of ['.customer360-layout','.customer360-stats','.customer360-form-grid','@media(max-width:760px)']) assert.ok(css.includes(selector),`missing responsive style ${selector}`);
+console.log('Customer Center feature, profile fields, entry point and responsive styles verified');

@@ -425,3 +425,56 @@ body:not(.eye-care) label { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   body:not(.eye-care) *, body:not(.eye-care) *::before, body:not(.eye-care) *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Phase 3 — Customer 360 additive presentation layer */
+.customer360 { color:var(--text); }
+.customer360-toolbar { display:flex; align-items:center; gap:10px; margin:0 0 14px; }
+.customer360-toolbar input { flex:1; min-width:180px; min-height:42px; }
+.customer360-layout { display:grid; grid-template-columns:minmax(230px, .82fr) minmax(0, 1.8fr); gap:14px; align-items:start; }
+.customer360-list,.customer360-detail { min-width:0; }
+.customer360-list { display:grid; gap:7px; max-height:66vh; overflow:auto; padding-right:3px; }
+.customer360-person { display:flex; align-items:center; gap:10px; width:100%; padding:10px; text-align:left; background:var(--card); border:1px solid var(--border); border-radius:12px; }
+.customer360-person.selected { border-color:var(--primary); background:color-mix(in srgb,var(--primary) 7%,var(--card)); box-shadow:0 0 0 1px var(--primary); }
+.customer360-avatar { width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border-radius:50%; background:#e5eee9; color:#315d4a; font-weight:750; }
+.customer360-avatar.large { width:54px; height:54px; flex-basis:54px; font-size:1.25rem; }
+.customer360-person-copy { display:grid; gap:2px; min-width:0; flex:1; }
+.customer360-person-copy strong,.customer360-person-copy small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.customer360-person-copy small,.customer360-profile-name p,.customer360-hint { color:var(--muted); }
+.customer360-detail { border:1px solid var(--border); border-radius:14px; background:var(--card); padding:16px; }
+.customer360-profile-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.customer360-profile-name { min-width:0; flex:1; }
+.customer360-profile-name h3 { margin:0 0 3px; }
+.customer360-profile-name p { margin:0; overflow-wrap:anywhere; }
+.customer360-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:16px 0; }
+.customer360-stats > div { min-width:0; padding:11px; border:1px solid var(--border); border-radius:10px; background:var(--bg); }
+.customer360-stats small,.customer360-stats strong { display:block; }
+.customer360-stats small { color:var(--muted); margin-bottom:4px; }
+.customer360-stats strong { font-size:1.15rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.customer360-section { border-top:1px solid var(--border); margin-top:15px; padding-top:13px; }
+.customer360-section h4 { margin:0 0 10px; }
+.customer360-facts { display:grid; grid-template-columns:minmax(120px,.7fr) minmax(0,1.3fr); gap:8px 12px; }
+.customer360-facts span { color:var(--muted); }
+.customer360-facts strong { overflow-wrap:anywhere; }
+.customer360-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.customer360-form-grid label,.customer360-notes { display:grid; gap:5px; font-weight:600; }
+.customer360-form-grid input,.customer360-form-grid select,.customer360-notes textarea { width:100%; min-width:0; }
+.customer360-notes { margin-top:10px; }
+.customer360-hint { font-size:.84em; margin:8px 0; }
+.customer360-activity { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--border); }
+.customer360-activity small { color:var(--muted); }
+.customer360-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.customer360-empty { padding:24px 12px; text-align:center; color:var(--muted); }
+@media(max-width:760px) {
+  .customer360-layout { grid-template-columns:1fr; }
+  .customer360-list { display:flex; max-height:none; overflow-x:auto; padding:2px 1px 8px; }
+  .customer360-person { min-width:220px; max-width:270px; }
+  .customer360-detail { padding:12px; }
+}
+@media(max-width:460px) {
+  .customer360-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .customer360-form-grid { grid-template-columns:1fr; }
+  .customer360-toolbar { align-items:stretch; flex-direction:column; }
+  .customer360-profile-head { align-items:flex-start; }
+  .customer360-actions button { flex:1 1 100%; }
+}
