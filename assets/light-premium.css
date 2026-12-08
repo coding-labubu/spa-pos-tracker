@@ -485,3 +485,45 @@ body:not(.eye-care) label { color: inherit; }
   #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav { grid-template-columns:repeat(7,minmax(0,1fr)); }
   #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav button { font-size:10px; }
 }
+
+/* Phase 4 — Marketing Automation Studio */
+.marketing-studio { display:grid; gap:14px; color:var(--text); }
+.marketing-intro { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:16px; border:1px solid var(--border); border-radius:14px; background:linear-gradient(130deg,#edf5f0,#f7f9f7); }
+.marketing-intro h3 { margin:0 0 5px; }
+.marketing-intro p { margin:0; color:var(--muted); }
+.marketing-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.marketing-metrics>div { display:grid; gap:5px; min-width:0; padding:12px; border:1px solid var(--border); border-radius:11px; background:var(--card); }
+.marketing-metrics small { color:var(--muted); }
+.marketing-metrics strong { font-size:1.4rem; font-variant-numeric:tabular-nums; }
+.marketing-rules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.marketing-rule { min-width:0; display:grid; gap:9px; padding:13px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+.marketing-rule-toggle { display:flex; align-items:center; gap:9px; }
+.marketing-rule-fields { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.marketing-rule-fields label,.marketing-template { display:grid; gap:5px; font-size:.9em; font-weight:650; }
+.marketing-rule-fields input,.marketing-rule-fields select,.marketing-template textarea { width:100%; min-width:0; }
+.marketing-template textarea { min-height:88px; resize:vertical; }
+.marketing-rule>small { color:var(--muted); }
+.marketing-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.marketing-task-list { display:grid; gap:8px; }
+.marketing-task { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; border:1px solid var(--border); border-radius:11px; background:var(--card); }
+.marketing-task-main { display:grid; gap:3px; min-width:0; }
+.marketing-task-main span,.marketing-task-main small { color:var(--muted); overflow-wrap:anywhere; }
+.marketing-task-buttons { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+.customer360-consent { display:grid; gap:8px; margin-top:12px; padding:12px; border:1px solid var(--border); border-radius:10px; }
+.customer360-consent label { display:flex; align-items:center; gap:8px; font-weight:500; }
+.customer360-consent input { width:18px; height:18px; }
+.customer360-consent small { color:var(--muted); }
+@media(max-width:760px) {
+  .marketing-rules { grid-template-columns:1fr; }
+  .marketing-task { align-items:flex-start; flex-direction:column; }
+  .marketing-task-buttons { justify-content:flex-start; width:100%; }
+}
+@media(max-width:680px) {
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  #appContainer:is([data-layout="wide"],[data-layout="vertical"]) .wide-nav button { font-size:9px; }
+}
+@media(max-width:420px) {
+  .marketing-metrics { grid-template-columns:1fr 1fr; }
+  .marketing-metrics>div:last-child { grid-column:1/-1; }
+  .marketing-rule-fields { grid-template-columns:1fr; }
+}

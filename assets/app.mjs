@@ -6540,6 +6540,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
         <label>${uiText('客户标签','Client tags')}<input id="c360Tags" maxlength="300" value="${escapeHTML(Array.isArray(m.customerTags)?m.customerTags.join(', '):'')}"></label>
       </div>
       <label class="customer360-notes">${uiText('内部备注','Internal notes')}<textarea id="c360Notes" maxlength="2000" rows="3">${escapeHTML(m.customerNotes||'')}</textarea></label>
+      <div class="customer360-consent"><strong>${uiText('营销联系授权','Marketing contact consent')}</strong>
+        <label><input id="c360EmailConsent" type="checkbox" ${m.marketingConsentEmail===true?'checked':''}> ${uiText('允许接收营销邮件','Consent to marketing email')}</label>
+        <label><input id="c360SmsConsent" type="checkbox" ${m.marketingConsentSms===true?'checked':''}> ${uiText('允许接收营销短信','Consent to marketing SMS')}</label>
+        <small>${uiText('仅在客户明确同意后勾选。客户可随时撤回；服务通知与营销消息应分开管理。','Only check after the customer explicitly opts in. Consent can be withdrawn at any time; service notifications must be managed separately from marketing.')}</small>
+      </div>
       <p class="customer360-hint">${uiText('仅保存服务偏好与一般备注。请勿在此填写敏感健康信息或支付卡资料。','Store service preferences and general notes only. Do not enter sensitive health information or payment card details.')}</p>
       <button type="button" class="btn-primary" onclick="customer360Save('${escapeHTML(m.id)}')">${uiText('保存客户档案','Save client profile')}</button>
     </div>
@@ -6556,13 +6561,16 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function customer360Save(id) {
     const m=(state.members||[]).find(x=>x.id===id); if(!m)return;
     if(!canEditTimer())return alert(uiText('请使用已连接云端的店长账号编辑客户档案。','Sign in as the owner with an active cloud connection to edit customer profiles.'));
-    const previous={preferredTherapist:m.preferredTherapist,preferredService:m.preferredService,pressurePreference:m.pressurePreference,customerTags:m.customerTags,customerNotes:m.customerNotes};
+    const previous={preferredTherapist:m.preferredTherapist,preferredService:m.preferredService,pressurePreference:m.pressurePreference,customerTags:m.customerTags,customerNotes:m.customerNotes,marketingConsentEmail:m.marketingConsentEmail,marketingConsentSms:m.marketingConsentSms,marketingConsentUpdated:m.marketingConsentUpdated};
     const tags=(el('c360Tags').value||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,20);
     m.preferredTherapist=el('c360Therapist').value.trim();
     m.preferredService=el('c360Service').value.trim();
     m.pressurePreference=el('c360Pressure').value;
     m.customerTags=tags;
     m.customerNotes=el('c360Notes').value.trim();
+    m.marketingConsentEmail=!!el('c360EmailConsent')?.checked;
+    m.marketingConsentSms=!!el('c360SmsConsent')?.checked;
+    m.marketingConsentUpdated=todayStr();
     addAudit('更新客户档案',`${m.name} (${m.id})`);
     const ok=await saveState();
     if(ok){customer360RenderDetail(id);alert(uiText('客户档案已保存并同步。','Customer profile saved and synced.'));}
@@ -6573,6 +6581,136 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }
   }
   Object.assign(window,{openCustomerCenter:customerCenterOpen,renderCustomerCenter,customer360Select,customer360Save});
+
+
+  // Marketing Automation Studio — consent-gated, owner-triggered task generation.
+  // This first release never sends messages in the background; delivery is explicitly initiated by the owner.
+  const marketingDefaults={
+    birthday:{enabled:true,days:7,channel:'email',text:'Hi {name}, happy birthday from {store}! Enjoy a little treat on your next visit.'},
+    expiry:{enabled:true,days:14,channel:'email',text:'Hi {name}, your membership expires on {date}. We would love to welcome you back.'},
+    winback30:{enabled:false,days:30,channel:'email',text:'Hi {name}, it has been a while! We would love to see you again at {store}.'},
+    winback60:{enabled:false,days:60,channel:'email',text:'Hi {name}, we miss seeing you at {store}. Reply or book your next visit whenever you are ready.'}
+  };
+  const marketingLabels={birthday:['生日关怀','Birthday'],expiry:['会员到期','Membership expiry'],winback30:['30天未到店','30-day win-back'],winback60:['60天未到店','60-day win-back']};
+  function marketingConfig(){return Object.fromEntries(Object.entries(marketingDefaults).map(([k,v])=>[k,{...v,...(state.marketingConfig?.[k]||{})}]));}
+  function marketingLastVisit(member){
+    const {appointments,orders}=customer360Records(member),values=[member.lastVisit,member.lastVisitAt,member.lastServiceDate];
+    for(const r of [...appointments,...orders])values.push(r.date,r.startAt,r.createdAt,r.paidAt,r.completedAt,r.timestamp);
+    const dates=values.map(v=>{
+      if(typeof v==='number'&&Number.isFinite(v)){const d=new Date(v<1e12?v*1000:v);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+      const s=String(v||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';
+    }).filter(Boolean).sort();
+    return dates.at(-1)||'';
+  }
+  function marketingCandidates(){
+    const cfg=marketingConfig(),out=[],today=todayStr();
+    for(const m of state.members||[]){
+      const birthdayMonthDay=String(m.birthday||'').slice(-5);
+      if(cfg.birthday.enabled&&/^\d{2}-\d{2}$/.test(birthdayMonthDay)){
+        let year=Number(today.slice(0,4));
+        const birthday=y=>{const d=`${y}-${birthdayMonthDay}`;return birthdayMonthDay==='02-29'&&new Date(d+'T12:00:00Z').getUTCMonth()!==1?`${y}-02-28`:d;};
+        let due=birthday(year);if(due<today)due=birthday(year+1);
+        if(due<=scheduleDate(today,Number(cfg.birthday.days)))out.push({memberId:m.id,campaign:'birthday',due,sourceId:due});
+      }
+      const expiry=memberExpiry(m);
+      if(cfg.expiry.enabled&&/^\d{4}-\d{2}-\d{2}$/.test(expiry)&&expiry>=today&&expiry<=scheduleDate(today,Number(cfg.expiry.days)))
+        out.push({memberId:m.id,campaign:'expiry',due:expiry,sourceId:expiry});
+    }
+    for(const member of state.members||[]){
+      const last=marketingLastVisit(member);if(!last)continue;
+      const elapsed=Math.floor((Date.parse(today+'T12:00:00Z')-Date.parse(last+'T12:00:00Z'))/86400000);
+      if(elapsed<0)continue;
+      for(const key of ['winback30','winback60']){
+        const c=cfg[key],next=key==='winback30'?60:Infinity;
+        if(c.enabled&&elapsed>=Number(c.days)&&elapsed<next)out.push({memberId:member.id,campaign:key,due:today,sourceId:last});
+      }
+    }
+    return out;
+  }
+  function marketingOpen(){
+    if(!requireMerchantPlan('premium'))return;
+    if(!canEditTimer())return;
+    state.marketingTasks??={};
+    const cfg=marketingConfig(),tasks=Object.values(state.marketingTasks).sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
+    const labels=k=>marketingLabels[k]?.[activeLocale==='en'?1:0]||k;
+    showExtra(uiText('自动化营销中心','Marketing Automation'),`<div class="marketing-studio">
+      <div class="marketing-intro"><div><h3>${uiText('让客户主动回来','Bring clients back')}</h3><p>${uiText('设置营销规则，生成待联系任务。所有发送都需要店长主动确认。','Configure campaigns and create outreach tasks. Every message requires owner approval.')}</p></div><span class="tag tag-purple">PREMIUM</span></div>
+      <div class="marketing-metrics"><div><small>${uiText('待处理任务','Pending tasks')}</small><strong>${tasks.filter(t=>t.status==='pending').length}</strong></div><div><small>${uiText('已完成联系','Contacted')}</small><strong>${tasks.filter(t=>t.status==='sent').length}</strong></div><div><small>${uiText('可生成任务','Eligible now')}</small><strong>${marketingCandidates().length}</strong></div></div>
+      <h3>${uiText('自动化规则','Automation rules')}</h3>
+      <div class="marketing-rules">${Object.entries(cfg).map(([key,c])=>`<section class="marketing-rule">
+        <label class="marketing-rule-toggle"><input type="checkbox" id="mk_${key}_enabled" ${c.enabled?'checked':''}><strong>${labels(key)}</strong></label>
+        <div class="marketing-rule-fields">
+          <label>${uiText('提前 / 天数','Days')}<input type="number" id="mk_${key}_days" min="0" max="365" value="${Number(c.days)}"></label>
+          <label>${uiText('优先渠道','Preferred channel')}<select id="mk_${key}_channel"><option value="email" ${c.channel==='email'?'selected':''}>Email</option><option value="sms" ${c.channel==='sms'?'selected':''}>SMS</option></select></label>
+        </div>
+        <label class="marketing-template">${uiText('消息模板','Message template')}<textarea id="mk_${key}_text" maxlength="1000">${escapeHTML(c.text)}</textarea></label>
+        <small>{name} · {store} · {date}</small>
+      </section>`).join('')}</div>
+      <div class="marketing-actions"><button class="btn-outline" type="button" onclick="marketingSaveConfig()">${uiText('保存规则','Save rules')}</button><button class="btn-primary" type="button" onclick="marketingGenerate()">${uiText('生成营销任务','Generate outreach tasks')}</button></div>
+      <h3>${uiText('客户联系任务','Outreach tasks')}</h3>
+      <p class="customer360-hint">${uiText('只向已明确同意相应渠道营销的客户生成任务。没有授权或缺少联系方式的客户会被跳过。','Tasks are created only for clients who explicitly consented to the selected marketing channel. Clients without consent or contact details are skipped.')}</p>
+      <div class="marketing-task-list" id="marketingTaskList"></div>
+    </div>`);
+    marketingRenderTasks();
+  }
+  function marketingRenderTasks(){
+    const host=el('marketingTaskList');if(!host)return;
+    const rows=Object.values(state.marketingTasks||{}).sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
+    host.innerHTML=rows.map(t=>{
+      const m=(state.members||[]).find(x=>x.id===t.memberId);if(!m)return '';
+      const consent=t.channel==='sms'?m.marketingConsentSms===true:m.marketingConsentEmail===true;
+      const target=t.channel==='sms'?m.phone:m.email;
+      const status=t.status==='sent'?uiText('已联系','Contacted'):t.status==='skipped'?uiText('已跳过','Skipped'):uiText('待处理','Pending');
+      return `<article class="marketing-task"><div class="marketing-task-main"><strong>${escapeHTML(m.name||'—')}</strong><span>${escapeHTML(marketingLabels[t.campaign]?.[activeLocale==='en'?1:0]||t.campaign)} · ${escapeHTML(t.due||'')}</span><small>${escapeHTML(t.channel||'email')} · ${escapeHTML(status)}</small></div><div class="marketing-task-buttons">${t.status==='pending'&&consent&&target?`<button type="button" class="btn-outline btn-sm" onclick="marketingOpenMessage('${escapeHTML(t.id)}')">${uiText('打开消息','Open message')}</button><button type="button" class="btn-primary btn-sm" onclick="marketingMark('${escapeHTML(t.id)}','sent')">${uiText('标记已发送','Mark contacted')}</button>`:''}<button type="button" class="btn-outline btn-sm" onclick="marketingMark('${escapeHTML(t.id)}','skipped')">${uiText('跳过','Skip')}</button></div></article>`;
+    }).join('')||`<div class="customer360-empty">${uiText('暂无营销任务。保存规则后生成任务。','No outreach tasks yet. Save rules and generate tasks.')}</div>`;
+  }
+  async function marketingSaveConfig(){
+    if(!canEditTimer())return;
+    const next={};
+    for(const key of Object.keys(marketingDefaults)){
+      const days=Number(el('mk_'+key+'_days')?.value);
+      if(!Number.isInteger(days)||days<0||days>365)return alert(uiText('天数必须为0至365之间的整数。','Days must be a whole number from 0 to 365.'));
+      next[key]={enabled:!!el('mk_'+key+'_enabled')?.checked,days,channel:el('mk_'+key+'_channel')?.value==='sms'?'sms':'email',text:el('mk_'+key+'_text')?.value||''};
+    }
+    const old=state.marketingConfig;state.marketingConfig=next;
+    if(await saveState())marketingOpen();else{state.marketingConfig=old;alert(uiText('云端保存未确认，已恢复原规则。','Cloud save not confirmed; previous rules restored.'));}
+  }
+  async function marketingGenerate(){
+    if(!canEditTimer())return;
+    const cfg=marketingConfig(),created=[];
+    state.marketingTasks??={};
+    const previousTasks={...state.marketingTasks};
+    for(const c of marketingCandidates()){
+      const m=(state.members||[]).find(x=>x.id===c.memberId),rule=cfg[c.campaign];if(!m||!rule)continue;
+      const preferred=rule.channel;
+      const candidates=preferred==='sms'?['sms','email']:['email','sms'];
+      const channel=candidates.find(ch=>ch==='sms'?m.marketingConsentSms===true&&!!m.phone:m.marketingConsentEmail===true&&!!m.email)||'';
+      const target=channel==='sms'?m.phone:m.email;if(!channel||!target)continue;
+      const id=[m.id,c.campaign,c.sourceId].join('|');
+      if(state.marketingTasks[id])continue;
+      state.marketingTasks[id]={id,memberId:m.id,campaign:c.campaign,due:c.due,channel,status:'pending',created:todayStr(),template:rule.text};
+      created.push(id);
+    }
+    if(await saveState()){marketingOpen();alert(uiText(`已生成 ${created.length} 个待联系任务。` ,`Created ${created.length} outreach tasks.`));}
+    else {state.marketingTasks=previousTasks;alert(uiText('云端保存未确认，已恢复任务列表。请检查同步状态。','Cloud save not confirmed; task list was restored. Check sync status.'));}
+  }
+  function marketingOpenMessage(id){
+    const t=state.marketingTasks?.[id],m=(state.members||[]).find(x=>x.id===t?.memberId);if(!t||!m)return;
+    const allowed=t.channel==='sms'?m.marketingConsentSms===true:m.marketingConsentEmail===true;
+    if(!allowed)return alert(uiText('客户未授权此营销渠道，不能发送。','Client has not consented to this marketing channel.'));
+    const target=t.channel==='sms'?String(m.phone||'').replace(/[^\d+]/g,''):String(m.email||'');
+    if(!target)return alert(uiText('缺少有效联系方式。','Missing contact details.'));
+    const body=String(t.template||'').replace(/\{(name|store|date)\}/g,(_,k)=>({name:m.name||'',store:state.businessProfile?.name||'SpaTally',date:t.due||''}[k]));
+    if(!confirm(uiText('请确认客户仍同意接收营销消息，并遵守退订要求。继续打开消息应用？','Confirm the client still consents and applicable opt-out requirements are met. Open the messaging app?')))return;
+    const url=t.channel==='email'?'mailto:'+encodeURIComponent(target)+'?subject='+encodeURIComponent('A message from '+(state.businessProfile?.name||'SpaTally'))+'&body='+encodeURIComponent(body):'sms:'+target+'?body='+encodeURIComponent(body);
+    location.href=url;
+  }
+  async function marketingMark(id,status){
+    if(!canEditTimer()||!state.marketingTasks?.[id])return;
+    const old={...state.marketingTasks[id]};state.marketingTasks[id]={...old,status,updated:todayStr()};
+    if(await saveState())marketingRenderTasks();else{state.marketingTasks[id]=old;alert(uiText('保存未确认，状态已恢复。','Save not confirmed; status reverted.'));}
+  }
+  Object.assign(window,{marketingOpen,marketingSaveConfig,marketingGenerate,marketingOpenMessage,marketingMark});
 
   function showExtra(title,html){closeBookingVoice();if(el('extraBody').contains(el('employeePanel')))parkManagementPanels();el('extraTitle').textContent=title;el('extraBody').innerHTML=html;el('extraModal').classList.add('open');}
   function quickStart(id){
