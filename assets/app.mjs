@@ -6343,7 +6343,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
 
-  const el=id=>document.getElementById(id);
+  function el(id) { return document.getElementById(id); }
   function maskPhone(v){return v?'••••'+String(v).slice(-4):'—';}
   function maskEmail(v){return v?String(v).slice(0,1)+'•••@•••':'—';}
   function dispatchIds(){return v4Staff(todayStr()).map(e=>e.id);}
