@@ -68,3 +68,104 @@ body:not(.eye-care) :is(#appContainer,.modal) tbody tr:hover td { background: va
 body:not(.eye-care) :is(#appContainer,.modal) tbody tr { height: 48px; }
 body:not(.eye-care) .login-screen { background: var(--lp-bg); }
 body:not(.eye-care) :is(.login-logo,.login-tab.active) { color: var(--lp-primary); }
+
+/* SpaTally UX refinement · Phase 1
+   Presentation-only safeguards: no business logic, Firebase schema or payment flow changes. */
+:root {
+  --lp-radius-sm: 9px;
+  --lp-radius-md: 13px;
+  --lp-radius-lg: 17px;
+  --lp-control-height: 42px;
+}
+html { min-width: 320px; scroll-behavior: smooth; }
+body { overflow-x: clip; }
+body:not(.eye-care) :is(button, input, select, textarea) { accent-color: var(--lp-primary); }
+body:not(.eye-care) :is(input, select, textarea) {
+  min-height: var(--lp-control-height);
+  border-color: var(--lp-border);
+  border-radius: var(--lp-radius-sm);
+}
+body:not(.eye-care) textarea { min-height: 88px; }
+body:not(.eye-care) button { min-height: 38px; border-radius: var(--lp-radius-sm); }
+body:not(.eye-care) button.btn-sm { min-height: 32px; }
+body:not(.eye-care) :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--lp-primary) 38%, transparent);
+  outline-offset: 2px;
+}
+body:not(.eye-care) :is(.card, .settings-section, .account-panel, .wide-stat) {
+  border-radius: var(--lp-radius-md);
+}
+body:not(.eye-care) .modal-backdrop {
+  overscroll-behavior: contain;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+           max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+body:not(.eye-care) .modal {
+  max-height: min(92dvh, 960px);
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--lp-radius-lg);
+}
+/* Keep modal title and its close control visible while long forms/tables scroll. */
+body:not(.eye-care) .modal > .card-title:first-child {
+  position: sticky;
+  top: -20px;
+  z-index: 12;
+  margin-top: -20px;
+  padding-top: 16px;
+  padding-bottom: 11px;
+  background: var(--lp-surface);
+  box-shadow: 0 1px 0 var(--lp-border);
+}
+body:not(.eye-care) .modal > .card-title:first-child button {
+  flex: 0 0 auto;
+  min-width: 40px;
+  min-height: 40px;
+}
+/* Dense operational boards scroll inside their own viewport, not the whole page. */
+#apCalendar, .ap-scroll, .sc-table-wrap, .table-scroll, .dispatch-table-wrap {
+  max-width: 100%;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.ap-month { min-width: 770px; }
+body:not(.eye-care) :is(table, .dispatch-table, .sc-table) { font-variant-numeric: tabular-nums; }
+body:not(.eye-care) :is(th, td) { vertical-align: middle; }
+body:not(.eye-care) .timer-box { border-radius: var(--lp-radius-md); }
+body:not(.eye-care) .timer-clock { letter-spacing: -.025em; }
+#staffPortalContainer { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+.staff-nav { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+@media (max-width: 700px) {
+  :root { --lp-control-height: 44px; }
+  .container { padding: 10px; }
+  body:not(.eye-care) .modal-backdrop { align-items: flex-end; padding: 0; }
+  body:not(.eye-care) .modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: 18px 18px 0 0;
+    padding: 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  body:not(.eye-care) .modal > .card-title:first-child {
+    top: -16px;
+    margin-top: -16px;
+    padding-top: 12px;
+  }
+  body:not(.eye-care) :is(.toolbar, .inline-inputs, .sc-toolbar) { min-width: 0; }
+  body:not(.eye-care) .toolbar > button,
+  body:not(.eye-care) .inline-inputs > button { max-width: 100%; }
+  .ap-modal { width: 100vw !important; height: 94dvh; }
+  .ap-toolbar { align-items: stretch; }
+  .ap-toolbar > * { max-width: 100%; }
+  .ap-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 380px) {
+  body:not(.eye-care) .modal { padding-left: 12px; padding-right: 12px; }
+  #staffPortalContainer .stat-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
