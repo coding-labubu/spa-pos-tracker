@@ -1,4 +1,4 @@
-import {createStaffWorkspace} from './staff-workspace.mjs?v=20261208-premium';
+import {createStaffWorkspace} from './staff-workspace.mjs?v=20261207-staff-workspace';
 import {effectivePlan,planAllows,staffLimits,employeeExpansionAllowed,timerExpansionAllowed} from './plan-access.mjs?v=20261207-plan-access';
 import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-onboarding';
 import {createBookingVoice,bookingVoiceLanguage} from './booking-voice.mjs?v=20261206-voice-booking';
@@ -708,7 +708,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
       showDashboard();
       setStartupLoading('正在整理门店工作台…','Preparing your business dashboard');
       initializeDashboard();
-      observeOwnerStaffTimers(activeStoreCode,activeSession);
       setCloudBadge('☁️ 云端已同步 / Cloud synced','tag-green');
       hideStartupLoading();
       void recoverReceipts();
@@ -853,7 +852,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function clearSessionData() {
-    closeStaffTimerAccess();
     closeBookingVoice();
     clearPayrollSession();
     el('merchantPlanDialog')?.close();
@@ -1103,7 +1101,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
       const rootSnap = await tx.get(target);
       if (!rootSnap.exists()) throw Error('Cloud ledger missing');
       const latest = rootSnap.data() || {};
-      await startGuard?.staffRequest?.verify(tx,latest);
       if(['cancel','transfer'].includes(startGuard?.kind) && latest.paymentPending) {
         const e=Error('Payment in progress');e.code='payment-lock-conflict';throw e;
       }
@@ -1249,7 +1246,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
       delete nextRoot.sensitivePassword;
       tx.set(target,nextRoot);
       if(startGuard)tx.set(doc(db,'businesses',activeStoreCode,'operationReceipts',startGuard.operationId),{id:startGuard.operationId,kind:startGuard.kind,revision:nextRevision,committedAt:serverTimestamp()});
-      if(startGuard?.staffRequest)tx.update(startGuard.staffRequest.ref,{status:'done',finishedAt:serverTimestamp()});
       if(finalizingKey)tx.set(doc(target,'checkoutOrders',finalizingKey),{...finalizingRecord,recordedAt:serverTimestamp()});
       committedRevision=nextRevision;
     });
@@ -1581,7 +1577,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
       };
       const tools = [
         ['页面设置','Page settings',openPageSettings],
-        ['员工端计时权限','Staff timer access',openStaffTimerSettings],
         ['房间与设备设置','Rooms and equipment',resSettings],
         ['会员合同','Membership contracts',openContracts],
         ['支付设置','Payment settings',openPaymentSettings],
@@ -1650,197 +1645,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
   const invitationParams=new URLSearchParams(location.search);
   if(invitationParams.has('staffStore')){loginEl('staffStore').value=invitationParams.get('staffStore');loginEl('staffEmail').value=invitationParams.get('staffEmail')||'';switchLoginTab('staff');history.replaceState(null,'',location.pathname+location.hash);}
 
-  const staffTimerModes=['own-read','all-read','all-self-start'];
-  let timerPolicyStop=null, timerBoardStop=null, timerRequestStop=null, ownerTimerWorker=null, staffRequestExpiry=null;
-  let staffTimerMode='own-read', staffTimerBoard=null, staffTimerRequest=null, staffTimerMessage='';
-  let ownerRequestBusy=false, ownerBoardKey='', ownerTimerPolicy='own-read', ownerPendingTimers=[];
-  const timerPolicyRef=store=>doc(db,'businesses',store,'staffTimerAccess','policy');
-  const timerBoardRef=store=>doc(db,'businesses',store,'staffTimerAccess','board');
-  const timerRequestRef=(store,uid)=>doc(db,'businesses',store,'staffTimerRequests',uid);
-  function closeStaffTimerAccess() {
-    timerPolicyStop?.();timerBoardStop?.();timerRequestStop?.();
-    clearInterval(ownerTimerWorker);clearTimeout(staffRequestExpiry);
-    timerPolicyStop=timerBoardStop=timerRequestStop=ownerTimerWorker=null;
-    staffTimerMode='own-read';staffTimerBoard=staffTimerRequest=null;staffTimerMessage='';ownerBoardKey='';ownerTimerPolicy='own-read';ownerPendingTimers=[];
-  }
-  function observeStaffTimers(store,user,session) {
-    timerPolicyStop=onSnapshot(timerPolicyRef(store),{includeMetadataChanges:true},snapshot=>{
-      if(session!==sessionVersion)return;
-      const mode=!snapshot.metadata.fromCache && snapshot.data()?.mode;
-      staffTimerMode=staffTimerModes.includes(mode)?mode:'own-read';
-      timerBoardStop?.();timerBoardStop=null;staffTimerBoard=null;
-      if(staffTimerMode!=='own-read'){
-        timerBoardStop=onSnapshot(timerBoardRef(store),{includeMetadataChanges:true},board=>{
-          if(session!==sessionVersion)return;
-          staffTimerBoard=board.metadata.fromCache?null:board.data() || null;
-          renderStaffPortal();
-        },()=>{staffTimerBoard=null;renderStaffPortal();});
-      }
-      renderStaffPortal();
-    },()=>{if(session===sessionVersion){staffTimerMode='own-read';staffTimerBoard=null;renderStaffPortal();}});
-    timerRequestStop=onSnapshot(timerRequestRef(store,user.uid),{includeMetadataChanges:true},snapshot=>{
-      if(session!==sessionVersion)return;
-      staffTimerRequest=snapshot.metadata.fromCache?null:snapshot.data() || null;
-      if(staffTimerRequest)staffTimerMessage='';
-      clearTimeout(staffRequestExpiry);
-      const remaining=staffTimerRequest?.createdAt?.toMillis()+90000-Date.now();
-      if(staffTimerRequest?.status==='pending'&&remaining>0){
-        staffRequestExpiry=setTimeout(()=>{if(session===sessionVersion)renderStaffPortal();},remaining+10);
-      }
-      renderStaffPortal();
-    },()=>{if(session===sessionVersion){staffTimerRequest=null;renderStaffPortal();}});
-  }
-  async function submitStaffTimer(serviceId) {
-    const store=staffPayrollStore, uid=currentUser?.uid, session=sessionVersion;
-    if(!uid||!navigator.onLine||!staffView||staffTimerMode!=='all-self-start'||
-       !staffTimerBoard?.services?.some(service=>service.id===serviceId))return;
-    const email=staffEmailKey(currentUser.email);
-    try {
-      await setDoc(timerRequestRef(store,uid),{uid,email,employeeId:staffView.employeeId,serviceId,
-        status:'pending',createdAt:serverTimestamp()});
-    } catch {
-      if(session!==sessionVersion)return;
-      staffTimerMessage=uiText('未能提交开单，请确认权限、网络或上一笔开单结果。','Could not submit. Check access, connection or the previous request.');
-      renderStaffPortal();
-    }
-  }
-  function staffTimerNotice() {
-    if(staffTimerMessage)return staffTimerMessage;
-    if(staffTimerRequest?.status==='done')return uiText('已开单，已同步到店长端。','Started and synced to the manager dashboard.');
-    if(staffTimerRequest?.status==='rejected')return uiText('开单未获确认。请核对班表、项目、房间与占用情况。','Start not confirmed. Check schedules, service, resources and occupancy.');
-    if(staffTimerRequest?.status==='pending'&&staffTimerRequest.createdAt?.toMillis()<=Date.now()-90000)return uiText('请求已过期，可以重新提交。','The request expired. You can submit again.');
-    if(staffTimerRequest?.status==='pending')return uiText('已提交，等待在线店长工作台核实。','Submitted. Waiting for the manager dashboard to confirm.');
-    return '';
-  }
-  async function openStaffTimerSettings() {
-    if(!canEditTimer())return;
-    const store=activeStoreCode, session=sessionVersion;
-    const escaped=(zh,en)=>escapeHTML(uiText(zh,en));
-    presentBusinessSettings(uiText('员工端计时权限','Staff timer access'),`<div class="account-panel premium-staff-policy">
-      <fieldset><legend>${escaped('员工首页显示与开单','Staff home visibility and starting services')}</legend>
-      ${[
-        ['own-read','仅看自己 · 只读','Own timers · view only'],
-        ['all-read','查看所有 · 只读','All timers · view only'],
-        ['all-self-start','查看所有 · 仅自己可开单','All timers · start own service only']
-      ].map(([mode,zh,en])=>`<label><input type="radio" name="staffTimerMode" value="${mode}" disabled> ${escaped(zh,en)}</label>`).join('')}
-      </fieldset><p>${escaped('员工自助开单由在线的店长工作台核实，并同步到门店看板。','Staff starts are confirmed by an online manager dashboard and synced to the store board.')}</p>
-      <p id="staffTimerSaveStatus" role="status"></p><button type="button" id="staffTimerSave" class="btn-primary" disabled>${escaped('保存','Save')}</button></div>`);
-    const button=el('staffTimerSave'), status=el('staffTimerSaveStatus');
-    const inputs=[...button.closest('.account-panel').querySelectorAll('input')];
-    try {
-      const snapshot=await getDocFromServer(timerPolicyRef(store));
-      if(session!==sessionVersion||!button.isConnected)return;
-      const mode=snapshot.data()?.mode || 'own-read';
-      for(const input of inputs){input.disabled=false;input.checked=input.value===mode;}
-      button.disabled=false;
-      button.onclick=async()=>{
-        if(session!==sessionVersion||!canEditTimer())return;
-        const selected=inputs.find(input=>input.checked)?.value;
-        if(!staffTimerModes.includes(selected))return;
-        button.disabled=true;
-        try{
-          await setDoc(timerPolicyRef(store),{mode:selected,updatedAt:serverTimestamp()});
-          ownerBoardKey='';
-          status.textContent=uiText('已保存','Saved');
-          void updateOwnerStaffTimers();
-        }catch{status.textContent=uiText('保存失败，请确认云端权限。','Save failed. Check cloud permissions.');}
-        finally{if(button.isConnected)button.disabled=false;}
-      };
-    }catch{if(status.isConnected)status.textContent=uiText('计时权限配置暂不可用。','Timer access configuration is unavailable.');}
-  }
-  function observeOwnerStaffTimers(store,session) {
-    timerPolicyStop=onSnapshot(timerPolicyRef(store),{includeMetadataChanges:true},snapshot=>{
-      if(session!==sessionVersion)return;
-      ownerTimerPolicy=snapshot.metadata.fromCache?'own-read':snapshot.data()?.mode || 'own-read';
-      clearInterval(ownerTimerWorker);
-      ownerTimerWorker=null;
-      timerRequestStop?.();timerRequestStop=null;ownerPendingTimers=[];
-      if(ownerTimerPolicy==='all-self-start'){
-        const pending=query(collection(db,'businesses',store,'staffTimerRequests'),where('status','==','pending'));
-        timerRequestStop=onSnapshot(pending,{includeMetadataChanges:true},requests=>{
-          if(session!==sessionVersion || ownerTimerPolicy!=='all-self-start')return;
-          ownerPendingTimers=requests.metadata.fromCache?[]:requests.docs;
-          void updateOwnerStaffTimers();
-        },()=>{ownerPendingTimers=[];});
-      }
-      if(['all-read','all-self-start'].includes(ownerTimerPolicy)){
-        void updateOwnerStaffTimers();
-        ownerTimerWorker=setInterval(updateOwnerStaffTimers,3500);
-      }
-    },()=>{if(session===sessionVersion){clearInterval(ownerTimerWorker);ownerTimerPolicy='own-read';}});
-  }
-  async function updateOwnerStaffTimers() {
-    if(ownerRequestBusy||!canEditTimer()||cloudDirty||savePendingCount||confirmedStartBusy)return;
-    ownerRequestBusy=true;
-    const session=sessionVersion, store=activeStoreCode, ledger=cloudDocRef;
-    try {
-      const policy=ownerTimerPolicy;
-      if(session!==sessionVersion||!['all-read','all-self-start'].includes(policy))return;
-      const revision=ledgerRevision;
-      const key=store+':'+revision+':'+policy;
-      if(ownerBoardKey!==key){
-        const employees=state.employees.filter(employeeProvider).map(({id,name})=>({id,name}));
-        const timers=state.timers.map(({staffId,serviceName,startTime,endTime,earlyEndedAt})=>
-          ({staffId,serviceName,startTime,endTime,ended:Boolean(earlyEndedAt)}));
-        const services=policy==='all-self-start'?state.services.map(({id,name})=>({id,name})):[];
-        const wrote=await runTransaction(db,async tx=>{
-          const root=await tx.get(ledger), current=await tx.get(timerPolicyRef(store));
-          if(session!==sessionVersion||cloudDirty||savePendingCount||confirmedStartBusy||
-             root.data()?.ledgerRevision!==revision||current.data()?.mode!==policy)return false;
-          tx.set(timerBoardRef(store),{revision,employees,timers,services});
-          return true;
-        });
-        if(wrote&&session===sessionVersion)ownerBoardKey=key;
-      }
-      if(policy!=='all-self-start'||session!==sessionVersion)return;
-      const pending=ownerPendingTimers.find(snapshot=>snapshot.data().createdAt?.toMillis()>Date.now()-90000);
-      if(pending&&session===sessionVersion)await processStaffTimer(pending,store,session);
-    }catch(error){if(error?.code!=='permission-denied')console.warn('Staff timer access:',error?.code || error?.message);}
-    finally{ownerRequestBusy=false;}
-  }
-  async function processStaffTimer(snapshot,store,session) {
-    const request=snapshot.data(), revision=ledgerRevision;
-    if(!canEditTimer()||cloudDirty||savePendingCount||confirmedStartBusy||state.paymentPending||squareBusy||!currentPlanForStaffTimer())return;
-    const now=Date.now(), employee=state.employees.find(row=>row.id===request.employeeId);
-    const service=state.services.find(row=>row.id===request.serviceId);
-    const mins=Number(service?.duration || 60), group=crypto.randomUUID();
-    const allocation=employeeProvider(employee)&&service&&Number.isFinite(mins)&&mins>0&&mins<=1440&&
-      staffAvailable(employee)&&dutyInfo(employee,todayStr(),storeHour(),mins).status==='空闲'
-      ?resAllocate({serviceId:service.id,start:now,end:now+mins*60000,group}) : null;
-    const verify=async(tx,root)=>{
-      const current=await tx.get(snapshot.ref);
-      const policy=await tx.get(timerPolicyRef(store));
-      const portal=await tx.get(doc(db,'store_codes',store,'email_portals',request.email));
-      const row=current.data(), identity=portal.data();
-      if(session!==sessionVersion||!row||row.status!=='pending'||row.uid!==request.uid||
-         row.createdAt?.toMillis()!==request.createdAt?.toMillis()||!row.createdAt||
-         row.createdAt.toMillis()<Date.now()-90000||policy.data()?.mode!=='all-self-start'||row.createdAt.toMillis()<(policy.data().updatedAt?.toMillis()||0)||
-         !identity||identity.uid!==request.uid||identity.employeeId!==request.employeeId||
-         identity.portalDisabled===true||root?.ledgerRevision!==revision)throw Error('staff-request-changed');
-    };
-    if(!allocation||allocation.error||!timerExpansionAllowed(state.timers,[{id:group,after:{id:group,endTime:now+mins*60000}}],now,currentMerchantPlan())){
-      await runTransaction(db,async tx=>{
-        const latest=await tx.get(cloudDocRef);
-        await verify(tx,latest.data());
-        tx.update(snapshot.ref,{status:'rejected',finishedAt:serverTimestamp()});
-      });
-      return;
-    }
-    await confirmedStart(()=>{
-      const timer={id:'tm_'+group,staffId:employee.id,staffName:employee.name,serviceId:service.id,
-        serviceName:service.name,price:Number(service.price||0),extraCharge:0,extraNote:'',durationMins:mins,
-        startTime:now,endTime:now+mins*60000,status:'running',resourcePlan:allocation.plan,resourceGroup:group,
-        appointmentId:null,requestedStaffId:'',bellPlayed:false,checked:false};
-      state.timers.push(timer);trackTimer(timer);
-      const dispatch=control();dispatch.override=null;dispatch.skipped=[];
-    },'staff-start',null,{verify,ref:snapshot.ref});
-  }
-  function currentPlanForStaffTimer() {
-    if(planState && Date.now()-planState.checkedAt<PLAN_CACHE_MS)return true;
-    void refreshPlanAccess().catch(()=>{});
-    return false;
-  }
-
   async function startStaffPortal(user){
     const phone=staffEmailKey(user.email), version=sessionVersion;
     if(!phone||!user.emailVerified){try{if(phone)await sendEmailVerification(user);}catch(e){console.error(e);}await signOut(auth);showLogin();switchLoginTab('staff');notice('请验证邮箱后重新登录（检查收件箱或垃圾邮件）','Verify your email, then sign in again. Check inbox or spam.');return;}
@@ -1874,7 +1678,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
         }
         staffView=data;
         loggedInStaffId=data.employeeId;
-        if(!timerPolicyStop)observeStaffTimers(code,user,version);
         renderStaffPortal();
         if(staffPage==='payroll'&&!staffPayrollStop) subscribeStaffPayslips();
       },error=>{
@@ -1895,7 +1698,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       payrollStatus:payrollStatusLabel,
       logout:logoutStaffPortal,ledger:openPersonalLedger,
       language:()=>setInterfaceLanguage(activeLocale==='en'?'zh':'en'),
-      sign:signOwnPayroll, startOwnTimer:submitStaffTimer,
+      sign:signOwnPayroll,
       navigate:page=>{
         staffPage=page;
         if(page==='payroll')subscribeStaffPayslips();
@@ -1903,7 +1706,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         renderStaffPortal();
       }
     });
-    staffWorkspace.update(staffView ? {...staffView,payslips:staffPayrollRows,payNotice:staffPayNotice,timerMode:staffTimerMode,teamBoard:staffTimerMode==='own-read'?null:staffTimerBoard,timerNotice:staffTimerNotice(),timerPending:staffTimerRequest?.status==='pending' && staffTimerRequest.createdAt?.toMillis()>Date.now()-90000} : null);
+    staffWorkspace.update(staffView ? {...staffView,payslips:staffPayrollRows,payNotice:staffPayNotice} : null);
   }
   async function logoutStaffPortal(){await signOut(auth);showLogin(uiText("已退出员工工作台","Signed out of staff portal"));}
   setInterval(()=>staffWorkspace?.tick(),1000);
@@ -2006,9 +1809,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
       else button.removeAttribute('aria-current');
     }
     renderWidePageTitle();
-    setPremiumNav(false);
-    renderPremiumPage();
-    if(page==='reports')renderPremiumReport(state.orders.filter(row=>matchPeriod(row.date)),state.serviceFees.filter(row=>matchPeriod(row.date)),state.expenses.filter(row=>matchPeriod(row.date)));
   }
 
   function renderWidePageTitle() {
@@ -2019,7 +1819,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function dashboardNavigate(page) {
     if (state.role !== 'boss') return;
     if (page==='dispatch' && !requireMerchantPlan('business')) return;
-    if (page === 'appointments') openAppointmentModal('month');
+    if (page === 'appointments') openAppointmentModal();
     else {
       if (page === 'dispatch') showDispatchBoard();
       setWidePage(page);
@@ -2027,94 +1827,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('appContainer').scrollIntoView({block: 'start', behavior: 'instant'});
   }
   Object.assign(window, {dashboardNavigate, toggleDashboardTools});
-
-  function setPremiumNav(open) {
-    el('appContainer').classList.toggle('premium-nav-open',open);
-    el('premiumMenu').setAttribute('aria-expanded',String(open));
-  }
-  el('premiumMenu').onclick=()=>setPremiumNav(!el('appContainer').classList.contains('premium-nav-open'));
-  el('premiumSearch').onsubmit=event=>{event.preventDefault();dashboardNavigate('customers');};
-  el('premiumSearchInput').oninput=()=>{
-    if(el('appContainer').dataset.page==='customers')renderPremiumPage();
-  };
-  function premiumEmpty(zh,en) {
-    return `<div class="premium-empty"><span aria-hidden="true">◇</span><p>${escapeHTML(uiText(zh,en))}</p></div>`;
-  }
-  function renderPremiumPage() {
-    if(state.role!=='boss')return;
-    const e=escapeHTML, t=(zh,en)=>e(uiText(zh,en));
-    const page=el('appContainer').dataset.page || 'overview', today=todayStr();
-    el('premiumCrumb').textContent=el('widePageTitle').textContent;
-    el('premiumSearchInput').placeholder=uiText('搜索客户','Search customers');
-    el('premiumSearchInput').setAttribute('aria-label',el('premiumSearchInput').placeholder);
-    el('premiumMenu').setAttribute('aria-label',uiText('菜单','Menu'));
-    el('premiumAvatar').textContent=(currentUser?.email || 'S').slice(0,1).toUpperCase();
-    const cta=el('premiumCTA');
-    const entry={
-      overview:[uiText('新建预约','New appointment'),()=>{openAppointmentModal('day');apEdit();}],
-      appointments:[uiText('新建预约','New appointment'),()=>apEdit()],
-      customers:[uiText('管理会员','Manage members'),openMemberModal],
-      reports:[uiText('新增支出','Record expense'),openExpenseModal],
-      settings:[uiText('设置总览','Settings overview'),openBusinessSettings]
-    }[page];
-    cta.hidden=!entry;
-    if(entry){cta.textContent=entry[0];cta.onclick=entry[1];}
-    if(page==='customers'){
-      const term=el('premiumSearchInput').value.trim();
-      const records=[...state.members];
-      const phones=new Set(records.map(member=>String(member.phone||'').replace(/\D/g,'')));
-      for(const booking of [...state.appointments].sort((a,b)=>b.date.localeCompare(a.date))){
-        const phone=String(booking.custPhone||'').replace(/\D/g,'');
-        if(!phone||phones.has(phone))continue;
-        phones.add(phone);
-        records.push({name:booking.custName,phone:booking.custPhone});
-      }
-      const members=term?records.filter(member=>checkoutMemberMatches(member,term)):records;
-      el('premiumCustomers').innerHTML=`<h2>${t('客户与会员','Customers and members')}</h2>${members.length?`<div class="premium-table"><table><thead><tr><th>${t('姓名','Name')}</th><th>${t('电话','Phone')}</th><th>${t('电子邮件','Email')}</th></tr></thead><tbody>${members.map(member=>`<tr><td>${e(member.name)}</td><td>${e(member.phone||'—')}</td><td>${e(member.email||'—')}</td></tr>`).join('')}</tbody></table></div>`:premiumEmpty('暂无匹配客户，可通过会员中心添加或查找客户。','No matching customers. Open memberships to add or find customers.')}`;
-    }
-    if(page!=='overview')return;
-    const days=Array.from({length:7},(_,index)=>{const day=apDateObj(today);day.setDate(day.getDate()-6+index);return apISO(day);});
-    const week=days.map(day=>computeRevenueBreakdown(state.orders.filter(row=>row.date===day),state.serviceFees.filter(row=>row.date===day)).countedTotal);
-    const weekStart=apDateObj(today);
-    weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);
-    const weeklyDays=days.filter(day=>day>=apISO(weekStart));
-    const weeklyValues=weeklyDays.map(day=>week[days.indexOf(day)]);
-    const high=Math.max(1,...weeklyValues), low=Math.min(0,...weeklyValues);
-    const points=weeklyValues.map((val,index)=>`${index*100},${105-95*(val-low)/(high-low)}`).join(' ');
-    const dot=weeklyValues.length===1?`<circle cx="4" cy="${105-95*(weeklyValues[0]-low)/(high-low)}" r="4" fill="#4F46E5"/>`:'';
-    const appointments=state.appointments.filter(row=>row.date===today&&row.status==='已预约').sort((a,b)=>a.time.localeCompare(b.time));
-    const counts=new Map();
-    for(const order of state.orders.filter(row=>days.includes(row.date))){
-      const key=order.memberId || order.customerId;
-      if(!key)continue;
-      const old=counts.get(key) || {name:state.members.find(member=>member.id===key)?.name || order.memberName || order.customerName,count:0,visits:new Set()};
-      const visit=order.checkoutId || order.receiptId || order.dispatchKey || order.groupId || order.id;
-      if(visit && !old.visits.has(visit)){old.visits.add(visit);old.count++;}
-      if(old.name)counts.set(key,old);
-    }
-    const active=[...counts.values()].sort((a,b)=>b.count-a.count).slice(0,5);
-    el('premiumInsights').innerHTML=`<section class="card premium-trend"><h2>${t('本周收入趋势','Revenue trend · this week')}</h2>
-      <svg role="img" aria-label="${weeklyValues.map((val,i)=>weeklyDays[i]+': '+displayMoney(val)).map(e).join(', ')}" viewBox="0 0 600 115" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="#4F46E5" stroke-width="3" vector-effect="non-scaling-stroke"/>${dot}</svg>
-      <div class="premium-dates">${weeklyDays.map((day,index)=>`<span title="${e(displayMoney(weeklyValues[index]))}">${day.slice(5)}</span>`).join('')}</div></section>
-      <section class="card"><h2>${t('今日待办','Today’s to-do')}</h2>${appointments.length?`<ul>${appointments.slice(0,5).map(row=>`<li>${e(row.time)} · ${e(row.custName || row.serviceName || uiText('预约','Booking'))}</li>`).join('')}</ul>`:premiumEmpty('今日没有待处理预约。','No pending bookings today.')}</section>
-      <section class="card"><h2>${t('客户活跃排行 · 近 7 天','Customer activity · last 7 days')}</h2>${active.length?`<ol>${active.map(row=>`<li>${e(row.name)} · ${row.count}</li>`).join('')}</ol>`:premiumEmpty('关联客户的结账记录会出现在这里。','Checkouts linked to a customer will appear here.')}</section>`;
-  }
-  function renderPremiumReport(orders,fees,expenses) {
-    if(el('appContainer').dataset.page!=='reports')return;
-    const e=escapeHTML, t=(zh,en)=>e(uiText(zh,en));
-    const totals=new Map();
-    const label=order=>state.services.find(service=>service.id===order.serviceId)?.category || order.serviceName || uiText('其他项目','Other services');
-    for(const order of orders)totals.set(label(order),(totals.get(label(order))||0)+Number(order.price||0));
-    const parts=[...totals].filter(([,value])=>value>0).sort((a,b)=>b[1]-a[1]);
-    const total=parts.reduce((sum,[,value])=>sum+value,0);
-    const palette=['#4f46e5','#8176e9','#38a482','#d19038','#e57887','#4595bd'];
-    let offset=0;
-    const arcs=parts.map(([,value],index)=>{const start=offset;offset+=100*value/total;return `${palette[index%palette.length]} ${start}% ${offset}%`;});
-    const rows=[...orders.map(row=>[row.date,label(row),Number(row.price||0)]),...fees.map(row=>[row.date,row.category,Number(row.amount||0)]),...expenses.map(row=>[row.date,row.category,-Number(row.amount||0)])].sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
-    el('premiumReport').innerHTML=`<section class="card"><h2>${t('服务收入构成','Service revenue by type')}</h2>
-      ${total>0?`<div class="premium-pie-wrap"><div class="premium-pie" aria-hidden="true" style="background:conic-gradient(${arcs.join(',')})"></div><ul>${parts.map(([name,value],index)=>`<li><i style="background:${palette[index%palette.length]};"></i>${e(name)} · ${e(displayMoney(value))} · ${Math.round(100*value/total)}%</li>`).join('')}</ul></div>`:premiumEmpty('当前期间暂无服务收入。','No service revenue in this period.')}</section>
-      <section class="card"><h2>${t('最近流水','Recent transactions')}</h2>${rows.length?`<div class="premium-table"><table><thead><tr><th>${t('日期','Date')}</th><th>${t('项目','Item')}</th><th>${t('金额','Amount')}</th></tr></thead><tbody>${rows.slice(0,12).map(([day,name,amount])=>`<tr><td>${e(day)}</td><td>${e(name||'—')}</td><td>${e(displayMoney(amount))}</td></tr>`).join('')}</tbody></table></div>`:premiumEmpty('当前期间暂无流水。','No transactions in this period.')}</section>`;
-  }
 
   function renderWideBrand() {
     const name = String(state.businessProfile?.name || '').trim() || uiText('门店工作台','Store workspace');
@@ -2150,12 +1862,11 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('wideBusinessDate').textContent = today;
     el('wideRevenue').textContent = displayMoney(revenue.countedTotal);
     renderWidePageTitle();
-    renderPremiumPage();
   }
 
   function initializeDashboard() {
     const key = dashboardLayoutKey();
-    applyDashboardLayout((key && localStorage.getItem(key)) || 'wide');
+    applyDashboardLayout(key ? localStorage.getItem(key) : 'vertical');
     let savedTimerColumns;
     try {
       const columnsKey = timerBoardColumnsKey();
@@ -2362,17 +2073,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
   // V2.2: expire unsubmitted starts; never claim an in-flight commit failed.
   const START_CONFIRM_MS=10000;
   let activeStartGuard=null;
-  async function confirmedStart(mutate,kind="start",cancelId=null,staffRequest=null){
+  async function confirmedStart(mutate,kind="start",cancelId=null){
     const started=performance.now();
     const transfer = kind==='transfer';
-    if(!navigator.onLine){if(!staffRequest)alert(uiText("网络已断开，未提交开钟。恢复网络后请重新开钟。","Offline. Start not submitted. Please retry after reconnecting."));return false;}
-    if(confirmedStartBusy||cloudDirty||savePendingCount||!canEditTimer()){if(!staffRequest)alert(uiText("云端正在同步或核实上一笔开钟，请稍后重试","Wait for cloud synchronization or previous start verification"));return false;}
+    if(!navigator.onLine){alert(uiText("网络已断开，未提交开钟。恢复网络后请重新开钟。","Offline. Start not submitted. Please retry after reconnecting."));return false;}
+    if(confirmedStartBusy||cloudDirty||savePendingCount||!canEditTimer()){alert(uiText("云端正在同步或核实上一笔开钟，请稍后重试","Wait for cloud synchronization or previous start verification"));return false;}
     confirmedStartBusy=true;const session=sessionVersion,target=cloudDocRef,original=state;
     let payload,base;
     try{base=syncClone(lastSyncedState);state=syncClone(original);mutate();payload=syncClone(getCloudPayload());}
-    catch(e){if(!staffRequest)alert(e.message);return false;}
+    catch(e){alert(e.message);return false;}
     finally{state=original;if(!payload)confirmedStartBusy=false;}
-    const guard={kind,cancelId,staffRequest,operationId:crypto.randomUUID(),deadline:Date.now()+START_CONFIRM_MS,expired:false,commitAttempted:false,check(){if(this.expired||Date.now()>=this.deadline||!navigator.onLine||session!==sessionVersion){const e=Error('Start request expired');e.code='start-expired';throw e;}}};
+    const guard={kind,cancelId,operationId:crypto.randomUUID(),deadline:Date.now()+START_CONFIRM_MS,expired:false,commitAttempted:false,check(){if(this.expired||Date.now()>=this.deadline||!navigator.onLine||session!==sessionVersion){const e=Error('Start request expired');e.code='start-expired';throw e;}}};
     activeStartGuard=guard;
     if (transfer) setStartupLoading('正在保存按摩师与业绩归属…','Saving therapist and performance credit');
     else setStartupLoading(kind==='cancel'?'正在确认取消服务…':'正在确认云端占用…',kind==='cancel'?'Confirming cancellation':'Confirming staff and resource availability');
@@ -2386,7 +2097,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(session!==sessionVersion)return false;
       hideStartupLoading();
       logCritical(kind,result.ok?'confirmed':'failed',started,result.error);
-      if (!staffRequest && result.error?.code==='plan-timer-limit') alert(uiText('另一个计时仍在进行。免费版可同时运行一个计时。','Another timer is running. Free supports one running timer.'));
+      if (result.error?.code==='plan-timer-limit') alert(uiText('另一个计时仍在进行。免费版可同时运行一个计时。','Another timer is running. Free supports one running timer.'));
       if(result.ok){mergeStateData({...payload,employeeSchema:1,operationalSchema:1,financialSchema:1,ledgerRevision});if(hotSync)hotSync.applied=hotSync.generation;}
       else {lastCloudSaveError=result.error;setCloudBadge(transfer ? uiText('更换未确认','Therapist change not confirmed') : '⚠️ 开钟未确认 / Start not confirmed','tag-amber');}
       flushHotSync();renderAll();
@@ -2397,7 +2108,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
     clearTimeout(timer);window.removeEventListener('offline',offlineHandler);
     if(result.interrupted){
       hideStartupLoading();
-      if(staffRequest){settled.then(finish);return false;}
       if(!guard.commitAttempted){
         // Any delayed SDK transaction callback is now forbidden to write.
         activeStartGuard=null;confirmedStartBusy=false;
@@ -2426,7 +2136,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       alert(code==='session-not-active'?'云端服务已不存在或已取消，请核对最新看板 / Session no longer exists or was cancelled. Check the latest board.':code==='payment-lock-conflict'?'有支付正在处理，暂时无法取消 / Payment in progress; cancellation blocked.':code==='session-conflict'?'云端服务编号或状态冲突，请核对后重试 / Session conflict; check the latest board.':'取消未获云端确认，请检查最新状态 / Cancellation not confirmed: '+(code||result.error.message));
     }
     else if(result.error && transfer) alert(uiText('更换未获云端确认，请核对最新看板后再试。','The change was not confirmed. Check the board before retrying.'));
-    else if(result.error&&!staffRequest)alert(result.error.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(result.error.code||result.error.message));
+    else if(result.error)alert(result.error.code==='occupancy-conflict'?'开钟失败：技师或设备已被其他设备占用。 / Staff or resource already occupied.':'云端未确认开钟，请检查最新状态后重试 / Start not confirmed: '+(result.error.code||result.error.message));
     return finish(result);
   }
   async function startServiceTimer(serviceId, overrideStaffId = null, appointment = null, selectedResource = null, pendingGroup = null, comboOptions = {}) {
@@ -3189,17 +2899,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
      第10项 & 第12项：收款结账（含拆分结账 + 打印收据）
   ========================================================= */
   let selectedCheckoutMethod = '银行卡';
-  let checkoutTipOverride = false;
-  function syncCheckoutTip(method=selectedCheckoutMethod) {
-    const field = el('coTipMethod');
-    if (!checkoutTipOverride && methodEnabled(method) &&
-        [...field.options].some(option=>option.value===method)) field.value=method;
-  }
-  function overrideCheckoutTip() {
-    checkoutTipOverride=true;
-    updateCheckoutTotalDisplay();
-  }
-  window.overrideCheckoutTip=overrideCheckoutTip;
   let pendingCheckout = null;
   function clearCheckoutConfirmation() { pendingCheckout = null; document.getElementById('coConfirm').hidden = true; }
   function selectCheckoutMethod(method) { if(!methodEnabled(method))return; selectedCheckoutMethod = method; clearCheckoutConfirmation(); renderCheckoutSummary(); }
@@ -3210,7 +2909,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
     document.querySelectorAll('#checkoutModal select.split-method option,#coTipMethod option').forEach(o=>{o.disabled=!methodEnabled(o.value);});
     document.querySelectorAll('#checkoutModal select.split-method,#coTipMethod').forEach(sel=>{if(!methodEnabled(sel.value))sel.value=paymentMethods.find(methodEnabled)||'';});
     if(!methodEnabled(selectedCheckoutMethod))selectedCheckoutMethod=paymentMethods.find(methodEnabled)||'';
-    syncCheckoutTip();
     el('squareModeHint').textContent=squareEnabled()?'Square Terminal 自动收款 / Automatic card payment':'Square 已关闭：点击确认后直接记账 / Square off: click to record payment';
     el('squareSetupCheckout').hidden=!squareEnabled();
     const giftActive=selectedCheckoutMethod==='礼品卡';
@@ -3340,7 +3038,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   function allocatePurchases(payments,rows){const available=payments.filter(p=>['现金','银行卡','Venmo'].includes(p.method)).map(p=>({...p,left:Math.round(p.amount*100)}));const sales=[];for(const g of rows){let need=Math.round(g.amount*100);const parts=[];for(const p of available){const take=Math.min(need,p.left);if(take){parts.push({method:p.method,amount:take/100});p.left-=take;need-=take;}}if(need)return null;sales.push({...g,payments:parts});}const remaining=payments.map(p=>({...p,amount:Math.round(p.amount*100)}));for(const sale of sales)for(const part of sale.payments){let need=Math.round(part.amount*100);for(const p of remaining.filter(p=>p.method===part.method)){const take=Math.min(need,p.amount);p.amount-=take;need-=take;}}return {sales,servicePayments:remaining.filter(p=>p.amount>0).map(p=>({...p,amount:p.amount/100}))};}
   Object.assign(window,{openGiftPurchase,addPurchaseGift,editPurchaseGift,removePurchaseGift});
-  function showCheckoutModal() {checkoutTipOverride=false;enrollment=null;renderEnrollment();el("coTipMethod").value="银行卡";purchaseGifts=[];renderPurchaseGifts();el('checkoutAddonAnnouncement').textContent='';
+  function showCheckoutModal() {enrollment=null;renderEnrollment();el("coTipMethod").value="银行卡";purchaseGifts=[];renderPurchaseGifts();el('checkoutAddonAnnouncement').textContent='';
     selectedCheckoutMethod = '银行卡'; el('giftLookup').value='';el('giftDebitInput').value='';el('giftLookupResult').textContent=''; clearCheckoutConfirmation(); el('checkoutTips').innerHTML=[...new Map(checkoutCart.map(x=>[x.servingStaffId || x.staffId,x.servingStaffName || x.staffName]))].map(([id,name])=>`<label style="display:block;margin:6px">${escapeHTML(name)} <input class="co-tip" data-id="${escapeHTML(id)}" type="number" min="0" step="0.01" oninput="updateCheckoutTotalDisplay()"></label>`).join('');
     el('checkoutMemberSelect').replaceChildren(new Option('非会员',''));
     el('checkoutMemberSearch').value = '';
@@ -3616,11 +3314,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
   function confirmCheckoutPayments(payments) {
-    if (!checkoutTipOverride) {
-      const active=payments.filter(payment=>payment.amount>0);
-      const preferred=active.find(payment=>payment.method===selectedCheckoutMethod) || active[0];
-      if(preferred) syncCheckoutTip(preferred.method);
-    }
     if(squareSettingsSaving)return alert(uiText("正在保存 Square 设置，请稍候","Saving Square settings"));
     if (!currentUser || currentUser.uid !== ADMIN_UID || !initialCloudLoaded || !cloudEnabled) return alert(uiText("云端不可用，无法结账","Cloud unavailable; checkout cannot proceed."));
     if (!(checkoutCart.length||purchaseGifts.length||enrollment) || checkoutCart.some(it => it.timerId && !state.timers.some(t => t.id === it.timerId))) return alert(uiText("服务已变更，请重新打开结账","Service changed. Reopen checkout."));
@@ -4106,8 +3799,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if (view === 'day') {
       apDate = todayStr();
       apView = 'day';
-    } else if(view==='month'){
-      apView='month';
     } else if (!apDate && phoneAppointment.matches) {
       apView = 'day';
     }
@@ -4124,21 +3815,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   function apMode(v){apView=v;renderAppointments();} function apToday(){apDate=todayStr();renderAppointments();}
   function apMove(n){let d=apDateObj(apDate);if(apView==='month'){d.setDate(1);d.setMonth(d.getMonth()+n);}else d.setDate(d.getDate()+n);apDate=apISO(d);renderAppointments();}
-  function apSelect(d){
-    apDate=d;
-    const dialog=el('premiumSlots');
-    const label=(zh,en)=>escapeHTML(uiText(zh,en));
-    const hours=apHours(), start=Math.ceil(apMin(hours.start)/15)*15, end=apMin(hours.end);
-    const step=15;
-    const slots=Array.from({length:Math.max(0,Math.ceil((end-start)/step))},(_,i)=>apTime(start+i*step));
-    const rows=state.appointments.filter(a=>a.date===d&&!['已取消','已完成'].includes(a.status));
-    dialog.innerHTML=`<header><h2>${label('选择时段','Choose a time')} · ${escapeHTML(d)}</h2><form method="dialog"><button aria-label="${label('关闭','Close')}">×</button></form></header>
-      <div class="premium-slots">${slots.map(time=>`<button type="button" data-slot="${time}">${time}</button>`).join('')}</div>
-      <p>${label('当天预约','Bookings on this day')} · ${rows.length}</p><button type="button" id="premiumViewDay">${label('打开当天日历','Open day calendar')}</button>`;
-    for(const button of dialog.querySelectorAll('[data-slot]'))button.onclick=()=>{dialog.close();apEdit(null,button.dataset.slot);};
-    el('premiumViewDay').onclick=()=>{dialog.close();apView='day';renderAppointments();};
-    if(!dialog.open)dialog.showModal();
-  }
+  function apSelect(d){apDate=d;apView='day';renderAppointments();}
   function appointmentHoursFields(prefix) {
     const hours = apHours();
     const e = escapeHTML;
@@ -4308,7 +3985,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
           aria-label="${date} · ${guests} ${label('位顾客','guests')}">
           <b>${day.getDate()}</b>${guests?`<span class="ap-month-mobile-count">${guests}</span>`:''}
           <small class="ap-month-desktop">${guests} ${label('人预约','guests')} · ${v4Staff(date).length} ${label('人上班','on duty')}</small>
-          ${rows.slice(0,5).map(appointment=>`<span class="ap-chip${apGroupClass(appointment)}" data-status="${e(appointment.status)}" style="background:${e(apColor(appointment))}">
+          ${rows.slice(0,5).map(appointment=>`<span class="ap-chip${apGroupClass(appointment)}" style="background:${e(apColor(appointment))}">
             ${e(appointment.time)} ${e(appointment.custName)} · ${apCount(appointment)}${appointmentCountdownMarkup(appointment)}</span>`).join('')}
           ${rows.length>5?`<small class="ap-month-desktop">+${rows.length-5}</small>`:''}</button>`;
       }
@@ -5823,7 +5500,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const fees = state.serviceFees.filter(f => matchPeriod(f.date));
     const expenses = state.expenses.filter(ex => matchPeriod(ex.date));
 
-    renderPremiumReport(orders,fees,expenses);
     const revBreakdown = computeRevenueBreakdown(orders, fees);
     const netProfitInfo = calcNetProfitStats(orders, tips, fees, expenses);
 
@@ -6343,7 +6019,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
 
 
-  function el(id) { return document.getElementById(id); }
+  const el=id=>document.getElementById(id);
   function maskPhone(v){return v?'••••'+String(v).slice(-4):'—';}
   function maskEmail(v){return v?String(v).slice(0,1)+'•••@•••':'—';}
   function dispatchIds(){return v4Staff(todayStr()).map(e=>e.id);}
