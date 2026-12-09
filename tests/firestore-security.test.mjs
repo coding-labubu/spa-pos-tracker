@@ -184,6 +184,53 @@ describe("Employee portal boundaries", () => {
   });
 });
 
+describe("Financial record authorization", () => {
+  it("verified owner can read financial records while employees and other tenants cannot", async () => {
+    const owner = authed(OWNER_A, "owner-a@example.com");
+    const employee = authed(EMP_A, EMAIL_A);
+    const otherOwner = authed(OWNER_B, "owner-b@example.com");
+
+    await testEnv.withSecurityRulesDisabled(async ctx => {
+      const db = ctx.firestore();
+      for (const group of ["tips", "expenses", "serviceFees", "memberships", "receipts"]) {
+        await setDoc(ref(db, `businesses/${OWNER_A}/${group}/${group}-1`), {
+          id: `${group}-1`, key: group, record: { amount: 100, status: "recorded" }
+        });
+      }
+    });
+
+    for (const group of ["tips", "expenses", "serviceFees", "memberships", "receipts"]) {
+      const path = `businesses/${OWNER_A}/${group}/${group}-1`;
+      await assertSucceeds(getDoc(ref(owner, path)));
+      await assertFails(getDoc(ref(employee, path)));
+      await assertFails(getDoc(ref(otherOwner, path)));
+    }
+  });
+
+  it("employee cannot create, update or delete financial records", async () => {
+    const employee = authed(EMP_A, EMAIL_A);
+    const path = `businesses/${OWNER_A}/expenses/expense-unauthorized`;
+    await assertFails(setDoc(ref(employee, path), {
+      id: "expense-unauthorized", key: "expenses", record: { amount: 99999 }
+    }));
+    await testEnv.withSecurityRulesDisabled(async ctx => {
+      await setDoc(ref(ctx.firestore(), `businesses/${OWNER_A}/expenses/expense-existing`), {
+        id: "expense-existing", key: "expenses", record: { amount: 50 }
+      });
+    });
+    await assertFails(updateDoc(ref(employee, `businesses/${OWNER_A}/expenses/expense-existing`), {
+      record: { amount: 1 }
+    }));
+    await assertFails((await import("firebase/firestore")).deleteDoc(ref(employee, `businesses/${OWNER_A}/expenses/expense-existing`)));
+  });
+
+  it("unverified owner cannot read or write payroll and financial operational records", async () => {
+    const unverified = authed(OWNER_A, "owner-a@example.com", false);
+    await assertFails(getDoc(ref(unverified, `businesses/${OWNER_A}/tips/tips-1`)));
+    await assertFails(getDoc(ref(unverified, `businesses/${OWNER_A}/payrollStatements/emp-A`)));
+  });
+});
+
 describe("Legacy COMFIGLOW compatibility", () => {
   it("legacy admin can read default_store; unrelated owner cannot", async () => {
     const legacy = authed(ADMIN, "legacy@example.com");

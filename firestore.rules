@@ -269,7 +269,7 @@ service cloud.firestore {
           && request.resource.data.dispatchDays == {} && request.resource.data.dispatchRecords == {} && request.resource.data.dispatchControls == {});
     }
     match /businesses/{businessId}/{group}/{recordId} {
-      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && verifiedOwner(businessId)); }
       function operationalGroup() { return group in ['appointments','services','resources','activeSessions','dispatchDays','dispatchRecords','dispatchControls','completedServices','tips','serviceFees','expenses','memberships','receipts','rewardCodes']; }
       allow get, list, delete: if owner() && operationalGroup();
       allow create, update: if owner() && operationalGroup()
@@ -381,7 +381,7 @@ service cloud.firestore {
     match /businesses/{businessId}/payrollStatements/{employeeId} {
       function payrollOwner() {
         return (businessId == 'COMFIGLOW' && admin())
-          || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId));
+          || (businessId != 'COMFIGLOW' && verifiedOwner(businessId));
       }
 
       allow get: if payrollOwner();
