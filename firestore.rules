@@ -1,0 +1,573 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================
+    // 1. Authentication helpers
+    // ========================================
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function admin() {
+      return signedIn()
+        && request.auth.uid ==
+          '8qzT5mvmg6SX9MkEhywAb5iVB8u2';
+    }
+
+    function verifiedEmail(email) {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == email;
+    }
+
+    // ========================================
+    // 2. Existing Stage 1 POS database
+    // ========================================
+
+    match /pos_systems/default_store {
+      allow read: if admin();
+      allow create, update: if admin() && employeeLedgerSafe() && operationalLedgerSafe() && financialLedgerSafe();
+      allow delete: if admin() && !('employeeSchema' in resource.data);
+    }
+
+    // ========================================
+    // 3. Contract templates
+    // ========================================
+
+    match /pos_systems/default_store/contractTemplates/{templateId} {
+
+      allow read, create: if admin();
+
+      allow update, delete: if false;
+
+      match /chunks/{chunkId} {
+
+        allow read: if admin();
+
+        allow create: if admin()
+          && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() <= 512000;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // ========================================
+    // 4. Contract email delivery status
+    // ========================================
+
+    match /pos_systems/default_store/contractMail/{memberId} {
+
+      allow read, create, update: if admin();
+
+      allow delete: if false;
+    }
+
+    // ========================================
+    // 5. Legacy phone portals
+    // Old data retained, employee access disabled
+    // ========================================
+
+    match /staff_portals/{phone} {
+      allow read, write: if admin();
+    }
+
+    match /store_codes/{storeCode}/staff_portals/{phone} {
+
+      allow read, write:
+        if admin() && storeCode == 'COMFIGLOW';
+    }
+
+    // ========================================
+    // 6. Stage 2 user accounts
+    // ========================================
+
+    match /users/{userId} {
+
+      allow get: if admin() || (
+        signedIn()
+        && request.auth.uid == userId
+      );
+
+      allow list: if admin();
+
+      allow create, update, delete: if admin();
+    }
+
+    // ========================================
+    // 7. Stage 2 store
+    // ========================================
+
+    match /pos_systems/store_v2 {
+      allow read, write: if admin();
+    }
+
+    match /pos_systems/store_v2/{document=**} {
+      allow read, write: if admin();
+    }
+
+    // ========================================
+    // 8. Persistent checkout orders
+    // ========================================
+
+    match /pos_systems/default_store/checkoutOrders/{checkoutId} {
+
+      allow get, list, create, update: if admin();
+
+      allow delete: if false;
+    }
+
+    // ========================================
+    // 9. Square Terminal device configuration
+    // ========================================
+
+    match /pos_systems/default_store/squareSettings/{configId} {
+
+      allow get, list, create, update: if admin();
+
+      allow delete: if false;
+    }
+
+    // ========================================
+    // 10. New employee email authentication
+    // Store-scoped access + verified email + UID
+    // ========================================
+
+    match /store_codes/{storeCode}/email_portals/{email} {
+
+      function storeAdmin() {
+        return (admin() && storeCode == 'COMFIGLOW') || (verifiedOwner(storeCode) && storeCode != 'COMFIGLOW');
+      }
+
+      function employeeIdentity() {
+        return verifiedEmail(email)
+          && resource.data.email == email
+          && (!('accessRole' in resource.data) || resource.data.accessRole in ['therapist','manager','receptionist','accountant'])
+          && ('uid' in resource.data || !('inviteExpiresAt' in resource.data) || (resource.data.inviteExpiresAt is timestamp && request.time < resource.data.inviteExpiresAt))
+          && (
+            !('uid' in resource.data)
+            || resource.data.uid == request.auth.uid
+          );
+      }
+
+      // Read only the authorized personal portal
+      allow get: if storeAdmin()
+        || (employeeIdentity() && (!('workspace' in resource.data) || (resource.data.workspace is map && resource.data.workspace.size() == 0)));
+
+      // Employees cannot list other employees
+      allow list: if storeAdmin();
+
+      // Only the store administrator can invite
+      // or revoke employee access
+      allow create: if storeAdmin() && emptySharedWorkspace();
+      allow delete: if storeAdmin();
+      function emptySharedWorkspace() {
+        return request.resource.data.workspace is map && request.resource.data.workspace.size() == 0;
+      }
+
+      // Employee can bind their UID only once.
+      // No other employee data may be modified.
+      allow update: if (storeAdmin() && emptySharedWorkspace()) || (
+        employeeIdentity()
+        && !('uid' in resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['uid'])
+      );
+    }
+
+    // ========================================
+    // 11. Pilot tenant access and deny all other access
+    // ========================================
+
+    function ownerUidMatches(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function verifiedOwner(uid) {
+      return ownerUidMatches(uid) && request.auth.token.email_verified == true;
+    }
+    function tenantOwner(tenantId) {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && tenantId == 'tenant_' + request.auth.uid;
+    }
+    // Pilot ledger: one Firebase owner UID per business. No employee access to ledger.
+    match /pos_systems/{tenantId} {
+      allow get: if tenantOwner(tenantId);
+      allow create, update: if tenantOwner(tenantId) && employeeLedgerSafe() && operationalLedgerSafe() && financialLedgerSafe();
+      allow list, delete: if false;
+      match /contractTemplates/{templateId} {
+        allow get, list, create: if tenantOwner(tenantId);
+        allow update, delete: if false;
+        match /chunks/{chunkId} {
+          allow get, list: if tenantOwner(tenantId);
+          allow create: if tenantOwner(tenantId)
+            && request.resource.data.keys().hasOnly(['data'])
+            && request.resource.data.data is bytes
+            && request.resource.data.data.size() <= 512000;
+          allow update, delete: if false;
+        }
+      }
+      match /checkoutOrders/{checkoutId} {
+        allow get, list, create, update: if tenantOwner(tenantId);
+        allow delete: if false;
+      }
+    }
+
+    function employeeLedgerSafe() {
+      return (resource == null || !('employeeSchema' in resource.data)) && !('employeeSchema' in request.resource.data)
+        || (request.resource.data.employeeSchema == 1 && request.resource.data.employeeIds is list
+          && request.resource.data.employees is list && request.resource.data.employees.size() == 0
+          && !('sensitivePassword' in request.resource.data));
+    }
+    match /businesses/{businessId}/{group}/{employeeId} {
+      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      function validGroup() { return group in ['employees','employeePrivate','compensation']; }
+      allow get, list, delete: if owner() && validGroup();
+      allow create, update: if owner() && validGroup() && request.resource.data.id == employeeId
+        && (group == 'employeePrivate' || (group == 'employees' && request.resource.data.keys().hasOnly(['id','name','role','leaves','schedule'])
+          && (!('schedule' in request.resource.data) || request.resource.data.schedule is map))
+        || (group == 'compensation' && request.resource.data.keys().hasOnly(['id','base','tax'])));
+    }
+
+    function financialLedgerSafe() {
+      return ((resource == null || !('financialSchema' in resource.data)) && !('financialSchema' in request.resource.data))
+        || (request.resource.data.financialSchema == 1 && request.resource.data.financialIds is map
+          && request.resource.data.financialIds.keys().hasAll(['orders', 'tips', 'serviceFees', 'expenses', 'members', 'receipts', 'rewardCodes']) && request.resource.data.financialIds.keys().hasOnly(['orders', 'tips', 'serviceFees', 'expenses', 'members', 'receipts', 'rewardCodes'])
+          && request.resource.data.financialIds.orders is list && request.resource.data.orders == []
+          && request.resource.data.financialIds.tips is list && request.resource.data.tips == []
+          && request.resource.data.financialIds.serviceFees is list && request.resource.data.serviceFees == []
+          && request.resource.data.financialIds.expenses is list && request.resource.data.expenses == []
+          && request.resource.data.financialIds.members is list && request.resource.data.members == []
+          && request.resource.data.financialIds.receipts is list && request.resource.data.receipts == []
+          && request.resource.data.financialIds.rewardCodes is list && request.resource.data.rewardCodes == []);
+    }
+    // V2.2.2: preserve the operational cutover marker and empty legacy fields.
+    function operationalLedgerSafe() {
+      return ((resource == null || !('operationalSchema' in resource.data)) && !('operationalSchema' in request.resource.data))
+        || (request.resource.data.operationalSchema == 1
+          && request.resource.data.operationalIds is map
+          && request.resource.data.operationalIds.keys().hasAll(['appointments','services','resources','timers','dispatchDays','dispatchRecords','dispatchControls'])
+          && request.resource.data.operationalIds.keys().hasOnly(['appointments','services','resources','timers','dispatchDays','dispatchRecords','dispatchControls'])
+          && request.resource.data.operationalIds.appointments is list
+          && request.resource.data.operationalIds.services is list
+          && request.resource.data.operationalIds.resources is list
+          && request.resource.data.operationalIds.timers is list
+          && request.resource.data.operationalIds.dispatchDays is list
+          && request.resource.data.operationalIds.dispatchRecords is list
+          && request.resource.data.operationalIds.dispatchControls is list
+          && request.resource.data.appointments == [] && request.resource.data.services == []
+          && request.resource.data.resources == [] && request.resource.data.timers == []
+          && request.resource.data.dispatchDays == {} && request.resource.data.dispatchRecords == {} && request.resource.data.dispatchControls == {});
+    }
+    match /businesses/{businessId}/{group}/{recordId} {
+      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      function operationalGroup() { return group in ['appointments','services','resources','activeSessions','dispatchDays','dispatchRecords','dispatchControls','completedServices','tips','serviceFees','expenses','memberships','receipts','rewardCodes']; }
+      allow get, list, delete: if owner() && operationalGroup();
+      allow create, update: if owner() && operationalGroup()
+        && (group != 'activeSessions' || !existsAfter(/databases/$(database)/documents/businesses/$(businessId)/cancelledSessions/$(recordId)))
+        && request.resource.data.keys().hasOnly(['id','key','record'])
+        && request.resource.data.keys().hasAll(['id','key','record'])
+        && request.resource.data.id == recordId && request.resource.data.key is string
+        && (request.resource.data.record is map || (group == 'dispatchDays' && request.resource.data.record is list));
+    }
+
+    // V2.2 preview: no delegated access and no live cutover.
+    match /businesses/{businessId}/migrationRuns/{runId} {
+      function migrationOwner() {
+        return (businessId == 'COMFIGLOW' && admin()) ||
+          (businessId != 'COMFIGLOW' && ownerUidMatches(businessId));
+      }
+      allow get, list: if migrationOwner();
+      allow create: if migrationOwner() && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'building';
+      allow update: if migrationOwner() && resource.data.status == 'building'
+        && request.resource.data.status == 'countChecked'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','completedAt']);
+      allow delete: if false;
+      match /{group}/{recordId} {
+        allow get, list: if migrationOwner();
+        allow create: if migrationOwner() && group in ['employees','employeePrivate','compensation','services','resources','appointments','activeSessions','completedServices','tips','serviceFees','expenses','customers','receipts','rewardCodes','auditLogs','settings']
+          && get(/databases/$(database)/documents/businesses/$(businessId)/migrationRuns/$(runId)).data.status == 'building';
+        allow update, delete: if false;
+      }
+    }
+
+    // Immutable session tombstones, owner scoped.
+    match /businesses/{businessId}/cancelledSessions/{recordId} {
+      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      allow get, list: if owner();
+      allow create: if owner() && request.resource.data.keys().hasOnly(['id','cancelledAt']) && request.resource.data.id == recordId && request.resource.data.cancelledAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /businesses/{businessId}/appointmentLockRevisions/{lockId} {
+      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      function valid() { return request.resource.data.keys().hasOnly(['id','revision','updatedAt'])
+        && request.resource.data.id == lockId && request.resource.data.revision is int
+        && request.resource.data.updatedAt == request.time; }
+      allow get: if owner();
+      allow create: if owner() && valid() && request.resource.data.revision == 1;
+      allow update: if owner() && valid() && request.resource.data.revision == resource.data.revision + 1;
+      allow list, delete: if false;
+    }
+
+    // V2.3: immutable confirmation of critical operations.
+    match /businesses/{businessId}/operationReceipts/{operationId} {
+      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      allow get, list: if owner();
+      allow create: if owner()
+        && request.resource.data.keys().hasOnly(['id','kind','revision','committedAt'])
+        && request.resource.data.keys().hasAll(['id','kind','revision','committedAt'])
+        && request.resource.data.id == operationId
+        && request.resource.data.kind in ['start','cancel','schedule','employee','appointment','staff-start']
+        && request.resource.data.revision is int
+        && request.resource.data.committedAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /businesses/{businessId}/shiftTemplates/{shiftId} {
+      function shiftOwner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      allow get, list: if shiftOwner();
+      allow create: if shiftOwner() && request.resource.data.keys().hasOnly(['name','start','end','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.start is string && request.resource.data.end is string
+        && request.resource.data.start.matches('([01][0-9]|2[0-3]):[0-5][0-9]') && request.resource.data.end.matches('([01][0-9]|2[0-3]):[0-5][0-9]')
+        && request.resource.data.start < request.resource.data.end && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+    match /businesses/{businessId}/productOperationReceipts/{operationId} {
+      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      allow get: if owner();
+      allow create: if owner() && request.resource.data.keys().hasOnly(['productId','uid','revision','committedAt'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.productId is string
+        && request.resource.data.revision is int && request.resource.data.revision > 0
+        && request.resource.data.committedAt == request.time
+        && getAfter(/databases/$(database)/documents/businesses/$(businessId)/products/$(request.resource.data.productId)).data.revision == request.resource.data.revision;
+      allow list, update, delete: if false;
+    }
+    match /businesses/{businessId}/products/{productId} {
+      function owner() { return (businessId == 'COMFIGLOW' && admin()) || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId)); }
+      function validProductDiscount(bps) {
+        return bps is int && bps >= 0 && bps <= 10000;
+      }
+      function validProduct() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name','sku','category','image','description','priceCents','stock','active','revision','updatedAt','discountBps','memberDiscountBps'])
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+          && d.sku is string && d.sku.size() <= 80 && d.category is string && d.category.size() <= 80
+          && d.image is string && d.image.size() <= 2000 && (d.image == '' || d.image.matches('https://.*'))
+          && d.description is string && d.description.size() <= 1000
+          && d.priceCents is int && d.priceCents >= 0 && d.priceCents <= 100000000
+          && validProductDiscount(d.get('discountBps', 0))
+          && validProductDiscount(d.get('memberDiscountBps', 0))
+          && d.stock is int && d.stock >= 0 && d.stock <= 1000000 && d.active is bool
+          && d.revision is int && d.updatedAt == request.time;
+      }
+      allow get, list: if owner();
+      allow create: if owner() && validProduct() && request.resource.data.revision == 1;
+      allow update: if owner() && validProduct() && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
+    match /businesses/{businessId}/payrollStatements/{employeeId} {
+      function payrollOwner() {
+        return (businessId == 'COMFIGLOW' && admin())
+          || (businessId != 'COMFIGLOW' && ownerUidMatches(businessId));
+      }
+
+      allow get: if payrollOwner();
+      allow create: if payrollOwner() && request.resource.data.keys().hasOnly(['revision'])
+        && request.resource.data.revision == 1;
+      allow update: if payrollOwner() && request.resource.data.keys().hasOnly(['revision'])
+        && request.resource.data.revision is int && request.resource.data.revision == resource.data.revision + 1;
+
+      match /items/{statementId} {
+        function boundEmployee() {
+          let email = request.auth.token.email.lower();
+          let path = /databases/$(database)/documents/store_codes/$(businessId)/email_portals/$(email);
+          let portal = get(path).data;
+          return portal.uid == request.auth.uid && portal.email == email && portal.employeeId == employeeId
+            && portal.get('portalDisabled', false) == false;
+        }
+        function staffAccess() {
+          return signedIn() && request.auth.token.email_verified == true
+            && request.auth.token.email is string && boundEmployee();
+        }
+        function validCents(value) {
+          return value is int && value >= 0 && value <= 100000000;
+        }
+        function validPayrollBase(d) {
+          let a = d.amounts;
+          return d.keys().hasAll(['staffName','from','to','amounts','netCents','status','revision','updatedAt'])
+            && d.staffName is string && d.staffName.size() > 0 && d.staffName.size() <= 100
+            && d.from is string && d.from.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && d.to is string && d.to.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && a is map && a.keys().hasOnly(['base','commission','bonus','cashTip','cardTip','otherTip','tax','room'])
+            && validCents(a.base) && validCents(a.commission) && validCents(a.bonus)
+            && validCents(a.cashTip) && validCents(a.cardTip) && validCents(a.otherTip)
+            && validCents(a.tax) && validCents(a.room) && validCents(d.netCents)
+            && d.netCents == a.base + a.commission + a.bonus + a.cashTip + a.cardTip + a.otherTip - a.tax - a.room
+            && d.revision is int && d.revision >= 1 && d.updatedAt == request.time;
+        }
+        function validDraft(d) {
+          return validPayrollBase(d)
+            && d.keys().hasOnly(['staffName','from','to','amounts','netCents','status','revision','updatedAt'])
+            && d.status in ['draft','awaiting'];
+        }
+        function validLegacyPayslip(d) {
+          return statementId.matches('legacy_.*') && d.status == 'paid' && validPayrollBase(d)
+            && d.keys().hasOnly(['staffName','from','to','amounts','netCents','status','revision','updatedAt',
+               'legacyAcknowledgment','legacyPaidDate','cashCents','checkCents','checkNo'])
+            && d.legacyAcknowledgment is string && d.legacyAcknowledgment.size() > 0 && d.legacyAcknowledgment.size() <= 200
+            && d.legacyPaidDate is string && d.legacyPaidDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && validCents(d.cashCents) && validCents(d.checkCents) && d.cashCents + d.checkCents == d.netCents
+            && d.checkNo is string && d.checkNo.size() <= 80;
+        }
+        function validSigning(source) {
+          let d = request.resource.data;
+          return resource.data.status == 'awaiting' && d.status == 'signed'
+            && d.diff(resource.data).affectedKeys().hasOnly(['status','signature','signedBy','signatureSource','signedAt','updatedAt'])
+            && d.signature is string && d.signature.size() >= 64 && d.signature.size() <= 150000
+            && d.signature.matches('data:image/png;base64,[A-Za-z0-9+/]+={0,2}')
+            && d.signedBy == request.auth.uid && d.signatureSource == source
+            && d.signedAt == request.time && d.updatedAt == request.time;
+        }
+        function validPayout() {
+          let d = request.resource.data;
+          return resource.data.status == 'signed' && d.status == 'paid'
+            && d.diff(resource.data).affectedKeys().hasOnly(['status','paidAt','cashCents','checkCents','checkNo','updatedAt'])
+            && d.paidAt == request.time && d.updatedAt == request.time
+            && validCents(d.cashCents) && validCents(d.checkCents)
+            && d.cashCents + d.checkCents == resource.data.netCents
+            && d.checkNo is string && d.checkNo.size() <= 80 && (d.checkCents == 0 || d.checkNo.size() > 0);
+        }
+        function validSupersede() {
+          let d = request.resource.data;
+          return resource.data.status in ['signed','awaiting'] && d.status == 'superseded'
+            && d.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']) && d.updatedAt == request.time;
+        }
+
+        allow get, list: if payrollOwner()
+          || (staffAccess() && resource.data.status in ['awaiting','signed','paid','superseded']);
+        allow create: if payrollOwner() && request.resource.data.revision == 1
+          && (validDraft(request.resource.data) || validLegacyPayslip(request.resource.data));
+        allow update: if (payrollOwner() && (
+          (resource.data.status == 'draft' && validDraft(request.resource.data)
+            && request.resource.data.revision == resource.data.revision + 1
+            && request.resource.data.from == resource.data.from && request.resource.data.to == resource.data.to)
+          || validSigning('inPerson') || validPayout() || validSupersede()))
+          || (staffAccess() && validSigning('employee'));
+        allow delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+        // Team timer projection. Staff reads are limited to an active, verified member of this store.
+    function timerAccessOwner(store) {
+      let tenant = 'tenant_' + store;
+      return store == 'COMFIGLOW' ? admin() : signedIn() && request.auth.uid == store
+        && exists(/databases/$(database)/documents/pos_systems/$(tenant));
+    }
+    function timerAccessMember(store, email, uid) {
+      let path = /databases/$(database)/documents/store_codes/$(store)/email_portals/$(email);
+      return verifiedEmail(email) && exists(path)
+        && get(path).data.get('uid', '') == uid
+        && get(path).data.get('portalDisabled', false) == false;
+    }
+    function timerAccessMode(store) {
+      let policy = /databases/$(database)/documents/businesses/$(store)/staffTimerAccess/policy;
+      return exists(policy) ? get(policy).data.mode : 'own-read';
+    }
+    function staffBookingMode(store) {
+      let policy = /databases/$(database)/documents/businesses/$(store)/staffTimerAccess/policy;
+      return exists(policy) ? get(policy).data.get('bookingMode','own-read') : 'own-read';
+    }
+    match /businesses/{store}/staffTimerAccess/{view} {
+      allow get: if timerAccessOwner(store) || (
+        signedIn() && request.auth.token.email is string
+        && timerAccessMember(store, request.auth.token.email.lower(), request.auth.uid)
+        && (view == 'policy' || (view == 'board' && timerAccessMode(store) in ['all-read','all-self-start'])
+          || (view == 'appointments' && staffBookingMode(store) in ['all-read','all-self-book']))
+      );
+      allow create, update: if timerAccessOwner(store) && (
+        (view == 'policy' && request.resource.data.keys().hasOnly(['mode','bookingMode','updatedAt'])
+          && request.resource.data.get('bookingMode','own-read') in ['own-read','all-read','all-self-book']
+          && request.resource.data.mode in ['own-read','all-read','all-self-start']
+          && request.resource.data.updatedAt == request.time)
+        || (view == 'board' && request.resource.data.keys().hasOnly(['revision','employees','timers','services'])
+          && request.resource.data.revision is int && request.resource.data.employees is list
+          && request.resource.data.timers is list && request.resource.data.services is list)
+        || (view == 'appointments' && request.resource.data.keys().hasOnly(['revision','appointments','columns','services'])
+          && request.resource.data.revision is int && request.resource.data.appointments is list
+          && request.resource.data.columns is list && request.resource.data.services is list)
+      );
+    }
+    match /businesses/{store}/staffTimerRequests/{uid} {
+      function member() {
+        return signedIn() && request.auth.uid == uid && request.auth.token.email is string
+          && timerAccessMember(store, request.auth.token.email.lower(), uid);
+      }
+      function validStart() {
+        let d = request.resource.data;
+        let email = request.auth.token.email.lower();
+        let portal = /databases/$(database)/documents/store_codes/$(store)/email_portals/$(email);
+        return member() && timerAccessMode(store) == 'all-self-start'
+          && d.keys().hasOnly(['uid','email','employeeId','serviceId','status','createdAt'])
+          && d.uid == uid && d.email == email && d.employeeId == get(portal).data.employeeId
+          && d.serviceId is string && d.serviceId.size() > 0 && d.serviceId.size() <= 150
+          && d.status == 'pending' && d.createdAt == request.time;
+      }
+      allow get: if timerAccessOwner(store) || member();
+      allow list: if timerAccessOwner(store);
+      allow create: if validStart();
+      allow update: if (validStart()
+        && (resource.data.status in ['done','rejected']
+          || resource.data.createdAt + duration.value(90,'s') <= request.time))
+        || (timerAccessOwner(store) && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','finishedAt'])
+          && request.resource.data.status in ['done','rejected'] && request.resource.data.finishedAt == request.time);
+    }
+
+
+    match /businesses/{store}/staffBookingRequests/{uid} {
+      function member() {
+        return signedIn() && request.auth.uid == uid && request.auth.token.email is string
+          && timerAccessMember(store, request.auth.token.email.lower(), uid);
+      }
+      function validStart() {
+        let d = request.resource.data;
+        let email = request.auth.token.email.lower();
+        let portal = /databases/$(database)/documents/store_codes/$(store)/email_portals/$(email);
+        return member() && staffBookingMode(store) == 'all-self-book'
+          && d.keys().hasOnly(['uid','email','employeeId','serviceId','date','time','name','status','createdAt'])
+          && d.uid == uid && d.email == email && d.employeeId == get(portal).data.employeeId
+          && d.serviceId is string && d.serviceId.size() > 0 && d.serviceId.size() <= 150
+          && d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && d.time is string && d.time.matches('([01][0-9]|2[0-3]):(00|15|30|45)')
+          && d.name is string && d.name.size() <= 80
+          && d.status == 'pending' && d.createdAt == request.time;
+      }
+      allow get: if timerAccessOwner(store) || member();
+      allow list: if timerAccessOwner(store);
+      allow create: if validStart();
+      allow update: if (validStart()
+        && (resource.data.status in ['done','rejected']
+          || resource.data.createdAt + duration.value(90,'s') <= request.time))
+        || (timerAccessOwner(store) && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','finishedAt'])
+          && request.resource.data.status in ['done','rejected'] && request.resource.data.finishedAt == request.time);
+    }
+
+  }
+}
