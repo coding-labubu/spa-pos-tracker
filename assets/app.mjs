@@ -6850,11 +6850,40 @@ import { createCollectionObserver } from './collection-sync.mjs';
     host.innerHTML=otterMessages.map(m=>`<div class="otter-message ${m.role}"><span>${m.role==='assistant'?'🦦':'You'}</span><p>${escapeHTML(m.text).replace(/\n/g,'<br>')}</p></div>`).join('');
     host.scrollTop=host.scrollHeight;
   }
-  function otterAsk(value){
+  function otterBuildContext(){
+    const d=otterTodayData(),topService=otterRank(d.services),topTherapist=otterRank(d.staff);
+    const month=d.d.slice(0,7),monthOrders=(state.orders||[]).filter(o=>String(o.date||'').startsWith(month));
+    const monthFees=(state.serviceFees||[]).filter(f=>String(f.date||'').startsWith(month));
+    const a7=aiManagerAggregate(7),a30=aiManagerAggregate(30);
+    return {
+      date:d.d,revenue:d.revenue,orders:d.orders.length,activeTimers:d.active.length,appointments:d.todayAppts.length,
+      topService:topService?.[0]||'',topServiceRevenue:topService?.[1]||0,
+      topTherapist:topTherapist?.[0]||'',topTherapistRevenue:topTherapist?.[1]||0,
+      monthRevenue:computeRevenueBreakdown(monthOrders,monthFees).countedTotal,monthOrders:monthOrders.length,
+      last7Revenue:a7.revenue,last7Orders:a7.orders.length,last30Revenue:a30.revenue,last30Orders:a30.orders.length,last30Tips:a30.tips,
+      customerProfiles:(state.members||[]).length
+    };
+  }
+  async function otterAsk(value){
     const input=el('otterQuestion'),q=String(value??input?.value??'').trim();if(!q)return;
+    if(q.length>500)return alert(uiText('问题最多500个字符。','Questions are limited to 500 characters.'));
     otterMessages.push({role:'user',text:q});
-    const answer=otterAnswer(q);otterMessages.push({role:'assistant',text:answer});
+    const answerIndex=otterMessages.push({role:'assistant',text:uiText('小水獭正在思考…','Otter is thinking…')})-1;
     if(input)input.value='';
+    otterRender();
+    try{
+      if(!currentUser?.uid||currentUser.uid!==ADMIN_UID)throw new Error('owner-auth-required');
+      const ask=httpsCallable(getFunctions(undefined,'us-central1'),'otterChat');
+      const result=await ask({question:q,context:otterBuildContext()});
+      otterMessages[answerIndex]={role:'assistant',text:String(result.data?.answer||otterAnswer(q))};
+    }catch(error){
+      const local=otterAnswer(q);
+      const code=String(error?.code||error?.message||'');
+      const setup=/not-found|unavailable|failed-precondition|otterChat|owner-auth-required/i.test(code);
+      otterMessages[answerIndex]={role:'assistant',text:setup
+        ?local+'\n\n'+uiText('当前安全 AI 后端尚未完成配置或部署，以上为本地基础查询结果。','The secure AI backend is not configured or deployed yet. The answer above is from local basic query rules.')
+        :local+'\n\n'+uiText('暂时无法连接生成式 AI，已切换为本地基础查询。','Could not reach generative AI; switched to local basic lookup.')};
+    }
     otterRender();
   }
   function otterOpen(){

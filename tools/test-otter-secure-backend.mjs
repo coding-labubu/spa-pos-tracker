@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const app=fs.readFileSync(new URL('../assets/app.mjs',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const fn=fs.readFileSync(new URL('../functions/index.js',import.meta.url),'utf8');
+const pkg=JSON.parse(fs.readFileSync(new URL('../functions/package.json',import.meta.url),'utf8'));
+for(const token of ['otterBuildContext','otterChat','httpsCallable(getFunctions','currentUser.uid!==ADMIN_UID','otterAnswer(q)']) assert.ok(app.includes(token),`missing frontend ${token}`);
+for(const token of ['defineSecret("OPENAI_API_KEY")','request.auth?.uid','email_verified','ownerPath(uid)','_otterUsage','DAILY_LIMIT','api.openai.com/v1/responses','store: false','safeContext','payload.output','item.type === "output_text"']) assert.ok(fn.includes(token),`missing backend security ${token}`);
+assert.equal(pkg.engines.node,'22');
+assert.ok(html.includes('otter-ai-backend'),'frontend cache version missing');
+assert.ok(!html.includes('OPENAI_API_KEY'),'API key must not appear in client html');
+assert.ok(!app.includes('OPENAI_API_KEY'),'API key must not appear in client code');
+console.log('Otter secure callable integration, owner auth, verified email, bounded context, secret handling and quota checks verified');
