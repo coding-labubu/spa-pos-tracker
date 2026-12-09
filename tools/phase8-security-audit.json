@@ -1,0 +1,29 @@
+{
+  "phase": "8",
+  "base": "Phase 7 archive supplied in this conversation",
+  "completed": [
+    "Reviewed Phase 7 Otter callable authentication and verified-email checks",
+    "Confirmed tenant document path is derived from authenticated UID rather than client-supplied path",
+    "Confirmed question length and aggregate context allowlist bounds",
+    "Confirmed per-owner daily callable quota",
+    "Strengthened model instructions to label browser-supplied aggregate context as unverified client-reported data",
+    "Added automated static security regression checks"
+  ],
+  "not_changed": [
+    "Firestore data paths and schemas",
+    "existing Firestore rules (actual production rules file was not included in the supplied archive)",
+    "Stripe merchantBilling and subscription schema",
+    "staff-portal-sync and other existing cloud functions",
+    "existing POS workflows, bilingual strings, Otter avatar and floating launcher"
+  ],
+  "production_blockers": [
+    "Firestore rules require review against the actual deployed rules; do not replace them with a guessed ruleset",
+    "Firebase App Check is not enforced by otterChat yet; register the actual production domains and initialize App Check with the owner's reCAPTCHA Enterprise site key before enabling enforcement",
+    "Server-side Stripe Premium entitlement is not implemented because the canonical entitlement schema and merchantBilling source were not present in the archive",
+    "The current Otter context is assembled by the browser and is therefore not authoritative; it is now explicitly labeled as unverified in model instructions"
+  ],
+  "test_limits": [
+    "Static source and regression tests only",
+    "No live Firebase project, deployed Firestore rules, Stripe account, App Check site key, OpenAI API request, or multi-tenant test credentials were available"
+  ]
+}
