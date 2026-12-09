@@ -131,6 +131,43 @@ describe("Employee portal boundaries", () => {
     await assertFails(updateDoc(ref(employee, `store_codes/${OWNER_A}/email_portals/${pendingEmail}`), {name:"Changed"}));
   });
 
+  it("owner disabling an employee portal revokes portal, timer board and payroll reads", async () => {
+    const owner = authed(OWNER_A, "owner-a@example.com");
+    const employee = authed(EMP_A, EMAIL_A);
+
+    await assertSucceeds(getDoc(ref(employee, `store_codes/${OWNER_A}/email_portals/${EMAIL_A}`)));
+    await assertSucceeds(getDoc(ref(employee, `businesses/${OWNER_A}/staffTimerAccess/board`)));
+    await assertSucceeds(getDoc(ref(employee, `businesses/${OWNER_A}/payrollStatements/emp-A/items/statement-1`)));
+
+    await assertSucceeds(updateDoc(
+      ref(owner, `store_codes/${OWNER_A}/email_portals/${EMAIL_A}`),
+      { portalDisabled: true }
+    ));
+
+    await assertFails(getDoc(ref(employee, `store_codes/${OWNER_A}/email_portals/${EMAIL_A}`)));
+    await assertFails(getDoc(ref(employee, `businesses/${OWNER_A}/staffTimerAccess/board`)));
+    await assertFails(getDoc(ref(employee, `businesses/${OWNER_A}/payrollStatements/emp-A/items/statement-1`)));
+  });
+
+  it("disabled employee cannot re-enable their own portal or rebind identity", async () => {
+    const owner = authed(OWNER_A, "owner-a@example.com");
+    const employee = authed(EMP_A, EMAIL_A);
+
+    await assertSucceeds(updateDoc(
+      ref(owner, `store_codes/${OWNER_A}/email_portals/${EMAIL_A}`),
+      { portalDisabled: true }
+    ));
+
+    await assertFails(updateDoc(
+      ref(employee, `store_codes/${OWNER_A}/email_portals/${EMAIL_A}`),
+      { portalDisabled: false }
+    ));
+    await assertFails(updateDoc(
+      ref(employee, `store_codes/${OWNER_A}/email_portals/${EMAIL_A}`),
+      { uid: "attackerControlledUID" }
+    ));
+  });
+
   it("employee cannot read another employee payroll statement", async () => {
     const a = authed(EMP_A, EMAIL_A);
     const b = authed(EMP_B, EMAIL_B);

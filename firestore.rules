@@ -148,6 +148,7 @@ service cloud.firestore {
       function employeeIdentity() {
         return verifiedEmail(email)
           && resource.data.email == email
+          && resource.data.get('portalDisabled', false) == false
           && (!('accessRole' in resource.data) || resource.data.accessRole in ['therapist','manager','receptionist','accountant'])
           && ('uid' in resource.data || !('inviteExpiresAt' in resource.data) || (resource.data.inviteExpiresAt is timestamp && request.time < resource.data.inviteExpiresAt))
           && (
