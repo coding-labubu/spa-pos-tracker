@@ -1,0 +1,38 @@
+{
+  "phase": "8.5",
+  "source_archive": "SpaTally Phase 8.4",
+  "confirmed": [
+    "Otter callable requires Firebase authentication and verified email",
+    "Tenant document path is derived only from authenticated UID",
+    "Existing ownerUid mismatch is rejected when ownerUid is present",
+    "OpenAI key uses Firebase Secret Manager",
+    "Question length and aggregate context allowlist are bounded",
+    "Daily usage is stored per owner in a Firestore transaction",
+    "Otter launcher has a client-side Premium gate",
+    "Otter is read-only and treats client snapshot as unverified"
+  ],
+  "implemented": [
+    "Daily usage transaction now returns the actual count",
+    "remainingToday response now reflects actual usage instead of always reporting 29",
+    "Malformed/negative usage counter fails closed",
+    "Function maxInstances and concurrency are bounded",
+    "Added eight static security regression checks"
+  ],
+  "blockers": [
+    "App Check enforcement remains disabled until production web client App Check initialization and real site key are available",
+    "Otter context remains client-reported aggregate data; server-side trusted aggregate queries require confirmed collection schemas and indexes",
+    "No live provider, Firebase Auth, Stripe, App Check, or production Firestore test was performed"
+  ],
+  "not_changed": [
+    "Firestore document schema",
+    "Stripe billing flow",
+    "existing POS UI and business modules",
+    "bilingual strings",
+    "Otter floating icon and avatar",
+    "existing Firebase Functions other than otterChat"
+  ],
+  "validation": [
+    "Node syntax checks",
+    "Static regression tests only"
+  ]
+}

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import access from '../functions/premium-access.js';
+const raw=JSON.stringify({key:'sk_live_fake',businessPrice:'price_b',premiumPrice:'price_p',businessYearlyPrice:'price_by',premiumYearlyPrice:'price_py'});
+const sub={customer:'cus_abc',livemode:true,status:'active',items:{data:[{price:{id:'price_p'}}]}};
+const run=(s,opts={})=>access.hasPremium({raw,uid:'owner',db:{collection:n=>({doc:u=>({get:async()=>({data:()=>({customer:'cus_abc'})})})})},fetcher:async()=>({ok:true,json:async()=>({data:[s],has_more:false})}),...opts});
+for(const [name,s,expected] of [['active',sub,true],['trial',{...sub,status:'trialing'},true],['past due',{...sub,status:'past_due'},false],['canceled',{...sub,status:'canceled'},false],['business',{...sub,items:{data:[{price:{id:'price_b'}}]}},false],['yearly',{...sub,items:{data:[{price:{id:'price_py'}}]}},true],['wrong customer',{...sub,customer:'cus_other'},false],['wrong mode',{...sub,livemode:false},false],['expired cancellation',{...sub,cancel_at:1},false]]) test(name,async()=>assert.equal(await run(s),expected));
+test('test billing denied by default',async()=>assert.equal(await run(sub,{raw:raw.replace('sk_live','sk_test')}),false));
+test('provider failure denies by throwing',async()=>assert.rejects(run(sub,{fetcher:async()=>({ok:false})})));
+test('invalid duplicate price config rejected',async()=>assert.rejects(run(sub,{raw:raw.replace('price_b"','price_p"')})));
