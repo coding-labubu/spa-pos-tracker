@@ -6824,9 +6824,59 @@ import { createCollectionObserver } from './collection-sync.mjs';
       `The current store-local time is ${date} ${time} (${tz}).`
     );
   }
+  function otterDateOffset(offset=0){
+    const [y,m,d]=todayStr().split('-').map(Number);
+    const date=new Date(Date.UTC(y,m-1,d+offset,12));
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date).map(p=>[p.type,p.value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  }
+  function otterWeekday(date=todayStr()){
+    const noon=new Date(date+'T12:00:00Z');
+    return new Intl.DateTimeFormat(activeLocale==='en'?'en-US':'zh-CN',{timeZone:'UTC',weekday:'long'}).format(noon);
+  }
+  function otterTimeIntentAnswer(question){
+    const q=String(question||'').trim().toLowerCase();
+    const now=new Date(),today=todayStr(),tomorrow=otterDateOffset(1),time=storeHour(),hours=apHours();
+    const nowMinutes=apMin(time),openMinutes=apMin(hours.start),closeMinutes=apMin(hours.end);
+    if (/(今天是星期几|今天星期几|今天周几|星期几|周几|what day is it|what day of the week|which day)/i.test(q))
+      return uiText(`今天是${otterWeekday(today)}（${today}）。`,`Today is ${otterWeekday(today)} (${today}).`);
+    if (/(现在营业了吗|现在开门吗|现在开着吗|营业状态|is (the )?store open|are you open|open right now)/i.test(q)){
+      const isOpen=nowMinutes>=openMinutes&&nowMinutes<closeMinutes;
+      return isOpen
+        ?uiText(`门店现在营业中。营业时间为 ${hours.start}–${hours.end}（${zone()}）。`,`The store is open now. Business hours: ${hours.start}–${hours.end} (${zone()}).`)
+        :uiText(`门店现在未营业。今日营业时间为 ${hours.start}–${hours.end}（${zone()}）。`,`The store is currently closed. Today's business hours: ${hours.start}–${hours.end} (${zone()}).`);
+    }
+    if (/(距离关门还有多久|还有多久关门|几点关门|什么时候关门|how long until closing|when do you close|what time.*close)/i.test(q)){
+      if(nowMinutes>=closeMinutes)return uiText(`门店今日已于 ${hours.end} 结束营业。`,`The store has already closed for today at ${hours.end}.`);
+      if(nowMinutes<openMinutes)return uiText(`门店尚未开门，今天 ${hours.start} 开始营业，${hours.end} 结束营业。`,`The store has not opened yet. Today’s hours are ${hours.start}–${hours.end}.`);
+      const remaining=closeMinutes-nowMinutes,hh=Math.floor(remaining/60),mm=remaining%60;
+      return uiText(`距离关门还有 ${hh?hh+'小时':''}${mm}分钟，今天 ${hours.end} 关门。`,`The store closes at ${hours.end}; ${hh?hh+'h ':''}${mm} minutes remaining.`);
+    }
+    if (/(今天最后一个预约|最后一个预约|最后预约|last appointment today|last booking today)/i.test(q)){
+      const rows=(state.appointments||[]).filter(a=>a.date===today&&apActive(a)&&a.time).sort((a,b)=>apMin(a.time)-apMin(b.time));
+      if(!rows.length)return uiText('今天没有有效预约。','There are no active appointments today.');
+      const last=rows[rows.length-1],end=apTime(apMin(last.time)+apDuration(last));
+      return uiText(`今天最后一个预约是 ${last.time}，${last.custName||last.clientName||'未填写客户'}，${last.serviceName||'未指定项目'}，预计 ${end} 结束。`,`The last appointment today starts at ${last.time} for ${last.custName||last.clientName||'unnamed client'} (${last.serviceName||'service not specified'}), expected to end at ${end}.`);
+    }
+    if (/(明天.*预约|预约.*明天|tomorrow.*(appointment|booking)|(appointment|booking).*tomorrow)/i.test(q)){
+      const rows=(state.appointments||[]).filter(a=>a.date===tomorrow&&apActive(a));
+      return uiText(`明天（${tomorrow}）共有 ${rows.length} 个有效预约。`,`There are ${rows.length} active appointments tomorrow (${tomorrow}).`);
+    }
+    if (/(现在有哪些技师|哪些技师正在工作|现在谁在工作|谁在上班|当前在岗技师|who is working now|which therapists.*working)/i.test(q)){
+      const active=(state.timers||[]).filter(t=>t.status==='running'&&Number(t.endTime)>now.getTime());
+      const onShift=(state.employees||[]).filter(e=>employeeProvider(e)&&dutyInfo(e,today,time,1).status==='空闲');
+      const activeIds=new Set(active.map(t=>t.staffId).filter(Boolean));
+      const activeLines=active.map(t=>`• ${t.staffName||'技师'}：${t.serviceName||'服务中'}，预计 ${displayStoreTime(t.endTime)} 结束`);
+      const idleLines=onShift.filter(e=>!activeIds.has(e.id)).map(e=>`• ${e.name}：在班，当前没有进行中的计时服务`);
+      if(!activeLines.length&&!idleLines.length)return uiText('目前没有正在服务或处于排班工作时段的技师。','No therapists are currently serving clients or within their scheduled shift.');
+      return uiText(`目前有 ${active.length} 位技师正在服务，${onShift.length} 位技师处于排班工作时段：\n${[...activeLines,...idleLines].join('\n')}`,`${active.length} therapist(s) are actively serving; ${onShift.length} are within their scheduled shifts:\n${[...activeLines,...idleLines].join('\n')}`);
+    }
+    return null;
+  }
   function otterAnswer(question){
     const q=String(question||'').trim().toLowerCase(),d=otterTodayData();
     if(isOtterStoreTimeQuestion(q))return otterStoreTimeAnswer();
+    const timeIntent=otterTimeIntentAnswer(q);if(timeIntent)return timeIntent;
     if(!q)return uiText('你可以问我今天的营收、正在服务的技师、预约数量或热门项目。','Ask about today’s revenue, active therapists, appointments or top services.');
     if(/(帮助|help|能做什么|what can you do|你会什么)/i.test(q))
       return uiText('我目前可以查询：今日营收、今日订单数、当前上钟技师、今日预约、热门项目、技师业绩，以及近7天或30天经营数据。我不会擅自修改订单或发送消息。','I can query today’s revenue, orders, active timers, appointments, top services, therapist revenue, and 7/30-day business metrics. I will not change orders or send messages.');
@@ -6892,6 +6942,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(!currentUser?.uid||currentUser.uid!==ADMIN_UID)throw new Error('owner-auth-required');
       // A clock query is deterministic and must work even if the generative AI provider is unavailable.
       // Use the store timezone already resolved by zone(), never the device timezone.
+      const storeTimeAnswer=otterTimeIntentAnswer(q);
+      if(storeTimeAnswer){
+        otterMessages[answerIndex]={role:'assistant',text:storeTimeAnswer};
+        otterRender();
+        return;
+      }
       if(isOtterStoreTimeQuestion(q)){
         otterMessages[answerIndex]={role:'assistant',text:otterStoreTimeAnswer()};
         otterRender();
