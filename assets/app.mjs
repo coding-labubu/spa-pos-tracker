@@ -6873,8 +6873,131 @@ import { createCollectionObserver } from './collection-sync.mjs';
     }
     return null;
   }
+  function otterPreviousRevenue(){
+    const yesterday=otterDateOffset(-1);
+    const orders=(state.orders||[]).filter(o=>o.date===yesterday);
+    const fees=(state.serviceFees||[]).filter(f=>f.date===yesterday);
+    return {date:yesterday,orders,fees,revenue:computeRevenueBreakdown(orders,fees).countedTotal};
+  }
+  function otterTomorrowOffStaff(){
+    const tomorrow=otterDateOffset(1);
+    return {date:tomorrow,staff:(state.employees||[]).filter(e=>employeeProvider(e)&&scheduleInfo(e,tomorrow).kind!=='work')
+      .map(e=>({name:e.name,reason:scheduleInfo(e,tomorrow).kind==='leave'?'请假':'排班休息',rule:scheduleInfo(e,tomorrow)}))};
+  }
+  function otterRoomAvailability(){
+    const now=Date.now(),list=resources().filter(r=>r.enabled!==false);
+    const rooms=new Map();
+    for(const r of list){
+      const key=String(r.room||r.id);
+      if(!rooms.has(key))rooms.set(key,{name:key,resources:[]});
+      rooms.get(key).resources.push(r);
+    }
+    const occupied=[];
+    for(const a of state.appointments||[]){
+      if(!apActive(a)||a.status==='已开钟'||!a.date||!a.time)continue;
+      const start=resEpoch(a.date,a.time),end=start+apDuration(a)*60000;
+      if(start<=now&&now<end&&Array.isArray(a.resourcePlan))
+        occupied.push(...a.resourcePlan.filter(p=>p.start<=now&&p.end>now).map(p=>p.resourceId));
+    }
+    for(const t of state.timers||[]){
+      if(!Array.isArray(t.resourcePlan)||!t.resourcePlan.length)continue;
+      if(Number(t.endTime)>now){
+        occupied.push(...t.resourcePlan.filter(p=>p.start<=now&&p.end>now).map(p=>p.resourceId));
+      }else{
+        // A completed timer still awaiting checkout may still occupy its final room/equipment.
+        const lastEnd=Math.max(...t.resourcePlan.map(p=>Number(p.end)||0));
+        occupied.push(...t.resourcePlan.filter(p=>Number(p.end)===lastEnd).map(p=>p.resourceId));
+      }
+    }
+    const unknown=(resExisting().unknown||[]).some(p=>p.start<=now&&p.end>now);
+    const roomStates=[...rooms.values()].map(room=>{
+      const couple=room.resources.some(r=>r.room==='couple');
+      const coupleLocked=couple&&room.resources.some(r=>occupied.includes(r.id));
+      const freeUnits=room.resources.filter(r=>!occupied.includes(r.id)&&!coupleLocked);
+      return {...room,freeUnits,coupleLocked};
+    });
+    const availableUnits=roomStates.reduce((n,r)=>n+r.freeUnits.length,0);
+    const freeRooms=roomStates.filter(r=>r.freeUnits.length);
+    const busyRooms=roomStates.filter(r=>!r.freeUnits.length);
+    return {
+      total:rooms.size,available:unknown?null:freeRooms.length,busy:busyRooms.length,
+      totalUnits:list.length,availableUnits:unknown?null:availableUnits,
+      unknown,free:freeRooms.map(r=>r.freeUnits.map(x=>x.name).join('、')),
+      busyNames:busyRooms.map(r=>r.resources.map(x=>x.name).join('、'))
+    };
+  }
+  function otterFreeSlots(question){
+    const q=String(question||'').toLowerCase(),today=todayStr(),hours=apHours();
+    const requestedDuration=Number(q.match(/(\d{2,3})\s*(?:分钟|min|minutes?)/i)?.[1])||0;
+    const named=state.services.find(s=>s.name&&q.includes(String(s.name).toLowerCase()));
+    const configured=state.services.filter(s=>resRule(s));
+    const service=named||configured.sort((a,b)=>Math.abs((Number(a.duration)||60)-(requestedDuration||60))-Math.abs((Number(b.duration)||60)-(requestedDuration||60)))[0];
+    if(!service||!resRule(service))return uiText('目前没有找到已配置房间/设备规则的服务项目，因此我不能可靠判断空档。请先在「房间与设备设置」为服务项目配置设备类型。','I cannot reliably calculate openings because no service has a room/equipment rule configured. Configure the service equipment rule first.');
+    const duration=Number(service.duration)||60,startLimit=Math.max(apMin(hours.start),Math.ceil(apMin(storeHour())/15)*15),endLimit=apMin(hours.end)-duration;
+    if(startLimit>endLimit)return uiText('今天剩余营业时间不足以安排该项目。','There is not enough business time remaining today for this service.');
+    const existing=(state.appointments||[]).filter(a=>a.date===today&&apActive(a)&&a.status!=='已开钟'&&!/取消|完成|结账|cancel|complete|paid/i.test(String(a.status||'')))
+      .map(a=>({...a,status:'已预约'}));
+    const timerBookings=(state.timers||[]).filter(t=>Number(t.endTime)>Date.now()&&t.staffId).map(t=>{
+      const start=Number(t.startTime),end=Number(t.endTime),date=dayAt(start),fmt=new Intl.DateTimeFormat('en-GB',{timeZone:zone(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+      return {id:'otter-timer-'+t.id,date,time:fmt.format(start),duration:Math.max(15,Math.ceil((end-start)/60000)),serviceId:t.serviceId||service.id,staffId:t.staffId,staffName:t.staffName,status:'已预约'};
+    }).filter(a=>a.date===today);
+    const busy=existing.concat(timerBookings),staff=v4Staff(today),slots=[];
+    for(let minute=startLimit;minute<=endLimit;minute+=15){
+      const time=apTime(minute),start=resEpoch(today,time),end=start+duration*60000;
+      const candidate={id:'__otter_availability_probe__',date:today,time,serviceId:service.id,duration,clientCount:1,staffId:'',status:'已预约'};
+      const staffError=v4Capacity(candidate,busy,staff);
+      if(staffError)continue;
+      const roomResult=resAllocate({serviceId:service.id,start,end,group:'__otter_otter_probe__'});
+      if(roomResult.error)continue;
+      slots.push(time);
+      if(slots.length>=8)break;
+    }
+    if(!slots.length)return uiText(`今天没有找到可安排的 ${duration} 分钟「${service.name}」空档（已考虑技师排班、预约和房间设备）。`,`No ${duration}-minute openings found today for ${service.name} after checking therapist schedules, appointments, and room/equipment availability.`);
+    return uiText(`今天「${service.name}」（${duration}分钟）可尝试预约的开始时间：${slots.join('、')}。已同时检查技师排班、现有预约及房间设备；实际预约仍需以提交时的实时校验为准。`,`Potential start times today for ${service.name} (${duration} min): ${slots.join(', ')}. Therapist schedules, existing appointments, and room/equipment were checked; final availability is revalidated when the booking is submitted.`);
+  }
+  function otterOperationsAnswer(question){
+    const q=String(question||'').trim().toLowerCase();
+    if(/(空闲时段|空档|有空|可预约|能预约|什么时候能约|什么时候有空|空余时间|还能接客|还能安排|再安排.*(客人|预约|一单)|塞进.*(客人|预约|一单)|有没有时间|可不可以安排|available slots|free slots|availability|when can.*book|openings today|any openings)/i.test(q))
+      return otterFreeSlots(q);
+    if(/(明天.*(休息|放假|不上班|休假|不用来)|哪些技师.*(休息|放假|不上班)|谁.*明天.*(休息|不上班|不用来)|明天.*谁不在|tomorrow.*(off|day off)|who.*off tomorrow|therapists.*off)/i.test(q)){
+      const data=otterTomorrowOffStaff();
+      return data.staff.length
+        ?uiText(`明天（${data.date}）休息或请假的技师有 ${data.staff.length} 位：\\n${data.staff.map(x=>`• ${x.name}：${x.reason}`).join('\\n')}`,`${data.staff.length} therapist(s) are off or on leave tomorrow (${data.date}):\\n${data.staff.map(x=>`• ${x.name}: ${x.reason}`).join('\\n')}`)
+        :uiText(`明天（${data.date}）没有查到休息或请假的在职服务技师。`,`No active service-provider staff are scheduled off or on leave tomorrow (${data.date}).`);
+    }
+    if(/(房间|设备).*(空|可用|剩余)|还有几个房间|几间房.*(空|可用|能用)|有没有空房|有没有空的房间|有空房吗|空床位|空的按摩床|现在.*(房间|床位).*(空|可用)|多少.*(房间|设备).*(可用|空闲)|available rooms|how many rooms|rooms.*available|equipment.*available|any room free/i.test(q)){
+      const r=otterRoomAvailability();
+      if(r.unknown)return uiText(`目前配置了 ${r.total} 个房间/设备区域，其中至少 ${r.busy} 个正在占用；另有未分配设备的预约或服务记录，暂时无法准确确认剩余数量。`,`There are ${r.total} configured rooms/equipment areas, at least ${r.busy} occupied; an unassigned reservation/service makes the exact available count uncertain.`);
+      return uiText(`目前配置了 ${r.total} 个房间/设备区域，共 ${r.totalUnits} 个床位或设备；${r.available} 个区域有可用位置（共 ${r.availableUnits} 个设备可用），${r.busy} 个区域已满。${r.free.length?'可用设备：'+r.free.join('；'):'目前没有空闲设备。'}`,`There are ${r.total} configured rooms/equipment areas with ${r.totalUnits} beds or equipment units. ${r.available} areas have availability (${r.availableUnits} units free); ${r.busy} areas are fully occupied. ${r.free.length?'Available equipment: '+r.free.join('; '):'No equipment is currently free.'}`);
+    }
+    if(/(今天.*(比|对比|相比|比起).*(昨天|昨日)|昨天.*(今天|今日)|今天.*生意.*(怎么样|如何|好|差|高|低)|今天.*(多赚|少赚)|营收.*(高|低)|收入.*(高|低)|revenue.*(higher|lower|yesterday)|compare.*(today|yesterday)|today.*vs.*yesterday|how.*today.*compared.*yesterday)/i.test(q)){
+      const d=otterTodayData(),y=otterPreviousRevenue(),diff=d.revenue-y.revenue;
+      const direction=diff>0?'higher':diff<0?'lower':'the same';
+      const pct=y.revenue>0?Math.abs(diff)/y.revenue*100:null;
+      const trend=diff>0?'高':diff<0?'低':'持平';
+      return uiText(`今天营收 ${otterMoney(d.revenue)}，昨天（${y.date}）营收 ${otterMoney(y.revenue)}。今天比昨天${trend} ${otterMoney(Math.abs(diff))}${pct===null?(y.revenue===0?'（昨天营收为零，无法计算百分比）':''):`（${pct.toFixed(1)}%）`}。\\n统计口径沿用门店现有财务规则。`,`Today's revenue is ${otterMoney(d.revenue)}; yesterday (${y.date}) was ${otterMoney(y.revenue)}. Today is ${direction} by ${otterMoney(Math.abs(diff))}${pct===null?' (percentage unavailable because yesterday was zero)':` (${pct.toFixed(1)}%)`}.\\nThe store's existing financial rules are used.`);
+    }
+    if(/(异常|提醒|有没有.*(问题|异常)|需要处理|要处理|需要我处理|有什么.*(事情|问题)|待处理|漏接|无人接待|没人接待|超时|超时计时|待结账|anything.*(wrong|needs attention)|any issues|alerts|exceptions|overdue)/i.test(q)){
+      const now=Date.now(),today=todayStr(),minute=apMin(storeHour());
+      const due=(state.appointments||[]).filter(a=>a.date===today&&apActive(a)&&!['已开钟','已完成','已取消','completed'].includes(a.status)&&a.time&&apMin(a.time)<minute);
+      const unassignedDue=due.filter(a=>apGenderSlots(a).some(slot=>!slot.staffId));
+      const overdue=(state.timers||[]).filter(t=>Number(t.endTime)<=now&&!t.earlyEndedAt);
+      const awaiting=(state.timers||[]).filter(t=>Number(t.endTime)<=now||t.earlyEndedAt);
+      const pending=state.paymentPending?.cart||[];
+      const lines=[];
+      if(due.length)lines.push(`预约已到时间但尚未开钟：${due.slice(0,6).map(a=>`${a.time} ${a.custName||a.clientName||'客户'}（${a.staffName||'未指定技师'}）`).join('；')}`);
+      if(unassignedDue.length)lines.push(`已到预约时间但没有分配接待技师：${unassignedDue.slice(0,6).map(a=>`${a.time} ${a.custName||a.clientName||'客户'}`).join('；')}`);
+      if(overdue.length)lines.push(`计时已超时：${overdue.slice(0,6).map(t=>`${t.staffName||'技师'} · ${t.serviceName||'服务'}，超出 ${Math.max(1,Math.floor((now-t.endTime)/60000))} 分钟`).join('；')}`);
+      if(awaiting.length)lines.push(`已到结束时间/提前结束，仍在计时列表待处理：${awaiting.slice(0,6).map(t=>`${t.staffName||'技师'} · ${t.serviceName||'服务'}`).join('；')}`);
+      if(pending.length)lines.push(`支付处理中：${pending.length} 项，请核对支付状态，不要重复收款。`);
+      if(!lines.length)return uiText('目前没有发现已到预约时间未开钟、计时超时或待处理支付的明显异常。','No obvious overdue appointments, overtime timers, or pending payments were found.');
+      return uiText(`发现 ${due.length+unassignedDue.length+overdue.length+pending.length} 项需要关注：\\n${lines.join('\\n')}\\n请核实现场情况后再操作，我不会自动修改记录。`,`Found items needing attention:\\n${lines.join('\\n')}\\nVerify the situation before taking action; I will not change records automatically.`);
+    }
+    return null;
+  }
   function otterAnswer(question){
     const q=String(question||'').trim().toLowerCase(),d=otterTodayData();
+    const operationsIntent=otterOperationsAnswer(q);if(operationsIntent)return operationsIntent;
     if(isOtterStoreTimeQuestion(q))return otterStoreTimeAnswer();
     const timeIntent=otterTimeIntentAnswer(q);if(timeIntent)return timeIntent;
     if(!q)return uiText('你可以问我今天的营收、正在服务的技师、预约数量或热门项目。','Ask about today’s revenue, active therapists, appointments or top services.');
@@ -6918,7 +7041,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     host.scrollTop=host.scrollHeight;
   }
   function otterBuildContext(){
-    const d=otterTodayData(),topService=otterRank(d.services),topTherapist=otterRank(d.staff);
+    const d=otterTodayData(),topService=otterRank(d.services),topTherapist=otterRank(d.staff),roomData=otterRoomAvailability();
     const month=d.d.slice(0,7),monthOrders=(state.orders||[]).filter(o=>String(o.date||'').startsWith(month));
     const monthFees=(state.serviceFees||[]).filter(f=>String(f.date||'').startsWith(month));
     const a7=aiManagerAggregate(7),a30=aiManagerAggregate(30);
@@ -6928,7 +7051,17 @@ import { createCollectionObserver } from './collection-sync.mjs';
       topTherapist:topTherapist?.[0]||'',topTherapistRevenue:topTherapist?.[1]||0,
       monthRevenue:computeRevenueBreakdown(monthOrders,monthFees).countedTotal,monthOrders:monthOrders.length,
       last7Revenue:a7.revenue,last7Orders:a7.orders.length,last30Revenue:a30.revenue,last30Orders:a30.orders.length,last30Tips:a30.tips,
-      customerProfiles:(state.members||[]).length
+      customerProfiles:(state.members||[]).length,
+      storeTimeZone:zone(),
+      tomorrowOffStaff:otterTomorrowOffStaff().staff.length,
+      configuredRooms:otterRoomAvailability().total,
+      availableRooms:roomData.available??0,
+      availableResourceUnits:roomData.availableUnits??0,
+      roomsAvailabilityKnown:roomData.available===null?0:1,
+      overdueTimers:(state.timers||[]).filter(t=>Number(t.endTime)<=Date.now()&&!t.earlyEndedAt).length,
+      pendingCheckoutTimers:(state.timers||[]).filter(t=>Number(t.endTime)<=Date.now()||t.earlyEndedAt).length,
+      unassignedDueAppointments:(state.appointments||[]).filter(a=>a.date===todayStr()&&apActive(a)&&a.status!=='已开钟'&&a.time&&apMin(a.time)<apMin(storeHour())&&apGenderSlots(a).some(slot=>!slot.staffId)).length,
+      yesterdayRevenue:otterPreviousRevenue().revenue
     };
   }
   async function otterAsk(value){
@@ -6942,6 +7075,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(!currentUser?.uid||currentUser.uid!==ADMIN_UID)throw new Error('owner-auth-required');
       // A clock query is deterministic and must work even if the generative AI provider is unavailable.
       // Use the store timezone already resolved by zone(), never the device timezone.
+      const operationsAnswer=otterOperationsAnswer(q);
+      if(operationsAnswer){
+        otterMessages[answerIndex]={role:'assistant',text:operationsAnswer};
+        otterRender();
+        return;
+      }
       const storeTimeAnswer=otterTimeIntentAnswer(q);
       if(storeTimeAnswer){
         otterMessages[answerIndex]={role:'assistant',text:storeTimeAnswer};
