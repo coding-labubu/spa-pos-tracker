@@ -7042,7 +7042,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
 
   let guardianOwnerStop=null,guardianStaffStop=null,guardianOwnerAlerts=[],guardianStaffAlerts=[];
-  let guardianDeviceToken=null;
+  let guardianDeviceToken=null,guardianSelectedIncident=null,guardianSelectedIsStaff=false;
   function guardianSettingsRef(store=activeStoreCode){return doc(db,'businesses',store,'guardianSettings','config');}
   function guardianAlertCollection(store=activeStoreCode){return collection(db,'businesses',store,'guardianAlerts');}
   function guardianSortAlerts(rows){return rows.sort((a,b)=>Number(b.createdAt?.toMillis?.()||b.createdAt||0)-Number(a.createdAt?.toMillis?.()||a.createdAt||0));}
@@ -7050,7 +7050,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     const host=el('otterGuardianAlerts');if(!host)return;
     const rows=guardianSortAlerts(guardianOwnerAlerts.filter(a=>['open','acknowledged'].includes(a.status))).slice(0,12);
     if(!rows.length){host.innerHTML=`<p class="guardian-empty">${uiText('目前没有待处理警报。后台每五分钟检查一次。','No active alerts. The background monitor checks every five minutes.')}</p>`;return;}
-    host.innerHTML=rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Otter Guardian')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')} · ${escapeHTML(a.status||'open')}</small></div><button type="button" class="btn-outline btn-sm" onclick="guardianAcknowledge('${escapeHTML(a.id)}')">${a.status==='acknowledged'?uiText('已确认','Acknowledged'):uiText('确认收到','Acknowledge')}</button></article>`).join('');
+    host.innerHTML=rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Otter Guardian')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')} · ${escapeHTML(a.responseState||a.status||'open')}${a.assignedToName?' · '+uiText('负责人：','Assigned: ')+escapeHTML(a.assignedToName):''}</small></div><button type="button" class="btn-outline btn-sm" onclick="guardianOpenIncident('${escapeHTML(a.id)}',false)">${uiText('处理事件','Respond')}</button></article>`).join('');
   }
   function guardianStartOwnerWatch(){
     if(guardianOwnerStop){guardianOwnerStop();guardianOwnerStop=null;}
@@ -7082,14 +7082,88 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   function guardianOpenStaffAlerts(){
     const rows=guardianStaffAlerts;
-    showExtra(uiText('门店守护提醒','Store Guardian alerts'),`<div class="guardian-settings"><div class="guardian-actions"><button type="button" class="btn-primary" onclick="guardianEnablePushForCurrentUser()">${uiText('开启本设备通知','Enable notifications on this device')}</button><button type="button" class="btn-outline" onclick="guardianDisablePushForCurrentUser()">${uiText('关闭本设备通知','Disable this device')}</button></div><div class="guardian-alert-list">${rows.length?rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Otter Guardian')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')}</small></div><button type="button" class="btn-outline btn-sm" onclick="guardianAcknowledge('${escapeHTML(a.id)}',true)">${uiText('确认收到','Acknowledge')}</button></article>`).join(''):`<p>${uiText('目前没有发给你的提醒。','No alerts assigned to you right now.')}</p>`}</div></div>`);
+    showExtra(uiText('门店守护提醒','Store Guardian alerts'),`<div class="guardian-settings"><div class="guardian-actions"><button type="button" class="btn-primary" onclick="guardianEnablePushForCurrentUser()">${uiText('开启本设备通知','Enable notifications on this device')}</button><button type="button" class="btn-outline" onclick="guardianDisablePushForCurrentUser()">${uiText('关闭本设备通知','Disable this device')}</button></div><div class="guardian-alert-list">${rows.length?rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Otter Guardian')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')} · ${escapeHTML(a.responseState||a.status||'open')}${a.assignedToName?' · '+uiText('负责人：','Assigned: ')+escapeHTML(a.assignedToName):''}</small></div><button type="button" class="btn-outline btn-sm" onclick="guardianOpenIncident('${escapeHTML(a.id)}',true)">${uiText('查看并处理','View & respond')}</button></article>`).join(''):`<p>${uiText('目前没有发给你的提醒。','No alerts assigned to you right now.')}</p>`}</div></div>`);
+  }
+  function guardianGetPlaybook(type){
+    const guardianPlaybooks={
+    appointment_overdue:[uiText('先确认顾客是否到店、是否正在等待或已经开始服务。','Confirm whether the guest arrived, is waiting, or has already started.'),uiText('联系预约技师与前台，确认谁负责下一步。','Contact the assigned therapist and reception to confirm ownership.'),uiText('未经顾客确认，不要自动修改预约时间或分配。','Do not change the booking time or assignment without confirmation.')],
+    appointment_unassigned:[uiText('逐一核对多人预约中的顾客是否都有合适技师。','Check that every guest in the group has an appropriate therapist.'),uiText('联系前台/店长补齐分配，并检查房间与设备。','Ask reception/manager to complete assignments and check rooms/equipment.'),uiText('不要将同一技师安排到互相冲突的服务。','Do not assign one therapist to overlapping services.')],
+    appointment_soon:[uiText('确认顾客到店情况及预约项目。','Confirm guest arrival and the booked service.'),uiText('确认技师、房间和设备已经准备好。','Confirm therapist, room and equipment readiness.'),uiText('如需调整，交由有权限的员工在预约中心处理。','Have an authorized employee make any change in the appointment center.')],
+    timer_checkout_due:[uiText('向技师确认服务是否结束，以及是否有加钟或提前结束。','Confirm with the therapist whether service ended, was extended, or ended early.'),uiText('核对实际项目、时长、价格和小费。','Verify the actual service, duration, price and tip.'),uiText('由授权前台/店长结账；不要为清除提醒而重复收款。','An authorized receptionist/manager should check out; never charge again just to clear an alert.')],
+    payment_pending:[uiText('先核对 Square Terminal 与 SpaTally 的交易状态。','Check the Square Terminal and SpaTally transaction status first.'),uiText('确认是否已扣款或仍在处理中。','Verify whether the payment was captured or is still processing.'),uiText('状态查清前不要重复扣款或重复记账。','Do not retry a charge or ledger entry until its status is clear.')]
+    };
+    return guardianPlaybooks[type]||[uiText('先确认现场实际情况。','Verify the real-world situation first.'),uiText('联系负责员工并确认下一步。','Contact the responsible employee and agree on the next step.'),uiText('完成后记录处理结果。','Record the outcome when finished.')];
+  }
+
+  function guardianResponseActions(alert,isStaff){
+    const manager=!isStaff||['manager','receptionist'].includes(staffView?.accessRole||staffView?.role);
+    const assigned=alert.assignedToUid===currentUser?.uid;
+    const buttons=[];
+    if(alert.status==='open')buttons.push(`<button class="btn-primary" onclick="guardianSubmitIncidentAction('acknowledge')">${uiText('确认收到','Acknowledge')}</button>`);
+    if(!alert.assignedToUid||assigned||!isStaff||manager)buttons.push(`<button class="btn-outline" onclick="guardianSubmitIncidentAction('claim')">${assigned?uiText('继续处理','Continue handling'):(alert.assignedToUid&&manager?uiText('接手并重新分配','Take over / reassign'):uiText('由我负责','I will handle this'))}</button>`);
+    buttons.push(`<button class="btn-outline" onclick="guardianSubmitIncidentAction('request_help')">${uiText('请求店长/前台协助','Request manager/reception help')}</button>`);
+    buttons.push(`<button class="btn-outline" onclick="guardianSubmitIncidentAction('note')">${uiText('添加处理记录','Add handling note')}</button>`);
+    if(manager&&alert.status!=='resolved')buttons.push(`<button class="btn-primary" onclick="guardianSubmitIncidentAction('resolve')">${uiText('标记已解决','Mark resolved')}</button>`);
+    return buttons.join('');
+  }
+  async function guardianOpenIncident(alertId,isStaff=false){
+    const rows=isStaff?guardianStaffAlerts:guardianOwnerAlerts;
+    const store=isStaff?staffPayrollStore:activeStoreCode;
+    let alertRow=rows.find(a=>a.id===alertId);
+    if(!alertRow){
+      // The server read is also the authorization gate for history items or newly added help recipients.
+      try{const historical=await getDocFromServer(doc(db,'businesses',store,'guardianAlerts',alertId));if(historical.exists())alertRow={id:historical.id,...historical.data()};}catch(error){console.warn('Could not load incident outside the current live feed',error.code||error.message);}
+    }
+    if(!alertRow)return window.alert(uiText('找不到这条事件。','Incident not found.'));
+    guardianSelectedIncident=alertRow;guardianSelectedIsStaff=isStaff;
+    try{
+      const latest=await getDocFromServer(doc(db,'businesses',store,'guardianAlerts',alertId));
+      if(latest.exists()){alertRow={id:latest.id,...latest.data()};guardianSelectedIncident=alertRow;}
+    }catch(error){console.warn('Could not refresh incident before opening',error.code||error.message);}
+    let events=[];
+    try{
+      const snap=await getDocsFromServer(query(collection(db,'businesses',store,'guardianAlerts',alertId,'events'),orderBy('createdAt','asc'),limit(40)));
+      events=snap.docs.map(d=>({id:d.id,...d.data()}));
+    }catch(error){console.warn('Guardian event history unavailable',error.code||error.message);}
+    const steps=guardianGetPlaybook(alertRow.type);
+    const stamp=value=>{const date=value?.toDate?.()|| (value?new Date(value):null);return date&&!Number.isNaN(date.getTime())?date.toLocaleString(activeLocale==='en'?'en-US':'zh-CN',{timeZone:zone()}):'—';};
+    showExtra(uiText('Otter 事件响应','Otter incident response'),`<div class="guardian-response"><div class="guardian-response-summary"><span class="guardian-response-severity ${escapeHTML(alertRow.severity||'info')}">${escapeHTML(alertRow.severity||'info').toUpperCase()}</span><strong>${escapeHTML(alertRow.title||'Store incident')}</strong><p>${escapeHTML(alertRow.body||'')}</p><small>${escapeHTML(alertRow.type||'')} · ${escapeHTML(alertRow.responseState||alertRow.status||'open')}</small>${alertRow.assignedToName?`<p>${uiText('当前负责人：','Current owner: ')}${escapeHTML(alertRow.assignedToName)}</p>`:''}</div><section><strong>${uiText('Otter 建议处理步骤','Otter recommended response')}</strong><ol>${steps.map(x=>`<li>${escapeHTML(x)}</li>`).join('')}</ol><p class="guardian-note">${uiText('建议仅供现场人员参考。Otter 不会自动修改预约、收款、工资或员工权限。涉及即时危险时请执行门店安全流程并联系当地紧急服务。','Suggestions are guidance for on-site staff. Otter will not automatically change bookings, payments, payroll or permissions. For immediate danger, follow store safety procedures and contact local emergency services.')}</p></section><label>${uiText('处理备注（添加记录或解决事件时填写）','Handling note (required when adding a note or resolving)')}<textarea id="guardianResponseNote" rows="3" maxlength="600" placeholder="${uiText('记录已联系谁、核对了什么，以及处理结果…','Record who was contacted, what was checked and the outcome…')}"></textarea></label><div class="guardian-response-actions">${alertRow.status==='resolved'?`<span class="guardian-empty">${uiText('事件已解决','Incident resolved')}</span>`:guardianResponseActions(alertRow,isStaff)}</div><section><strong>${uiText('处理时间线','Response timeline')}</strong><div class="guardian-event-timeline">${events.length?events.map(e=>`<article><strong>${escapeHTML(e.actorName||'Team member')} · ${escapeHTML(e.type||e.action||'update')}</strong><p>${escapeHTML(e.note||'')}</p><small>${escapeHTML(e.actorRole||'')} · ${escapeHTML(stamp(e.createdAt))}</small></article>`).join(''):`<p class="guardian-empty">${uiText('还没有处理记录。','No response history yet.')}</p>`}</div></section></div>`);
+  }
+  async function guardianSubmitIncidentAction(action){
+    const alertRow=guardianSelectedIncident,isStaff=guardianSelectedIsStaff;
+    if(!alertRow)return;
+    const store=isStaff?staffPayrollStore:activeStoreCode,employeeId=isStaff?loggedInStaffId:null;
+    const note=String(el('guardianResponseNote')?.value||'').trim();
+    if(['note','resolve'].includes(action)&&note.length<2)return window.alert(uiText('请先填写至少两个字符的处理备注。','Enter a handling note of at least two characters.'));
+    try{
+      const call=httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianRespondIncident');
+      const result=await call({storeCode:store,employeeId,alertId:alertRow.id,action,note});
+      const rows=isStaff?guardianStaffAlerts:guardianOwnerAlerts;
+      const latest=rows.find(a=>a.id===alertRow.id)||alertRow;
+      guardianSelectedIncident=latest;
+      if(action==='resolve'){
+        showExtra(uiText('事件已解决','Incident resolved'),`<p>${uiText('处理结果已记录。你可以在事件记录中查看完整时间线。','The resolution has been recorded. You can review the full timeline in the incident log.')}</p>`);
+      }else if(action==='request_help'){
+        const response=result?.data||{};
+        const message=response.helpPushQueued
+          ?uiText('协助请求已记录，但推送暂时不可用。店长/前台仍可在门店守护提醒中查看。','The help request was saved, but push delivery is temporarily unavailable. The owner/reception can still see it in Guardian alerts.')
+          :response.helpPushSent>0
+            ?uiText('已向店长/前台发送协助请求。','A help request was sent to the owner/reception.')
+            :uiText('协助请求已记录。当前没有已登记的店长/前台推送设备。','The help request was saved. No owner/reception push devices are currently registered.');
+        window.alert(message);
+        await guardianOpenIncident(alertRow.id,isStaff);
+      }else{
+        await guardianOpenIncident(alertRow.id,isStaff);
+      }
+    }catch(error){alert(uiText('事件操作失败：','Incident action failed: ')+(error.message||error.code||''));}
   }
   async function guardianAcknowledge(alertId,isStaff=false){
+    const rows=isStaff?guardianStaffAlerts:guardianOwnerAlerts;
+    if(!rows.some(a=>a.id===alertId))return;
+    guardianSelectedIncident=rows.find(a=>a.id===alertId);guardianSelectedIsStaff=isStaff;
     try{
-      const store=isStaff?staffPayrollStore:activeStoreCode;
-      const employeeId=isStaff?loggedInStaffId:null;
-      const call=httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianAcknowledgeAlert');
-      await call({storeCode:store,alertId,employeeId});
+      const call=httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianRespondIncident');
+      await call({storeCode:isStaff?staffPayrollStore:activeStoreCode,employeeId:isStaff?loggedInStaffId:null,alertId,action:'acknowledge'});
       if(isStaff)guardianOpenStaffAlerts();
     }catch(error){alert(uiText('确认提醒失败，请稍后重试。','Could not acknowledge this alert. Please retry.')+` ${error.message||''}`);}
   }
@@ -7102,7 +7176,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
         const date=value?.toDate?.()||new Date(Number(value)||0);
         return Number.isNaN(date.getTime())?'—':date.toLocaleString(activeLocale==='en'?'en-US':'zh-CN',{timeZone:zone()});
       };
-      showExtra(uiText('Otter Guardian 事件记录','Otter Guardian incident log'),`<div class="guardian-alert-list">${rows.length?rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Guardian event')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')} · ${escapeHTML(a.status||'')} · ${escapeHTML(time(a.createdAt))}</small></div></article>`).join(''):`<p>${uiText('还没有事件记录。','No incidents have been recorded yet.')}</p>`}</div>`);
+      showExtra(uiText('Otter Guardian 事件记录','Otter Guardian incident log'),`<div class="guardian-alert-list">${rows.length?rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Guardian event')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')} · ${escapeHTML(a.status||'')} · ${escapeHTML(time(a.createdAt))}</small></div><button type="button" class="btn-outline btn-sm" onclick="guardianOpenIncident('${escapeHTML(a.id)}',false)">${uiText('详情','Details')}</button></article>`).join(''):`<p>${uiText('还没有事件记录。','No incidents have been recorded yet.')}</p>`}</div>`);
     }catch(error){alert(uiText('无法读取事件记录：','Could not load incident history: ')+error.message);}
   }
   async function otterGuardianRefresh(){
@@ -7195,10 +7269,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function guardianStopAll(){
     guardianOwnerStop?.();guardianOwnerStop=null;
     guardianStaffStop?.();guardianStaffStop=null;
-    guardianOwnerAlerts=[];guardianStaffAlerts=[];
+    guardianOwnerAlerts=[];guardianStaffAlerts=[];guardianSelectedIncident=null;guardianSelectedIsStaff=false;
     el('staffGuardianButton')?.remove();
   }
-  Object.assign(window,{otterGuardianSettings,otterGuardianSaveSettings,otterGuardianRefresh,otterGuardianHistory,guardianEnablePushForCurrentUser,guardianDisablePushForCurrentUser,guardianAcknowledge,guardianOpenStaffAlerts});
+  Object.assign(window,{otterGuardianSettings,otterGuardianSaveSettings,otterGuardianRefresh,otterGuardianHistory,guardianEnablePushForCurrentUser,guardianDisablePushForCurrentUser,guardianAcknowledge,guardianOpenStaffAlerts,guardianOpenIncident,guardianSubmitIncidentAction});
 
   function otterTimerAppointments(date){
     const nextDateObj=new Date(date+'T12:00:00Z');nextDateObj.setUTCDate(nextDateObj.getUTCDate()+1);

@@ -721,3 +721,26 @@ body:not(.eye-care) label { color: inherit; }
  .guardian-alert button { align-self:flex-start; }
  .guardian-actions button { flex:1; }
 }
+
+/* Phase 8.10 — Otter incident response workspace */
+.guardian-response { display:grid; gap:14px; }
+.guardian-response-summary { display:grid; gap:6px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
+.guardian-response-summary>strong { font-size:1em; }
+.guardian-response-summary p { margin:0; font-size:.88em; line-height:1.5; }
+.guardian-response-summary small { color:var(--muted); }
+.guardian-response-severity { justify-self:start; padding:3px 8px; border-radius:999px; background:var(--surface-2,var(--card)); font-size:.68em; font-weight:700; letter-spacing:.04em; }
+.guardian-response-severity.urgent { color:#c34e4e; }
+.guardian-response-severity.warning { color:#b77a21; }
+.guardian-response section { display:grid; gap:8px; }
+.guardian-response section>strong { font-size:.9em; }
+.guardian-response ol { margin:0; padding-left:22px; display:grid; gap:8px; }
+.guardian-response li { font-size:.86em; line-height:1.5; }
+.guardian-response label { display:grid; gap:6px; font-size:.86em; }
+.guardian-response textarea { width:100%; min-height:78px; resize:vertical; box-sizing:border-box; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font:inherit; }
+.guardian-response-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.guardian-event-timeline { display:grid; gap:8px; max-height:240px; overflow:auto; }
+.guardian-event-timeline article { padding:9px 11px; border-left:2px solid var(--border); background:var(--bg); border-radius:0 9px 9px 0; }
+.guardian-event-timeline strong { font-size:.82em; }
+.guardian-event-timeline p { margin:4px 0; font-size:.82em; white-space:pre-wrap; overflow-wrap:anywhere; }
+.guardian-event-timeline small { color:var(--muted); font-size:.72em; }
+@media(max-width:520px) { .guardian-response-actions button { flex:1 1 45%; min-height:40px; } }
