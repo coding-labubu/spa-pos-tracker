@@ -695,3 +695,29 @@ body:not(.eye-care) label { color: inherit; }
  .otter-brief-item button { align-self:flex-start; }
  .otter-brief-head { align-items:flex-start; }
 }
+
+/* Phase 8.9 — Otter 24/7 Store Guardian */
+.otter-guardian-tools { display:grid; gap:9px; padding:12px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.otter-guardian-tools>strong { font-size:.95em; }
+.otter-guardian-tools>span { color:var(--muted); font-size:.8em; }
+.otter-guardian-tools>div:nth-of-type(1) { display:flex; flex-wrap:wrap; gap:7px; }
+.otter-guardian-alerts,.guardian-alert-list { display:grid; gap:8px; max-height:260px; overflow:auto; }
+.guardian-alert { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:10px; border:1px solid var(--border); border-left:3px solid #6c9bbd; border-radius:10px; background:var(--bg); }
+.guardian-alert.warning { border-left-color:#d99a37; }
+.guardian-alert.urgent { border-left-color:#dc6868; }
+.guardian-alert>div { min-width:0; }
+.guardian-alert strong { font-size:.88em; }
+.guardian-alert p { margin:4px 0; font-size:.83em; line-height:1.45; overflow-wrap:anywhere; }
+.guardian-alert small,.guardian-empty,.guardian-note { color:var(--muted); font-size:.78em; line-height:1.5; }
+.guardian-alert button { flex:0 0 auto; }
+.guardian-settings { display:grid; gap:12px; }
+.guardian-settings label { display:grid; gap:5px; font-size:.9em; }
+.guardian-settings label:has(input[type=checkbox]) { display:flex; align-items:center; }
+.guardian-settings input[type=number],.guardian-settings input[type=text] { width:100%; min-width:0; padding:9px; border:1px solid var(--border); border-radius:9px; background:var(--bg); color:var(--text); }
+.guardian-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.guardian-staff-button { position:relative; z-index:5; margin:8px; padding:9px 12px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--text); }
+@media(max-width:520px) {
+ .guardian-alert { flex-direction:column; }
+ .guardian-alert button { align-self:flex-start; }
+ .guardian-actions button { flex:1; }
+}

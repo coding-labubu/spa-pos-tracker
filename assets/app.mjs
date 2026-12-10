@@ -23,7 +23,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
 
   import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-  import { doc, setDoc, getDocFromServer, collection, query, where, getDocsFromServer, writeBatch, runTransaction, onSnapshot, serverTimestamp, initializeFirestore, Bytes } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  import { doc, setDoc, getDocFromServer, collection, query, where, orderBy, limit, getDocsFromServer, writeBatch, runTransaction, onSnapshot, serverTimestamp, initializeFirestore, Bytes } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserSessionPersistence, browserLocalPersistence, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 
   const FIREBASE_CONFIG = {
@@ -708,6 +708,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       cloudEnabled = true;
       initialCloudLoaded = true;
       showDashboard();
+      guardianStartOwnerWatch();
       setStartupLoading('正在整理门店工作台…','Preparing your business dashboard');
       initializeDashboard();
       observeOwnerStaffTimers(activeStoreCode,activeSession);
@@ -899,6 +900,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     isApplyingRemote = false;
     cloudDirty = false; cloudRetryAttempt = 0; lastCloudSaveError = null;
     if (cloudRetryTimer) { clearTimeout(cloudRetryTimer); cloudRetryTimer = null; }
+    guardianStopAll();
     currentUser = null; ADMIN_UID=null; activeStoreCode='COMFIGLOW';
     cloudDocRef = null;
     checkoutCart = [];
@@ -2002,6 +2004,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
         }
         staffView=data;
         loggedInStaffId=data.employeeId;
+        guardianStartStaffWatch(code,user.uid);
+        guardianRenderStaffButton();
         if(!timerPolicyStop)observeStaffTimers(code,user,version);
         renderStaffPortal();
         if(staffPage==='payroll'&&!staffPayrollStop) subscribeStaffPayslips();
@@ -7036,6 +7040,166 @@ import { createCollectionObserver } from './collection-sync.mjs';
     return uiText('我暂时没有识别这个问题。可以试试问“今天营收多少？”、“现在谁在上钟？”、“今天有多少预约？”或“哪个项目收入最高？”。','I could not match that question yet. Try “What is today’s revenue?”, “Who is working now?”, “How many appointments today?”, or “Which service earns the most?”');
   }
 
+
+  let guardianOwnerStop=null,guardianStaffStop=null,guardianOwnerAlerts=[],guardianStaffAlerts=[];
+  let guardianDeviceToken=null;
+  function guardianSettingsRef(store=activeStoreCode){return doc(db,'businesses',store,'guardianSettings','config');}
+  function guardianAlertCollection(store=activeStoreCode){return collection(db,'businesses',store,'guardianAlerts');}
+  function guardianSortAlerts(rows){return rows.sort((a,b)=>Number(b.createdAt?.toMillis?.()||b.createdAt||0)-Number(a.createdAt?.toMillis?.()||a.createdAt||0));}
+  function guardianRenderOwnerAlerts(){
+    const host=el('otterGuardianAlerts');if(!host)return;
+    const rows=guardianSortAlerts(guardianOwnerAlerts.filter(a=>['open','acknowledged'].includes(a.status))).slice(0,12);
+    if(!rows.length){host.innerHTML=`<p class="guardian-empty">${uiText('目前没有待处理警报。后台每五分钟检查一次。','No active alerts. The background monitor checks every five minutes.')}</p>`;return;}
+    host.innerHTML=rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Otter Guardian')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')} · ${escapeHTML(a.status||'open')}</small></div><button type="button" class="btn-outline btn-sm" onclick="guardianAcknowledge('${escapeHTML(a.id)}')">${a.status==='acknowledged'?uiText('已确认','Acknowledged'):uiText('确认收到','Acknowledge')}</button></article>`).join('');
+  }
+  function guardianStartOwnerWatch(){
+    if(guardianOwnerStop){guardianOwnerStop();guardianOwnerStop=null;}
+    if(!cloudEnabled||!currentUser||state.role!=='boss')return;
+    const q=query(guardianAlertCollection(),where('status','in',['open','acknowledged']));
+    guardianOwnerStop=onSnapshot(q,snap=>{
+      if(!currentUser||state.role!=='boss')return;
+      guardianOwnerAlerts=snap.docs.map(d=>({id:d.id,...d.data()}));
+      guardianRenderOwnerAlerts();
+      const status=el('otterGuardianStatus');
+      if(status)status.textContent=uiText(`${guardianOwnerAlerts.filter(a=>a.status==='open').length} 条待处理警报 · 后台每 5 分钟检查`,` ${guardianOwnerAlerts.filter(a=>a.status==='open').length} open alerts · background scan every 5 minutes`);
+    },error=>{const status=el('otterGuardianStatus');if(status)status.textContent=uiText('警报连接暂时不可用','Alert feed temporarily unavailable');console.warn('Guardian alert feed',error.code||error.message);});
+  }
+  function guardianStartStaffWatch(store,uid){
+    if(guardianStaffStop){guardianStaffStop();guardianStaffStop=null;}
+    if(!store||!uid)return;
+    const q=query(guardianAlertCollection(store),where('recipientUids','array-contains',uid),where('status','in',['open','acknowledged']));
+    guardianStaffStop=onSnapshot(q,snap=>{
+      guardianStaffAlerts=guardianSortAlerts(snap.docs.map(d=>({id:d.id,...d.data()})).filter(a=>['open','acknowledged'].includes(a.status)));
+      guardianRenderStaffButton();
+    },error=>console.warn('Staff Guardian feed',error.code||error.message));
+  }
+  function guardianRenderStaffButton(){
+    const host=el('staffPortalContainer');if(!host||!staffView)return;
+    let button=el('staffGuardianButton');
+    if(!button){button=document.createElement('button');button.id='staffGuardianButton';button.type='button';button.className='guardian-staff-button';button.onclick=guardianOpenStaffAlerts;host.prepend(button);}
+    const open=guardianStaffAlerts.filter(a=>a.status==='open').length;
+    button.textContent=uiText(`🦦 门店守护 · ${open} 条提醒`,`🦦 Store Guardian · ${open} alerts`);
+  }
+  function guardianOpenStaffAlerts(){
+    const rows=guardianStaffAlerts;
+    showExtra(uiText('门店守护提醒','Store Guardian alerts'),`<div class="guardian-settings"><div class="guardian-actions"><button type="button" class="btn-primary" onclick="guardianEnablePushForCurrentUser()">${uiText('开启本设备通知','Enable notifications on this device')}</button><button type="button" class="btn-outline" onclick="guardianDisablePushForCurrentUser()">${uiText('关闭本设备通知','Disable this device')}</button></div><div class="guardian-alert-list">${rows.length?rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Otter Guardian')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')}</small></div><button type="button" class="btn-outline btn-sm" onclick="guardianAcknowledge('${escapeHTML(a.id)}',true)">${uiText('确认收到','Acknowledge')}</button></article>`).join(''):`<p>${uiText('目前没有发给你的提醒。','No alerts assigned to you right now.')}</p>`}</div></div>`);
+  }
+  async function guardianAcknowledge(alertId,isStaff=false){
+    try{
+      const store=isStaff?staffPayrollStore:activeStoreCode;
+      const employeeId=isStaff?loggedInStaffId:null;
+      const call=httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianAcknowledgeAlert');
+      await call({storeCode:store,alertId,employeeId});
+      if(isStaff)guardianOpenStaffAlerts();
+    }catch(error){alert(uiText('确认提醒失败，请稍后重试。','Could not acknowledge this alert. Please retry.')+` ${error.message||''}`);}
+  }
+  async function otterGuardianHistory(){
+    if(!currentUser||state.role!=='boss'||!requireMerchantPlan('premium'))return;
+    try{
+      const snap=await getDocsFromServer(query(guardianAlertCollection(),orderBy('createdAt','desc'),limit(50)));
+      const rows=guardianSortAlerts(snap.docs.map(d=>({id:d.id,...d.data()}))).slice(0,50);
+      const time=value=>{
+        const date=value?.toDate?.()||new Date(Number(value)||0);
+        return Number.isNaN(date.getTime())?'—':date.toLocaleString(activeLocale==='en'?'en-US':'zh-CN',{timeZone:zone()});
+      };
+      showExtra(uiText('Otter Guardian 事件记录','Otter Guardian incident log'),`<div class="guardian-alert-list">${rows.length?rows.map(a=>`<article class="guardian-alert ${escapeHTML(a.severity||'info')}"><div><strong>${escapeHTML(a.title||'Guardian event')}</strong><p>${escapeHTML(a.body||'')}</p><small>${escapeHTML(a.type||'')} · ${escapeHTML(a.status||'')} · ${escapeHTML(time(a.createdAt))}</small></div></article>`).join(''):`<p>${uiText('还没有事件记录。','No incidents have been recorded yet.')}</p>`}</div>`);
+    }catch(error){alert(uiText('无法读取事件记录：','Could not load incident history: ')+error.message);}
+  }
+  async function otterGuardianRefresh(){
+    if(!currentUser||state.role!=='boss')return;
+    try{
+      const snap=await getDocFromServer(guardianSettingsRef());
+      const cfg=snap.exists()?snap.data():{};
+      const status=el('otterGuardianStatus');
+      if(status)status.textContent=cfg.enabled
+        ?uiText('守护已启用 · 后台每 5 分钟检查','Guardian enabled · background scan every 5 minutes')
+        :uiText('守护尚未启用 · 请先配置','Guardian is off · configure it to start');
+      guardianRenderOwnerAlerts();
+    }catch(error){const status=el('otterGuardianStatus');if(status)status.textContent=uiText('无法读取守护设置','Could not read Guardian settings');}
+  }
+  function otterGuardianSettings(){
+    if(!requireMerchantPlan('premium')||!canEditTimer()||state.role!=='boss')return;
+    getDocFromServer(guardianSettingsRef()).then(snap=>{
+      const c=snap.exists()?snap.data():{};
+      showExtra(uiText('Otter 24/7 门店守护设置','Otter 24/7 Store Guardian settings'),`<div class="guardian-settings">
+        <label><input id="ogEnabled" type="checkbox" ${c.enabled===true?'checked':''}> ${uiText('启用后台全天候监控','Enable 24/7 background monitoring')}</label>
+        <label>${uiText('预约提前提醒（分钟）','Appointment lead alert (minutes)')}<input id="ogLead" type="number" min="5" max="120" value="${Math.max(5,Math.min(120,Number(c.appointmentLeadMinutes)||15))}"></label>
+        <label>${uiText('预约迟到宽限（分钟）','Appointment late grace (minutes)')}<input id="ogGrace" type="number" min="2" max="60" value="${Math.max(2,Math.min(60,Number(c.lateGraceMinutes)||10))}"></label>
+        <label>${uiText('紧急提醒未确认后升级（分钟）','Escalate unacknowledged urgent alerts after (minutes)')}<input id="ogEscalation" type="number" min="5" max="60" value="${Math.max(5,Math.min(60,Number(c.escalationMinutes)||10))}"></label>
+        <label><input id="ogTherapists" type="checkbox" ${c.notifyTherapists!==false?'checked':''}> ${uiText('向相关技师发送提醒','Notify relevant therapists')}</label>
+        <label><input id="ogReceptionists" type="checkbox" ${c.notifyReceptionists!==false?'checked':''}> ${uiText('向前台及店长发送提醒','Notify reception and managers')}</label>
+        <label>${uiText('Firebase Web Push 公钥（VAPID）','Firebase Web Push public key (VAPID)')}<input id="ogVapid" type="text" maxlength="512" autocomplete="off" value="${escapeHTML(c.vapidKey||'')}" placeholder="${uiText('从 Firebase Console → Project Settings → Cloud Messaging 获取','Get this from Firebase Console → Project Settings → Cloud Messaging')}"></label>
+        <p class="guardian-note">${uiText('VAPID 只需要公开公钥，不要填写服务账号私钥或 Firebase Admin 密钥。保存设置后，分别在店长及员工设备点击“开启设备通知”。','Only the public VAPID key is required. Never enter a service-account private key or Firebase Admin secret. After saving, each owner/staff device must opt in to notifications.')}</p>
+        <div class="guardian-actions"><button type="button" class="btn-primary" onclick="otterGuardianSaveSettings()">${uiText('保存守护设置','Save Guardian settings')}</button></div>
+      </div>`);
+    }).catch(error=>alert(uiText('无法读取守护设置：','Could not load Guardian settings: ')+error.message));
+  }
+  async function otterGuardianSaveSettings(){
+    if(!requireMerchantPlan('premium')||!canEditTimer()||state.role!=='boss')return;
+    const lead=Number(el('ogLead')?.value),grace=Number(el('ogGrace')?.value),escalation=Number(el('ogEscalation')?.value),vapid=String(el('ogVapid')?.value||'').trim();
+    if(!Number.isInteger(lead)||lead<5||lead>120||!Number.isInteger(grace)||grace<2||grace>60||!Number.isInteger(escalation)||escalation<5||escalation>60)return alert(uiText('请检查提醒分钟数。','Check the alert minute values.'));
+    if(vapid&&(!/^[A-Za-z0-9_-]{80,512}$/.test(vapid)))return alert(uiText('VAPID 公钥格式不正确。','The VAPID public key format is invalid.'));
+    try{
+      await setDoc(guardianSettingsRef(),{
+        enabled:!!el('ogEnabled')?.checked,appointmentLeadMinutes:lead,lateGraceMinutes:grace,escalationMinutes:escalation,
+        notifyTherapists:!!el('ogTherapists')?.checked,notifyReceptionists:!!el('ogReceptionists')?.checked,
+        vapidKey:vapid,updatedAt:serverTimestamp()
+      },{merge:true});
+      closeModal('extraModal');await otterGuardianRefresh();
+      alert(uiText('守护设置已保存。后台会在下一轮定时检查时生效。','Guardian settings saved. The next scheduled scan will apply them.'));
+    }catch(error){alert(uiText('保存失败：','Save failed: ')+error.message);}
+  }
+  async function guardianEnablePushForCurrentUser(){
+    const isStaff=state.role!=='boss';
+    const store=isStaff?staffPayrollStore:activeStoreCode;
+    const employeeId=isStaff?loggedInStaffId:null;
+    if(!currentUser||!store)return alert(uiText('请先登录门店账号。','Sign in to the store first.'));
+    try{
+      const cfgSnap=await getDocFromServer(guardianSettingsRef(store));
+      const cfg=cfgSnap.exists()?cfgSnap.data():{};
+      if(!cfg.enabled||!cfg.vapidKey)throw Error(uiText('请店长先启用 Otter Guardian 并保存 VAPID 公钥。','Ask the owner to enable Guardian and save the VAPID public key first.'));
+      if(!('Notification' in window)||!('serviceWorker' in navigator))throw Error(uiText('当前浏览器不支持网页推送通知。','This browser does not support web push notifications.'));
+      const permission=await Notification.requestPermission();
+      if(permission!=='granted')throw Error(uiText('你没有允许浏览器发送通知。','Browser notification permission was not granted.'));
+      const messagingModule=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging.js');
+      if(!await messagingModule.isSupported())throw Error(uiText('当前浏览器或设备不支持 Firebase Web Push。','Firebase Web Push is not supported on this browser/device.'));
+      const registration=await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+      const messaging=messagingModule.getMessaging();
+      const token=await messagingModule.getToken(messaging,{vapidKey:cfg.vapidKey,serviceWorkerRegistration:registration});
+      if(!token)throw Error('FCM token unavailable');
+      const call=httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianRegisterDevice');
+      await call({storeCode:store,employeeId,token,platform:/iPhone|iPad|iPod/.test(navigator.userAgent)?'ios-web':'web'});
+      guardianDeviceToken=token;
+      alert(uiText('本设备已成功登记 Otter 守护通知。','This device is now registered for Otter Guardian notifications.'));
+    }catch(error){alert(uiText('开启通知失败：','Could not enable notifications: ')+(error.message||error.code||''));}
+  }
+  async function guardianDisablePushForCurrentUser(){
+    const isStaff=state.role!=='boss',store=isStaff?staffPayrollStore:activeStoreCode,employeeId=isStaff?loggedInStaffId:null;
+    if(!currentUser||!store)return;
+    try{
+      const cfgSnap=await getDocFromServer(guardianSettingsRef(store)),cfg=cfgSnap.exists()?cfgSnap.data():{};
+      const messagingModule=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging.js');
+      const messaging=messagingModule.getMessaging();
+      if(!('serviceWorker' in navigator))throw Error(uiText('当前浏览器不支持 Service Worker。','This browser does not support Service Workers.'));
+      const registration=await navigator.serviceWorker.getRegistration(new URL('./',location.href).href)||await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+      const token=guardianDeviceToken||await messagingModule.getToken(messaging,{vapidKey:cfg.vapidKey,serviceWorkerRegistration:registration});
+      if(token){
+        const call=httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianRemoveDevice');
+        await call({storeCode:store,employeeId,token});
+        await messagingModule.deleteToken(messaging);
+      }
+      guardianDeviceToken=null;
+      alert(uiText('本设备已停止接收 Otter 守护通知。','This device has been unsubscribed from Otter Guardian notifications.'));
+    }catch(error){alert(uiText('关闭通知失败：','Could not disable notifications: ')+(error.message||error.code||''));}
+  }
+  function guardianStopAll(){
+    guardianOwnerStop?.();guardianOwnerStop=null;
+    guardianStaffStop?.();guardianStaffStop=null;
+    guardianOwnerAlerts=[];guardianStaffAlerts=[];
+    el('staffGuardianButton')?.remove();
+  }
+  Object.assign(window,{otterGuardianSettings,otterGuardianSaveSettings,otterGuardianRefresh,otterGuardianHistory,guardianEnablePushForCurrentUser,guardianDisablePushForCurrentUser,guardianAcknowledge,guardianOpenStaffAlerts});
+
   function otterTimerAppointments(date){
     const nextDateObj=new Date(date+'T12:00:00Z');nextDateObj.setUTCDate(nextDateObj.getUTCDate()+1);
     const nextDate=`${nextDateObj.getUTCFullYear()}-${String(nextDateObj.getUTCMonth()+1).padStart(2,'0')}-${String(nextDateObj.getUTCDate()).padStart(2,'0')}`;
@@ -7225,6 +7389,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
       <div class="otter-welcome"><div class="otter-mascot"><img src="./assets/otter-mascot.png" alt="SpaTally Otter AI"/></div><div><h3>${uiText('你好，我是 SpaTally 小水獭','Hi, I’m SpaTally Otter')}</h3><p>${uiText('我可以帮你查询门店数据和找到常用功能。','I can help you query store data and open common tools.')}</p></div></div>
       <div class="otter-mode">${uiText('主动经营助手 · 操作前需要店长确认','Proactive operations assistant · Owner confirmation required for actions')}</div>
       <div id="otterBriefing" class="otter-briefing"></div>
+      <div class="otter-guardian-tools">
+        <strong>${uiText('24/7 门店守护','24/7 Store Guardian')}</strong>
+        <span id="otterGuardianStatus">${uiText('正在检查守护状态…','Checking Guardian status…')}</span>
+        <div><button type="button" class="btn-outline btn-sm" onclick="otterGuardianSettings()">${uiText('守护设置','Guardian settings')}</button><button type="button" class="btn-outline btn-sm" onclick="guardianEnablePushForCurrentUser()">${uiText('开启设备通知','Enable device alerts')}</button><button type="button" class="btn-outline btn-sm" onclick="guardianDisablePushForCurrentUser()">${uiText('关闭本设备通知','Disable this device')}</button><button type="button" class="btn-outline btn-sm" onclick="otterGuardianRefresh()">${uiText('刷新警报','Refresh alerts')}</button><button type="button" class="btn-outline btn-sm" onclick="otterGuardianHistory()">${uiText('事件记录','Incident log')}</button></div>
+        <div id="otterGuardianAlerts" class="otter-guardian-alerts"></div>
+      </div>
       <div class="otter-messages" id="otterMessages" aria-live="polite"></div>
       <div class="otter-suggestions">
         <button type="button" onclick="otterAsk('今天营收多少？')">${uiText('今天营收？','Today’s revenue?')}</button>
@@ -7240,6 +7410,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     otterMessages=[{role:'assistant',text:uiText('你好！我已经检查了当前门店状态。先看看上方的经营简报，也可以直接用日常语言问我。','Hello! I’ve checked the current store snapshot. Review the operations briefing above, or ask me anything in everyday language.')}];
     otterRender();
     otterRenderBriefing();
+    void otterGuardianRefresh();
   }
   function otterStartVoice(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
