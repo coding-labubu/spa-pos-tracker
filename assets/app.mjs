@@ -1,5 +1,5 @@
-import { APP_CHECK_SITE_KEY } from './app-check-config.mjs?v=862';
-import { bootstrapAppCheck } from './app-check-bootstrap.mjs?v=862';
+import { APP_CHECK_SITE_KEY } from './app-check-config.mjs?v=863';
+import { bootstrapAppCheck } from './app-check-bootstrap.mjs?v=863';
 import {createStaffWorkspace} from './staff-workspace.mjs?v=20261208-staff-permissions';
 import {effectivePlan,planAllows,staffLimits,employeeExpansionAllowed,timerExpansionAllowed} from './plan-access.mjs?v=20261207-plan-access';
 import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-onboarding';
