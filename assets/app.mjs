@@ -6811,8 +6811,22 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function otterRank(obj){
     return Object.entries(obj).sort((a,b)=>b[1]-a[1])[0]||null;
   }
+  function isOtterStoreTimeQuestion(question){
+    const q=String(question||'').trim().toLowerCase();
+    return /(现在几点|现在时间|当前时间|现在是几点|门店时间|店里时间|今天几号|今天日期|what time is it|current time|store time|what is the time|today'?s date)/i.test(q);
+  }
+  function otterStoreTimeAnswer(){
+    const date=todayStr();
+    const time=storeHour();
+    const tz=zone();
+    return uiText(
+      `现在门店当地时间是 ${date} ${time}（${tz}）。`,
+      `The current store-local time is ${date} ${time} (${tz}).`
+    );
+  }
   function otterAnswer(question){
     const q=String(question||'').trim().toLowerCase(),d=otterTodayData();
+    if(isOtterStoreTimeQuestion(q))return otterStoreTimeAnswer();
     if(!q)return uiText('你可以问我今天的营收、正在服务的技师、预约数量或热门项目。','Ask about today’s revenue, active therapists, appointments or top services.');
     if(/(帮助|help|能做什么|what can you do|你会什么)/i.test(q))
       return uiText('我目前可以查询：今日营收、今日订单数、当前上钟技师、今日预约、热门项目、技师业绩，以及近7天或30天经营数据。我不会擅自修改订单或发送消息。','I can query today’s revenue, orders, active timers, appointments, top services, therapist revenue, and 7/30-day business metrics. I will not change orders or send messages.');
@@ -6876,6 +6890,13 @@ import { createCollectionObserver } from './collection-sync.mjs';
     otterRender();
     try{
       if(!currentUser?.uid||currentUser.uid!==ADMIN_UID)throw new Error('owner-auth-required');
+      // A clock query is deterministic and must work even if the generative AI provider is unavailable.
+      // Use the store timezone already resolved by zone(), never the device timezone.
+      if(isOtterStoreTimeQuestion(q)){
+        otterMessages[answerIndex]={role:'assistant',text:otterStoreTimeAnswer()};
+        otterRender();
+        return;
+      }
       const ask=httpsCallable(getFunctions(undefined,'us-central1'),'otterChat');
       const result=await ask({question:q,context:otterBuildContext()});
       otterMessages[answerIndex]={role:'assistant',text:String(result.data?.answer||otterAnswer(q))};
