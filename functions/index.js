@@ -46,6 +46,8 @@ exports.otterChat = onCall({
   maxInstances: 10,
   concurrency: 10
 }, async (request) => {
+  // Observe only authenticated traffic; never log tokens, UIDs or questions.
+  if (request.auth?.uid) console.info("Otter App Check", { verified: Boolean(request.app?.appId) });
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Please sign in first.");
   if (request.auth.token.email_verified !== true) {

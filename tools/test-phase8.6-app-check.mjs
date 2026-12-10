@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {bootstrapAppCheck} from '../assets/app-check-bootstrap.mjs';
+import {APP_CHECK_SITE_KEY} from '../assets/app-check-config.mjs';
+test('empty key skips SDK load',async()=>{assert.equal(await bootstrapAppCheck({},'',()=>{throw Error('unexpected')}),'not-configured')});
+test('configured key initializes Enterprise provider and auto refresh',async()=>{const app={};let called=0;class Provider{constructor(key){this.key=key}};assert.equal(await bootstrapAppCheck(app,' key ',async()=>({ReCaptchaEnterpriseProvider:Provider,initializeAppCheck(a,o){assert.equal(a,app);assert.equal(o.provider.key,'key');assert.equal(o.isTokenAutoRefreshEnabled,true);called++}})),'initialized');assert.equal(called,1)});
+test('SDK failure preserves rollout availability',async()=>{let warnings=0;assert.equal(await bootstrapAppCheck({},'key',async()=>{throw Error('network')},()=>warnings++),'failed');assert.equal(warnings,1)});
+test('initialization precedes Auth and Firestore',()=>{const s=fs.readFileSync(new URL('../assets/app.mjs',import.meta.url),'utf8');assert.match(s,/initializeApp\(FIREBASE_CONFIG\);\s*await bootstrapAppCheck[\s\S]*?auth = getAuth\(app\);\s*auth.languageCode[\s\S]*?db = initializeFirestore/)});
+test('enforcement stays disabled and logs only boolean',()=>{const s=fs.readFileSync(new URL('../functions/index.js',import.meta.url),'utf8');assert.match(s,/enforceAppCheck: false/);assert.match(s,/console.info\("Otter App Check", \{ verified: Boolean\(request.app\?\.appId\) \}\)/)});
+test('release ships without invented site key',()=>assert.equal(APP_CHECK_SITE_KEY,''));

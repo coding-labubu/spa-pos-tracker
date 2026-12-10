@@ -1,3 +1,5 @@
+import { APP_CHECK_SITE_KEY } from './app-check-config.mjs?v=862';
+import { bootstrapAppCheck } from './app-check-bootstrap.mjs?v=862';
 import {createStaffWorkspace} from './staff-workspace.mjs?v=20261208-staff-permissions';
 import {effectivePlan,planAllows,staffLimits,employeeExpansionAllowed,timerExpansionAllowed} from './plan-access.mjs?v=20261207-plan-access';
 import {renderMerchantBilling} from './merchant-billing.mjs?v=20261207-onboarding';
@@ -806,6 +808,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     try {
       if (!isFirebaseConfigured()) throw new Error('Firebase configuration is missing.');
       const app = initializeApp(FIREBASE_CONFIG);
+      await bootstrapAppCheck(app, APP_CHECK_SITE_KEY, () => import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-check.js'));
       auth = getAuth(app); auth.languageCode=L('zh-CN','en');
       db = initializeFirestore(app, {});
       await setPersistence(auth, browserSessionPersistence); // Default is session-only; merchant may opt into persistent login.
