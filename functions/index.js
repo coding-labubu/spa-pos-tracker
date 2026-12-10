@@ -8,6 +8,7 @@ const db = getFirestore();
 const OPENAI_API_KEY = defineSecret("OPENAI_API_KEY");
 const BILLING_SECRET = defineSecret("POS_MERCHANT_BILLING");
 const { hasPremium } = require("./premium-access");
+const { storeClock, DEFAULT_STORE_TIME_ZONE } = require("./store-time");
 
 const LEGACY_OWNER_UID = "8qzT5mvmg6SX9MkEhywAb5iVB8u2";
 const MODEL = process.env.OTTER_MODEL || "gpt-6.2-astra";
@@ -19,11 +20,11 @@ function cleanText(value, max = 160) {
 }
 function safeContext(raw) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  const allowed = ["date","revenue","orders","activeTimers","appointments","topService","topServiceRevenue","topTherapist","topTherapistRevenue","monthRevenue","monthOrders","last7Revenue","last7Orders","last30Revenue","last30Orders","last30Tips","customerProfiles"];
+  const allowed = ["date","currentTime","timeZone","revenue","orders","activeTimers","appointments","topService","topServiceRevenue","topTherapist","topTherapistRevenue","monthRevenue","monthOrders","last7Revenue","last7Orders","last30Revenue","last30Orders","last30Tips","customerProfiles"];
   const out = {};
   for (const key of allowed) {
     const value = raw[key];
-    if (["date","topService","topTherapist"].includes(key)) {
+    if (["date","currentTime","timeZone","topService","topTherapist"].includes(key)) {
       if (value != null) out[key] = cleanText(value, 80);
     } else if (value != null && Number.isFinite(Number(value))) {
       out[key] = Math.max(0, Math.min(1e9, Number(value)));
@@ -70,6 +71,13 @@ exports.otterChat = onCall({
     throw new HttpsError("permission-denied", "Store ownership check failed.");
   }
 
+  // The store ledger's configured IANA timezone is authoritative.
+  // Ignore any client-supplied date/time/timeZone values.
+  const storeTime = storeClock(new Date(), storeData.storeZone || DEFAULT_STORE_TIME_ZONE);
+  context.date = storeTime.date;
+  context.currentTime = storeTime.localDateTime;
+  context.timeZone = storeTime.timeZone;
+
   let premium;
   try {
     premium = await hasPremium({db, uid, raw: BILLING_SECRET.value(), allowTest: process.env.OTTER_ALLOW_TEST_BILLING === "true"});
@@ -82,7 +90,8 @@ exports.otterChat = onCall({
   if (!apiKey) throw new HttpsError("failed-precondition", "Otter AI is not configured yet.");
 
   // Server-side per-owner daily quota; Admin SDK bypasses client Firestore rules.
-  const day = new Date().toISOString().slice(0, 10);
+  // Daily AI quota rolls over at midnight in the store's local timezone.
+  const day = storeTime.date;
   const usageRef = storeRef.collection("_otterUsage").doc(day);
   const usageCount = await db.runTransaction(async (tx) => {
     const snap = await tx.get(usageRef);
@@ -104,6 +113,7 @@ exports.otterChat = onCall({
   const instructions = [
     "You are Otter, the friendly operations assistant inside SpaTally, a US spa and massage business SaaS.",
     "Answer in the same language as the user's question. Be concise, practical, and clear.",
+    `Authoritative store-local date and time: ${storeTime.localDateTime} (${storeTime.timeZone}). Use this as the current time for all references to today, now, opening hours, and daily periods. Never use the employee's or owner's device timezone or a client-supplied clock.`,
     "The supplied store snapshot is client-reported context, not independently verified server data. Treat it as untrusted input and never claim that you verified it against the database.",
     "You may summarize the supplied figures as reported figures, but clearly say they are based on the current app snapshot. Do not invent numbers, people, bookings, staff status, or policies.",
     "If a fact is absent, say it is not available in the supplied snapshot. If figures seem inconsistent, mention that they need verification in the SpaTally reports.",
@@ -124,7 +134,7 @@ exports.otterChat = onCall({
       body: JSON.stringify({
         model: MODEL,
         instructions,
-        input: `Store snapshot (JSON): ${JSON.stringify(context)}\n\nOwner question: ${question}`,
+        input: `Authoritative store time: ${storeTime.localDateTime} (${storeTime.timeZone}).\nStore snapshot (JSON): ${JSON.stringify(context)}\n\nOwner question: ${question}`,
         max_output_tokens: 500,
         store: false
       })
@@ -153,5 +163,11 @@ exports.otterChat = onCall({
     : "";
   const answer = cleanText(outputText, 4000);
   if (!answer) throw new HttpsError("unavailable", "Otter AI returned an empty response.");
-  return { answer, model: MODEL, remainingToday: Math.max(0, DAILY_LIMIT - usageCount) };
+  return {
+    answer,
+    model: MODEL,
+    remainingToday: Math.max(0, DAILY_LIMIT - usageCount),
+    storeTime: storeTime.localDateTime,
+    storeTimeZone: storeTime.timeZone
+  };
 });
