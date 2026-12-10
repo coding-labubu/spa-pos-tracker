@@ -669,3 +669,29 @@ body:not(.eye-care) label { color: inherit; }
   height:100%;
   object-fit:cover;
 }
+
+
+/* Phase 8.8 — proactive operations briefing and owner-confirmed actions */
+.otter-briefing { display:grid; gap:10px; padding:12px; border:1px solid var(--border); border-radius:14px; background:var(--card); }
+.otter-brief-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.otter-brief-head>div { display:grid; gap:3px; }
+.otter-brief-head small,.otter-brief-item small { color:var(--muted); font-size:.82em; }
+.otter-brief-section { display:grid; gap:7px; }
+.otter-brief-section>strong { font-size:.88em; }
+.otter-brief-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 10px; border:1px solid var(--border); border-radius:10px; background:var(--bg); }
+.otter-brief-item>div { display:grid; gap:3px; min-width:0; }
+.otter-brief-item strong { font-size:.88em; }
+.otter-brief-item small { overflow-wrap:anywhere; }
+.otter-brief-item.urgent { border-left:3px solid #dc6868; }
+.otter-brief-item.warning { border-left:3px solid #d99a37; }
+.otter-brief-item.info { border-left:3px solid #6c9bbd; }
+.otter-brief-item.success { border-left:3px solid #62a17a; }
+.otter-brief-item button { flex:0 0 auto; white-space:nowrap; }
+.otter-brief-foot { color:var(--muted); font-size:.78em; line-height:1.45; padding-top:3px; border-top:1px solid var(--border); }
+.otter-message { flex-wrap:wrap; }
+.otter-message>button { margin-left:27px; }
+@media(max-width:520px) {
+ .otter-brief-item { align-items:flex-start; flex-direction:column; }
+ .otter-brief-item button { align-self:flex-start; }
+ .otter-brief-head { align-items:flex-start; }
+}

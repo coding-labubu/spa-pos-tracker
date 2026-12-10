@@ -7035,9 +7035,115 @@ import { createCollectionObserver } from './collection-sync.mjs';
       return uiText(`当前正在服务 ${d.active.length} 位技师。你可以打开实时排工查看完整队列和员工状态。` ,`${d.active.length} therapists currently have active timers. Open Dispatch to view the full queue and staff status.`);
     return uiText('我暂时没有识别这个问题。可以试试问“今天营收多少？”、“现在谁在上钟？”、“今天有多少预约？”或“哪个项目收入最高？”。','I could not match that question yet. Try “What is today’s revenue?”, “Who is working now?”, “How many appointments today?”, or “Which service earns the most?”');
   }
+
+  function otterTimerAppointments(date){
+    const nextDateObj=new Date(date+'T12:00:00Z');nextDateObj.setUTCDate(nextDateObj.getUTCDate()+1);
+    const nextDate=`${nextDateObj.getUTCFullYear()}-${String(nextDateObj.getUTCMonth()+1).padStart(2,'0')}-${String(nextDateObj.getUTCDate()).padStart(2,'0')}`;
+    const dayStart=resEpoch(date,'00:00'),dayEnd=resEpoch(nextDate,'00:00');
+    const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:zone(),hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    return (state.timers||[]).filter(t=>Number(t.startTime)<dayEnd&&Number(t.endTime)>dayStart).map(t=>{
+      const start=Math.max(Number(t.startTime),dayStart),end=Math.min(Number(t.endTime),dayEnd);
+      return {id:'otter-live-'+t.id,date,time:fmt.format(start),
+        duration:Math.max(15,Math.ceil((end-start)/60000)),serviceId:t.serviceId||'',
+        staffId:t.staffId||'',staffName:t.staffName||'',status:'已预约',clientCount:1};
+    });
+  }
+  function otterFindGroupSlots({date,count=1,service,duration,from,to,limit=6}){
+    const selected=service||state.services.filter(s=>resRule(s)).sort((a,b)=>Math.abs((Number(a.duration)||60)-(duration||60))-Math.abs((Number(b.duration)||60)-(duration||60)))[0];
+    if(!selected||!resRule(selected))return {error:uiText('没有找到已配置房间/设备规则的服务项目，暂时无法判断多人预约可行性。','No service with a configured room/equipment rule was found, so group availability cannot be verified.')};
+    const mins=Math.max(15,Number(duration)||Number(selected.duration)||60),hours=apHours();
+    const first=Math.max(apMin(hours.start),Number(from??apMin(hours.start)));
+    const last=Math.min(apMin(hours.end)-mins,Number(to??apMin(hours.end))-mins);
+    if(first>last)return {service:selected,duration:mins,slots:[]};
+    const appointments=(state.appointments||[]).filter(a=>a.date===date&&apActive(a)&&!['已开钟','已完成','已取消','completed','cancelled'].includes(a.status));
+    const busy=appointments.map(a=>({...a,status:'已预约'})).concat(otterTimerAppointments(date)),staff=v4Staff(date),slots=[],occupancy=resExisting();
+    for(let minute=Math.ceil(first/15)*15;minute<=last;minute+=15){
+      const time=apTime(minute),start=resEpoch(date,time),end=start+mins*60000;
+      const candidate={id:'__otter_group_probe__',date,time,serviceId:selected.id,duration:mins,clientCount:count,status:'已预约',staffId:''};
+      if(v4Capacity(candidate,busy,staff))continue;
+      const resource=resAllocate({serviceId:selected.id,start,end,count,group:'__otter_group_probe__'});
+      if(resource.error||(occupancy.unknown||[]).some(x=>resOverlap(x,{start,end})))continue;
+      slots.push(time);if(slots.length>=limit)break;
+    }
+    return {service:selected,duration:mins,slots};
+  }
+  function otterGroupBookingAnswer(question){
+    const q=String(question||'').trim().toLowerCase();
+    const asks=/(安排|预约|预订|订位|接待|能不能接|可不可以接|能否接|能做|做得了|排得开|容纳|book|booking|schedule|fit in|fit .*people|can you fit|accommodate)/i.test(q);
+    const countMatch=q.match(/(\d{1,2})\s*(?:个?(?:人|客人|客户)|位|名|guests?|people|persons?|clients?)/i)||q.match(/(?:四|三|二|两|五|六|七|八|九|十)(?:个人|位|人|名|个客人|个客户|客人|客户)/)||q.match(/\b(two|three|four|five|six|seven|eight|nine|ten)\s+(?:people|guests|persons|clients)\b/i);
+    if(!asks||!countMatch)return null;
+    const chinese={'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+    const raw=countMatch[1]||countMatch[0].match(/^[二两三四五六七八九十]/)?.[0]||countMatch[0].split(/\s+/)[0].toLowerCase(),count=Number(raw)||chinese[raw]||0;
+    if(count<2||count>30)return null;
+    const date=/(明天|tomorrow)/i.test(q)?otterDateOffset(1):todayStr();
+    let from=apMin(apHours().start),to=apMin(apHours().end);
+    if(/下午|afternoon/i.test(q)){from=Math.max(from,13*60);to=Math.min(to,17*60);}
+    else if(/上午|早上|morning/i.test(q)){from=Math.max(from,9*60);to=Math.min(to,12*60);}
+    else if(/晚上|傍晚|evening/i.test(q)){from=Math.max(from,17*60);to=apMin(apHours().end);}
+    const duration=Number(q.match(/(\d{2,3})\s*(?:分钟|min|minutes?)/i)?.[1])||0;
+    const service=state.services.find(s=>s.name&&q.includes(String(s.name).toLowerCase()));
+    const result=otterFindGroupSlots({date,count,service,duration,from,to,limit:6});
+    if(result.error)return {text:result.error};
+    if(!result.slots.length)return {text:uiText(`${date} ${count}人预约「${result.service.name}」（${result.duration}分钟）没有找到可行时段。我已检查技师排班、现有预约、正在进行的服务和房间设备。可以尝试改时间、减少人数或选择其他项目。`,`No feasible simultaneous opening was found for ${count} guests booking ${result.service.name} (${result.duration} min) on ${date}. Therapist shifts, existing bookings, active services and room/equipment were checked. Try another time, fewer guests, or a different service.`)};
+    return {text:uiText(`${date} ${count}人预约「${result.service.name}」（每位${result.duration}分钟）有可行时间：${result.slots.join('、')}。首选 ${result.slots[0]}。我可以打开一份预填多人预约草稿；不会直接保存，提交时仍会重新检查冲突。`,`I found openings on ${date} for ${count} guests booking ${result.service.name} (${result.duration} min each): ${result.slots.join(', ')}. Preferred time: ${result.slots[0]}. I can open a prefilled group-booking draft. Nothing is saved automatically; conflicts are checked again on submission.`),action:{type:'booking-draft',date,count,time:result.slots[0],serviceId:result.service.id,duration:result.duration}};
+  }
+  function otterDailyBriefing(){
+    const now=Date.now(),today=todayStr(),minute=apMin(storeHour()),tomorrow=otterDateOffset(1);
+    const rows=(state.appointments||[]).filter(a=>a.date===today&&apActive(a)&&!['已取消','已完成','cancelled','completed'].includes(a.status));
+    const due=rows.filter(a=>a.time&&apMin(a.time)<minute&&a.status!=='已开钟');
+    const unassigned=rows.filter(a=>a.time&&apMin(a.time)>=minute&&a.status!=='已开钟'&&apGenderSlots(a).some(slot=>!slot.staffId));
+    const overdue=(state.timers||[]).filter(t=>Number(t.endTime)<=now&&!t.earlyEndedAt);
+    const checkoutDue=(state.timers||[]).filter(t=>Number(t.endTime)<=now||t.earlyEndedAt);
+    const pending=(state.paymentPending?.cart||[]).length,tomorrowOff=otterTomorrowOffStaff().staff,rooms=otterRoomAvailability();
+    const todayData=otterTodayData(),yesterday=otterPreviousRevenue(),diff=todayData.revenue-yesterday.revenue;
+    const alerts=[],recommendations=[];
+    if(due.length)alerts.push({level:'urgent',title:uiText(`${due.length}个预约已过开始时间但尚未开钟`,`${due.length} booking(s) are past start time and not started`),detail:due.slice(0,3).map(a=>`${a.time} ${a.custName||a.clientName||'客户'}`).join('、'),action:'appointments'});
+    if(checkoutDue.length)alerts.push({level:'urgent',title:uiText(`${checkoutDue.length}项服务已结束或到点，待结账`,`${checkoutDue.length} completed or expired service(s) are awaiting checkout`),detail:checkoutDue.slice(0,3).map(t=>`${t.staffName||'技师'} · ${t.serviceName||'服务'}${Number(t.endTime)<=now&&!t.earlyEndedAt?' · '+Math.max(1,Math.floor((now-t.endTime)/60000))+'分钟超时':''}`).join('、'),action:'dispatch'});
+    if(pending)alerts.push({level:'urgent',title:uiText(`${pending}笔支付仍在处理中`,`${pending} payment(s) are pending`),detail:uiText('请核对支付状态，避免重复收款。','Reconcile payment status before retrying to avoid duplicate charges.'),action:'dispatch'});
+    if(unassigned.length)alerts.push({level:'warning',title:uiText(`${unassigned.length}个未来预约仍有顾客未分配技师`,`${unassigned.length} upcoming booking(s) have guests without assigned therapists`),detail:unassigned.slice(0,3).map(a=>`${a.time} ${a.custName||a.clientName||'客户'}`).join('、'),action:'appointments'});
+    if(tomorrowOff.length)recommendations.push({level:'info',title:uiText(`明天有 ${tomorrowOff.length} 位技师休息或请假`,` ${tomorrowOff.length} therapist(s) are off tomorrow`),detail:tomorrowOff.slice(0,4).map(x=>x.name).join('、'),action:'appointments'});
+    if(rooms.availableUnits>0&&rows.length<Math.max(1,v4Staff(today).length*2))recommendations.push({level:'info',title:uiText(`目前有 ${rooms.availableUnits} 个设备位置可用`,` ${rooms.availableUnits} equipment unit(s) currently available`),detail:uiText('可以查看今天的空档，评估是否还能接待预约。','Review today’s openings to see whether the store can accept more bookings.'),action:'availability'});
+    if(yesterday.revenue>0&&diff<0)recommendations.push({level:'warning',title:uiText('今日记录营收低于昨天','Recorded revenue is below yesterday'),detail:uiText(`目前相差 ${otterMoney(Math.abs(diff))}。可检查剩余预约和空闲时段。`,`Currently behind by ${otterMoney(Math.abs(diff))}. Review remaining bookings and open slots.`),action:'revenue'});
+    if(!alerts.length&&!recommendations.length)recommendations.push({level:'success',title:uiText('目前没有发现需要立即处理的明显异常','No immediate operational issues detected'),detail:uiText('继续关注预约到店、服务结束和结账状态。','Continue monitoring arrivals, service completion and checkout.'),action:'appointments'});
+    return {date:today,alerts,recommendations,counts:{bookings:rows.length,overdue:overdue.length,checkoutDue:checkoutDue.length,pending,unassigned:unassigned.length,offTomorrow:tomorrowOff.length},revenue:{today:todayData.revenue,yesterday:yesterday.revenue,diff},rooms};
+  }
+  function otterRenderBriefing(){
+    const host=el('otterBriefing');if(!host)return;
+    const b=otterDailyBriefing(),e=escapeHTML;
+    const renderItem=x=>`<div class="otter-brief-item ${e(x.level)}"><div><strong>${e(x.title)}</strong><small>${e(x.detail||'')}</small></div><button type="button" class="btn-outline btn-sm" onclick="otterRunSuggestion('${e(x.action)}')">${e(x.action==='appointments'?uiText('查看预约','View bookings'):x.action==='dispatch'?uiText('查看排工','View dispatch'):x.action==='revenue'?uiText('查看经营数据','View insights'):uiText('查看空档','Check openings'))}</button></div>`;
+    host.innerHTML=`<div class="otter-brief-head"><div><strong>${e(uiText('今日经营简报','Today’s operations briefing'))}</strong><small>${e(b.date)} · ${e(uiText(`预约 ${b.counts.bookings} · 异常 ${b.alerts.length}`,`${b.counts.bookings} bookings · ${b.alerts.length} alerts`))}</small></div><button type="button" class="btn-outline btn-sm" onclick="otterRenderBriefing()">↻ ${e(uiText('刷新','Refresh'))}</button></div>${b.alerts.length?`<div class="otter-brief-section"><strong>${e(uiText('需要关注','Needs attention'))}</strong>${b.alerts.map(renderItem).join('')}</div>`:''}<div class="otter-brief-section"><strong>${e(uiText('经营建议','Recommendations'))}</strong>${b.recommendations.map(renderItem).join('')}</div><div class="otter-brief-foot">${e(uiText(`今日营收 ${otterMoney(b.revenue.today)} · 昨日 ${otterMoney(b.revenue.yesterday)} · 可用设备 ${b.rooms.availableUnits??'待核对'}`,`Revenue today ${otterMoney(b.revenue.today)} · Yesterday ${otterMoney(b.revenue.yesterday)} · Available equipment ${b.rooms.availableUnits??'check needed'}`))}</div>`;
+  }
+  function otterRunSuggestion(action){
+    if(action==='availability'){otterAsk('今天还有哪些空闲时段？');return;}
+    closeModal('extraModal');
+    if(action==='appointments'){openAppointmentModal('day');return;}
+    if(action==='dispatch'){showDispatchBoard();return;}
+    if(action==='revenue'){aiManagerOpen(7);return;}
+  }
+  function otterConfirmBookingDraft(index){
+    const message=otterMessages[index],draft=message?.action;
+    if(!draft||draft.type!=='booking-draft')return;
+    const latest=otterFindGroupSlots({date:draft.date,count:draft.count,service:state.services.find(s=>s.id===draft.serviceId),duration:draft.duration,from:apMin(draft.time),to:apMin(draft.time),limit:1});
+    if(latest.error||!latest.slots.includes(draft.time)){
+      alert(uiText('这个时间可能刚刚被其他预约占用。请重新询问 Otter 获取最新空档。','That slot may have just been taken. Ask Otter to check availability again.'));
+      message.action=null;otterRender();return;
+    }
+    if(!confirm(uiText(`确认打开 ${draft.date} ${draft.time} 的 ${draft.count} 人预约草稿？不会自动保存。`,`Open a ${draft.count}-guest booking draft for ${draft.date} at ${draft.time}? It will not be saved automatically.`)))return;
+    closeModal('extraModal');openAppointmentModal('day');apDate=draft.date;apView='day';renderAppointments();apEdit(null,draft.time,'');
+    el('aeDate').value=draft.date;el('aeTime').value=draft.time;
+    setAppointmentMode(true);setAppointmentGuestCount(draft.count);
+    for(const card of el('aeStaffRows').querySelectorAll('.ap-guest-card')){
+      const select=card.querySelector('[data-field=service]');select.value=draft.serviceId;changeAppointmentGuestService(select);
+    }
+    apRefreshStaffOptions();message.action=null;
+    message.text+='\n'+uiText('已打开预约草稿。请检查每位顾客的服务、技师和房间安排，再手动点击保存。','Booking draft opened. Review each guest’s service, therapist and room, then save manually.');
+    otterRender();
+  }
+  Object.assign(window,{otterRunSuggestion,otterConfirmBookingDraft});
+
   function otterRender(){
     const host=el('otterMessages');if(!host)return;
-    host.innerHTML=otterMessages.map(m=>`<div class="otter-message ${m.role}"><span>${m.role==='assistant'?'🦦':'You'}</span><p>${escapeHTML(m.text).replace(/\n/g,'<br>')}</p></div>`).join('');
+    host.innerHTML=otterMessages.map((m,index)=>`<div class="otter-message ${m.role}"><span>${m.role==='assistant'?'🦦':'You'}</span><p>${escapeHTML(m.text).replace(/\n/g,'<br>')}</p>${m.action?.type==='booking-draft'?`<button type="button" class="btn-primary btn-sm" onclick="otterConfirmBookingDraft(${index})">${escapeHTML(uiText('确认并打开预约草稿','Confirm & open booking draft'))}</button>`:''}</div>`).join('');
     host.scrollTop=host.scrollHeight;
   }
   function otterBuildContext(){
@@ -7075,6 +7181,12 @@ import { createCollectionObserver } from './collection-sync.mjs';
       if(!currentUser?.uid||currentUser.uid!==ADMIN_UID)throw new Error('owner-auth-required');
       // A clock query is deterministic and must work even if the generative AI provider is unavailable.
       // Use the store timezone already resolved by zone(), never the device timezone.
+      const groupBookingAnswer=otterGroupBookingAnswer(q);
+      if(groupBookingAnswer){
+        otterMessages[answerIndex]={role:'assistant',text:groupBookingAnswer.text,action:groupBookingAnswer.action||null};
+        otterRender();
+        return;
+      }
       const operationsAnswer=otterOperationsAnswer(q);
       if(operationsAnswer){
         otterMessages[answerIndex]={role:'assistant',text:operationsAnswer};
@@ -7111,20 +7223,23 @@ import { createCollectionObserver } from './collection-sync.mjs';
     otterMessages=[];
     showExtra(uiText('Otter AI 智能助手','Otter AI Assistant'),`<div class="otter-shell">
       <div class="otter-welcome"><div class="otter-mascot"><img src="./assets/otter-mascot.png" alt="SpaTally Otter AI"/></div><div><h3>${uiText('你好，我是 SpaTally 小水獭','Hi, I’m SpaTally Otter')}</h3><p>${uiText('我可以帮你查询门店数据和找到常用功能。','I can help you query store data and open common tools.')}</p></div></div>
-      <div class="otter-mode">${uiText('门店本地数据助手 · 只读模式','Local store-data assistant · Read-only mode')}</div>
+      <div class="otter-mode">${uiText('主动经营助手 · 操作前需要店长确认','Proactive operations assistant · Owner confirmation required for actions')}</div>
+      <div id="otterBriefing" class="otter-briefing"></div>
       <div class="otter-messages" id="otterMessages" aria-live="polite"></div>
       <div class="otter-suggestions">
         <button type="button" onclick="otterAsk('今天营收多少？')">${uiText('今天营收？','Today’s revenue?')}</button>
         <button type="button" onclick="otterAsk('现在谁在上钟？')">${uiText('谁在上钟？','Who is working?')}</button>
         <button type="button" onclick="otterAsk('今天有多少预约？')">${uiText('今日预约','Today’s bookings')}</button>
         <button type="button" onclick="otterAsk('哪个项目收入最高？')">${uiText('热门项目','Top service')}</button>
+        <button type="button" onclick="otterAsk('帮我看看明天下午能不能安排四个人？')">${uiText('多人预约分析','Group booking check')}</button>
       </div>
       <div class="otter-composer"><input id="otterQuestion" type="text" maxlength="300" placeholder="${uiText('问问你的门店……','Ask about your store…')}" onkeydown="if(event.key==='Enter')otterAsk()"><button type="button" onclick="otterAsk()" class="btn-primary">${uiText('发送','Send')}</button><button type="button" onclick="otterStartVoice()" class="btn-outline" title="${uiText('语音输入','Voice input')}">🎙️</button></div>
       <div class="otter-shortcuts"><button type="button" onclick="openAppointmentModal()">${uiText('打开预约','Appointments')}</button><button type="button" onclick="showDispatchBoard()">${uiText('实时排工','Dispatch')}</button><button type="button" onclick="openCustomerCenter()">${uiText('客户中心','Customers')}</button><button type="button" onclick="aiManagerOpen(7)">${uiText('经营分析','Insights')}</button></div>
-      <p class="otter-disclaimer">${uiText('当前版本使用本地规则识别问题，不会调用外部大模型。语音识别由浏览器提供，可能需要麦克风权限。所有查询只读，不会自动更改营业数据。','This version uses local intent matching, not an external LLM. Speech recognition is browser-provided and may require microphone permission. Queries are read-only and never modify business data.')}</p>
+      <p class="otter-disclaimer">${uiText('Otter 会根据当前已同步的门店数据主动提醒并提出建议。预约草稿需店长确认后打开，最终保存仍由店长手动完成；不会自动收款、取消或修改记录。','Otter reviews the currently synced store data and surfaces alerts and recommendations. Booking drafts require owner confirmation to open and must still be saved manually. Otter never charges, cancels or edits records automatically.')}</p>
     </div>`);
-    otterMessages=[{role:'assistant',text:uiText('你好！你想了解今天的营收、预约，还是技师工作情况？','Hello! Would you like to check today’s revenue, appointments, or therapist activity?')}];
+    otterMessages=[{role:'assistant',text:uiText('你好！我已经检查了当前门店状态。先看看上方的经营简报，也可以直接用日常语言问我。','Hello! I’ve checked the current store snapshot. Review the operations briefing above, or ask me anything in everyday language.')}];
     otterRender();
+    otterRenderBriefing();
   }
   function otterStartVoice(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
