@@ -238,6 +238,57 @@ service cloud.firestore {
         || (group == 'compensation' && request.resource.data.keys().hasOnly(['id','base','tax'])));
     }
 
+    // Phase 8.9 — Otter Guardian: owner-managed settings, recipient-only alerts,
+    // and server-only device tokens (Cloud Functions Admin SDK bypasses these rules).
+    match /businesses/{businessId}/guardianSettings/{settingId} {
+      function guardianOwner() {
+        return (businessId == 'COMFIGLOW' && admin()) ||
+          (businessId != 'COMFIGLOW' && verifiedOwner(businessId));
+      }
+      function guardianEmployee() {
+        return signedIn()
+          && request.auth.token.email_verified == true
+          && request.auth.token.email is string
+          && exists(/databases/$(database)/documents/store_codes/$(businessId)/email_portals/$(request.auth.token.email.lower()))
+          && get(/databases/$(database)/documents/store_codes/$(businessId)/email_portals/$(request.auth.token.email.lower())).data.uid == request.auth.uid
+          && get(/databases/$(database)/documents/store_codes/$(businessId)/email_portals/$(request.auth.token.email.lower())).data.get('portalDisabled', false) == false;
+      }
+      allow get: if settingId == 'config' && (guardianOwner() || guardianEmployee());
+      allow list: if false;
+      allow create, update: if settingId == 'config' && guardianOwner()
+        && request.resource.data.keys().hasOnly(['enabled','appointmentLeadMinutes','lateGraceMinutes','escalationMinutes','notifyTherapists','notifyReceptionists','vapidKey','updatedAt'])
+        && request.resource.data.enabled is bool
+        && request.resource.data.appointmentLeadMinutes is int
+        && request.resource.data.appointmentLeadMinutes >= 5
+        && request.resource.data.appointmentLeadMinutes <= 120
+        && request.resource.data.lateGraceMinutes is int
+        && request.resource.data.lateGraceMinutes >= 2
+        && request.resource.data.lateGraceMinutes <= 60
+        && request.resource.data.escalationMinutes is int
+        && request.resource.data.escalationMinutes >= 5
+        && request.resource.data.escalationMinutes <= 60
+        && request.resource.data.notifyTherapists is bool
+        && request.resource.data.notifyReceptionists is bool
+        && request.resource.data.vapidKey is string
+        && request.resource.data.vapidKey.size() <= 512;
+      allow delete: if false;
+    }
+    match /businesses/{businessId}/guardianAlerts/{alertId} {
+      function guardianOwner() {
+        return (businessId == 'COMFIGLOW' && admin()) ||
+          (businessId != 'COMFIGLOW' && verifiedOwner(businessId));
+      }
+      allow get, list: if guardianOwner() ||
+        (signedIn() && request.auth.uid in resource.data.recipientUids);
+      allow create, update, delete: if false;
+    }
+    match /businesses/{businessId}/guardianMeta/{metaId} {
+      allow read, write: if false;
+    }
+    match /businesses/{businessId}/guardianDevices/{deviceId} {
+      allow read, write: if false;
+    }
+
     function financialLedgerSafe() {
       return ((resource == null || !('financialSchema' in resource.data)) && !('financialSchema' in request.resource.data))
         || (request.resource.data.financialSchema == 1 && request.resource.data.financialIds is map
