@@ -1,0 +1,1 @@
+Phase 9.4.4: safety contact selection and level routing. Deploy otterGuardianSafetyContacts and otterGuardianRequestHelp together. Existing escalation and response timeline retained. No live tests. Rules unchanged. Human receipt tracking not implemented.
