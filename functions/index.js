@@ -4,7 +4,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getMessaging } = require("firebase-admin/messaging");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
-const { hashId, scanMerchant } = require("./guardian");
+const { hashId, scanMerchant, incidentActionPolicy, deliverAlerts } = require("./guardian");
 
 initializeApp();
 const db = getFirestore();
@@ -145,12 +145,11 @@ exports.otterChat = onCall({
       })
     });
   } catch (error) {
-    console.error("Otter provider network error", error?.message);
+    console.error("Otter provider network error", error?.name || "Error");
     throw new HttpsError("unavailable", "Otter AI service is temporarily unavailable.");
   }
   if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    console.error("Otter provider error", response.status, body.slice(0, 500));
+    console.error("Otter provider error", response.status);
     if (response.status === 401 || response.status === 403) {
       throw new HttpsError("failed-precondition", "Otter AI provider credentials need attention.");
     }
@@ -187,21 +186,22 @@ function guardianStoreOwner(storeCode) {
 async function guardianAuthorizedDeviceUser({uid,storeCode,employeeId}) {
   const ownerUid=guardianStoreOwner(storeCode);
   if(!ownerUid)throw new HttpsError("invalid-argument","Invalid store code.");
-  if(uid===ownerUid)return {ownerUid,role:"owner",employeeId:null};
+  const ledger=await db.doc(ownerPath(ownerUid).join("/")).get();
+  if(!ledger.exists || (ledger.data()?.ownerUid && ledger.data().ownerUid!==ownerUid))throw new HttpsError("permission-denied","Store ownership check failed.");
+  if(uid===ownerUid)return {ownerUid,role:"owner",employeeId:null,name:"Store owner"};
   const portals=await db.collection(`store_codes/${storeCode}/email_portals`).where("uid","==",uid).limit(2).get();
   const match=portals.docs.find(s=>{
     const v=s.data()||{};
-    return v.uid===uid&&v.portalDisabled!==true&&v.employeeId&&String(v.employeeId)===String(employeeId||"");
+    return v.uid===uid&&v.portalDisabled!==true&&["therapist","manager","receptionist","accountant"].includes(v.accessRole||"therapist")&&v.employeeId&&String(v.employeeId)===String(employeeId||"");
   });
   if(!match)throw new HttpsError("permission-denied","This account is not authorized for this store.");
-  return {ownerUid,role:match.data().accessRole||"therapist",employeeId:String(match.data().employeeId)};
+  return {ownerUid,role:match.data().accessRole||"therapist",employeeId:String(match.data().employeeId),name:cleanText(match.data().name||"Staff member",80)};
 }
 async function guardianPremium(ownerUid,storeCode) {
   const cacheRef=db.doc(`businesses/${storeCode}/guardianMeta/entitlement`);
   const now=Date.now();
   try{
-    const cached=await cacheRef.get();
-    if(cached.exists&&Number(cached.data()?.validUntilMs)>now)return cached.data()?.active===true;
+    // Always verify current entitlement during rollout; do not reuse stale or cross-mode cache.
     const active=await hasPremium({db,uid:ownerUid,raw:BILLING_SECRET.value(),allowTest:process.env.OTTER_ALLOW_TEST_BILLING==="true"});
     await cacheRef.set({active,verifiedAtMs:now,validUntilMs:now+15*60*1000},{merge:true});
     return active;
@@ -236,6 +236,7 @@ exports.otterGuardianRemoveDevice = onCall({
 },async request=>{
   const uid=request.auth?.uid;
   if(!uid)throw new HttpsError("unauthenticated","Please sign in first.");
+  if(request.auth.token.email_verified!==true)throw new HttpsError("permission-denied","A verified email is required.");
   const storeCode=cleanText(request.data?.storeCode,32),token=String(request.data?.token||"");
   if(token.length<80||token.length>4096)throw new HttpsError("invalid-argument","Invalid notification token.");
   const identity=await guardianAuthorizedDeviceUser({uid,storeCode,employeeId:request.data?.employeeId});
@@ -250,21 +251,134 @@ exports.otterGuardianAcknowledgeAlert = onCall({
 },async request=>{
   const uid=request.auth?.uid;
   if(!uid)throw new HttpsError("unauthenticated","Please sign in first.");
+  if(request.auth.token.email_verified!==true)throw new HttpsError("permission-denied","A verified email is required.");
   const storeCode=cleanText(request.data?.storeCode,32),alertId=cleanText(request.data?.alertId,64);
   const identity=await guardianAuthorizedDeviceUser({uid,storeCode,employeeId:request.data?.employeeId});
+  if(!/^[A-Za-z0-9_-]{3,64}$/.test(alertId))throw new HttpsError("invalid-argument","Invalid incident ID.");
   const ref=db.doc(`businesses/${storeCode}/guardianAlerts/${alertId}`);
-  const snap=await ref.get();
-  if(!snap.exists)throw new HttpsError("not-found","Alert not found.");
-  const alert=snap.data()||{};
-  if(uid!==identity.ownerUid&&!(Array.isArray(alert.recipientUids)&&alert.recipientUids.includes(uid))) {
-    throw new HttpsError("permission-denied","You are not a recipient of this alert.");
-  }
-  if(alert.status==="open")await ref.set({
-    status:"acknowledged",acknowledgedAt:FieldValue.serverTimestamp(),
-    acknowledgedByUid:uid,updatedAt:FieldValue.serverTimestamp()
-  },{merge:true});
+  const eventRef=ref.collection("events").doc();
+  await db.runTransaction(async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists)throw new HttpsError("not-found","Alert not found.");
+    const alert=snap.data()||{};
+    const policy=incidentActionPolicy({role:identity.role,isOwner:uid===identity.ownerUid,
+      isRecipient:Array.isArray(alert.recipientUids)&&alert.recipientUids.includes(uid),
+      action:"acknowledge",assignedToUid:alert.assignedToUid||null,uid,status:alert.status||"open"});
+    if(!policy.allowed)throw new HttpsError(policy.reason==="already_resolved"?"failed-precondition":"permission-denied","You cannot acknowledge this incident.");
+    const patch={responseState:alert.responseState||"acknowledged",acknowledgedAt:alert.acknowledgedAt||FieldValue.serverTimestamp(),
+      acknowledgedByUid:alert.acknowledgedByUid||uid,updatedAt:FieldValue.serverTimestamp()};
+    if(alert.status==="open")patch.status="acknowledged";
+    tx.update(ref,patch);
+    tx.create(eventRef,{type:"acknowledge",action:"acknowledge",note:null,actorUid:uid,actorName:identity.name,
+      actorRole:identity.role,createdAt:FieldValue.serverTimestamp()});
+  });
   return {acknowledged:true};
 });
+exports.otterGuardianRespondIncident = onCall({
+  region:"us-central1",timeoutSeconds:25,memory:"256MiB",
+  enforceAppCheck:false,maxInstances:20
+},async request=>{
+  const uid=request.auth?.uid;
+  if(!uid)throw new HttpsError("unauthenticated","Please sign in first.");
+  if(request.auth.token.email_verified!==true)throw new HttpsError("permission-denied","A verified email is required.");
+  const storeCode=cleanText(request.data?.storeCode,32);
+  const alertId=cleanText(request.data?.alertId,64);
+  const action=cleanText(request.data?.action,24);
+  const note=cleanText(request.data?.note,600);
+  if(!/^[A-Za-z0-9_-]{3,64}$/.test(alertId))throw new HttpsError("invalid-argument","Invalid incident ID.");
+  if(!["acknowledge","claim","note","resolve","request_help"].includes(action))throw new HttpsError("invalid-argument","Unsupported incident action.");
+  if(["note","resolve"].includes(action)&&note.length<2)throw new HttpsError("invalid-argument","Add a short handling note first.");
+  const identity=await guardianAuthorizedDeviceUser({uid,storeCode,employeeId:request.data?.employeeId});
+  const alertRef=db.doc(`businesses/${storeCode}/guardianAlerts/${alertId}`);
+  const eventRef=alertRef.collection("events").doc();
+  const helpPortalSnap=action==="request_help"?await db.collection(`store_codes/${storeCode}/email_portals`).get():null;
+  const helpRecipientUids=[identity.ownerUid,...(helpPortalSnap?.docs||[]).map(p=>p.data()||{}).filter(v=>v.uid&&!v.portalDisabled&&["manager","receptionist"].includes(v.accessRole)).map(v=>v.uid)];
+  const now=Date.now();
+  let outcome={};
+  await db.runTransaction(async tx=>{
+    const snap=await tx.get(alertRef);
+    if(!snap.exists)throw new HttpsError("not-found","Incident not found.");
+    const alert=snap.data()||{};
+    const policy=incidentActionPolicy({role:identity.role,isOwner:uid===identity.ownerUid,
+      isRecipient:Array.isArray(alert.recipientUids)&&alert.recipientUids.includes(uid),
+      action,assignedToUid:alert.assignedToUid||null,uid,status:alert.status||"open"});
+    if(!policy.allowed){
+      if(policy.reason==="already_resolved")throw new HttpsError("failed-precondition","This incident is already resolved.");
+      if(policy.reason==="manager_required")throw new HttpsError("permission-denied","Only the owner, manager or receptionist can resolve an incident.");
+      if(policy.reason==="assigned_to_other")throw new HttpsError("failed-precondition","Another staff member is already handling this incident.");
+      throw new HttpsError("permission-denied","You are not assigned to this incident.");
+    }
+    const patch={updatedAt:FieldValue.serverTimestamp()};
+    let eventType=action;
+    if(action==="acknowledge"){
+      if(alert.status==="open")patch.status="acknowledged";
+      patch.responseState=alert.responseState||"acknowledged";
+      patch.acknowledgedAt=alert.acknowledgedAt||FieldValue.serverTimestamp();
+      patch.acknowledgedByUid=alert.acknowledgedByUid||uid;
+    }else if(action==="claim"){
+      patch.status="acknowledged";
+      patch.responseState="in_progress";
+      patch.assignedToUid=uid;
+      patch.assignedToName=identity.name;
+      patch.assignedRole=identity.role;
+      patch.assignedAt=FieldValue.serverTimestamp();
+      patch.acknowledgedAt=alert.acknowledgedAt||FieldValue.serverTimestamp();
+      patch.acknowledgedByUid=alert.acknowledgedByUid||uid;
+    }else if(action==="note"){
+      patch.latestResponseNote=note;
+      patch.latestResponseNoteAt=FieldValue.serverTimestamp();
+      patch.latestResponseNoteByUid=uid;
+    }else if(action==="resolve"){
+      patch.status="resolved";
+      patch.responseState="resolved";
+      patch.resolvedAt=FieldValue.serverTimestamp();
+      patch.resolvedByUid=uid;
+      patch.resolvedByName=identity.name;
+      patch.resolutionNote=note;
+      eventType="resolved";
+    }else if(action==="request_help"){
+      const last=alert.helpRequestedAt?.toMillis?.()||Number(alert.helpRequestedAt)||0;
+      if(last&&now-last<120000)throw new HttpsError("resource-exhausted","A help request was sent recently. Please wait before sending another.");
+      patch.helpRequestedAt=FieldValue.serverTimestamp();
+      patch.helpRequestedByUid=uid;
+      patch.helpRequestedByName=identity.name;
+      patch.helpRequestCount=Number(alert.helpRequestCount||0)+1;
+      patch.recipientUids=FieldValue.arrayUnion(...helpRecipientUids);
+      // Keep the incident open so the existing unacknowledged-urgent escalation remains active.
+      patch.status="open";
+      patch.responseState="help_requested";
+    }
+    tx.update(alertRef,patch);
+    tx.create(eventRef,{
+      type:eventType,action,note:note||null,actorUid:uid,actorName:identity.name,
+      actorRole:identity.role,createdAt:FieldValue.serverTimestamp()
+    });
+    outcome={eventId:eventRef.id};
+    if(action==="resolve")outcome.status="resolved";
+    else if(["claim","request_help","acknowledge"].includes(action))outcome.status="acknowledged";
+  });
+  if(action==="request_help"){
+    try{
+      const deviceSnap=await db.collection(`businesses/${storeCode}/guardianDevices`).get();
+      const managerUids=new Set(helpRecipientUids);
+      const tokens=deviceSnap.docs.map(d=>({id:d.id,...d.data()})).filter(d=>managerUids.has(d.uid)&&d.token);
+      if(tokens.length){
+        const result=await getMessaging().sendEachForMulticast({tokens:tokens.slice(0,500).map(d=>d.token),data:{
+          storeCode,alertId,type:"guardian_help_requested",title:"Otter 请求协助 / Otter needs assistance",
+          body:`${identity.name} 请求协助处理门店事件 / ${identity.name} requested help with a store incident.`,escalation:"true"
+        },webpush:{headers:{Urgency:"high"},fcmOptions:{link:require("./environment").notificationLink()}}});
+        const stale=[];result.responses.forEach((r,i)=>{if(!r.success&&["messaging/registration-token-not-registered","messaging/invalid-registration-token"].includes(r.error?.code))stale.push(tokens[i].id);});
+        await Promise.all(stale.map(id=>db.doc(`businesses/${storeCode}/guardianDevices/${id}`).delete().catch(()=>{})));
+        outcome.helpPushSent=result.successCount;
+      }else outcome.helpPushSent=0;
+    }catch(error){
+      console.error("Otter Guardian help push failed",{storeCode,code:error?.code||"unknown"});
+      outcome.helpPushSent=0;outcome.helpPushQueued=true;
+    }
+  }
+  return {ok:true,...outcome};
+});
+
 exports.otterGuardianSweep = onSchedule({
   schedule:"every 5 minutes",timeZone:"Etc/UTC",region:"us-central1",
   timeoutSeconds:300,memory:"512MiB",maxInstances:1,secrets:[BILLING_SECRET]
@@ -280,12 +394,14 @@ exports.otterGuardianSweep = onSchedule({
       storeCode=ownerUid;
     }else{skipped++;continue;}
     try{
+      if(rootDoc.data()?.ownerUid && rootDoc.data().ownerUid!==ownerUid){skipped++;continue;}
       const settings=await db.doc(`businesses/${storeCode}/guardianSettings/config`).get();
       if(!settings.exists||settings.data()?.enabled!==true){skipped++;continue;}
       if(!await guardianPremium(ownerUid,storeCode)){skipped++;continue;}
       const result=await scanMerchant({
         db,messaging:getMessaging(),storeCode,ownerUid,root:rootDoc.data()||{},now:Date.now()
       });
+      if(!result.skipped)await db.doc(`businesses/${storeCode}/guardianMeta/health`).set({lastScanMs:Date.now()},{merge:true});
       checked++;created+=result.created||0;resolved+=result.resolved||0;sent+=result.sent||0;
     }catch(error){
       failed++;
@@ -293,4 +409,71 @@ exports.otterGuardianSweep = onSchedule({
     }
   }
   console.info("Otter Guardian sweep complete",{checked,created,resolved,sent,skipped,failed});
+});
+
+exports.otterGuardianHealth=onCall({region:'us-central1',memory:'256MiB',enforceAppCheck:false},async request=>{
+  const uid=request.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in required.');
+  const storeCode=cleanText(request.data?.storeCode,32);
+  if(request.auth.token.email_verified!==true||guardianStoreOwner(storeCode)!==uid)throw new HttpsError('permission-denied','Owner required.');
+  await guardianAuthorizedDeviceUser({uid,storeCode});
+  const [health,devices]=await Promise.all([db.doc(`businesses/${storeCode}/guardianMeta/health`).get(),db.collection(`businesses/${storeCode}/guardianDevices`).count().get()]);
+  return {lastScanMs:health.data()?.lastScanMs||null,deviceCount:devices.data().count};
+});
+const {safetyRecipients}=require("./safety-routing");
+exports.otterGuardianRequestHelp=onCall({region:'us-central1',memory:'256MiB',secrets:[BILLING_SECRET],enforceAppCheck:false,maxInstances:10},async request=>{
+  const uid=request.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in required.');
+  if(request.auth.token.email_verified!==true)throw new HttpsError('permission-denied','Verified email required.');
+  const storeCode=cleanText(request.data?.storeCode,32),level=request.data?.level;
+  if(![1,2,3].includes(level))throw new HttpsError('invalid-argument','Invalid help level.');
+  const actor=await guardianAuthorizedDeviceUser({uid,storeCode,employeeId:cleanText(request.data?.employeeId,128)});
+  if(!actor.employeeId)throw new HttpsError('permission-denied','Employee required.');
+  const cfg=await db.doc(`businesses/${storeCode}/guardianSettings/config`).get();
+  if(cfg.data()?.enabled!==true||!await guardianPremium(actor.ownerUid,storeCode))throw new HttpsError('failed-precondition','Guardian unavailable.');
+  const portals=await db.collection(`store_codes/${storeCode}/email_portals`).get();
+  const routing=await db.doc(`businesses/${storeCode}/guardianMeta/safetyContacts`).get();
+  const recipients=safetyRecipients({ownerUid:actor.ownerUid,requesterUid:uid,level,portals:portals.docs.map(d=>d.data()),selectedIds:routing.data()?.employeeIds||[]});
+  const now=Date.now(),id='ga_'+hashId(`staff_help:${uid}:${level}:${Math.floor(now/60000)}`);
+  const ref=db.doc(`businesses/${storeCode}/guardianAlerts/${id}`);
+  await db.runTransaction(async tx=>{if((await tx.get(ref)).exists)return;tx.create(ref,{id,storeCode,type:'staff_help',severity:level===1?'warning':'urgent',level,refId:actor.employeeId,refType:'employee',requesterUid:uid,dedupeKey:id,title:`员工求助 / Staff help · Level ${level}`,body:`${actor.name} · 请安全确认员工情况 / Check on staff safely.`,recipientUids:recipients,status:'open',createdAt:now,updatedAt:now,pushSentDeviceIds:[]});});
+  // Scheduled sweep retries any device not accepted by FCM. No delivery guarantee.
+  try {
+    const [alertSnap,deviceSnap]=await Promise.all([ref.get(),db.collection(`businesses/${storeCode}/guardianDevices`).get()]);
+    const alert=alertSnap.data();
+    if(alert?.status==='open'){
+      const devices=deviceSnap.docs.map(d=>({id:d.id,...d.data()})).filter(d=>recipients.includes(d.uid));
+      const sent=await deliverAlerts({db,messaging:getMessaging(),storeCode,alerts:[alert],devices});
+      if(sent.length)await ref.update({pushSentDeviceIds:FieldValue.arrayUnion(...sent.map(d=>d.deviceId))});
+    }
+  }catch(error){console.warn('Guardian help push pending',{code:error?.code||'unknown'});}
+  return {recorded:true,alertId:id,deliveryConfirmed:false};
+});
+
+exports.otterGuardianTestPush=onCall({region:'us-central1',memory:'256MiB',secrets:[BILLING_SECRET],enforceAppCheck:false,maxInstances:5},async request=>{
+  const uid=request.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in required.');
+  const storeCode=cleanText(request.data?.storeCode,32),token=String(request.data?.token||'');
+  if(request.auth.token.email_verified!==true||guardianStoreOwner(storeCode)!==uid)throw new HttpsError('permission-denied','Owner required.');
+  if(token.length<80||token.length>4096)throw new HttpsError('invalid-argument','Invalid token.');
+  await guardianAuthorizedDeviceUser({uid,storeCode});
+  if(!await guardianPremium(uid,storeCode))throw new HttpsError('permission-denied','Premium required.');
+  const device=db.doc(`businesses/${storeCode}/guardianDevices/${hashId(token)}`),limit=db.doc(`businesses/${storeCode}/guardianMeta/testPush`);
+  await db.runTransaction(async tx=>{const d=await tx.get(device),l=await tx.get(limit);if(d.data()?.uid!==uid||d.data()?.token!==token)throw new HttpsError('permission-denied','Device not owned.');if(Date.now()-Number(l.data()?.lastMs||0)<30000)throw new HttpsError('resource-exhausted','Wait 30 seconds.');tx.set(limit,{lastMs:Date.now()});});
+  try{await getMessaging().send({token,data:{title:'SpaTally Guardian · TEST',body:'测试通知 / Test only — no emergency',type:'guardian_test'}});}catch{throw new HttpsError('unavailable','Push not accepted.');}
+  return {accepted:true,deliveryConfirmed:false};
+});
+
+exports.otterGuardianSafetyContacts=onCall({region:'us-central1',memory:'256MiB',secrets:[BILLING_SECRET],enforceAppCheck:false},async request=>{
+ const uid=request.auth?.uid,storeCode=cleanText(request.data?.storeCode,32);
+ if(!uid)throw new HttpsError('unauthenticated','Sign in required.');
+ if(request.auth.token.email_verified!==true||guardianStoreOwner(storeCode)!==uid)throw new HttpsError('permission-denied','Owner required.');
+ await guardianAuthorizedDeviceUser({uid,storeCode});
+ if(!await guardianPremium(uid,storeCode))throw new HttpsError('permission-denied','Premium required.');
+ const ref=db.doc(`businesses/${storeCode}/guardianMeta/safetyContacts`);
+ const portals=await db.collection(`store_codes/${storeCode}/email_portals`).get();
+ const contacts=portals.docs.map(d=>d.data()).filter(p=>p.uid&&p.employeeId&&p.portalDisabled!==true&&['manager','receptionist','therapist'].includes(p.accessRole||'therapist')).map(p=>({id:String(p.employeeId),name:cleanText(p.name||'Staff member',80),role:p.accessRole||'therapist'}));
+ if(request.data?.action==='save'){
+  const ids=request.data.employeeIds;
+  if(!Array.isArray(ids)||ids.length>100||ids.some(id=>typeof id!=='string'||!contacts.some(p=>p.id===id)))throw new HttpsError('invalid-argument','Invalid contacts.');
+  await ref.set({employeeIds:[...new Set(ids)],updatedAt:FieldValue.serverTimestamp()});
+ }else if(request.data?.action!=='get')throw new HttpsError('invalid-argument','Invalid action.');
+ return {contacts,selectedIds:(await ref.get()).data()?.employeeIds||[]};
 });
