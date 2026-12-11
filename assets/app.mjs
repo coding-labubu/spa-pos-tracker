@@ -7113,8 +7113,23 @@ import { createCollectionObserver } from './collection-sync.mjs';
     if(!currentUser||!staffView)return;
     const uid=currentUser.uid,store=staffPayrollStore;button.disabled=true;
     const result=el('guardianHelpResult');
-    try{await httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianRequestHelp')({storeCode:store,employeeId:loggedInStaffId,level});if(currentUser?.uid===uid&&staffPayrollStore===store&&result?.isConnected)result.textContent=uiText('求助已登记，尚未确认有人收到。若有危险请立即联系紧急服务。','Request recorded; receipt not confirmed. Contact emergency services if in danger.');}
+    try{const response=await httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianRequestHelp')({storeCode:store,employeeId:loggedInStaffId,level});if(currentUser?.uid===uid&&staffPayrollStore===store&&result?.isConnected)result.textContent=uiText('求助已登记，尚未确认有人收到。若有危险请立即联系紧急服务。','Request recorded; receipt not confirmed. Contact emergency services if in danger.');if(currentUser?.uid===uid&&staffPayrollStore===store&&result?.isConnected)guardianTrackHelp(response.data.alertId,result,uid,store,loggedInStaffId);}
     catch{if(result?.isConnected)result.textContent=uiText('未能确认求助登记，请直接联系同事或紧急服务。','Could not confirm request. Contact coworkers or emergency services directly.');}finally{button.disabled=false;}
+  }
+  async function guardianTrackHelp(id,host,uid,store,employeeId){
+    if(!id)return;
+    const active=()=>host.isConnected&&currentUser?.uid===uid&&staffPayrollStore===store&&loggedInStaffId===employeeId;
+    while(active()){
+      let resolved=false;
+      try{
+        const {data}=await httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianHelpStatus')({storeCode:store,employeeId,alertId:id});
+        if(!active())return;
+        host.textContent=[uiText('求助已登记','Request recorded'),data.providerAccepted?uiText('通知服务已接受（不代表送达）','Push provider accepted (not delivery confirmation)'):uiText('尚无推送接受记录','No push acceptance recorded'),data.acknowledged?uiText('已有人工确认','Human acknowledgement recorded'):uiText('尚无人工确认','No human acknowledgement yet'),data.assignedToName?uiText('处理人：','Responder: ')+data.assignedToName:'',data.resolved?uiText('事件已被标记解决','Incident marked resolved'):'',uiText('如有即时危险，请直接联系紧急服务。','In immediate danger, contact emergency services directly.')].filter(Boolean).join(' · ');
+        resolved=data.resolved;
+      }catch{if(active())host.textContent=uiText('暂时无法更新求助状态，请直接联系同事或紧急服务。','Status unavailable. Contact coworkers or emergency services directly.');}
+      if(resolved)return;
+      await new Promise(r=>setTimeout(r,10000));
+    }
   }
   function guardianOpenStaffAlerts(){
     const rows=guardianStaffAlerts;
