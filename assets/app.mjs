@@ -824,6 +824,24 @@ import { createCollectionObserver } from './collection-sync.mjs';
         clearSessionData();
         if (!user) { showLogin(); return; }
         currentUser = user;
+        if (user.uid !== LEGACY_ADMIN_UID && ownerMode() && !user.emailVerified) {
+          // Tenant Firestore Rules require a verified owner. Never attempt to
+          // initialize a tenant ledger until Firebase Auth confirms verification.
+          let verificationSent = false;
+          try { await sendEmailVerification(user); verificationSent = true; }
+          catch (verificationError) { console.warn('Owner verification email could not be sent:', verificationError.code || verificationError.message); }
+          await signOut(auth);
+          sessionStorage.removeItem('posLoginMode');
+          localStorage.removeItem('posLoginMode');
+          clearSessionData();
+          showLogin();
+          switchLoginTab('admin');
+          notice(
+            verificationSent ? '账号已创建，验证邮件已发送。请先验证邮箱，再回来登录。' : '此店长账号尚未验证邮箱。请检查收件箱/垃圾邮件，必要时稍后重试。',
+            verificationSent ? 'Account created. A verification email was sent. Verify your email, then return to sign in.' : 'This owner account is not email-verified. Check your inbox/spam and try again later if needed.'
+          );
+          return;
+        }
         if (user.uid !== LEGACY_ADMIN_UID && !ownerMode()) { await startStaffPortal(user); return; }
         if (!/^[A-Za-z0-9_-]{3,32}$/.test(user.uid)) { await signOut(auth); showLogin('Unsupported account ID'); return; }
         ADMIN_UID = user.uid;
