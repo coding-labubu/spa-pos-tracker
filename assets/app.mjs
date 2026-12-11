@@ -7101,10 +7101,32 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function guardianRenderStaffButton(){
     const host=el('staffPortalContainer');if(!host||!staffView)return;
     let button=el('staffGuardianButton');
-    if(!button){button=document.createElement('button');button.id='staffGuardianButton';button.type='button';button.className='guardian-staff-button';button.onclick=guardianOpenStaffAlerts;host.prepend(button);}
+    if(!button){button=document.createElement('button');button.id='staffGuardianButton';button.type='button';button.className='guardian-staff-button';button.onclick=guardianOpenSafetyCenter;host.prepend(button);}
     const open=guardianStaffAlerts.filter(a=>a.status==='open').length;
     button.textContent=uiText(`◇ 我的安全守护 · ${open} 条提醒`,`◇ My safety · ${open} alerts`);
     let help=el('staffGuardianHelp');if(!help){help=document.createElement('button');help.id='staffGuardianHelp';help.className='guardian-staff-button';help.type='button';help.onclick=guardianStaffHelp;host.prepend(help);}help.textContent=uiText('我需要帮助','I need help');
+  }
+  function guardianOpenSafetyCenter(){
+    showExtra(uiText('我的安全守护','My Safety Center'),`<div class="guardian-settings"><p>${uiText('即时危险请直接联系当地紧急服务，不要等待应用响应。','In immediate danger contact local emergency services directly; do not wait for the app.')}</p><div class="guardian-actions"><button class="btn-danger" onclick="guardianStaffHelp()">${uiText('我需要帮助','I need help')}</button><button class="btn-outline" onclick="guardianOpenStaffAlerts()">${uiText('收到的提醒','Incoming alerts')}</button><button class="btn-outline" onclick="guardianOpenSafetyCenter()">${uiText('刷新记录','Refresh history')}</button><button class="btn-outline" onclick="guardianSafetyDrill()">${uiText('模拟演练（不发送）','Practice (no alerts)')}</button></div><div id="guardianOwnHistory" role="status">${uiText('正在查询…','Loading…')}</div></div>`);
+    guardianRefreshOwnHistory(el('guardianOwnHistory'),currentUser?.uid,staffPayrollStore,loggedInStaffId);
+  }
+  async function guardianRefreshOwnHistory(host,uid,store,employeeId){
+    const active=()=>host?.isConnected&&el('extraModal')?.classList.contains('open')&&currentUser?.uid===uid&&staffPayrollStore===store&&loggedInStaffId===employeeId;
+    while(active()){
+      try{
+        const {data}=await httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianHelpHistory')({storeCode:store,employeeId});
+        if(!active())return;
+        const rows=data.rows||[];
+        const time=v=>v?new Date(v).toLocaleString():'';
+        const line=(label,ok,at)=>`<li>${ok?'✓':'○'} ${label} ${escapeHTML(time(at))}</li>`;
+        const render=a=>`<article class="guardian-alert"><div><strong>Level ${escapeHTML(String(a.level||'?'))} · ${escapeHTML(time(a.createdAt))}</strong><ol>${line(uiText('求助已登记','Recorded'),true,a.createdAt)}${line(uiText('推送服务接受（不代表送达）','Provider accepted (not delivery)'),a.providerAccepted)}${line(uiText('人工确认','Human acknowledgement'),a.acknowledged,a.acknowledgedAt)}${line(uiText('处理人','Responder')+(a.assignedToName?' · '+escapeHTML(a.assignedToName):''),!!a.assignedToName,a.assignedAt)}${line(uiText('标记解决','Marked resolved'),a.resolved,a.resolvedAt)}</ol></div></article>`;
+        host.innerHTML=`<h3>${uiText('当前求助','Active requests')}</h3>${rows.filter(a=>!a.resolved).map(render).join('')||uiText('最近记录中没有未解决求助','No unresolved requests in recent records')}<h3>${uiText('历史记录','History')}</h3>${rows.filter(a=>a.resolved).map(render).join('')||uiText('暂无记录','No records')}${data.limited?`<p>${uiText('仅显示最近100条记录，可能存在更早的事件。','Only the latest 100 records are shown; older incidents may exist.')}</p>`:''}`;
+      }catch{if(active())host.textContent=uiText('无法读取求助记录，请直接联系同事或紧急服务。','History unavailable. Contact coworkers or emergency services directly.');}
+      await new Promise(r=>setTimeout(r,10000));
+    }
+  }
+  function guardianSafetyDrill(){
+    showExtra(uiText('模拟演练 · 不发送通知','Practice · no notifications'),`<div class="guardian-settings"><p>${uiText('本演练仅在本设备展示，不创建事件、不发送通知。','This local practice creates no incident and sends no notification.')}</p><ol><li>${uiText('感到不安：如安全可行，离开现场并联系同事。','Feeling unsafe: leave if safe and contact a coworker.')}</li><li>${uiText('需要协助：前往安全地点，直接寻求帮助。','Need assistance: move to safety and seek help directly.')}</li><li>${uiText('即时危险：联系当地紧急服务。','Immediate danger: contact local emergency services.')}</li></ol><button class="btn-outline" onclick="guardianOpenSafetyCenter()">${uiText('结束演练','Finish practice')}</button></div>`);
   }
   function guardianStaffHelp(){
     showExtra(uiText('我需要帮助','I need help'),`<div class="guardian-settings"><p>${uiText('如果面临即时危险，请尽可能前往安全地点并联系当地紧急服务（美国 911）。本软件不会自动报警。','If in immediate danger, move to safety if possible and contact local emergency services (911 in the US). This app does not call police.')}</p><p>${uiText('选择求助等级，将通知店主及按等级配置的安全联系人。通知送达不能保证。','Choose a level to alert the owner and configured safety contacts. Delivery is not guaranteed.')}</p>${[1,2,3].map((n)=>`<button class="${n===3?'btn-danger':'btn-outline'}" onclick="guardianSendHelp(${n},this)">${n} · ${[uiText('感到不安','Feeling unsafe'),uiText('需要立即协助','Need immediate help'),uiText('紧急危险','Immediate danger')][n-1]}</button>`).join('')}<p id="guardianHelpResult" role="status"></p></div>`);
@@ -7369,7 +7391,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('staffGuardianButton')?.remove();el('staffGuardianHelp')?.remove();
     if(el('guardianPage'))el('guardianPage').innerHTML='';guardianPaintStatus();
   }
-  Object.assign(window,{guardianWizardStep,guardianTestPush,guardianSendHelp,guardianStaffHelp,otterGuardianSettings,otterGuardianSaveSettings,otterGuardianRefresh,otterGuardianHistory,guardianEnablePushForCurrentUser,guardianDisablePushForCurrentUser,guardianAcknowledge,guardianOpenStaffAlerts,guardianOpenIncident,guardianSubmitIncidentAction});
+  Object.assign(window,{guardianOpenSafetyCenter,guardianSafetyDrill,guardianWizardStep,guardianTestPush,guardianSendHelp,guardianStaffHelp,otterGuardianSettings,otterGuardianSaveSettings,otterGuardianRefresh,otterGuardianHistory,guardianEnablePushForCurrentUser,guardianDisablePushForCurrentUser,guardianAcknowledge,guardianOpenStaffAlerts,guardianOpenIncident,guardianSubmitIncidentAction});
 
   function otterTimerAppointments(date){
     const nextDateObj=new Date(date+'T12:00:00Z');nextDateObj.setUTCDate(nextDateObj.getUTCDate()+1);
