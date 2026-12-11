@@ -7230,7 +7230,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
   setInterval(()=>{if(currentUser&&state.role==='boss'&&cloudEnabled)void otterGuardianRefresh();},60000);
   function guardianOpenCenter(){
     const host=el('guardianPage');if(!host||state.role!=='boss')return;
-    host.innerHTML=`<div class="gc-hero"><h2>Otter Guardian · 24/7</h2><h3 id="otterGuardianStatus" role="status"></h3><p id="guardianMetrics"></p><p>${uiText('最近成功巡检：','Last successful scan: ')}<span id="guardianScan"></span></p><button class="btn-outline" onclick="otterGuardianSettings()">${uiText('开启 / 暂停与设置','Enable / pause & settings')}</button></div><div class="gc-grid"><section><h3>${uiText('通知与设备','Notifications & devices')}</h3><p>${uiText('登记不等于送达，请实际测试通知。','Registration does not prove delivery. Test notifications separately.')}</p><button onclick="guardianEnablePushForCurrentUser()">${uiText('登记本设备','Register this device')}</button><button class="btn-outline" onclick="guardianDisablePushForCurrentUser()">${uiText('移除本设备','Remove this device')}</button></section><section><h3>${uiText('守护范围','Monitoring coverage')}</h3><p>${uiText('预约即将开始、未分配、迟到；服务结束待结账；待核对支付。','Upcoming, unassigned and overdue appointments; checkout due; pending payment.')}</p><p>${uiText('其他监控及自动报警尚未启用。','Other monitoring and automatic emergency calls are not enabled.')}</p></section></div><section class="gc-events"><h3>${uiText('待处理事件','Active incidents')}</h3><button class="btn-outline" onclick="otterGuardianRefresh()">${uiText('刷新状态','Refresh')}</button><button class="btn-outline" onclick="otterGuardianHistory()">${uiText('事件历史','Incident log')}</button><div id="otterGuardianAlerts"></div></section>`;
+    host.innerHTML=`<div class="gc-hero"><h2>Otter Guardian · 24/7</h2><h3 id="otterGuardianStatus" role="status"></h3><p id="guardianMetrics"></p><p>${uiText('最近成功巡检：','Last successful scan: ')}<span id="guardianScan"></span></p><button class="btn-outline" onclick="otterGuardianSettings()">${uiText('守护配置向导','Guardian setup wizard')}</button></div><div class="gc-grid"><section><h3>${uiText('通知与设备','Notifications & devices')}</h3><p>${uiText('登记不等于送达，请实际测试通知。','Registration does not prove delivery. Test notifications separately.')}</p><button onclick="guardianEnablePushForCurrentUser()">${uiText('登记本设备','Register this device')}</button><button class="btn-outline" onclick="guardianTestPush()">${uiText('发送测试通知','Send test notification')}</button><button class="btn-outline" onclick="guardianDisablePushForCurrentUser()">${uiText('移除本设备','Remove this device')}</button></section><section><h3>${uiText('守护范围','Monitoring coverage')}</h3><p>${uiText('预约即将开始、未分配、迟到；服务结束待结账；待核对支付。','Upcoming, unassigned and overdue appointments; checkout due; pending payment.')}</p><p>${uiText('其他监控及自动报警尚未启用。','Other monitoring and automatic emergency calls are not enabled.')}</p></section></div><section class="gc-events"><h3>${uiText('待处理事件','Active incidents')}</h3><button class="btn-outline" onclick="otterGuardianRefresh()">${uiText('刷新状态','Refresh')}</button><button class="btn-outline" onclick="otterGuardianHistory()">${uiText('事件历史','Incident log')}</button><div id="otterGuardianAlerts"></div></section>`;
     guardianPaintStatus();guardianRenderOwnerAlerts();void otterGuardianRefresh();
   }
   async function otterGuardianRefresh(){
@@ -7248,23 +7248,36 @@ import { createCollectionObserver } from './collection-sync.mjs';
   }
   function otterGuardianSettings(){
     if(!requireMerchantPlan('premium')||!canEditTimer()||state.role!=='boss')return;
-    getDocFromServer(guardianSettingsRef()).then(snap=>{
+    const uid=currentUser?.uid,store=activeStoreCode;
+    getDocFromServer(guardianSettingsRef(store)).then(snap=>{
+      if(currentUser?.uid!==uid||activeStoreCode!==store)return;
       const c=snap.exists()?snap.data():{};
-      showExtra(uiText('Otter 24/7 门店守护设置','Otter 24/7 Store Guardian settings'),`<div class="guardian-settings">
-        <label><input id="ogEnabled" type="checkbox" ${c.enabled===true?'checked':''}> ${uiText('启用后台全天候监控','Enable 24/7 background monitoring')}</label>
+      showExtra(uiText('Otter 24/7 门店守护设置','Otter 24/7 Store Guardian settings'),`<div class="guardian-settings" id="gcWizard" data-step="0"><p id="gcStepLabel" role="status"></p><section data-gc-step="0"><h3>${uiText('1. 守护范围','1. Monitoring coverage')}</h3><p>${uiText('现有监控：预约、待结账、待核对支付及员工求助。','Current coverage: appointments, checkout, pending payments and staff help.')}</p><label><input id="ogEnabled" type="checkbox" ${c.enabled===true?'checked':''}> ${uiText('启用后台全天候监控','Enable 24/7 background monitoring')}</label>
         <label>${uiText('预约提前提醒（分钟）','Appointment lead alert (minutes)')}<input id="ogLead" type="number" min="5" max="120" value="${Math.max(5,Math.min(120,Number(c.appointmentLeadMinutes)||15))}"></label>
         <label>${uiText('预约迟到宽限（分钟）','Appointment late grace (minutes)')}<input id="ogGrace" type="number" min="2" max="60" value="${Math.max(2,Math.min(60,Number(c.lateGraceMinutes)||10))}"></label>
         <label>${uiText('紧急提醒未确认后升级（分钟）','Escalate unacknowledged urgent alerts after (minutes)')}<input id="ogEscalation" type="number" min="5" max="60" value="${Math.max(5,Math.min(60,Number(c.escalationMinutes)||10))}"></label>
-        <label><input id="ogTherapists" type="checkbox" ${c.notifyTherapists!==false?'checked':''}> ${uiText('向相关技师发送提醒','Notify relevant therapists')}</label>
+        </section><section data-gc-step="1" hidden><h3>${uiText('2. 通知接收角色','2. Recipient roles')}</h3><p>${uiText('店主始终接收提醒。员工求助另行通知有效经理和前台。','Owner always receives alerts. Staff help also alerts active managers and receptionists.')}</p><label><input id="ogTherapists" type="checkbox" ${c.notifyTherapists!==false?'checked':''}> ${uiText('向相关技师发送提醒','Notify relevant therapists')}</label>
         <label><input id="ogReceptionists" type="checkbox" ${c.notifyReceptionists!==false?'checked':''}> ${uiText('向前台及店长发送提醒','Notify reception and managers')}</label>
-        <label>${uiText('Firebase Web Push 公钥（VAPID）','Firebase Web Push public key (VAPID)')}<input id="ogVapid" type="text" maxlength="512" autocomplete="off" value="${escapeHTML(c.vapidKey||'')}" placeholder="${uiText('从 Firebase Console → Project Settings → Cloud Messaging 获取','Get this from Firebase Console → Project Settings → Cloud Messaging')}"></label>
+        </section><section data-gc-step="2" hidden><h3>${uiText('3. 通知连接','3. Notification connection')}</h3><label>${uiText('Firebase Web Push 公钥（VAPID）','Firebase Web Push public key (VAPID)')}<input id="ogVapid" type="text" maxlength="512" autocomplete="off" value="${escapeHTML(c.vapidKey||'')}" placeholder="${uiText('从 Firebase Console → Project Settings → Cloud Messaging 获取','Get this from Firebase Console → Project Settings → Cloud Messaging')}"></label>
         <p class="guardian-note">${uiText('VAPID 只需要公开公钥，不要填写服务账号私钥或 Firebase Admin 密钥。保存设置后，分别在店长及员工设备点击“开启设备通知”。','Only the public VAPID key is required. Never enter a service-account private key or Firebase Admin secret. After saving, each owner/staff device must opt in to notifications.')}</p>
-        <div class="guardian-actions"><button type="button" class="btn-primary" onclick="otterGuardianSaveSettings()">${uiText('保存守护设置','Save Guardian settings')}</button></div>
-      </div>`);
+        </section><section data-gc-step="3" hidden><h3>${uiText('4. 确认设置','4. Review settings')}</h3><p id="gcReview"></p><p>${uiText('保存后登记设备并发送测试通知。后台巡检和实际送达仍需验证。','After saving, register the device and send a test. Scan and delivery still require verification.')}</p></section><div class="guardian-actions"><button id="gcBack" type="button" onclick="guardianWizardStep(-1)">${uiText('上一步','Back')}</button><button id="gcNext" type="button" onclick="guardianWizardStep(1)">${uiText('继续','Next')}</button><button id="gcSave" hidden type="button" class="btn-primary" onclick="otterGuardianSaveSettings()">${uiText('保存守护设置','Save Guardian settings')}</button></div>
+      </div>`);el('gcWizard').dataset.uid=uid;el('gcWizard').dataset.store=store;guardianWizardStep(0);
     }).catch(error=>alert(uiText('无法读取守护设置：','Could not load Guardian settings: ')+error.message));
+  }
+  function guardianWizardStep(delta){
+    const host=el('gcWizard');if(!host)return;
+    const step=Math.max(0,Math.min(3,Number(host.dataset.step||0)+delta));host.dataset.step=String(step);
+    host.querySelectorAll('[data-gc-step]').forEach(x=>x.hidden=Number(x.dataset.gcStep)!==step);
+    el('gcStepLabel').textContent=`${step+1} / 4`;el('gcBack').hidden=step===0;el('gcNext').hidden=step===3;el('gcSave').hidden=step!==3;
+    el('gcReview').textContent=uiText('后台守护：','Background monitoring: ')+(el('ogEnabled').checked?uiText('开启','Enabled'):uiText('暂停','Paused'))+' · '+uiText('相关技师：','Relevant therapists: ')+(el('ogTherapists').checked?'✓':'—')+' · '+uiText('经理与前台：','Managers & reception: ')+(el('ogReceptionists').checked?'✓':'—');
+  }
+  async function guardianTestPush(){
+    if(!currentUser||state.role!=='boss'||!guardianDeviceToken)return alert(uiText('请先在本次登录中登记本设备。','Register this device during this session first.'));
+    try{await httpsCallable(getFunctions(undefined,'us-central1'),'otterGuardianTestPush')({storeCode:activeStoreCode,token:guardianDeviceToken});alert(uiText('FCM 已接受测试通知。请确认设备实际收到；若页面在前台，请切到后台后重试。','FCM accepted the test. Verify actual receipt; if foregrounded, retry with the page in background.'));}catch(e){alert(uiText('测试通知失败：','Test notification failed: ')+(e.code||'unknown'));}
   }
   async function otterGuardianSaveSettings(){
     if(!requireMerchantPlan('premium')||!canEditTimer()||state.role!=='boss')return;
+    if(el('gcWizard')?.dataset.uid!==currentUser?.uid||el('gcWizard')?.dataset.store!==activeStoreCode)return;
     const lead=Number(el('ogLead')?.value),grace=Number(el('ogGrace')?.value),escalation=Number(el('ogEscalation')?.value),vapid=String(el('ogVapid')?.value||'').trim();
     if(!Number.isInteger(lead)||lead<5||lead>120||!Number.isInteger(grace)||grace<2||grace>60||!Number.isInteger(escalation)||escalation<5||escalation>60)return alert(uiText('请检查提醒分钟数。','Check the alert minute values.'));
     if(vapid&&(!/^[A-Za-z0-9_-]{80,512}$/.test(vapid)))return alert(uiText('VAPID 公钥格式不正确。','The VAPID public key format is invalid.'));
@@ -7329,7 +7342,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
     el('staffGuardianButton')?.remove();el('staffGuardianHelp')?.remove();
     if(el('guardianPage'))el('guardianPage').innerHTML='';guardianPaintStatus();
   }
-  Object.assign(window,{guardianSendHelp,guardianStaffHelp,otterGuardianSettings,otterGuardianSaveSettings,otterGuardianRefresh,otterGuardianHistory,guardianEnablePushForCurrentUser,guardianDisablePushForCurrentUser,guardianAcknowledge,guardianOpenStaffAlerts,guardianOpenIncident,guardianSubmitIncidentAction});
+  Object.assign(window,{guardianWizardStep,guardianTestPush,guardianSendHelp,guardianStaffHelp,otterGuardianSettings,otterGuardianSaveSettings,otterGuardianRefresh,otterGuardianHistory,guardianEnablePushForCurrentUser,guardianDisablePushForCurrentUser,guardianAcknowledge,guardianOpenStaffAlerts,guardianOpenIncident,guardianSubmitIncidentAction});
 
   function otterTimerAppointments(date){
     const nextDateObj=new Date(date+'T12:00:00Z');nextDateObj.setUTCDate(nextDateObj.getUTCDate()+1);
