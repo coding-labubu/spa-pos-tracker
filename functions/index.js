@@ -493,3 +493,14 @@ exports.otterGuardianHelpStatus=onCall({region:'us-central1',memory:'256MiB',enf
  if(!snap.exists||!isRequester(snap.data(),uid)||snap.data().refId!==actor.employeeId)throw new HttpsError('not-found','Request not found.');
  return safetyStatus(snap.data());
 });
+
+exports.otterGuardianHelpHistory=onCall({region:'us-central1',memory:'256MiB',enforceAppCheck:false,maxInstances:10},async request=>{
+ const uid=request.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in required.');
+ if(request.auth.token.email_verified!==true)throw new HttpsError('permission-denied','Verified email required.');
+ const storeCode=cleanText(request.data?.storeCode,32);
+ const actor=await guardianAuthorizedDeviceUser({uid,storeCode,employeeId:request.data?.employeeId});
+ if(!actor.employeeId)throw new HttpsError('permission-denied','Employee required.');
+ const {ownHistoryRow}=require('./safety-history');
+ const snap=await db.collection(`businesses/${storeCode}/guardianAlerts`).where('requesterUid','==',uid).orderBy('createdAt','desc').limit(100).get();
+ return {rows:snap.docs.map(d=>ownHistoryRow({...d.data(),id:d.id},uid,actor.employeeId)).filter(Boolean),limited:snap.size===100};
+});
