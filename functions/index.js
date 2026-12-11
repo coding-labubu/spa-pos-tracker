@@ -1,3 +1,4 @@
+const {isRequester,safetyStatus}=require("./safety-response");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
@@ -261,6 +262,7 @@ exports.otterGuardianAcknowledgeAlert = onCall({
     const snap=await tx.get(ref);
     if(!snap.exists)throw new HttpsError("not-found","Alert not found.");
     const alert=snap.data()||{};
+    if(isRequester(alert,uid))throw new HttpsError("permission-denied","A requester cannot respond to their own safety incident.");
     const policy=incidentActionPolicy({role:identity.role,isOwner:uid===identity.ownerUid,
       isRecipient:Array.isArray(alert.recipientUids)&&alert.recipientUids.includes(uid),
       action:"acknowledge",assignedToUid:alert.assignedToUid||null,uid,status:alert.status||"open"});
@@ -299,6 +301,7 @@ exports.otterGuardianRespondIncident = onCall({
     const snap=await tx.get(alertRef);
     if(!snap.exists)throw new HttpsError("not-found","Incident not found.");
     const alert=snap.data()||{};
+    if(isRequester(alert,uid))throw new HttpsError("permission-denied","A requester cannot respond to their own safety incident.");
     const policy=incidentActionPolicy({role:identity.role,isOwner:uid===identity.ownerUid,
       isRecipient:Array.isArray(alert.recipientUids)&&alert.recipientUids.includes(uid),
       action,assignedToUid:alert.assignedToUid||null,uid,status:alert.status||"open"});
@@ -312,7 +315,7 @@ exports.otterGuardianRespondIncident = onCall({
     let eventType=action;
     if(action==="acknowledge"){
       if(alert.status==="open")patch.status="acknowledged";
-      patch.responseState=alert.responseState||"acknowledged";
+      patch.responseState=alert.responseState==="in_progress"?"in_progress":"acknowledged";
       patch.acknowledgedAt=alert.acknowledgedAt||FieldValue.serverTimestamp();
       patch.acknowledgedByUid=alert.acknowledgedByUid||uid;
     }else if(action==="claim"){
@@ -476,4 +479,17 @@ exports.otterGuardianSafetyContacts=onCall({region:'us-central1',memory:'256MiB'
   await ref.set({employeeIds:[...new Set(ids)],updatedAt:FieldValue.serverTimestamp()});
  }else if(request.data?.action!=='get')throw new HttpsError('invalid-argument','Invalid action.');
  return {contacts,selectedIds:(await ref.get()).data()?.employeeIds||[]};
+});
+
+exports.otterGuardianHelpStatus=onCall({region:'us-central1',memory:'256MiB',enforceAppCheck:false,maxInstances:10},async request=>{
+ const uid=request.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in required.');
+ if(request.auth.token.email_verified!==true)throw new HttpsError('permission-denied','Verified email required.');
+ const storeCode=cleanText(request.data?.storeCode,32);
+ const actor=await guardianAuthorizedDeviceUser({uid,storeCode,employeeId:request.data?.employeeId});
+ if(!actor.employeeId)throw new HttpsError('permission-denied','Employee required.');
+ const id=cleanText(request.data?.alertId,64);
+ if(!/^ga_[a-zA-Z0-9_-]{3,61}$/.test(id))throw new HttpsError('invalid-argument','Invalid incident ID.');
+ const snap=await db.doc(`businesses/${storeCode}/guardianAlerts/${id}`).get();
+ if(!snap.exists||!isRequester(snap.data(),uid)||snap.data().refId!==actor.employeeId)throw new HttpsError('not-found','Request not found.');
+ return safetyStatus(snap.data());
 });

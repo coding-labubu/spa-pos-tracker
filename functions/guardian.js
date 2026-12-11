@@ -1,3 +1,4 @@
+const {escalationDelay}=require("./safety-response");
 "use strict";
 const crypto = require("node:crypto");
 
@@ -91,6 +92,53 @@ function evaluateStore({storeCode,ownerUid,root,appointments=[],timers=[],employ
   }
   return alerts;
 }
+
+
+function incidentActionPolicy({role="therapist",isOwner=false,isRecipient=false,action,assignedToUid=null,uid=null,status="open"}) {
+  if(!isOwner&&!isRecipient)return {allowed:false,reason:"not_recipient"};
+  if(status==="resolved"&&action!=="note")return {allowed:false,reason:"already_resolved"};
+  const manager=isOwner||["manager","receptionist"].includes(role);
+  if(action==="resolve"&&!manager)return {allowed:false,reason:"manager_required"};
+  if(action==="claim"&&assignedToUid&&assignedToUid!==uid&&!manager)return {allowed:false,reason:"assigned_to_other"};
+  return {allowed:true,reason:null};
+}
+
+function responsePlaybook(type, severity="warning") {
+  const common = [
+    "确认现场实际情况，不要只依据自动提醒判断。",
+    "联系相关员工或前台，确认由谁负责下一步。",
+    "处理完成后记录结果，保留必要的审计记录。"
+  ];
+  const playbooks = {
+    appointment_overdue: [
+      "先确认顾客是否已经到店、是否正在等待或已经开始服务。",
+      "联系预约技师与前台；如果技师无法接待，由店长确认是否调整人员或时间。",
+      "未经顾客确认，不要自动改动预约时间或分配。"
+    ],
+    appointment_unassigned: [
+      "核对多人预约中的每位顾客是否都有合适的技师。",
+      "联系前台或店长补齐缺少的分配，并检查房间/设备安排。",
+      "不要自动将同一位技师分配给互相冲突的服务。"
+    ],
+    appointment_soon: [
+      "确认顾客到店情况及预约项目。",
+      "确认技师、房间和设备已经准备好。",
+      "若安排有变化，交由有权限的员工在预约中心更新。"
+    ],
+    timer_checkout_due: [
+      "先向技师确认服务是否已经结束，以及是否有加钟或提前结束记录。",
+      "核对实际服务项目、时长、价格和小费。",
+      "由授权前台/店长完成结账；不要为了清除提醒而重复收款。"
+    ],
+    payment_pending: [
+      "先核对 Square Terminal 与 SpaTally 的交易状态。",
+      "确认是否已扣款、是否仍在处理中，再决定下一步。",
+      "在状态查清前不要重复提交扣款或重复记账。"
+    ]
+  };
+  return [...(playbooks[type] || common), ...(severity === "urgent" ? ["如果涉及人员安全或即时危险，立即执行门店安全流程并联系当地紧急服务；不要等待 Otter 的下一轮检查。"] : [])];
+}
+
 async function readManifest(db,storeCode,root,key,group,max=500) {
   const ids=root?.operationalIds?.[key];
   if(!Array.isArray(ids)||ids.length>max||new Set(ids).size!==ids.length)throw new Error(`Guardian manifest invalid or exceeds scan limit: ${key}`);
@@ -118,7 +166,7 @@ async function deliverAlerts({db,messaging,storeCode,alerts,devices}) {
         tokens:batch.map(x=>x.token),
         data:{storeCode,alertId:alert.id,type:alert.type,refId:alert.refId,
           title:alert.title,body:alert.body,escalation:alert.escalation?"true":"false"},
-        webpush:{headers:{Urgency:"high"},fcmOptions:{link:"https://coding-labubu.github.io/spa-pos-tracker/"}}
+        webpush:{headers:{Urgency:"high"},fcmOptions:{link:require("./environment").notificationLink()}}
       });
       result.responses.forEach((r,index)=>{
         if(r.success)sent.push({alertId:alert.id,deviceId:batch[index].id,field:deliveryField});
@@ -180,12 +228,13 @@ async function scanMerchant({db,messaging,storeCode,ownerUid,root,now=Date.now()
   }
   for(const snap of existingSnap.docs){
     const data=snap.data()||{};
-    if(["open","acknowledged"].includes(data.status)&&!activeKeys.has(data.dedupeKey)){
+    if(data.type!=="staff_help"&&["open","acknowledged"].includes(data.status)&&!activeKeys.has(data.dedupeKey)){
       await snap.ref.set({status:"resolved",resolvedAt:now,updatedAt:now},{merge:true});
       resolved++;
     }
   }
-  const devices=deviceSnap.docs.map(s=>({id:s.id,...s.data()}));
+  const activeUids=new Set([ownerUid,...Array.from(roleRecipients.values()).flat()]);
+  const devices=deviceSnap.docs.map(s=>({id:s.id,...s.data()})).filter(d=>activeUids.has(d.uid));
   const activeOpen=existingSnap.docs.map(s=>({id:s.id,...s.data()})).filter(a=>a.status==="open");
   const pendingAlerts=[...newAlerts,...activeOpen];
   const escalationMinutes=Math.max(5,Math.min(60,Number(settings.escalationMinutes)||10));
@@ -194,9 +243,9 @@ async function scanMerchant({db,messaging,storeCode,ownerUid,root,now=Date.now()
     for(const role of ["manager","receptionist"])for(const uid of roleRecipients.get(role)||[])escalationRecipients.add(uid);
   }
   const escalations=activeOpen.filter(a=>{
-    if(a.severity!=="urgent")return false;
+    if(a.severity!=="urgent"&&a.type!=="staff_help")return false;
     const created=Number(a.createdAt?.toMillis?.()||a.createdAt||0);
-    return created>0&&now-created>=escalationMinutes*60000;
+    return created>0&&now-created>=escalationDelay(a,escalationMinutes)*60000;
   }).map(a=>({
     ...a,escalation:true,deliveryField:"escalationSentDeviceIds",
     pushSentDeviceIds:a.escalationSentDeviceIds||[],
@@ -218,4 +267,4 @@ async function scanMerchant({db,messaging,storeCode,ownerUid,root,now=Date.now()
   }
   return {created,resolved,sent:sentRows.length,escalated:escalations.length,scanned:{appointments:appointments.length,timers:timers.length,employees:employees.length}};
 }
-module.exports={clean,hashId,localClock,parseMinute,evaluateStore,readManifest,readEmployees,deliverAlerts,scanMerchant};
+module.exports={clean,hashId,localClock,parseMinute,evaluateStore,responsePlaybook,incidentActionPolicy,readManifest,readEmployees,deliverAlerts,scanMerchant};
