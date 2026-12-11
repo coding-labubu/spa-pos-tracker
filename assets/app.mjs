@@ -919,6 +919,8 @@ import { createCollectionObserver } from './collection-sync.mjs';
     cloudDirty = false; cloudRetryAttempt = 0; lastCloudSaveError = null;
     if (cloudRetryTimer) { clearTimeout(cloudRetryTimer); cloudRetryTimer = null; }
     guardianStopAll();
+    otterMessages=[];
+    el("otterMessages")?.replaceChildren();
     currentUser = null; ADMIN_UID=null; activeStoreCode='COMFIGLOW';
     cloudDocRef = null;
     checkoutCart = [];
@@ -7429,6 +7431,9 @@ import { createCollectionObserver } from './collection-sync.mjs';
   async function otterAsk(value){
     const input=el('otterQuestion'),q=String(value??input?.value??'').trim();if(!q)return;
     if(q.length>500)return alert(uiText('问题最多500个字符。','Questions are limited to 500 characters.'));
+    if(!currentUser?.uid||currentUser.uid!==ADMIN_UID)return;
+    const session=sessionVersion, messages=otterMessages;
+    const stillCurrent=()=>session===sessionVersion&&messages===otterMessages;
     otterMessages.push({role:'user',text:q});
     const answerIndex=otterMessages.push({role:'assistant',text:uiText('小水獭正在思考…','Otter is thinking…')})-1;
     if(input)input.value='';
@@ -7462,8 +7467,10 @@ import { createCollectionObserver } from './collection-sync.mjs';
       }
       const ask=httpsCallable(getFunctions(undefined,'us-central1'),'otterChat');
       const result=await ask({question:q,context:otterBuildContext()});
+      if(!stillCurrent())return;
       otterMessages[answerIndex]={role:'assistant',text:String(result.data?.answer||otterAnswer(q))};
     }catch(error){
+      if(!stillCurrent())return;
       const local=otterAnswer(q);
       const code=String(error?.code||error?.message||'');
       const setup=/not-found|unavailable|failed-precondition|otterChat|owner-auth-required/i.test(code);
@@ -7476,7 +7483,6 @@ import { createCollectionObserver } from './collection-sync.mjs';
   function otterOpen(){
     if(!requireMerchantPlan('premium'))return;
     if(!canEditTimer())return;
-    otterMessages=[];
     showExtra(uiText('Otter AI 智能助手','Otter AI Assistant'),`<div class="otter-shell">
       <div class="otter-welcome"><div class="otter-mascot"><img src="./assets/otter-mascot.png" alt="SpaTally Otter AI"/></div><div><h3>${uiText('你好，我是 SpaTally 小水獭','Hi, I’m SpaTally Otter')}</h3><p>${uiText('我可以帮你查询门店数据和找到常用功能。','I can help you query store data and open common tools.')}</p></div></div>
       <div class="otter-mode">${uiText('主动经营助手 · 操作前需要店长确认','Proactive operations assistant · Owner confirmation required for actions')}</div>
@@ -7499,7 +7505,7 @@ import { createCollectionObserver } from './collection-sync.mjs';
       <div class="otter-shortcuts"><button type="button" onclick="openAppointmentModal()">${uiText('打开预约','Appointments')}</button><button type="button" onclick="showDispatchBoard()">${uiText('实时排工','Dispatch')}</button><button type="button" onclick="openCustomerCenter()">${uiText('客户中心','Customers')}</button><button type="button" onclick="aiManagerOpen(7)">${uiText('经营分析','Insights')}</button></div>
       <p class="otter-disclaimer">${uiText('Otter 会根据当前已同步的门店数据主动提醒并提出建议。预约草稿需店长确认后打开，最终保存仍由店长手动完成；不会自动收款、取消或修改记录。','Otter reviews the currently synced store data and surfaces alerts and recommendations. Booking drafts require owner confirmation to open and must still be saved manually. Otter never charges, cancels or edits records automatically.')}</p>
     </div>`);
-    otterMessages=[{role:'assistant',text:uiText('你好！我已经检查了当前门店状态。先看看上方的经营简报，也可以直接用日常语言问我。','Hello! I’ve checked the current store snapshot. Review the operations briefing above, or ask me anything in everyday language.')}];
+    if(!otterMessages.length)otterMessages=[{role:'assistant',text:uiText('你好！我已经检查了当前门店状态。先看看上方的经营简报，也可以直接用日常语言问我。','Hello! I’ve checked the current store snapshot. Review the operations briefing above, or ask me anything in everyday language.')}];
     otterRender();
     otterRenderBriefing();
     void otterGuardianRefresh();
