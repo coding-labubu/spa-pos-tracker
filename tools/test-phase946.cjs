@@ -1,0 +1,4 @@
+const test=require('node:test'),assert=require('node:assert/strict');const {ownHistoryRow}=require('../functions/safety-history');const a={id:'ga_test',type:'staff_help',requesterUid:'u',refId:'e',level:2,createdAt:123,recipientUids:['secret'],acknowledgedByUid:'other',acknowledgedAt:{toMillis:()=>456}};
+test('own history excludes other users and employee identities',()=>{assert.equal(ownHistoryRow(a,'other','e'),null);assert.equal(ownHistoryRow(a,'u','other'),null)});
+test('ordinary alerts excluded',()=>assert.equal(ownHistoryRow({...a,type:'payment_pending'},'u','e'),null));
+test('safe projection and timestamps',()=>{const r=ownHistoryRow(a,'u','e');assert.equal(r.createdAt,123);assert.equal(r.acknowledgedAt,456);assert.equal(r.acknowledged,true);assert.equal(r.recipientUids,undefined);assert.equal(r.requesterUid,undefined);assert.equal(r.providerAccepted,false)});
